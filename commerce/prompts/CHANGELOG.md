@@ -4,6 +4,10 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.29.0 — 2026-12-01
+
+- **Check: the placement line.** The Check's hop line "Body link survives main-content extraction" is now "Body link placement": the Check reads where the body link sits, in one pass over the page's markup, and warns when the link is in the page's footer or navigation or stands in a paragraph of its own, with no running text around it. The former line ran Mozilla's Readability over a DOM built in the Worker, which cost more CPU per page than the Worker's plan allows and failed checks with Cloudflare error 1102 on 2026-12-01. CHECKS 2 reads the new line by its name and grade, as before. Minor: what the prompt asks for changes.
+
 ## 1.28.0 — 2026-11-25
 
 For commerce release 0.6.0.

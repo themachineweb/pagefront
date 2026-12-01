@@ -194,8 +194,8 @@ of its own for a collection page ("The full list of products in this
 collection is published as Collection data (JSON).") and for the
 organization page ("Details of the business behind this shop are published
 as Organization data (JSON)."); you may change the sentences or leave the
-body link out. The Check reports whether the link survives main-content
-extraction.
+body link out. The Check reports where the link sits, and warns when it is
+in the footer or the navigation or stands in a paragraph of its own.
 
 The prompt for your platform walks you through it: one piece of code, pasted
 once, that prints the link on every page whose field is set, then each

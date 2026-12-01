@@ -1,6 +1,6 @@
 # Pagefront — check your shop's sheets
 
-- Prompt set 1.28.0, for commerce release 0.6.0.
+- Prompt set 1.29.0, for commerce release 0.6.0.
 - Checks, end to end, the sheets the write, serve and link phases put online (commerce release 0.6.0), as an agent finds them.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md (page: https://themachineweb.org/pagefront/spec/core/discovery)
 - Commerce Organization Sheet, "Entry point (commerce binding)": https://themachineweb.org/pagefront/spec/commerce/organization.md
@@ -192,9 +192,9 @@ see.
    information, since the body link is optional; a body link that names
    another sheet than the head's declaration, or has no text, is a
    warning (link), reported with the Check's own words. Its companion
-   line, "Body link survives main-content extraction", is a warning
-   (link) when extraction drops the link, reported with the Check's
-   remediation; a pass needs no mention.
+   line, "Body link placement", is a warning (link) when the link sits
+   in the page's footer or navigation, or stands in a paragraph of its
+   own, reported with the Check's remediation; a pass needs no mention.
    A page whose platform's section says it cannot declare a sheet: run the
    Check on the sheet's address instead, and report the page's missing
    declaration once, not as a failure.

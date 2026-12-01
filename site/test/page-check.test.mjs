@@ -5,7 +5,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseLinkHeader, parseHeadLinks, parseBodyLinks, isSheetLink, survivesExtraction, robotsAllows, robotsPagefrontLine, txtRecordValue } from "../worker/page-check.ts";
+import { parseLinkHeader, parseHeadLinks, parseBodyLinks, isSheetLink, bodyLinkPlacement, hasText, robotsAllows, robotsPagefrontLine, txtRecordValue } from "../worker/page-check.ts";
 
 test("Link header: several links, quoted parameters, commas inside <> and quotes", () => {
   const refs = parseLinkHeader(
@@ -70,12 +70,42 @@ const sheetAnchor = (text = "Product data (JSON)") => `<a rel="alternate" type="
 const PAGE = "https://m.example/product/anorak";
 const SHEET = "https://m.example/sheets/anorak.en.json";
 
-test("body link extraction: a footer link is dropped, a sentence closing the description is kept, and a link-only paragraph in the description is kept by Readability (other extractors drop it)", () => {
-  assert.equal(survivesExtraction(productPage({ footer: `<p class="pagefront-data">${sheetAnchor()}</p>` }), PAGE, SHEET), false);
-  assert.equal(survivesExtraction(productPage({ description: `<p>Full specifications, materials and care for this product are published as ${sheetAnchor()}.</p>` }), PAGE, SHEET), true);
-  assert.equal(survivesExtraction(productPage({ description: `<p class="pagefront-data">${sheetAnchor()}</p>` }), PAGE, SHEET), true);
-  // An anchor of another sheet in the kept content does not stand in for the body link.
-  assert.equal(survivesExtraction(productPage({ description: `<p>See <a rel="alternate" type="application/pagefront+json" href="/sheets/other.json">other</a>.</p>` }), PAGE, SHEET), false);
+test("body link placement: a footer or nav link is dropped, a sentence in the description is kept, a link-only paragraph is dropped", () => {
+  assert.deepEqual(bodyLinkPlacement(productPage({ footer: `<p class="pagefront-data">${sheetAnchor()}</p>` }), PAGE, SHEET), { kept: false, where: "footer" });
+  assert.deepEqual(bodyLinkPlacement(productPage({ description: `<p>Full specifications, materials and care for this product are published as ${sheetAnchor()}.</p>` }), PAGE, SHEET), { kept: true });
+  assert.deepEqual(bodyLinkPlacement(productPage({ description: `<p class="pagefront-data">${sheetAnchor()}</p>` }), PAGE, SHEET), { kept: false, where: "link-only" });
+  // Punctuation and spacing entities around the anchor do not make running text; a word does, in any inline element.
+  assert.deepEqual(bodyLinkPlacement(productPage({ description: `<p>&nbsp;${sheetAnchor()}&nbsp;.</p>` }), PAGE, SHEET), { kept: false, where: "link-only" });
+  assert.deepEqual(bodyLinkPlacement(productPage({ description: `<p><em>Data:</em> ${sheetAnchor()}</p>` }), PAGE, SHEET), { kept: true });
+  assert.deepEqual(bodyLinkPlacement(productPage({ description: `<p>&#201;t&eacute; ${sheetAnchor()}</p>` }), PAGE, SHEET), { kept: true });
+  // Navigation anywhere around the anchor drops it, however deep.
+  const nav = `<!doctype html><html><body><nav><ul><li><p>Links ${sheetAnchor()} here</p></li></ul></nav><main><p>Text</p></main></body></html>`;
+  assert.deepEqual(bodyLinkPlacement(nav, PAGE, SHEET), { kept: false, where: "nav" });
+  // A <p> left unclosed is closed by the next block, as HTML closes it: the anchor's paragraph is the one it opened in.
+  const unclosed = `<!doctype html><html><body><main><p>Specifications are published as ${sheetAnchor()}<p>${sheetAnchor()}<div>Other text</div></main></body></html>`;
+  assert.deepEqual(bodyLinkPlacement(unclosed, PAGE, SHEET), { kept: true });
+  const unclosedAlone = `<!doctype html><html><body><main><p>${sheetAnchor()}<p>Other text</p></main></body></html>`;
+  assert.deepEqual(bodyLinkPlacement(unclosedAlone, PAGE, SHEET), { kept: false, where: "link-only" });
+  // Script and style content is not text.
+  const script = `<!doctype html><html><body><main><div><script>var words = "lots of text";</script>${sheetAnchor()}<style>p { color: red }</style></div></main></body></html>`;
+  assert.deepEqual(bodyLinkPlacement(script, PAGE, SHEET), { kept: false, where: "link-only" });
+  // Two anchors to the sheet: one in running text is enough; otherwise the first one's place is reported.
+  assert.deepEqual(bodyLinkPlacement(productPage({ footer: `<p>${sheetAnchor()}</p>`, description: `<p>See ${sheetAnchor()} for the full data.</p>` }), PAGE, SHEET), { kept: true });
+  assert.deepEqual(bodyLinkPlacement(productPage({ footer: `<nav>${sheetAnchor()}</nav>`, description: `<p>${sheetAnchor()}</p>` }), PAGE, SHEET), { kept: false, where: "link-only" });
+  // An anchor of another sheet does not stand in for the body link; the anchor's own text does not count as running text.
+  assert.equal(bodyLinkPlacement(productPage({ description: `<p>See <a rel="alternate" type="application/pagefront+json" href="/sheets/other.json">other</a>.</p>` }), PAGE, SHEET), undefined);
+  assert.deepEqual(bodyLinkPlacement(productPage({ description: `<p>${sheetAnchor("Full specifications, materials and care for this product")}</p>` }), PAGE, SHEET), { kept: false, where: "link-only" });
+});
+
+test("hasText: letters and digits, with character references as the parser hands them over", () => {
+  assert.equal(hasText("Product data:"), true);
+  assert.equal(hasText("  . , ; "), false);
+  assert.equal(hasText("&nbsp;&mdash;&hellip;"), false);
+  assert.equal(hasText("&#233;"), true);
+  assert.equal(hasText("&#xE9;"), true);
+  assert.equal(hasText("&eacute;"), true);
+  assert.equal(hasText("2024"), true);
+  assert.equal(hasText("&#99999999;"), false, "a reference beyond Unicode is not text and does not throw");
 });
 
 test("sheet-link selection: rel and type together, case-insensitive, parameters on the type ignored", () => {
