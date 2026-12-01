@@ -17,12 +17,6 @@
  * sheet URL: every URL fetched is one the page declared.
  */
 import { buildResult, canonicalHostOf, type Provenance, type RenderModel } from '../src/lib/validate-model.ts';
-// The main-content extractor the body link is tested against: Mozilla's
-// Readability, the library the reference fetch servers run over a page,
-// on a DOM built without a browser (linkedom's worker build, which has no
-// Node dependency, so it bundles for the Worker).
-import { parseHTML } from 'linkedom/worker';
-import { Readability } from '@mozilla/readability';
 
 export const SHEET_MEDIA_TYPE = 'application/pagefront+json';
 export const MAX_REDIRECTS = 3;
@@ -199,26 +193,115 @@ export function bodyCarriers(html: string, pageUrl: string): { carriers: BodyLin
   return { carriers, rejected };
 }
 
+/** Where a body link sits: in running text, or in one of the places the placement note names. */
+export type BodyLinkPlacement = { kept: true } | { kept: false; where: 'footer' | 'nav' | 'link-only' };
+
 /**
- * Whether a body link survives main-content extraction ("Body link" in
- * core/spec/discovery.md, the placement note): the page is run through
- * Readability and the extracted content searched for an anchor of the
- * sheet type resolving to the body link's URL. Extractors keep anchors
- * that sit in the main content, in running text, and drop footers,
- * navigation and link-only paragraphs, which is where a body link goes
- * missing for readers that take only that content. Undefined when the
- * page cannot be parsed.
+ * The elements that open a block of text: the nearest one around an
+ * anchor is the paragraph the link-only test reads. Also the elements
+ * whose start closes an open <p>, which HTML closes implicitly.
  */
-export function survivesExtraction(html: string, pageUrl: string, sheetUrl: string): boolean | undefined {
-  let content: string | null | undefined;
-  try {
-    const { document } = parseHTML(html);
-    content = new Readability(document).parse()?.content;
-  } catch {
-    return undefined;
+const BLOCK_TAGS = new Set(['p', 'li', 'dd', 'dt', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'figcaption', 'summary', 'pre', 'div', 'section', 'article', 'main', 'aside', 'header', 'footer', 'nav', 'form', 'details', 'body']);
+/** The page chrome the placement note names: footers and navigation. */
+const CHROME_TAGS = new Set(['footer', 'nav']);
+
+/**
+ * One pass over the markup: a comment, a script, style or template
+ * element with its content (never running text, and free to contain
+ * what looks like tags), or a tag with its name and attributes.
+ */
+const MARKUP = /<!--[\s\S]*?-->|<(script|style|template)\b[^>]*>[\s\S]*?<\/\1\s*>|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s[^>]*)?)>/g;
+const ATTRIBUTE = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+/**
+ * Whether a run of text, with character references undecoded, carries a
+ * letter or a digit. Numeric references are decoded; the named ones that
+ * stand for spacing and punctuation are dropped; any other named
+ * reference is taken as a character of text.
+ */
+const SPACING_ENTITIES = /&(?:nbsp|ensp|emsp|thinsp|amp|lt|gt|quot|apos|ndash|mdash|hellip|laquo|raquo|lsquo|rsquo|ldquo|rdquo|middot|bull|copy|reg|trade|times|divide|deg|sect|para|shy|zwnj|zwj);/g;
+const NUMERIC_ENTITY = /&#(?:x([0-9a-f]+)|([0-9]+));/gi;
+export function hasText(chunk: string): boolean {
+  const decoded = chunk
+    .replace(NUMERIC_ENTITY, (_, hex, dec) => { const code = parseInt(hex ?? dec, hex ? 16 : 10); return code <= 0x10ffff ? String.fromCodePoint(code) : ' '; })
+    .replace(SPACING_ENTITIES, ' ');
+  return /[\p{L}\p{N}]/u.test(decoded);
+}
+
+/**
+ * Where the body link sits ("Body link" in core/spec/discovery.md, the
+ * placement note): readers that extract a page's main content keep
+ * anchors in that content, in running text, and discard anchors in
+ * footers, navigation and link-only paragraphs. One pass over the body's
+ * markup, with no DOM: a stack of open blocks, the open footer and nav
+ * elements, and for each anchor of the sheet type resolving to the body
+ * link's URL, whether a footer or nav is open around it and whether its
+ * nearest block carries a letter or digit outside its anchors. An open
+ * <p> is closed by the next block's start, as HTML closes it; an end tag
+ * closes its block and whatever is still open inside. The link is kept
+ * when one such anchor sits in running text outside the chrome;
+ * otherwise the first anchor's place is reported. Undefined when no such
+ * anchor is found. The cost is one regular-expression pass over the
+ * markup, so the Check stays within the Worker's CPU allowance.
+ */
+export function bodyLinkPlacement(html: string, pageUrl: string, sheetUrl: string): BodyLinkPlacement | undefined {
+  const headEnd = html.search(/<\/head\s*>|<body[\s>]/i);
+  const body = headEnd < 0 ? '' : html.slice(headEnd);
+
+  interface Block { tag: string; hasText: boolean }
+  interface Candidate { chrome: 'footer' | 'nav' | undefined; block: Block }
+  const root: Block = { tag: 'body', hasText: false };
+  const blocks: Block[] = [root];
+  const chrome: string[] = [];
+  const candidates: Candidate[] = [];
+  let inAnchor = false;
+  const top = () => blocks[blocks.length - 1] ?? root;
+
+  let last = 0;
+  for (const m of body.matchAll(MARKUP)) {
+    // The text since the previous piece of markup belongs to the open block, unless an anchor is open.
+    if (!inAnchor && m.index > last) {
+      const block = top();
+      if (!block.hasText && hasText(body.slice(last, m.index))) block.hasText = true;
+    }
+    last = m.index + m[0].length;
+    if (m[3] === undefined) continue; // a comment or a skipped element
+    const closing = m[2] === '/';
+    const tag = m[3].toLowerCase();
+    if (tag === 'a') {
+      inAnchor = !closing;
+      if (closing) continue;
+      const params: Record<string, string> = {};
+      for (const attr of m[4].matchAll(ATTRIBUTE)) {
+        const key = attr[1].toLowerCase();
+        if (!(key in params)) params[key] = (attr[2] ?? attr[3] ?? attr[4] ?? '').trim();
+      }
+      const href = params.href;
+      if (href === undefined) continue;
+      const ref: LinkRef = { href, params: { rel: params.rel ?? '', type: params.type ?? '' } };
+      if (!isSheetLink(ref) || resolve(href, pageUrl) !== sheetUrl) continue;
+      candidates.push({ chrome: chrome[0] as Candidate['chrome'], block: top() });
+      continue;
+    }
+    if (!BLOCK_TAGS.has(tag)) continue;
+    if (closing) {
+      for (let i = blocks.length - 1; i > 0; i--) {
+        if (blocks[i].tag === tag) { blocks.length = i; break; }
+      }
+      if (CHROME_TAGS.has(tag)) { const at = chrome.lastIndexOf(tag); if (at >= 0) chrome.splice(at, 1); }
+      continue;
+    }
+    if (m[4].endsWith('/')) continue; // self-closing, no content
+    if (top().tag === 'p') blocks.pop(); // <p> holds no block: a block's start closes it
+    blocks.push({ tag, hasText: false });
+    if (CHROME_TAGS.has(tag)) chrome.push(tag);
   }
-  if (!content) return false;
-  return parseBodyLinks(`<body>${content}</body>`).filter(isSheetLink).some((ref) => resolve(ref.href, pageUrl) === sheetUrl);
+  if (!inAnchor && last < body.length) { const block = top(); if (!block.hasText && hasText(body.slice(last))) block.hasText = true; }
+
+  if (candidates.length === 0) return undefined;
+  const placeOf = (c: Candidate): BodyLinkPlacement => c.chrome ? { kept: false, where: c.chrome } : c.block.hasText ? { kept: true } : { kept: false, where: 'link-only' };
+  const places = candidates.map(placeOf);
+  return places.find((p) => p.kept) ?? places[0];
 }
 
 const relTokens = (ref: LinkRef): string[] => (ref.params.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -837,21 +920,22 @@ export async function checkPage(input: PageCheckInput): Promise<PageCheck> {
           : `present: ${bodyUrl}, text "${bodyRef.text}"; the page's declaration, since neither the Link header nor the head declares a sheet${count}`));
       }
       // The sub-check: a body link is for readers that take a page's
-      // extracted text, so it has to be in the part of the page an
-      // extractor keeps. A page cut at the cap is not run: the extractor
-      // would judge a fragment.
+      // extracted text, so it has to sit where an extractor keeps text:
+      // in running text, outside the footer and the navigation. A page
+      // cut at the cap is not read: its blocks may be unterminated.
       if (bodyUrl !== undefined) {
-        const EXTRACTION = 'Body link survives main-content extraction';
-        const kept = input.bodyComplete === false ? undefined : survivesExtraction(pageHtml, finalUrl, bodyUrl);
-        if (kept === undefined) {
-          hop.push(info(EXTRACTION, input.bodyComplete === false ? "not checked: the page was not read past the endpoint's cap" : 'not checked: the page could not be parsed'));
-        } else if (kept) {
-          hop.push(pass(EXTRACTION, `${bodyUrl} is kept when the page is reduced to its main content`));
+        const PLACEMENT = 'Body link placement';
+        const placement = input.bodyComplete === false ? undefined : bodyLinkPlacement(pageHtml, finalUrl, bodyUrl);
+        if (placement === undefined) {
+          hop.push(info(PLACEMENT, input.bodyComplete === false ? "not checked: the page was not read past the endpoint's cap" : 'not checked: the page could not be parsed'));
+        } else if (placement.kept) {
+          hop.push(pass(PLACEMENT, `${bodyUrl} sits in running text, outside the page's footer and navigation; readers that keep only the page's main content keep it`));
         } else {
+          const where = placement.where === 'footer' ? "sits in the page's footer" : placement.where === 'nav' ? "sits in the page's navigation" : 'stands in a paragraph of its own, with no running text around it';
           hop.push({
-            check: EXTRACTION,
+            check: PLACEMENT,
             status: 'warning',
-            detail: `Body link at ${finalUrl} is dropped by main-content extraction; readers that keep only the page's main content will not see it.`,
+            detail: `Body link at ${finalUrl} ${where}; readers that keep only the page's main content will not see it.`,
             remediation: 'Place the link inside the product description, as a sentence, not in the footer or as a paragraph on its own.',
           });
         }
