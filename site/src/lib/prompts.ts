@@ -8,12 +8,13 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 /**
  * The platforms with a write page, in the order the pages list them. The
- * generic prompt (write-generic-chat.md) is built and committed with the set
- * and has no page: on another platform, the developer version is the route.
+ * generic prompt (write-generic-chat.md) reads a shop from its pages alone
+ * and is the page for a shop on any other platform.
  */
 export const WRITE_PLATFORMS = {
-  shopify: { label: 'Shopify', titleSuffix: 'Shopify' },
-  woocommerce: { label: 'WooCommerce', titleSuffix: 'WooCommerce' },
+  shopify: { titleSuffix: 'Shopify', shop: 'Shopify shop' },
+  woocommerce: { titleSuffix: 'WooCommerce', shop: 'WooCommerce shop' },
+  generic: { titleSuffix: 'any other platform', shop: 'shop on any other platform' },
 } as const;
 
 export type WritePlatform = keyof typeof WRITE_PLATFORMS;

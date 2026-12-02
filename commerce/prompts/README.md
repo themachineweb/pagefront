@@ -154,10 +154,9 @@ prompts from `main`.
 
 ## Where the site renders them
 
-- The built chat prompts: `/pagefront/publish/write/<platform>`, for
-  `shopify` and `woocommerce`, each with a markdown twin at the same path
-  plus `.md`. The generic prompt (`write-generic-chat.md`) is built and
-  committed with the set and is not rendered on the site.
+- The built write prompts: `/pagefront/publish/write/<platform>`, for
+  `shopify`, `woocommerce` and `generic` (a shop on any other platform),
+  each with a markdown twin at the same path plus `.md`.
 - The one-product prompt: `/pagefront/publish/assistant`, with its twin at
   `/pagefront/publish/assistant.md`.
 - The built serve prompts: `/pagefront/publish/serve/<platform>`, for

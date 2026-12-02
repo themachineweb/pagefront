@@ -40,6 +40,7 @@ Commerce release 0.6.0 is the current release. It bundles the Product Sheet spec
 - [Publish](https://themachineweb.org/pagefront/publish): the whole procedure in four steps: write, serve, link, check.
 - [Write prompt, Shopify](https://themachineweb.org/pagefront/publish/write/shopify.md)
 - [Write prompt, WooCommerce](https://themachineweb.org/pagefront/publish/write/woocommerce.md)
+- [Write prompt, any other platform](https://themachineweb.org/pagefront/publish/write/generic.md): the same prompt for a shop on any other platform, reading the shop from its pages alone.
 - [Serve prompt, Shopify](https://themachineweb.org/pagefront/publish/serve/shopify.md): puts the sheets the write prompt produced online on the shop's domain, through Cloudflare R2, a Worker and an app proxy.
 - [Serve prompt, WooCommerce](https://themachineweb.org/pagefront/publish/serve/woocommerce.md): the same, the forwarding a Code Snippets snippet.
 - [Link prompt, Shopify](https://themachineweb.org/pagefront/publish/link/shopify.md): makes the served sheets findable from the shop's pages, through a metafield per page and one block in the theme.
