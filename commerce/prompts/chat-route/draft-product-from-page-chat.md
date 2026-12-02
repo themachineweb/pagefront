@@ -1,6 +1,6 @@
 # Pagefront — draft a product sheet from a page
 
-- Prompt set 1.21.0, for commerce release 0.6.0.
+- Prompt set 1.30.0, for commerce release 0.6.0.
 - Targets the Product sheet, spec version 0.12.0, in commerce release 0.6.0. Source: https://themachineweb.org/pagefront/publish/assistant
 - Spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.12.0.json
@@ -25,6 +25,30 @@ not settle, you leave out and say so at the end.
    Absolute for: price, priceCurrency, availability, sku, gtin, gtin13, mpn,
    productID, brand, shipping cost, delivery times, return terms,
    certifications, safety warnings, material percentages, country of origin.
+   The country of origin is read as the country the page names where the
+   product is made, and written as the Product spec's "Country of origin"
+   says: its code restates that statement; a name that gives no single
+   country leaves the field out.
+
+   A sentence that plainly states where the product is made, assembled or
+   produced ("Made in Portugal") gives the country's name as the sentence
+   gives it. Look the name up in ISO 3166-1's English short names and
+   alpha-2 codes, each country's `name` and `alpha_2` in
+   `https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/main/data/iso_3166-1.json`,
+   read in this conversation, never typed from memory, ignoring case. A
+   short name equal to the name wins; otherwise the one short name, and
+   only one, that contains the name as a separate word or words ("Iran" in
+   "Iran, Islamic Republic of"); a name listed in ISO 3166-2 as a
+   subdivision takes its parent country's code (Scotland, `GB-SCT`, gives
+   `GB`), read from each subdivision's `name` and `code` in
+   `https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/main/data/iso_3166-2.json`
+   where you can read it. A name with no single match (a region, a group of
+   countries, a name two countries could carry, a name the standard does
+   not use, a subdivision you could not look up) is left out, and the next
+   steps give the sentence. A sentence about design, a material's origin or
+   inspiration ("designed in", "Italian wool") states no country of origin.
+   Where you cannot read the ISO 3166-1 list, leave the field out and say
+   so in the next steps.
 
    If a value is not on the page, leave the field out. A missing field costs
    the merchant a little completeness. An invented one is worse than
@@ -237,10 +261,10 @@ Give the merchant three things, in this order, and nothing else.
 
 3. Next steps, in your own words. First, one line for each thing you
    flagged above: a missing identifier, an offer dropped for want of a
-   currency, a tax basis or market the page did not state, a variant the
-   page names without an identifier, an uncertain date, a warning left
-   standing, a sheet not machine-validated. Then these
-   four:
+   currency, a tax basis or market the page did not state, a country of
+   origin left out, a variant the page names without an identifier, an
+   uncertain date, a warning left standing, a sheet not machine-validated.
+   Then these four:
    - check the price, availability and identifier once more against the page
    - paste the sheet into the validator at
      https://themachineweb.org/pagefront/commerce/validate

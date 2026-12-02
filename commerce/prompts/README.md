@@ -1,11 +1,20 @@
 # Pagefront prompts
 
-The prompts a merchant hands to a chat assistant to write Pagefront
-sheets, then to serve them on the shop's own domain, then to link them from
-the shop's pages, then to check that an agent finds them.
-The site renders the write prompts; this folder is the source.
+The prompts that put a shop's Pagefront sheets online, by two routes:
 
-## What the folder holds
+- `chat-route/`: the prompts a merchant hands to a chat assistant to write
+  Pagefront sheets, then to serve them on the shop's own domain, then to
+  link them from the shop's pages, then to check that an agent finds them.
+  The site renders them; this folder is the source.
+- `code-route/`: one prompt per platform that a developer hands to a code
+  assistant with a terminal, which runs the four phases on a whole
+  catalogue in one run, through the platforms' APIs and command-line tools.
+  The site does not serve them.
+
+`build.py` builds both routes; `CHANGELOG.md` records both. The paths below
+are in `chat-route/` unless they name `code-route/`.
+
+## What the chat route holds
 
 The write phase:
 
@@ -20,10 +29,6 @@ The write phase:
 - `draft-product-from-page-chat.md`: the one-product prompt, which drafts a
   Product sheet from a single product page. It has no platform section and
   is not built.
-- `code-route/`: the last builds of the write phase's code route, from
-  prompt set 1.13.0, kept as the starting point of the developer version.
-  A snapshot: nothing builds them, the site does not serve them, and the
-  set's version moves without them. Its README says more.
 
 The serve phase, which puts the sheets the write phase handed over
 (`commerce.zip`) online on the shop's domain, through Cloudflare R2, a
@@ -35,8 +40,9 @@ Worker and the platform's forwarding:
   dashboards change.
 - `serve-platform-shopify.md`, `serve-platform-woocommerce.md`: one
   section per platform. A platform gets a serve section once its path has
-  been walked end to end; a shop on a headless front needs a developer and
-  belongs to the developer version, which does not exist yet.
+  been walked end to end. A shop on a headless front needs a developer:
+  the code route writes its sheets and stops there, since the platform's
+  forwarding does not reach that front.
 - `serve-<platform>-chat.md`: the two built serve prompts.
 
 The link phase, which makes the served sheets findable from the shop's
@@ -72,20 +78,51 @@ fixes it:
   untested on an open store.
 - `check-<platform>-chat.md`: the two built check prompts.
 
-`build.py` assembles every built prompt from the cores and the platform
-sections.
+## What the code route holds
+
+One prompt per platform for the four phases (write, serve, link, check),
+run as LOOK, PLAN (one approval), WRITE, SERVE, LINK, CHECK and CLOSE, with
+its state kept in a working folder so a stopped run resumes and a later run
+is an addition:
+
+- `code-route/code-core.md`: the shared body; `<!-- platform -->` marks
+  where the platform section goes.
+- `code-route/code-platform-shopify.md`,
+  `code-route/code-platform-woocommerce.md`: one section per platform.
+- `code-route/code-<platform>.md`: the two built code prompts.
+
+Every passage the code route shares with the chat route is not retyped:
+an `<!-- include FILE ... -->` line in a code source copies it from the
+chat route's source at build time (`build.py` gives the forms), and the
+build fails where an included passage has moved. The code route states
+where it replaces a chat rule, at the place the rule applies: a key with
+write access within a closed list of changes, one approval, a closed
+Shopify store's password read from `.env`, and the variants' price and
+availability from the platform's data with the page checking them. Its
+build script looks up the country of origin's code in ISO 3166-1, as the
+Product spec's "Country of origin" says.
+
+Walked with one code assistant, on test stores loaded with generated
+products whose true data is known: Shopify on a password-protected
+development store on 2026-11-27 and rerun as an addition on 2026-12-01;
+WooCommerce on an open store on 2026-12-01. Not walked: Shopify on the
+variant reading from the storefront's product data, one page per product
+and the text read in batches; the changes made after the WooCommerce walk
+(the country of origin, the Additional information table, the Shop page,
+the combined-listing parent); `undo.md`, written and never run; the hosted
+Check on an open Shopify store.
 
 ## Rebuilding
 
-After editing a core or a platform section:
+After editing a core or a platform section of either route:
 
 ```
 python3 commerce/prompts/build.py
 ```
 
-Commit the sources and the nine outputs together. A pull request that
-edits a source without rebuilding leaves the served prompt behind the
-source.
+Commit the sources and the eleven outputs together. A pull request that
+edits a source without rebuilding leaves the built prompt behind the
+source; a chat source edit can change a code prompt through its includes.
 
 ## Versioning
 
@@ -94,7 +131,7 @@ independent of the commerce release, stating which release they target.
 The version is the second line of every prompt's header block:
 
 ```
-- Prompt set 1.29.0, for commerce release 0.6.0.
+- Prompt set 1.30.0, for commerce release 0.6.0.
 ```
 
 The whole set shares one version. The rule:
@@ -132,3 +169,5 @@ prompts from `main`.
 - The built check prompts: `/pagefront/publish/check/<platform>`, for
   `shopify` and `woocommerce`, each with a markdown twin at the same path
   plus `.md`.
+- The code route's prompts (`code-route/code-<platform>.md`) are not
+  rendered on the site.
