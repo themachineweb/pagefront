@@ -4,6 +4,30 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.31.0 — 2026-12-02
+
+For commerce release 0.6.0.
+
+- **Serve phase, any other platform.** A third serve prompt,
+  `serve-generic-chat.md`, for a shop on a platform with no section of its
+  own. The core's steps hold. The section asks one more question, which
+  platform or software serves the shop's pages, reads that platform's
+  documentation on forwarding a path, and makes step 8 a brief for whoever
+  runs the site, `pagefront-forwarding-brief.md` in the kit: the forwarding
+  contract the WooCommerce snippet meets, the documentation read, the
+  setting as the documentation writes it with the path and the Worker's
+  address filled in, and the checks as addresses to open. The assistant
+  guides no one through the platform's admin. The write prompt for any
+  other platform names it as the next phase. Untested on a shop. Minor: a
+  new prompt.
+- **Write and serve, any other platform: a recognised platform stops the
+  run.** A shop on Shopify or WooCommerce, by the merchant's answer in the
+  serve prompt or by the homepage's signs at Step 1 in both, is sent to
+  that platform's own prompt, with the same addresses or the same
+  archive. The write prompt for any other platform had gone on
+  with its page-only reading after naming the platform in the report.
+  Minor: what the prompt does changes.
+
 ## 1.30.0 — 2026-12-02
 
 For commerce release 0.6.0.
