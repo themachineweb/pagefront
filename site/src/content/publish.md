@@ -259,7 +259,7 @@ to remember, which is why generating it from your shop's own data is the
 arrangement that lasts.
 
 One product with a sheet you keep accurate is worth more than a catalogue of
-sheets you emitted once.
+sheets you emitted once. We expect implementers to help keep sheets fresh.
 
 ## What none of this requires
 
