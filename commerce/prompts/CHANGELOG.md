@@ -35,11 +35,21 @@ For commerce release 0.6.0.
   is available to anyone, checked over DNS-over-HTTPS. The serve prompt
   for any other platform names it as the next phase. Untested on a shop.
   Minor: a new prompt.
-- **Write, serve and link, any other platform: a recognised platform stops
-  the run.** A shop on Shopify or WooCommerce, by the merchant's answer in
-  the serve and link prompts or by the homepage's signs at Step 1 in all
-  three, is sent to that platform's own prompt, with the same addresses or
-  the same archive. The write prompt for any other platform had gone on
+- **Check phase, any other platform.** A third check prompt,
+  `check-generic-chat.md`. Its section expects nothing of the platform and
+  records what the Check finds: the `Link` header as found, a page whose
+  only declaration is the body link graded as the Check grades it (one
+  warning for all such pages, the head `<link>` named as what someone
+  running the site adds), a redirect that carries the header a failure,
+  the entry point by any of Discovery's three carriers with the TXT record
+  alone a pass said once in the report. The link prompt for any other
+  platform names it as the next phase. Untested on a shop. Minor: a new
+  prompt.
+- **Write, serve, link and check, any other platform: a recognised
+  platform stops the run.** A shop on Shopify or WooCommerce, by the
+  merchant's answer in the serve and link prompts or by the homepage's
+  signs at Step 1 in all four, is sent to that platform's own prompt, with
+  the same addresses, the same archive or the same homepage address. The write prompt for any other platform had gone on
   with its page-only reading after naming the platform in the report.
   Minor: what the prompt does changes.
 

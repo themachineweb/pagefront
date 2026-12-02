@@ -85,7 +85,10 @@ fixes it:
   the same day, read through the merchant's browser session, so the Check
   on Shopify pages and its warning on the entry point's `301` are
   untested on an open store.
-- `check-<platform>-chat.md`: the two built check prompts.
+- `check-platform-generic.md`: the section for a shop on any other
+  platform. It expects nothing of the platform and records what the Check
+  finds. It has been walked on no shop.
+- `check-<platform>-chat.md`: the three built check prompts.
 
 ## What the code route holds
 
@@ -129,7 +132,7 @@ After editing a core or a platform section of either route:
 python3 commerce/prompts/build.py
 ```
 
-Commit the sources and the thirteen outputs together. A pull request that
+Commit the sources and the fourteen outputs together. A pull request that
 edits a source without rebuilding leaves the built prompt behind the
 source; a chat source edit can change a code prompt through its includes.
 
@@ -175,7 +178,7 @@ prompts from `main`.
   `shopify`, `woocommerce` and `generic` (a shop on any other platform),
   each with a markdown twin at the same path plus `.md`.
 - The built check prompts: `/pagefront/publish/check/<platform>`, for
-  `shopify` and `woocommerce`, each with a markdown twin at the same path
-  plus `.md`.
+  `shopify`, `woocommerce` and `generic` (a shop on any other platform),
+  each with a markdown twin at the same path plus `.md`.
 - The code route's prompts (`code-route/code-<platform>.md`) are not
   rendered on the site.
