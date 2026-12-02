@@ -357,6 +357,16 @@ Regulatory age warnings are a different statement: a recommendation says "who th
 }
 ```
 
+## Why a stated country takes its code
+
+For "Country of origin" in [`product.md`](product.md#country-of-origin).
+
+`countryOfOrigin` takes a code, and a shop states a name: "Made in Portugal" is the usual form, and a platform field that holds a code is rarer. Writing `PT` for that sentence restates the merchant's claim in the notation the field uses. The country is the merchant's; only its spelling changes, through a fixed table, ISO 3166-1, that gives one code for one country. That is the line "Merchant statements" draws: a value the producer infers, composes or remembers is no statement, and a country the merchant names, written as its code, is the merchant's.
+
+The lookup has to settle on one country. A subdivision names its country, so Scotland gives `GB`. A region ("Scandinavia"), a group of countries ("the EU") or a name two countries could carry gives none, and the field is left out: picking one would be the producer's guess. A sentence about design or about a material's origin says where something else happened, and an agent reading `countryOfOrigin` for customs, labelling or a buyer's preference needs where the product was made.
+
+Leaving the field out where the text names a country costs more than it seems: the origin then sits in an `additionalProperty` or nowhere, and an agent reading the standard field finds nothing. Two producer runs on one catalogue treated the same "Made in" sentence two ways, one as an `additionalProperty` named "Made in", one as nothing at all, because neither had a rule that allowed the code.
+
 ## Why every image declares `about`
 
 For "Associating images with variants" in [`product.md`](product.md#associating-images-with-variants).
