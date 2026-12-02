@@ -1,6 +1,6 @@
 # Pagefront — serve your shop's sheets
 
-- Prompt set 1.29.0, for commerce release 0.6.0.
+- Prompt set 1.30.0, for commerce release 0.6.0.
 - Serves the sheets the write phase produced (commerce release 0.6.0) on the shop's own domain.
 - Cloudflare Workers, index for AI tools: https://developers.cloudflare.com/workers/llms.txt
 - Cloudflare R2, index for AI tools: https://developers.cloudflare.com/r2/llms.txt
@@ -212,47 +212,43 @@ before going on; never skip a step, never send two at once.
 
 ## PLATFORMS
 
-### Shopify
+### WooCommerce
 
-- Documentation: https://shopify.dev/docs/apps/build/online-store/app-proxies and https://shopify.dev/docs/apps/build/dev-dashboard
-- Link prompt, the next phase: https://themachineweb.org/pagefront/publish/link/shopify
-- **Signs**: `<origin>/products/<handle>.js` answers with the product as
-  JSON (Shopify's Ajax API). Every address redirecting to `/password`: the
-  store is closed, as "A closed shop" says; its signs are read in the
-  merchant's session, where there is one. A product address with no `.js`
-  answer: a
-  storefront served by another application, with no app proxy; say so and
-  stop.
-- **Sheet path**: `/apps/pagefront`.
-- **Forwarding**: an app proxy on a custom app, made in the Dev Dashboard
-  by the store owner or staff with app development access: prefix `apps`,
-  subpath `pagefront`, Proxy URL the Worker's address, scope
-  `write_app_proxy`. Shopify forwards `<origin>/apps/pagefront/<rest>` to
-  `<Worker>/<rest>`, follows redirects itself and adds query parameters,
-  which the server ignores.
-- **Dev Dashboard, as shown on 2026-10-30**:
-  1. Store admin: Settings › Apps › Develop apps › "Build apps in Dev
-     Dashboard".
-  2. "Create app" (top right) › "Create app manually", not "Create with
-     Shopify CLI" (a terminal command, despite "Recommended").
-  3. The "Create an app" form: App name `Pagefront sheets`; App URL
-     `https://shopify.dev/apps/default-app-home` (Shopify's page for an app
-     with no screen); "Embed app in Shopify admin" unticked; Scopes:
-     "Select from list", `write_app_proxy`; the rest unchanged. "Create
-     app" (top right), then "Release" in the window. This form has no app
-     proxy.
-  4. Versions › "Create version" (top right). At the bottom, App proxy:
-     Subpath prefix `apps`, Subpath `pagefront`, Proxy URL the Worker's
-     address alone. Check Scopes still holds `write_app_proxy`. "Release"
-     (bottom right), "Release" again; the version shows Active.
-  5. Overview, Installs card: on a development store, "Test app", then the
-     store. Installing on a live store was not walked: say so. The approval
-     screen lists "View and edit store data: Online Store" (lets the app
-     add its path to the store) and "View staff and contributor data: Store
-     owner": explain both. After "Install", a page "Find this app in the
-     pages where you work" is expected (the app has no screen); close it.
-- Tell the merchant not to rename the proxy's prefix or subpath in the
-  store admin: it would move every sheet's address.
+- Documentation: https://developer.wordpress.org/plugins/hooks/ and https://developer.wordpress.org/apis/rewrite/
+- Link prompt, the next phase: https://themachineweb.org/pagefront/publish/link/woocommerce
+- **Signs**: the homepage's head has `<link rel="https://api.w.org/">`, and
+  that REST index lists `wc/store/v1`. Without it (a storefront served by
+  another application) there is no WordPress to forward from: say so and
+  stop. A homepage showing a password form or a coming-soon page a plugin
+  put in place of the shop: closed, as "A closed shop" says.
+- **Sheet path**: `/pagefront`.
+- **Forwarding**: a Code Snippets snippet, the file `pagefront-snippet.txt`:
+  plain PHP for the shop's WordPress version, no opening tag, names
+  prefixed `pagefront_`, short comments, the Worker's address in one
+  constant at the top for the merchant to fill in.
+  - It forwards `/pagefront/<rest>` to the Worker as `/<rest>`, same method,
+    and returns the Worker's status, body, `Content-Type` and
+    `Access-Control-Allow-Origin` unchanged.
+  - It follows no redirect. If the Worker does not answer: `502`, never the
+    theme's page.
+  - It uses the rewrite API and answers on `template_redirect` before
+    `redirect_canonical`, so no trailing slash is added.
+- **Admin, in English, as shown on 2026-10-29**:
+  1. Plugins › Add Plugin (beside the Plugins title). Search "Code
+     Snippets"; "Install Now", then "Activate", on "Code Snippets" by Code
+     Snippets Pro, not a look-alike (WPCode, FluentSnippets, Header Footer
+     Code Manager). Not the WooCommerce Marketplace tab on that page, nor
+     WooCommerce › Extensions: Code Snippets is not there.
+  2. Snippets › All Snippets: leave the four sample snippets off.
+  3. "Add Snippet" (blue, top right).
+  4. "Enter snippet title": `Pagefront: sheet server`; type PHP; paste all
+     of `pagefront-snippet.txt` into Snippet Content (the `<?php` above it
+     is the editor's); put the Worker's address at the top; Location: Run
+     everywhere; Priority unchanged; "Save and Activate", not "Save
+     Snippet".
+  5. Settings › Permalinks: "Save Changes", changing nothing.
+- Only if the merchant says they are running this phase again: replace the
+  code of the existing snippet rather than add one.
 ## CHECKS
 
 The homepage, unless Step 1 checked it: it answers on the origin without

@@ -1,5 +1,5 @@
 /**
- * The prompts collection (commerce/prompts/*.md, see content.config.ts):
+ * The prompts collection (commerce/prompts/chat-route/*.md, see content.config.ts):
  * one entry per file, looked up by file stem. The body is the repository
  * file's text, served verbatim by the markdown twins and shown in the
  * prompt box of the pages.
@@ -55,11 +55,11 @@ export const CHECK_PLATFORMS = {
 
 export type CheckPlatform = keyof typeof CHECK_PLATFORMS;
 
-/** The prompt whose file is commerce/prompts/<stem>.md; throws when absent. */
+/** The prompt whose file is commerce/prompts/chat-route/<stem>.md; throws when absent. */
 export async function promptBody(stem: string): Promise<string> {
   const entries: CollectionEntry<'prompts'>[] = await getCollection('prompts');
   const entry = entries.find((e) => e.id === stem || e.id.endsWith(`/${stem}`));
-  if (!entry) throw new Error(`prompt not found in commerce/prompts/: ${stem}.md`);
+  if (!entry) throw new Error(`prompt not found in commerce/prompts/chat-route/: ${stem}.md`);
   if (entry.body === undefined) throw new Error(`prompt has no body: ${stem}.md`);
   // The glob loader drops the file's final newline; every prompt file ends
   // with one, and the markdown twins promise the repository file byte for

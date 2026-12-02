@@ -1,6 +1,6 @@
 # Pagefront — link your shop's sheets
 
-- Prompt set 1.29.0, for commerce release 0.6.0.
+- Prompt set 1.30.0, for commerce release 0.6.0.
 - Links the sheets the serve phase put online (commerce release 0.6.0) from the shop's own pages.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md (page: https://themachineweb.org/pagefront/spec/core/discovery)
 
@@ -187,177 +187,103 @@ After the last step: CHECKS, in full.
 
 ## PLATFORMS
 
-### Shopify
+### WooCommerce
 
-- Documentation: https://help.shopify.com/en/manual/custom-data/metafields/metafield-definitions/creating-custom-metafield-definitions , https://help.shopify.com/en/manual/custom-data/metafields/adding-values-to-metafields , https://shopify.dev/docs/api/liquid/objects/metafield and https://help.shopify.com/en/manual/online-store/themes/customizing-themes/edit-code/edit-theme-code
-- Check prompt, the next phase: https://themachineweb.org/pagefront/publish/check/shopify
-- **Signs**: `<origin>/products/<handle>.js` answers with the product as
-  JSON (Shopify's Ajax API). Every address redirecting to `/password`: the
-  store is closed, as "A closed shop" says; its signs are read in the
-  merchant's session, where there is one. A product address with no `.js`
-  answer: a
-  storefront served by another application, whose pages the theme does not
-  make; say so and stop.
-- **Sheet path**: `/apps/pagefront`.
-- **Pages with a field**: a product (`/products/<handle>`), a collection
-  (`/collections/<handle>`), the organization page: a page of the online
-  store (`/pages/<handle>`), or the homepage, whose field is the shop's
-  own.
-- **The field**: a metafield, one definition each for Products,
-  Collections, Pages and, when the organization page is the homepage,
-  Shop: name "Pagefront sheet", namespace and key
-  `custom.pagefront_sheet`, type URL (not Link), one value, Storefront
-  API access on. The shop's value is entered on the "Shop metafields"
-  screen (step 3), there being no page to open for it.
-- **The code**: two blocks. The file `pagefront-theme-link.txt`, pasted
-  into the theme's `layout/theme.liquid` just before `</head>`: by
-  `request.page_type` (`product`, `collection`, `page`, `index`), it reads
-  that object's `metafields.custom.pagefront_sheet.value`, the `shop`
-  object's on `index`, and, if not blank and under the sheet path (rule
-  4), prints the `<link>` element, its `href` escaped. The file
-  `pagefront-body.txt`, pasted in the theme editor into a "Custom liquid"
-  block placed right below the description on the product template, into
-  a "Custom liquid" section placed right below the section that prints
-  the description on the collection and the page templates, and into a
-  "Custom liquid" section at the end of the home template when the
-  organization page is the homepage, so the body link sits in the page's
-  main content after the description: the same guard on the same
-  metafields, by `request.page_type` too, so one file serves all four,
-  printing the body link as one sentence, the pair of that kind of page
-  (the organization pair on `page` and on `index`),
-  `<p class="pagefront-data">Full specifications, materials and care for this product are published as <a rel="alternate" type="application/pagefront+json" href="…">Product data (JSON)</a>.</p>`
-  on a product: the three sentences in Liquid `assign` lines at its top
-  with `[link]` where the anchor goes, and the three anchor texts in three
-  more, the `case` on `request.page_type` picking the pair and `replace`
-  putting the anchor in; the merchant may change them. A merchant who
-  wants no body link leaves this second file out. A Liquid
-  setting runs standard tags and filters, global objects and the
-  template's own object (`product`, `collection`, `page`, `shop`), none of
-  `section`, `layout` or `settings`; it must stay under 50 KB and be valid
-  Liquid, or the editor refuses to save, and it refuses the `liquid` tag
-  (seen on 2026-11-24): plain `{% %}` tags only. Short Liquid comments;
-  nothing else. The block and the section are the theme's: Shopify's own theme
-  Dawn has both, and so do most current themes. A theme with neither
-  gets the head link alone, said in the report.
-- **Sign the code runs**: none until a field is filled; the code step has
-  no check.
-- **What Shopify cannot do**, said plainly in the report: a theme sets no
-  response header, so no `Link` header; no `Pagefront:` line in
-  `robots.txt`. The entry point is the redirect below, on its own.
-- **Entry point**: a URL redirect the merchant makes in the admin (step 4),
-  one step of its own after the pages, only when Step 1 found a root.
-  Shopify answers it with `301`, which no setting changes; Discovery says
-  `303 See Other`, so the Check warns on that line: say so once, in the
-  report, never per check. Its checks, at full addresses:
-  `<origin>/.well-known/pagefront` and `<origin>/.well-known/pagefront/`
-  answer a redirect whose `Location`, resolved against the address asked
-  (Shopify stores the target as a path on the same host), is the root's
-  address. A redirect edited in the admin can keep answering its old
-  target for some hours after the save (seen on 2026-11-13 on a
-  development store; Shopify's documentation says a redirect works at
-  once): a check run right after an edit that still shows the old target
-  is run again later before it counts as failed, and the merchant is never
-  told to make the redirect again for it.
-- **Admin, in English, from the documentation; step 1 (Products) and the
-  code editor part of step 2 as shown on 2026-11-06, step 4 walked on
-  2026-11-10 with the documentation's labels; the theme editor part of
-  step 2 as shown on 2026-11-23 on Dawn for a product and on 2026-11-24
-  for the homepage, the collection and page parts from the documentation
-  and Dawn's labels; the Shop definition and its value as shown on
-  2026-11-24** (the rest not yet walked):
-  1. The field, once per kind: in the admin, Settings (the very bottom of
-     the left menu) › Metafields and metaobjects ›
-     Products (then Collections, then Pages; then Shop, the last entry in
-     the list, when the organization page is the homepage) › "Add
-     definition" (top right). Other definitions may be listed already:
-     leave them. Name `Pagefront sheet`; below it the screen shows
-     `custom.pagefront_sheet` (there is no separate key field). Type:
-     "One", then URL in the list next to it. Leave "Validation" empty.
-     Under "Options", "Storefront API access" on (already on for Shop,
-     whose form adds "Customer Account API access": leave it at "No
-     access"). "Save", in the bar at the top of the screen. For Shop, the
-     green banner after the save, "Add another shop definition or edit
-     the metafield value", is the way to the value: step 3 says what to
-     do there, so give the homepage's address in the same message.
-  2. The theme: click "Online Store" in the left menu; it opens the
-     themes page (there is no "Themes" item). The current theme is the
-     large card at the top, named with the store's address. "Duplicate"
-     and "Edit code" are behind the three dots (…) just right of its "Edit
-     theme" button. First the three dots › "Duplicate" (a backup; the plain
-     "Duplicate", not "Duplicate in Canvas"); the copy shows under "Draft
-     themes": leave it. Then the top card's three dots again › "Edit code";
-     it opens in its own browser tab, filling the window. In Layout,
-     `theme.liquid`; paste all of `pagefront-theme-link.txt` on a new line
-     just above `</head>`; "Save" (top right). Then close that browser
-     tab, back to the admin: the editor's own ⚙ settings are not
-     Shopify's. Then the body link part, in the theme editor, from here
-     to "Exit" (on an addition, Step 3 gives this part on its own): the
-     top card's "Edit theme" button. The drop-down in the bar at the top, which reads
-     "Home page" at first, lists the templates: "Products", then the
-     template the products use. A shop that never made a template of its
-     own sees one, "Default product", with "Assigned to N products" under
-     it: that one. More than one listed: a product's own admin screen
-     names its template, under "Theme template"; the same on each template
-     a product in the list uses. In the sidebar on the left, click the
-     section that holds the description ("Product information" in Dawn);
-     it unfolds its blocks, with "Add block" below them: click it, and in
-     "Search blocks" type `Custom liquid`, then select it. The new block's
-     settings open in a panel on the right, with one large field labelled
-     "Custom liquid" (older versions of Dawn label it "Liquid code"):
-     paste all of `pagefront-body.txt` into it. In the sidebar, drag the
-     block by its handle so that it sits right below "Description".
-     "Save". What they should see: in the sidebar, "Custom liquid" listed
-     right below "Description". The large area on the right is the theme
-     editor's preview; it shows one product of that template, which need
-     not be a linked one, so it is no check: the pages are checked at
-     their own addresses (CHECKS). Then the collection template from the
-     same drop-down ("Collections", then the template): in the sidebar,
-     "Add section", in "Search sections" type `Custom liquid`, select it;
-     paste all of `pagefront-body.txt` into its field; drag the section so
-     that it sits right below the section that prints the description
-     ("Collection banner" in Dawn); "Save". The same on the page template
-     ("Pages"), below the section that prints the page's content ("Page"
-     in Dawn). When the organization page is the homepage: the drop-down
-     back on "Home page"; "Add section", `Custom liquid`, select it; paste
-     all of `pagefront-body.txt` into its field; drag the section to the
-     end of the Template group, just above the Footer group; "Save".
-     Then back to the admin: the "Exit" button, the first icon
-     at the top left of the editor (pointing at it shows "Exit"). (Or
-     leave the body link out: then the pages carry the head link alone.)
-     The step says, in these words, after the search: "If your theme
-     offers neither a Custom liquid block nor a Custom liquid section,
-     stop here: your pages will keep their head link alone." A merchant
-     who stops there: CHECKS 1 expects no body link, and the report says
-     so.
-  3. A product, collection or page: open it; in the Metafields section,
-     next to "Pagefront sheet", "+ Add" (or "View all" if it is not
-     listed); paste the address; "Save". The homepage: the "Shop
-     metafields" screen, which the banner's "edit the metafield value"
-     opens right after the Shop definition is saved (the way to it from
-     Settings afterwards is not yet walked); in the "Pagefront sheet" row
-     under "Pinned", "+ Add"; paste the organization sheet's address;
-     "Save" in the "Unsaved changes" bar at the top. Reload the screen:
-     the row shows the address and the bar is gone.
-  4. The entry point, once, when there is a root: Content › Menus › "View
-     URL Redirects" › "Create URL redirect". "Redirect from"
-     `/.well-known/pagefront`; "Redirect to" the root's address, in full;
-     "Save redirect". Shopify redirects only an address that answers 404,
-     which `/.well-known/pagefront` does on a Shopify store.
-- **What stays the merchant's** (report): a theme update carries the
-  theme editor's work over, the "Custom liquid" blocks and sections with
-  it, and can drop code edits ("Theme added: code edits could not be
-  included"); after one, paste `pagefront-theme-link.txt` again and check
-  the blocks and sections are still there. A new theme needs both files
-  again. A new product template needs the block; a product moved to a
-  template without it loses its body link. The shop's value, when the
-  organization page is the homepage: Settings › Metafields and
-  metaobjects › Shop, the "Shop metafields" screen. When the root
-  sheet's address changes, edit the redirect (Content › Menus › "View URL
-  Redirects", the redirect's row), and the old target can answer for some
-  hours after the save; a redirect deleted there removes the
-  entry point. Browsers and crawlers may keep a `301` without limit, so a
-  reader that followed the old one can hold the old address for a while
-  after a change.
+- Documentation: https://developer.wordpress.org/plugins/hooks/ and https://wordpress.org/documentation/article/assign-custom-fields/
+- Check prompt, the next phase: https://themachineweb.org/pagefront/publish/check/woocommerce
+- **Signs**: the homepage's head has `<link rel="https://api.w.org/">`, and
+  that REST index lists `wc/store/v1`. Without it (a storefront served by
+  another application) say so and stop. A homepage showing a password form
+  or a coming-soon page a plugin put in place of the shop: closed, as "A
+  closed shop" says.
+- **Sheet path**: `/pagefront`.
+- **Pages with a field**: a product; a product category; the organization
+  page if it is a WordPress page (the homepage counts when the site shows a
+  static page as its homepage). Any other page is left out and reported.
+- **The field**: a custom field named `pagefront_sheet` (no leading `_`:
+  WordPress hides those from the Custom Fields box). Categories have no
+  custom fields, so the snippet adds one to the category's edit screen,
+  labelled "Pagefront sheet".
+- **The code**: a Code Snippets snippet, the file `pagefront-link-snippet.txt`:
+  plain PHP for the shop's WordPress version, no opening tag, names
+  prefixed `pagefront_`, short comments, the constants at the top,
+  written by you: the root's address; the body link's three sentences
+  (the ones in "The body link", with `%s` where the anchor goes) and
+  their three anchor texts, one pair each for a product, a product
+  category and a page; and whether the body link is printed (on); the
+  merchant changes the sentences or turns the body link off there.
+  - On a product, page or product category whose field is set (rule 4):
+    the `<link>` element in `<head>` (`wp_head`); the body link, one
+    sentence closing the description, the pair of that kind of page,
+    `<p class="pagefront-data">Full specifications, materials and care for this product are published as <a rel="alternate" type="application/pagefront+json" href="…">Product data (JSON)</a>.</p>`
+    on a product, its `href` escaped: on a product or a page through the `the_content`
+    filter at priority 20 (after `wpautop`), only when `is_singular()`,
+    `is_main_query()` and `in_the_loop()` hold, so the stored description
+    stays as written and the sentence prints inside the description's own
+    container; on a product category through the
+    `woocommerce_archive_description` action at priority 11, right after
+    the term's description (the description's own `_raw` filter passes
+    through `wp_kses_post`, which strips `type` from `<a>`, so the anchor
+    cannot go through it); and the `Link` header
+    `<address>; rel="alternate"; type="application/pagefront+json"`
+    (`template_redirect` at priority 11, after WordPress's canonical
+    redirect, so a `301` never carries it; it runs on `HEAD` too, while
+    `wp_head` does not).
+  - The category field: shown on the category's edit screen, saved on
+    "Update" by a user who may edit that category.
+  - The entry point: `/.well-known/pagefront`, with or without a trailing
+    slash, on `GET` and `HEAD`, answers `303 See Other` to the root's
+    address; `robots.txt` (WordPress's own, through the `robots_txt` filter)
+    gains the line `Pagefront: <root's address>`. If `robots.txt` is a file
+    an SEO plugin wrote, the filter does not run: tell the merchant to add
+    the line in that plugin's editor.
+- **Sign the code runs**: `<origin>/.well-known/pagefront` answers `303`.
+- **The body link part of the code** (Step 3, on an addition): the one
+  snippet prints both links, so the part is the earlier run's snippet
+  with its code replaced. Snippets › All Snippets; click the snippet's
+  name (`Pagefront: links` where the earlier run's title was kept; "Edit"
+  shows below the name too); in "Snippet Content", replace all of the
+  code with all of the new `pagefront-link-snippet.txt`, written with the
+  shop's root address; "Save Snippet" (the snippet stays active; an
+  inactive one shows "Save and Activate" instead). Labels from the
+  plugin's source at its version 4.1.0, read on 2026-11-25; not yet
+  walked.
+- **Entry point**: made by the code; the merchant does nothing for it.
+  Its checks, at full addresses: `<origin>/.well-known/pagefront` and
+  `<origin>/.well-known/pagefront/` answer `303` with `Location` the root's
+  address; `<origin>/robots.txt` holds the `Pagefront:` line.
+- **Removing a declaration** (report, what stays the merchant's): on a
+  product or page, the small "Delete" under the field's name in Custom
+  Fields, which removes it at once, nothing else to save; on a category,
+  empty "Pagefront sheet", then "Update".
+- **Admin, in English, as shown on 2026-11-05**:
+  1. Snippets › "Add Snippet". Title `Pagefront: links`; type PHP; paste
+     all of `pagefront-link-snippet.txt`; Location: Run everywhere (the
+     category field is in the admin); "Save and Activate". The serving
+     snippet stays as it is.
+  2. A product: Products › the product's name. The Custom Fields box is
+     hidden at first. At the very top right, just under the black bar, a
+     small ⚙ wheel between two other icons, with no label (pointing at
+     it shows "Screen options"): click it, tick "Custom Fields"; the box
+     shows at once, no reload, below "Product data". It may already list
+     fields of WooCommerce's own (`total_sales`): leave them. Under "Add
+     Custom Field:", the small "Enter new" button below "— Select —";
+     Name `pagefront_sheet`, Value the address; "Add Custom Field". That
+     saves it: the field shows in the list above, and no other button is
+     needed. Next products: pick `pagefront_sheet` from "— Select —".
+  3. A category: Products › Categories. The page opens on a form "Add new
+     category" on the left: not that one. In the list on the right, click
+     the category's name (a subcategory shows as "— Hoodies"; not "Quick
+     Edit", which lacks the field). Its "Edit category" screen has the
+     "Pagefront sheet" field: paste, then "Update".
+  4. The organization page: Pages › its name. If the merchant has edited
+     the page, save it first: the setting below reloads the editor. ⋮
+     (top right) › Preferences › General › Advanced (the last section):
+     turn on "Custom fields"; a "Show & Reload Page" button appears
+     below it: click it. After the reload the box is folded into a thin
+     "Meta Boxes" bar at the very bottom of the editor: click "Meta
+     Boxes" to open it. Then as for a product: "Add Custom Field" saves
+     the field; the blue "Save" at the top right is not needed for it.
 ## CHECKS
 
 For every page in the list, at its address:

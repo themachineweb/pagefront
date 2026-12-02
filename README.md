@@ -53,9 +53,11 @@ What this repository contains today:
   files). Frozen and append-only: the site serves
   these files verbatim, so a published schema URL never changes or
   disappears.
-- [`commerce/prompts/`](commerce/prompts/) — the prompts a merchant hands
-  to a chat assistant to write sheets: the sources, the built prompts the
-  site serves, and the prompt set's own version and changelog.
+- [`commerce/prompts/`](commerce/prompts/) — the prompts that put a shop's
+  sheets online: `chat-route/`, which a merchant hands to a chat assistant,
+  and `code-route/`, which a developer hands to a code assistant; their
+  sources, the built prompts, and the prompt set's own version and
+  changelog.
 - [`site/`](site/) — themachineweb.org, including
   [Check](https://themachineweb.org/pagefront/commerce/validate), which reads a
   page's sheet declaration and judges the sheet it points at.

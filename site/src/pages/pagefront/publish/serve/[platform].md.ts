@@ -1,6 +1,6 @@
 /**
  * Each serve prompt as a markdown file, the repository file
- * commerce/prompts/serve-<platform>-chat.md byte for byte, beside its page.
+ * commerce/prompts/chat-route/serve-<platform>-chat.md byte for byte, beside its page.
  * The route is prerendered to dist/, so the Content-Type below never
  * reaches production; the type the static host sends comes from
  * public/_headers.

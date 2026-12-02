@@ -12,14 +12,15 @@ const spec = defineCollection({
   loader: glob({ pattern: ['commerce/spec/*.md', 'core/spec/*.md'], base: '..' }),
 });
 
-// The prompts in commerce/prompts/: the built chat prompts are rendered at
+// The chat prompts in commerce/prompts/chat-route/: the built ones are rendered at
 // /pagefront/publish/write/<platform>, /pagefront/publish/serve/<platform>,
 // /pagefront/publish/link/<platform> and /pagefront/publish/check/<platform>,
 // the one-product prompt at
 // /pagefront/publish/assistant, each with a markdown twin. The folder's
-// README, changelog and sources are in the collection too and have no page.
+// sources are in the collection too and have no page. The code route
+// (commerce/prompts/code-route/) is not in the collection.
 const prompts = defineCollection({
-  loader: glob({ pattern: 'commerce/prompts/*.md', base: '..' }),
+  loader: glob({ pattern: 'commerce/prompts/chat-route/*.md', base: '..' }),
 });
 
 // The governance document, rendered at /pagefront/governance.
