@@ -20,13 +20,16 @@ export const WRITE_PLATFORMS = {
 export type WritePlatform = keyof typeof WRITE_PLATFORMS;
 
 /**
- * The platforms with a serve page: those whose serve path has been walked
- * end to end (commerce/prompts/README.md). The pages are
- * /pagefront/publish/serve/<platform>, chat route only.
+ * The platforms with a serve page (commerce/prompts/README.md): the two
+ * whose serve path has been walked end to end, and the generic prompt for a
+ * shop on any other platform, which hands the forwarding to whoever runs
+ * the site. The pages are /pagefront/publish/serve/<platform>, chat route
+ * only.
  */
 export const SERVE_PLATFORMS = {
-  shopify: { label: 'Shopify', titleSuffix: 'Shopify' },
-  woocommerce: { label: 'WooCommerce', titleSuffix: 'WooCommerce' },
+  shopify: { label: 'Shopify', titleSuffix: 'Shopify', generic: false },
+  woocommerce: { label: 'WooCommerce', titleSuffix: 'WooCommerce', generic: false },
+  generic: { label: 'any other platform', titleSuffix: 'any other platform', generic: true },
 } as const;
 
 export type ServePlatform = keyof typeof SERVE_PLATFORMS;

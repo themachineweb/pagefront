@@ -28,7 +28,9 @@ const title = `Serve your sheets — ${meta.titleSuffix}`;
 
 <Section
   title={`${title} — Pagefront`}
-  description={`A prompt to hand a chat assistant to put a ${meta.label} shop's Pagefront sheets online on its own domain: give it the commerce.zip the write prompt handed back and it walks you through Cloudflare R2, a Worker and the forwarding on ${meta.label}, then checks every sheet at its address.`}
+  description={meta.generic
+    ? `A prompt to hand a chat assistant to put the Pagefront sheets of a shop on any other platform online on its own domain: give it the commerce.zip the write prompt handed back and it walks you through Cloudflare R2 and a Worker, writes a brief for whoever runs your site on the forwarding your platform needs, then checks every sheet at its address.`
+    : `A prompt to hand a chat assistant to put a ${meta.label} shop's Pagefront sheets online on its own domain: give it the commerce.zip the write prompt handed back and it walks you through Cloudflare R2, a Worker and the forwarding on ${meta.label}, then checks every sheet at its address.`}
   path={PATH}
 >
   <header class="doc-head">
@@ -42,12 +44,13 @@ const title = `Serve your sheets — ${meta.titleSuffix}`;
       attach <code>commerce.zip</code>, the archive the
       <a href={WRITE_URL}>write prompt</a> handed back, and send both. The
       assistant asks whether this is your first setup or an addition to
-      sheets already online, then reads the sheets, works out your shop
-      from their addresses, reads Cloudflare's and {meta.label}'s
+      sheets already online{meta.generic && ', then which platform or software serves your pages'},
+      then reads the sheets, works out your shop
+      from their addresses, reads Cloudflare's and {meta.generic ? 'your platform' : meta.label}'s
       documentation, and gives you the steps in plain words: a Cloudflare
       account, R2 storage, one bucket with the sheets uploaded into it, one
-      Worker that answers requests for them, and the forwarding on
-      {meta.label} that sends one path of your domain to that Worker. On an
+      Worker that answers requests for them, and the forwarding{meta.generic ? '' : ` on ${meta.label}`} that sends one path of your domain to that Worker.
+      {meta.generic && 'For the forwarding it writes a brief for whoever runs your site, with what your platform\'s documentation says and what the forwarding must do; it guides no one through your platform\'s admin, and it has not been tried on a shop yet. '}On an
       addition, the steps are the upload into your bucket and the checks.
       It gives you one step
       at a time, says what each is for and what you should see, and waits
@@ -59,7 +62,7 @@ const title = `Serve your sheets — ${meta.titleSuffix}`;
       that cannot will say so.
     </p>
     <p>
-      The prompt describes the Cloudflare and {meta.label} screens as they
+      The prompt describes the Cloudflare{meta.generic ? '' : ` and ${meta.label}`} screens as they
       looked on the dates it states. Where a screen differs from what it
       says, tell the assistant what you see and it guides you from there.
       Once every sheet answers, the next step is to link each sheet from

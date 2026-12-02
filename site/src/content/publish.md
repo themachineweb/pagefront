@@ -123,9 +123,12 @@ a small plugin. Then you import the sheets from step 1. The prompt for your
 platform walks you through all three, and you need no developer for any of
 it.
 
-<p><a class="pf-cta" href="/pagefront/publish/serve/shopify">Shopify <span aria-hidden="true">→</span></a> <a class="pf-cta" href="/pagefront/publish/serve/woocommerce">WooCommerce <span aria-hidden="true">→</span></a></p>
+<p><a class="pf-cta" href="/pagefront/publish/serve/shopify">Shopify <span aria-hidden="true">→</span></a> <a class="pf-cta" href="/pagefront/publish/serve/woocommerce">WooCommerce <span aria-hidden="true">→</span></a> <a class="pf-cta" href="/pagefront/publish/serve/generic">Any other platform <span aria-hidden="true">→</span></a></p>
 
-On another platform, the upcoming developer version is the route.
+On any other platform, the prompt takes you through Cloudflare the same
+way, then writes a brief for whoever runs your site on the forwarding your
+platform needs, with what its documentation says. That part has not been
+tried on a shop yet.
 
 **What the server does for you.** Serves each sheet at a stable address that
 survives a redesign. Sends `Content-Type: application/json`, and

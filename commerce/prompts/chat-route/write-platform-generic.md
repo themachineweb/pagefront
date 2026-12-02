@@ -1,15 +1,16 @@
 ### Any other shop
 
-- **When this section applies**: to a shop on any platform. If you find the
-  shop runs on a platform Pagefront has its own instructions for (WooCommerce:
-  a WordPress REST index in the page head with WooCommerce's `wc/store/v1`
-  namespace; Shopify: product addresses `/products/<handle>` whose
-  `/products/<handle>.js` answers with product JSON), say so in the report and
-  tell the merchant those instructions read more of their shop; then go on
-  with these.
-- **Serve prompt**: none for other platforms yet. The publishing page,
-  https://themachineweb.org/pagefront/publish, says what the serve step
-  does.
+- **When this section applies**: to a shop on a platform with no write
+  prompt of its own. If you find the shop runs on one that has
+  (WooCommerce: a WordPress REST index in the page head with WooCommerce's
+  `wc/store/v1` namespace; Shopify: product addresses `/products/<handle>`
+  whose `/products/<handle>.js` answers with product JSON), stop at Step 1:
+  say which platform the shop runs on, give its write prompt's address
+  (https://themachineweb.org/pagefront/publish/write/woocommerce or
+  https://themachineweb.org/pagefront/publish/write/shopify), which reads
+  the shop's own data, and ask the merchant to run that prompt with the
+  same addresses.
+- Serve prompt, the next phase: https://themachineweb.org/pagefront/publish/serve/generic
 - **No platform data.** These instructions read only the shop's pages. Where
   rule 4 says "the platform's data", read: the page's structured data. Values
   come from the page in this order, the first that states a value:

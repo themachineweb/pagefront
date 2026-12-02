@@ -39,11 +39,14 @@ Worker and the platform's forwarding:
   are dated observations of the dashboards, which go stale when the
   dashboards change.
 - `serve-platform-shopify.md`, `serve-platform-woocommerce.md`: one
-  section per platform. A platform gets a serve section once its path has
-  been walked end to end. A shop on a headless front needs a developer:
-  the code route writes its sheets and stops there, since the platform's
-  forwarding does not reach that front.
-- `serve-<platform>-chat.md`: the two built serve prompts.
+  section per platform, each walked end to end before it got a section.
+- `serve-platform-generic.md`: the section for a shop on any other
+  platform. The forwarding, the one platform step, goes to whoever runs
+  the site as a brief with the contract and what the platform's
+  documentation says; it has been walked on no shop. A shop on a headless
+  front needs a developer: the code route writes its sheets and stops
+  there, since the platform's forwarding does not reach that front.
+- `serve-<platform>-chat.md`: the three built serve prompts.
 
 The link phase, which makes the served sheets findable from the shop's
 pages per Discovery: the merchant pastes each sheet's address into a field
@@ -120,7 +123,7 @@ After editing a core or a platform section of either route:
 python3 commerce/prompts/build.py
 ```
 
-Commit the sources and the eleven outputs together. A pull request that
+Commit the sources and the twelve outputs together. A pull request that
 edits a source without rebuilding leaves the built prompt behind the
 source; a chat source edit can change a code prompt through its includes.
 
@@ -131,7 +134,7 @@ independent of the commerce release, stating which release they target.
 The version is the second line of every prompt's header block:
 
 ```
-- Prompt set 1.30.0, for commerce release 0.6.0.
+- Prompt set 1.31.0, for commerce release 0.6.0.
 ```
 
 The whole set shares one version. The rule:
@@ -160,8 +163,8 @@ prompts from `main`.
 - The one-product prompt: `/pagefront/publish/assistant`, with its twin at
   `/pagefront/publish/assistant.md`.
 - The built serve prompts: `/pagefront/publish/serve/<platform>`, for
-  `shopify` and `woocommerce`, each with a markdown twin at the same path
-  plus `.md`.
+  `shopify`, `woocommerce` and `generic` (a shop on any other platform),
+  each with a markdown twin at the same path plus `.md`.
 - The built link prompts: `/pagefront/publish/link/<platform>`, for
   `shopify` and `woocommerce`, each with a markdown twin at the same path
   plus `.md`.
