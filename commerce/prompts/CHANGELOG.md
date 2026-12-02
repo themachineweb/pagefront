@@ -20,11 +20,26 @@ For commerce release 0.6.0.
   guides no one through the platform's admin. The write prompt for any
   other platform names it as the next phase. Untested on a shop. Minor: a
   new prompt.
-- **Write and serve, any other platform: a recognised platform stops the
-  run.** A shop on Shopify or WooCommerce, by the merchant's answer in the
-  serve prompt or by the homepage's signs at Step 1 in both, is sent to
-  that platform's own prompt, with the same addresses or the same
-  archive. The write prompt for any other platform had gone on
+- **Link phase, any other platform.** A third link prompt,
+  `link-generic-chat.md`. The section asks which platform serves the
+  shop's pages and who makes changes to the site. With someone to hand a
+  brief to, the setup is `pagefront-linking-brief.md` in the kit: the list
+  of pages and their sheet addresses, what each page prints (the head
+  `<link>`, the body sentence, the `Link` header where headers can be set),
+  a field per page where it can be done, the entry point as the `303` or
+  the `robots.txt` line, what the platform's documentation says, and the
+  checks as addresses to open. With no one, the merchant pastes the body
+  sentence at the end of each page's description, and CHECKS 1 reads the
+  body link as the declaration. The entry point falls back to a DNS TXT
+  record at `_pagefront.<host>`, set by the merchant, when neither carrier
+  is available to anyone, checked over DNS-over-HTTPS. The serve prompt
+  for any other platform names it as the next phase. Untested on a shop.
+  Minor: a new prompt.
+- **Write, serve and link, any other platform: a recognised platform stops
+  the run.** A shop on Shopify or WooCommerce, by the merchant's answer in
+  the serve and link prompts or by the homepage's signs at Step 1 in all
+  three, is sent to that platform's own prompt, with the same addresses or
+  the same archive. The write prompt for any other platform had gone on
   with its page-only reading after naming the platform in the report.
   Minor: what the prompt does changes.
 

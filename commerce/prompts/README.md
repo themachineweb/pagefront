@@ -62,7 +62,13 @@ whose field is set:
   (the Shop metafield and the home template's section) on 2026-11-24, so
   its collection and page definitions and the public checks on an open
   store are untested.
-- `link-<platform>-chat.md`: the two built link prompts.
+- `link-platform-generic.md`: the section for a shop on any other
+  platform. The field and the code go to whoever runs the site as a brief
+  with the contract and what the platform's documentation says; a
+  merchant with no one pastes the body sentence into each description, and
+  the entry point falls back to a DNS TXT record. It has been walked on no
+  shop.
+- `link-<platform>-chat.md`: the three built link prompts.
 
 The check phase, a one-off audit of what the three phases put online, as
 an agent finds it: from the shop's homepage, the entry point, the
@@ -123,7 +129,7 @@ After editing a core or a platform section of either route:
 python3 commerce/prompts/build.py
 ```
 
-Commit the sources and the twelve outputs together. A pull request that
+Commit the sources and the thirteen outputs together. A pull request that
 edits a source without rebuilding leaves the built prompt behind the
 source; a chat source edit can change a code prompt through its includes.
 
@@ -166,8 +172,8 @@ prompts from `main`.
   `shopify`, `woocommerce` and `generic` (a shop on any other platform),
   each with a markdown twin at the same path plus `.md`.
 - The built link prompts: `/pagefront/publish/link/<platform>`, for
-  `shopify` and `woocommerce`, each with a markdown twin at the same path
-  plus `.md`.
+  `shopify`, `woocommerce` and `generic` (a shop on any other platform),
+  each with a markdown twin at the same path plus `.md`.
 - The built check prompts: `/pagefront/publish/check/<platform>`, for
   `shopify` and `woocommerce`, each with a markdown twin at the same path
   plus `.md`.

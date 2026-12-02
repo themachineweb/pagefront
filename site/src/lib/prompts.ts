@@ -36,13 +36,16 @@ export type ServePlatform = keyof typeof SERVE_PLATFORMS;
 
 /**
  * The platforms with a link page: those with a link section in the prompt
- * set (commerce/prompts/README.md). The pages are
- * /pagefront/publish/link/<platform>, chat route only. `codeHome` names,
- * in the merchant's words, where the one piece of code goes.
+ * set (commerce/prompts/README.md), and the generic prompt for a shop on
+ * any other platform, which hands the field and the code to whoever runs
+ * the site. The pages are /pagefront/publish/link/<platform>, chat route
+ * only. `codeHome` names, in the merchant's words, where the one piece of
+ * code goes.
  */
 export const LINK_PLATFORMS = {
-  shopify: { label: 'Shopify', titleSuffix: 'Shopify', codeHome: 'theme' },
-  woocommerce: { label: 'WooCommerce', titleSuffix: 'WooCommerce', codeHome: 'WordPress admin, as a Code Snippets snippet' },
+  shopify: { label: 'Shopify', titleSuffix: 'Shopify', codeHome: 'theme', generic: false },
+  woocommerce: { label: 'WooCommerce', titleSuffix: 'WooCommerce', codeHome: 'WordPress admin, as a Code Snippets snippet', generic: false },
+  generic: { label: 'any other platform', titleSuffix: 'any other platform', codeHome: '', generic: true },
 } as const;
 
 export type LinkPlatform = keyof typeof LINK_PLATFORMS;
