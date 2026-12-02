@@ -208,9 +208,7 @@ After the last step: CHECKS, in full.
   response headers, on a redirect from one address of the domain to
   another, and on `robots.txt`. Where you can find none, the brief says so
   and carries the contract alone; rule 2's stop is for Discovery.
-- Check prompt: none for other platforms yet. The publishing page,
-  https://themachineweb.org/pagefront/publish, says what the check step
-  does.
+- Check prompt, the next phase: https://themachineweb.org/pagefront/publish/check/generic
 - **Two more questions** (rule 1), one at a time, after the merchant's word
   on first linking or addition. On a first linking: "Which platform or
   software serves your shop's pages? Its name, and the hosting company if

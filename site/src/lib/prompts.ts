@@ -56,8 +56,9 @@ export type LinkPlatform = keyof typeof LINK_PLATFORMS;
  * /pagefront/publish/check/<platform>, chat route only.
  */
 export const CHECK_PLATFORMS = {
-  shopify: { label: 'Shopify', titleSuffix: 'Shopify' },
-  woocommerce: { label: 'WooCommerce', titleSuffix: 'WooCommerce' },
+  shopify: { titleSuffix: 'Shopify', shop: 'Shopify shop', generic: false },
+  woocommerce: { titleSuffix: 'WooCommerce', shop: 'WooCommerce shop', generic: false },
+  generic: { titleSuffix: 'any other platform', shop: 'shop on any other platform', generic: true },
 } as const;
 
 export type CheckPlatform = keyof typeof CHECK_PLATFORMS;

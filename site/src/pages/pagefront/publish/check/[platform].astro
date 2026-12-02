@@ -28,7 +28,7 @@ const title = `Check your sheets — ${meta.titleSuffix}`;
 
 <Section
   title={`${title} — Pagefront`}
-  description={`A prompt to hand a chat assistant to check that a ${meta.label} shop's Pagefront sheets are found the way an agent finds them: give it the shop's homepage address and it walks the entry point, the sheets and the links between them, runs the Check on each page, and hands you a report naming what to fix and in which phase.`}
+  description={`A prompt to hand a chat assistant to check that a ${meta.shop}'s Pagefront sheets are found the way an agent finds them: give it the shop's homepage address and it walks the entry point, the sheets and the links between them, runs the Check on each page, and hands you a report naming what to fix and in which phase.`}
   path={PATH}
 >
   <header class="doc-head">
@@ -56,7 +56,7 @@ const title = `Check your sheets — ${meta.titleSuffix}`;
     </p>
     <p>
       Run it after the link prompt, after any later run of a prompt, and
-      after a change to your theme or your platform.
+      after a change to your theme or your platform.{meta.generic && ' On any other platform the prompt expects nothing of your platform and reports what it finds; it has not been tried on a shop yet.'}
     </p>
     <p class="pf-note">
       Markdown version: <a href={RAW_URL}>{RAW_URL}</a>
