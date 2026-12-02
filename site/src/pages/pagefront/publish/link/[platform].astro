@@ -28,7 +28,9 @@ const title = `Link your sheets — ${meta.titleSuffix}`;
 
 <Section
   title={`${title} — Pagefront`}
-  description={`A prompt to hand a chat assistant to make a ${meta.label} shop's Pagefront sheets findable from its pages: give it the commerce.zip the write prompt handed back and it walks you through one piece of code for your ${meta.codeHome} and one field per page, then checks that every page declares its sheet.`}
+  description={meta.generic
+    ? `A prompt to hand a chat assistant to make the Pagefront sheets of a shop on any other platform findable from its pages: give it the commerce.zip the write prompt handed back and it writes a brief for whoever runs your site, with each page's sheet address and what the page must print, or gives you the sentence to paste into each page, then checks that every page declares its sheet.`
+    : `A prompt to hand a chat assistant to make a ${meta.label} shop's Pagefront sheets findable from its pages: give it the commerce.zip the write prompt handed back and it walks you through one piece of code for your ${meta.codeHome} and one field per page, then checks that every page declares its sheet.`}
   path={PATH}
 >
   <header class="doc-head">
@@ -43,12 +45,14 @@ const title = `Link your sheets — ${meta.titleSuffix}`;
       back and the <a href={SERVE_URL}>serve prompt</a> put online, and
       send both. The assistant asks whether this is your first linking or
       an addition, on which it skips the code and the pages already
-      linked, then reads the sheets, works out your
-      shop from their addresses, reads the Pagefront Discovery spec and
-      {meta.label}'s documentation, and gives you the steps in plain words:
-      one piece of code pasted once into your {meta.codeHome}, which prints
-      the link on every page whose field is set, then each page's sheet
-      address to paste into that page's field in your admin. It gives you
+      linked{meta.generic && ', then which platform or software serves your pages and who makes changes to your site'},
+      then reads the sheets, works out your
+      shop from their addresses, reads the Pagefront Discovery spec and{' '}
+      {meta.generic ? 'your platform' : meta.label}'s documentation, and gives you the steps in plain words{meta.generic ? '. ' : ': '}
+      {meta.generic
+        ? 'Where someone runs your site, it writes a brief for them with each page\'s sheet address and what the page must print, and checks the pages once they report it done; where no one does, it gives you the sentence with the link to paste at the end of each page\'s description, and checks each page. It guides no one through your platform\'s admin, and it has not been tried on a shop yet.'
+        : `one piece of code pasted once into your ${meta.codeHome}, which prints the link on every page whose field is set, then each page's sheet address to paste into that page's field in your admin.`}{' '}
+      It gives you
       one step at a time, says what each changes and what you should see,
       and checks the pages of each step before the next. Every file you
       have to paste comes in one kit, <code>pagefront-linking-kit.zip</code>,
@@ -57,9 +61,9 @@ const title = `Link your sheets — ${meta.titleSuffix}`;
       fetch web pages and make files; one that cannot will say so.
     </p>
     <p>
-      The prompt describes the {meta.label} screens as they looked on the
-      dates it states. Where a screen differs from what it says, tell the
-      assistant what you see and it guides you from there. Once every page
+      {meta.generic
+        ? 'The prompt reads your platform\'s documentation on the day and says what it found.'
+        : `The prompt describes the ${meta.label} screens as they looked on the dates it states. Where a screen differs from what it says, tell the assistant what you see and it guides you from there.`} Once every page
       declares its sheet, the last step is to check one from outside; the
       <a href={LINKS.publish}>publishing page</a> has the whole procedure.
     </p>

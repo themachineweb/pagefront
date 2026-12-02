@@ -206,7 +206,12 @@ once, that prints the link on every page whose field is set, then each
 sheet's address to paste into its page's field. It checks each page as you
 go.
 
-<p><a class="pf-cta" href="/pagefront/publish/link/shopify">Shopify <span aria-hidden="true">→</span></a> <a class="pf-cta" href="/pagefront/publish/link/woocommerce">WooCommerce <span aria-hidden="true">→</span></a></p>
+<p><a class="pf-cta" href="/pagefront/publish/link/shopify">Shopify <span aria-hidden="true">→</span></a> <a class="pf-cta" href="/pagefront/publish/link/woocommerce">WooCommerce <span aria-hidden="true">→</span></a> <a class="pf-cta" href="/pagefront/publish/link/generic">Any other platform <span aria-hidden="true">→</span></a></p>
+
+On any other platform, the prompt writes a brief for whoever runs your
+site, with each page's sheet address and what the page must print; where
+no one does, it gives you the sentence with the link to paste into each
+page. That part has not been tried on a shop yet.
 
 ## 4. Check it
 

@@ -49,7 +49,7 @@ const title = `Serve your sheets — ${meta.titleSuffix}`;
       from their addresses, reads Cloudflare's and {meta.generic ? 'your platform' : meta.label}'s
       documentation, and gives you the steps in plain words: a Cloudflare
       account, R2 storage, one bucket with the sheets uploaded into it, one
-      Worker that answers requests for them, and the forwarding{meta.generic ? '' : ` on ${meta.label}`} that sends one path of your domain to that Worker.
+      Worker that answers requests for them, and the forwarding{meta.generic ? '' : ` on ${meta.label}`} that sends one path of your domain to that Worker.{' '}
       {meta.generic && 'For the forwarding it writes a brief for whoever runs your site, with what your platform\'s documentation says and what the forwarding must do; it guides no one through your platform\'s admin, and it has not been tried on a shop yet. '}On an
       addition, the steps are the upload into your bucket and the checks.
       It gives you one step

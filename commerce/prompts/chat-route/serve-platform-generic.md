@@ -19,8 +19,7 @@
   a rewrite, or a redirect that keeps the address. Where you can find none,
   the brief says so and carries the contract alone; rule 2's stop is for
   Cloudflare's pages.
-- Link prompt: none for other platforms yet. The publishing page,
-  https://themachineweb.org/pagefront/publish, says what the link step does.
+- Link prompt, the next phase: https://themachineweb.org/pagefront/publish/link/generic
 - **One more question** (rule 1), on a first setup, after the merchant's
   word on first setup or addition: "Which platform or software serves your
   shop's pages? Its name, and the hosting company if you know it." Then
