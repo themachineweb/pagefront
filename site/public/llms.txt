@@ -47,6 +47,9 @@ Commerce release 0.6.0 is the current release. It bundles the Product Sheet spec
 - [Link prompt, Shopify](https://themachineweb.org/pagefront/publish/link/shopify.md): makes the served sheets findable from the shop's pages, through a metafield per page and one block in the theme.
 - [Link prompt, WooCommerce](https://themachineweb.org/pagefront/publish/link/woocommerce.md): the same, through a custom field per page and a Code Snippets snippet, which also serves the entry point.
 - [Link prompt, any other platform](https://themachineweb.org/pagefront/publish/link/generic.md): the same, the field and the code handed to whoever runs the site as a brief, or the body sentence pasted by the merchant.
+- [Publish with a code assistant](https://themachineweb.org/pagefront/publish/code-assistant): the developer version, one prompt per platform for a code assistant with a terminal, which takes a whole catalogue through the four phases in one run.
+- [Code prompt, Shopify](https://themachineweb.org/pagefront/publish/code-assistant/shopify.md)
+- [Code prompt, WooCommerce](https://themachineweb.org/pagefront/publish/code-assistant/woocommerce.md)
 - [Consume](https://themachineweb.org/pagefront/consume): how to find a sheet from the page that links to it, fetch it, read the envelope and the data, and follow references. No key, no account, no permission.
 - [FAQ](https://themachineweb.org/pagefront/faq): what Pagefront is, who it is for, how it relates to Schema.org and feeds, and what it costs.
 

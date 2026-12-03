@@ -20,9 +20,12 @@ const toc = headings.filter((h) => h.depth === 2);
   description="How to publish a Pagefront sheet: write a few kilobytes of JSON, serve it at a stable URL on your own domain, add one link to the page, check it. No account, no registry, no permission."
   path={LINKS.publish}
 >
-  <header class="doc-head">
-    <p class="pf-kicker"><a href={LINKS.landing}>Pagefront</a></p>
-    <h1>Publish</h1>
+  <header class="doc-head doc-head-row">
+    <div>
+      <p class="pf-kicker"><a href={LINKS.landing}>Pagefront</a></p>
+      <h1>Publish</h1>
+    </div>
+    <p class="head-cta"><a class="pf-cta" href={LINKS.codeAssistant}>Developer version <span aria-hidden="true">→</span></a></p>
   </header>
 
   {toc.length > 0 && (
@@ -42,8 +45,12 @@ const toc = headings.filter((h) => h.depth === 2);
 </Section>
 
 <style is:global>
-  /* The solid elements on the page: the write prompts, one pill per
-     platform. Same pill as the landing's spec CTA. */
+  /* The solid elements on the page: the prompts, one pill per platform,
+     and the developer version beside the title. Same pill as the
+     landing's spec CTA. */
+  .doc-head-row{ display:flex; align-items:center; justify-content:space-between; gap:1rem 1.5rem; flex-wrap:wrap; }
+  .doc-head-row .head-cta{ margin:0; }
+  .doc-head a.pf-cta,
   .doc-body a.pf-cta{
     display:inline-block;
     margin:0 .35em .5em 0;
@@ -56,7 +63,9 @@ const toc = headings.filter((h) => h.depth === 2);
     border-radius:999px;
     text-decoration:none;
   }
+  .doc-head a.pf-cta:hover,
   .doc-body a.pf-cta:hover{ background:var(--ink-soft); text-decoration:none; }
+  .doc-head a.pf-cta span,
   .doc-body a.pf-cta span{ margin-left:.35em; }
 
   /* The diagrams in steps 1 to 3: each SVG is inlined by the

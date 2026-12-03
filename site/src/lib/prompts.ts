@@ -1,5 +1,6 @@
 /**
- * The prompts collection (commerce/prompts/chat-route/*.md, see content.config.ts):
+ * The prompts collections (commerce/prompts/chat-route/*.md and
+ * commerce/prompts/code-route/*.md, see content.config.ts):
  * one entry per file, looked up by file stem. The body is the repository
  * file's text, served verbatim by the markdown twins and shown in the
  * prompt box of the pages.
@@ -63,11 +64,32 @@ export const CHECK_PLATFORMS = {
 
 export type CheckPlatform = keyof typeof CHECK_PLATFORMS;
 
+/**
+ * The platforms with a code prompt, shown together on
+ * /pagefront/publish/code-assistant, each with a markdown twin at
+ * /pagefront/publish/code-assistant/<platform>.md.
+ */
+export const CODE_PLATFORMS = {
+  shopify: { titleSuffix: 'Shopify' },
+  woocommerce: { titleSuffix: 'WooCommerce' },
+} as const;
+
+export type CodePlatform = keyof typeof CODE_PLATFORMS;
+
 /** The prompt whose file is commerce/prompts/chat-route/<stem>.md; throws when absent. */
-export async function promptBody(stem: string): Promise<string> {
-  const entries: CollectionEntry<'prompts'>[] = await getCollection('prompts');
+export function promptBody(stem: string): Promise<string> {
+  return bodyOf('prompts', 'chat-route', stem);
+}
+
+/** The code prompt whose file is commerce/prompts/code-route/<stem>.md; throws when absent. */
+export function codePromptBody(stem: string): Promise<string> {
+  return bodyOf('codePrompts', 'code-route', stem);
+}
+
+async function bodyOf(collection: 'prompts' | 'codePrompts', folder: string, stem: string): Promise<string> {
+  const entries: CollectionEntry<'prompts' | 'codePrompts'>[] = await getCollection(collection);
   const entry = entries.find((e) => e.id === stem || e.id.endsWith(`/${stem}`));
-  if (!entry) throw new Error(`prompt not found in commerce/prompts/chat-route/: ${stem}.md`);
+  if (!entry) throw new Error(`prompt not found in commerce/prompts/${folder}/: ${stem}.md`);
   if (entry.body === undefined) throw new Error(`prompt has no body: ${stem}.md`);
   // The glob loader drops the file's final newline; every prompt file ends
   // with one, and the markdown twins promise the repository file byte for
