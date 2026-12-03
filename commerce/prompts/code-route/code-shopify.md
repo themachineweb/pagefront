@@ -1,6 +1,6 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.32.0, for commerce release 0.6.0.
+- Prompt set 1.33.0, for commerce release 0.6.0.
 - Writes Product sheets (spec 0.12.0), Collection sheets (spec 0.2.0) and the Organization sheet (spec 0.6.0), commerce release 0.6.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.12.0.json
@@ -70,6 +70,14 @@ message, read them as yours: you do the step, and you report.
    Text taken from structured data or from HTML is decoded: an entity such
    as `&#39;` becomes its character, and markup whitespace is dropped, so
    the value reads as the page shows it.
+   A description that already carries the shop's link to its sheet, the
+   link phase's body link (one sentence at its end holding an anchor with
+   `rel="alternate"` and `type="application/pagefront+json"`; where the
+   data gives the text alone, a sentence ending in `Product data (JSON)`,
+   `Collection data (JSON)` or `Organization data (JSON)`), is written
+   without that sentence, whether it comes from the platform's data or from
+   the page: the sentence declares the sheet and says nothing of the
+   product, the set or the business.
 4. **The platform's data comes first, except for the price and the
    availability.** Where the platform's data states a value, use it; take a
    value from the page only where the data does not hold it. The price is

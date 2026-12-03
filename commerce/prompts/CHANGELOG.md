@@ -4,6 +4,20 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.33.0 — 2026-12-03
+
+For commerce release 0.6.0.
+
+- **Write phase: a description that carries the body link.** On a shop
+  whose sheets are already linked, a page's description can end with the
+  link phase's body link, the sentence that names the sheet (pasted there
+  by the merchant on any other platform, or printed into the description
+  by the platform). Rule 3 of the write prompts now says that a
+  description is written without that sentence, whether it comes from the
+  platform's data or from the page, since the sentence declares the sheet
+  and describes nothing. The rule reaches the code prompts through their
+  include of rule 3. Minor: what the write prompts produce changes.
+
 ## 1.32.0 — 2026-12-03
 
 For commerce release 0.6.0.
