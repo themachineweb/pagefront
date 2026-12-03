@@ -26,9 +26,6 @@ The write phase:
 - `write-<platform>-chat.md`: the three built write prompts, `write-core.md` plus
   one platform section. They are committed, so the site build never runs
   Python and a reader gets the prompt as served.
-- `draft-product-from-page-chat.md`: the one-product prompt, which drafts a
-  Product sheet from a single product page. It has no platform section and
-  is not built.
 
 The serve phase, which puts the sheets the write phase handed over
 (`commerce.zip`) online on the shop's domain, through Cloudflare R2, a
@@ -143,7 +140,7 @@ independent of the commerce release, stating which release they target.
 The version is the second line of every prompt's header block:
 
 ```
-- Prompt set 1.31.0, for commerce release 0.6.0.
+- Prompt set 1.32.0, for commerce release 0.6.0.
 ```
 
 The whole set shares one version. The rule:
@@ -169,8 +166,6 @@ prompts from `main`.
 - The built write prompts: `/pagefront/publish/write/<platform>`, for
   `shopify`, `woocommerce` and `generic` (a shop on any other platform),
   each with a markdown twin at the same path plus `.md`.
-- The one-product prompt: `/pagefront/publish/assistant`, with its twin at
-  `/pagefront/publish/assistant.md`.
 - The built serve prompts: `/pagefront/publish/serve/<platform>`, for
   `shopify`, `woocommerce` and `generic` (a shop on any other platform),
   each with a markdown twin at the same path plus `.md`.

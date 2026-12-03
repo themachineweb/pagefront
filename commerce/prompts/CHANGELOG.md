@@ -4,6 +4,21 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.32.0 — 2026-12-03
+
+For commerce release 0.6.0.
+
+- **The one-product prompt retires.** `draft-product-from-page-chat.md`,
+  which drafted one Product sheet from one page in the chat, leaves the
+  set, and its page, `/pagefront/publish/assistant`, with its markdown
+  twin, leaves the site. The write prompt for any other platform reads a
+  shop from its pages alone and takes one address as well as many, and the
+  four phases now have a prompt for a shop on any platform, so the
+  one-product prompt had become a second page-only write prompt behind the
+  set: last changed in substance at 1.21.0, it still told the merchant to
+  serve the sheet as `application/pagefront+json` and knew nothing of the
+  body link or the entry point. Minor: a prompt leaves the set.
+
 ## 1.31.0 — 2026-12-02
 
 For commerce release 0.6.0.

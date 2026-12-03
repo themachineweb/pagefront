@@ -15,8 +15,7 @@ const spec = defineCollection({
 // The chat prompts in commerce/prompts/chat-route/: the built ones are rendered at
 // /pagefront/publish/write/<platform>, /pagefront/publish/serve/<platform>,
 // /pagefront/publish/link/<platform> and /pagefront/publish/check/<platform>,
-// the one-product prompt at
-// /pagefront/publish/assistant, each with a markdown twin. The folder's
+// each with a markdown twin. The folder's
 // sources are in the collection too and have no page. The code route
 // (commerce/prompts/code-route/) is not in the collection.
 const prompts = defineCollection({
