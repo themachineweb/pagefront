@@ -15,7 +15,7 @@ you what to hand them.
 For a first product, the sheet is a copy of what your shop already says,
 and keeping it true is on you: when a price or the stock changes, run the
 prompt again. The arrangement that lasts generates the sheet from your
-shop's own data, which is what the developer version will do.
+shop's own data, which is what the [developer version](/pagefront/publish/code-assistant) does.
 
 ## The whole thing
 
@@ -28,7 +28,7 @@ your-shop.example/product/anorak.en.json  the sheet you add
 Four steps: write it, serve it, link it, check it.
 
 This page takes you through them by hand, to your first sheets, live on
-your domain. For your whole catalogue, use the upcoming developer version.
+your domain. For your whole catalogue, use the [developer version](/pagefront/publish/code-assistant).
 
 ## 1. Write the sheet
 

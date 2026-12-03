@@ -1,0 +1,118 @@
+---
+/**
+ * /pagefront/publish/code-assistant — the developer version: the two code
+ * prompts, one per platform, that a developer hands to a code assistant
+ * with a terminal to take a whole catalogue through the four phases in one
+ * run. The prompt texts are commerce/prompts/code-route/code-<platform>.md,
+ * read through the codePrompts collection, and each is also served
+ * verbatim at /pagefront/publish/code-assistant/<platform>.md; this page
+ * wraps both with a brief and a copy button each, as the chat pages do.
+ */
+import Section from '../../../layouts/Section.astro';
+import { LINKS, REPO } from '../../../lib/links';
+import { CODE_PLATFORMS, codePromptBody, promptSetLine } from '../../../lib/prompts';
+
+const PATH = LINKS.codeAssistant;
+const README_URL = `${REPO}/blob/main/commerce/prompts/README.md`;
+const prompts = await Promise.all(
+  Object.entries(CODE_PLATFORMS).map(async ([platform, meta]) => {
+    const text = await codePromptBody(`code-${platform}`);
+    return { platform, meta, text, setLine: promptSetLine(text), rawUrl: `${PATH}/${platform}.md` };
+  })
+);
+---
+
+<Section
+  title="Publish with a code assistant — Pagefront"
+  description="The developer version of publishing Pagefront sheets: one prompt per platform, Shopify and WooCommerce, that a developer hands to a code assistant with a terminal to take a whole catalogue through writing, serving, linking and checking in one run, through the platform's APIs."
+  path={PATH}
+>
+  <header class="doc-head">
+    <p class="pf-kicker"><a href={LINKS.landing}>Pagefront</a> · <a href={LINKS.publish}>Publish</a></p>
+    <h1>Publish with a code assistant</h1>
+  </header>
+
+  <div class="doc-body">
+    <p>
+      Two prompts, one per platform, for a developer who works with a code
+      assistant that has a terminal. Hand the assistant the prompt for the
+      shop's platform and it takes the whole catalogue through the four
+      phases in one run: it looks at the shop, lays out a plan and asks for
+      one approval, then writes every sheet, puts them online, links them
+      from the shop's pages and checks what an agent finds, through the
+      platform's APIs and command-line tools. It keeps its state in a
+      working folder, so a stopped run resumes and a later run is an
+      addition that moves only what changed. Every change it may make to
+      the shop is on a closed list and logged with its undo.
+    </p>
+    <p>
+      It needs what the chat prompts never ask for: an API key with write
+      access to the shop, kept in the working folder's <code>.env</code>,
+      and a Cloudflare account for the sheet server. The facts stay the
+      shop's: the sheets say only what the shop's data and pages say, under
+      the same rules as the chat prompts, copied from them when the prompt
+      is built. Both prompts were run on test stores; the parts of them not
+      yet run on a shop are listed in
+      the <a href={README_URL}>prompt notes</a> in the repository.
+    </p>
+    <p>
+      A shop without a developer uses the chat prompts on
+      the <a href={LINKS.publish}>publishing page</a>, which do the same work one
+      phase at a time.
+    </p>
+    <p class="pf-note">
+      Markdown versions: {prompts.map((p, i) => (
+        <>{i > 0 && ', '}<a href={p.rawUrl}>{p.rawUrl}</a></>
+      ))}
+    </p>
+  </div>
+
+  {prompts.map((p) => (
+    <div class="prompt-box">
+      <div class="prompt-bar">
+        <span class="prompt-title">Prompt · {p.meta.titleSuffix} · {p.setLine}</span>
+        <button type="button" class="prompt-copy" data-target={`prompt-text-${p.platform}`}>Copy prompt</button>
+      </div>
+      <pre id={`prompt-text-${p.platform}`}>{p.text}</pre>
+    </div>
+  ))}
+</Section>
+
+<style is:global>
+  .prompt-box{
+    margin-top: clamp(1.5rem,4vw,2.25rem);
+    border:1px solid var(--rule);
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .prompt-bar{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:.6rem .9rem;
+    border-bottom:1px solid var(--rule);
+    font-family:var(--sans); font-size:.85rem; color:var(--ink-soft);
+  }
+  .prompt-title{ font-weight:600; }
+  .prompt-copy{
+    font:inherit; font-weight:600; font-size:.8rem;
+    padding:.25rem .75rem; border:1px solid var(--rule); border-radius:999px;
+    background:transparent; color:var(--ink-soft); cursor:pointer;
+  }
+  .prompt-copy:hover{ color:var(--ink); border-color:var(--ink); }
+  .prompt-box pre{
+    margin:0; padding:1rem 1.1rem;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.78rem; line-height:1.55;
+    white-space:pre-wrap; overflow-wrap:anywhere;
+    background:#efe9db;
+  }
+</style>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.prompt-copy')) {
+    button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.target ?? '');
+      await navigator.clipboard.writeText(text?.textContent ?? '');
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = 'Copy prompt'; }, 1500);
+    });
+  }
+</script>

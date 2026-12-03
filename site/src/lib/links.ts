@@ -15,6 +15,7 @@ export const LINKS = {
 
   spec: '/pagefront/spec',
   publish: '/pagefront/publish',
+  codeAssistant: '/pagefront/publish/code-assistant',
   consume: '/pagefront/consume',
 
   governance: '/pagefront/governance',

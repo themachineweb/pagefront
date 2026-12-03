@@ -16,10 +16,17 @@ const spec = defineCollection({
 // /pagefront/publish/write/<platform>, /pagefront/publish/serve/<platform>,
 // /pagefront/publish/link/<platform> and /pagefront/publish/check/<platform>,
 // each with a markdown twin. The folder's
-// sources are in the collection too and have no page. The code route
-// (commerce/prompts/code-route/) is not in the collection.
+// sources are in the collection too and have no page.
 const prompts = defineCollection({
   loader: glob({ pattern: 'commerce/prompts/chat-route/*.md', base: '..' }),
+});
+
+// The code prompts in commerce/prompts/code-route/: the two built ones are
+// rendered together at /pagefront/publish/code-assistant, each with a
+// markdown twin at /pagefront/publish/code-assistant/<platform>.md. The
+// folder's sources are in the collection too and have no page.
+const codePrompts = defineCollection({
+  loader: glob({ pattern: 'commerce/prompts/code-route/*.md', base: '..' }),
 });
 
 // The governance document, rendered at /pagefront/governance.
@@ -52,4 +59,4 @@ const faq = defineCollection({
   loader: glob({ pattern: 'faq.md', base: './src/content' }),
 });
 
-export const collections = { manifesto, spec, prompts, governance, contributing, caseStudies, publish, consume, faq };
+export const collections = { manifesto, spec, prompts, governance, contributing, caseStudies, publish, consume, faq, codePrompts };
