@@ -22,9 +22,10 @@ const prompts = defineCollection({
 });
 
 // The code prompts in commerce/prompts/code-route/: the two built ones are
-// rendered together at /pagefront/publish/code-assistant, each with a
-// markdown twin at /pagefront/publish/code-assistant/<platform>.md. The
-// folder's sources are in the collection too and have no page.
+// rendered at /pagefront/publish/code-assistant/<platform>, each with a
+// markdown twin at the same path plus .md; /pagefront/publish/code-assistant
+// is the brief that leads to them. The folder's sources are in the
+// collection too and have no page.
 const codePrompts = defineCollection({
   loader: glob({ pattern: 'commerce/prompts/code-route/*.md', base: '..' }),
 });

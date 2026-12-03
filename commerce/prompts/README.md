@@ -9,7 +9,7 @@ The prompts that put a shop's Pagefront sheets online, by two routes:
 - `code-route/`: one prompt per platform that a developer hands to a code
   assistant with a terminal, which runs the four phases on a whole
   catalogue in one run, through the platforms' APIs and command-line tools.
-  The site renders both at `/pagefront/publish/code-assistant`.
+  The site renders each at `/pagefront/publish/code-assistant/<platform>`.
 
 `build.py` builds both routes; `CHANGELOG.md` records both. The paths below
 are in `chat-route/` unless they name `code-route/`.
@@ -175,6 +175,7 @@ prompts from `main`.
 - The built check prompts: `/pagefront/publish/check/<platform>`, for
   `shopify`, `woocommerce` and `generic` (a shop on any other platform),
   each with a markdown twin at the same path plus `.md`.
-- The code route's prompts (`code-route/code-<platform>.md`): both on
-  `/pagefront/publish/code-assistant`, each with a markdown twin at
-  `/pagefront/publish/code-assistant/<platform>.md`.
+- The code route's prompts (`code-route/code-<platform>.md`):
+  `/pagefront/publish/code-assistant/<platform>`, for `shopify` and
+  `woocommerce`, each with a markdown twin at the same path plus `.md`;
+  `/pagefront/publish/code-assistant` is the brief that leads to them.

@@ -65,9 +65,9 @@ export const CHECK_PLATFORMS = {
 export type CheckPlatform = keyof typeof CHECK_PLATFORMS;
 
 /**
- * The platforms with a code prompt, shown together on
- * /pagefront/publish/code-assistant, each with a markdown twin at
- * /pagefront/publish/code-assistant/<platform>.md.
+ * The platforms with a code prompt, each on
+ * /pagefront/publish/code-assistant/<platform> with a markdown twin at the
+ * same path plus .md; /pagefront/publish/code-assistant is the brief.
  */
 export const CODE_PLATFORMS = {
   shopify: { titleSuffix: 'Shopify' },
