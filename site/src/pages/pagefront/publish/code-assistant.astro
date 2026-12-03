@@ -35,8 +35,9 @@ const prompts = await Promise.all(
   <div class="doc-body">
     <p>
       Two prompts, one per platform, for a developer who works with a code
-      assistant that has a terminal. Hand the assistant the prompt for the
-      shop's platform and it takes the whole catalogue through the four
+      assistant that has a terminal, such as Claude Code, Codex or Gemini
+      CLI. Hand the assistant the prompt for the shop's platform and it
+      takes the whole catalogue through the four
       phases in one run: it looks at the shop, lays out a plan and asks for
       one approval, then writes every sheet, puts them online, links them
       from the shop's pages and checks what an agent finds, through the
@@ -51,7 +52,11 @@ const prompts = await Promise.all(
       and a Cloudflare account for the sheet server. The facts stay the
       shop's: the sheets say only what the shop's data and pages say, under
       the same rules as the chat prompts, copied from them when the prompt
-      is built. Both prompts were run on test stores; the parts of them not
+      is built. A run is long, a whole catalogue in one session with many
+      reads and writes, so give the assistant the most capable model it
+      offers, with its deepest reasoning setting where it has one, and room
+      for a session of that length; a smaller model loses the thread between
+      the phases. Both prompts were run on test stores; the parts of them not
       yet run on a shop are listed in
       the <a href={README_URL}>prompt notes</a> in the repository.
     </p>
