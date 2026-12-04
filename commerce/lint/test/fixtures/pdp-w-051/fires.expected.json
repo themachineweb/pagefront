@@ -13,25 +13,14 @@
       "values": {},
       "message": "`pagefront:packQuantity` at `$['data']` sits on a ProductGroup; the pack is a property of the sellable unit.",
       "remediation": "Move the value to each `hasVariant` entry, or to the variant's own sheet, and remove it from the group."
-    },
-    {
-      "rule": "PDP-I-001",
-      "severity": "info",
-      "path": "$['data']['pagefront:packQuantity']",
-      "values": {
-        "property": "pagefront:packQuantity"
-      },
-      "message": "Property `pagefront:packQuantity` at `$['data']['pagefront:packQuantity']` is valid Schema.org but is not explicitly modeled by Pagefront.",
-      "remediation": "No action required. This finding is informational. If you find yourself using a Schema.org property frequently and would value formal Pagefront modeling for it, consider opening a spec proposal."
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 1,
-    "info": 1,
+    "info": 0,
     "rules_fired": [
-      "PDP-W-051",
-      "PDP-I-001"
+      "PDP-W-051"
     ]
   }
 }

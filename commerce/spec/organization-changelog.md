@@ -8,6 +8,10 @@ _Entries dated before 2026-10-01 were written under the legacy scheme, in which 
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+### 0.7.0 — 2026-12-04
+
+Minor. Released in commerce release 0.7.0.
+
 - **Addition (minor): `pagefront:catalogFeed`, the Catalog Feed edge.** A new section under "Role-scoped content", "Catalog feeds (any role)": the storefront's Commerce Catalog Feeds ([`feed.md`](feed.md)) as an array of feed entries (`@type` `DataFeed`, `url`, `inLanguage`, `pagefront:market`, all four required), each on this sheet's host, the only pointer a Feed has; the sheet's fourth admitted outbound edge, which the linking contract's closing note names beside the three resolved by `@id` match. The schema head admits it as an optional array and gains the `market` and `feedEntry` definitions. ORG-W-014 reports an entry whose `url` is on another host (catalogue 0.27.0). The "no separate catalog sheet" sentence under "Catalogue entry point" stays and says a Catalog Feed is no Sheet.
 
 - **Editorial: three cross-sheet reads.** The "Resolution" entry under "Return policy" names the brand-description read ("Brand description precedence" in [`product.md`](product.md)) beside the return-and-shipping-terms read and the live-state read; none generalizes to other fields. The closing note of "Linking contract" says three reads go beyond identity confirmation and names the three sections.

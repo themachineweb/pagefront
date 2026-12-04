@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://themachineweb.org/pagefront/spec/commerce/live-state/v0.1.0.json",
+  "title": "Pagefront Commerce live-state feed 0.1.0",
+  "description": "Live-state feed version 0.1.0, the editable head; the feed joins the next commerce release. The feed is the document a seller's Commerce Organization Sheet declares in pagefront:liveState (organization.md, Seller block): where current availability and price for the seller's offers are published, since a sheet is a dated snapshot. It is one JSON object carrying live_state_version, generated_at (RFC 3339) and records. Each record carries exactly one identifier (@id, sku or gtin, matched against the offer by exact string), areaServed, and any of availability (a Schema.org value in the form the Product Sheet schema accepts), price with priceCurrency, and priceSpecification carrying valueAddedTaxIncluded; a record whose availability is buyable (any value other than OutOfStock, SoldOut and Discontinued) carries a price. A feed carries nothing else about the product: the object and its records admit no other property. How a consumer applies a record to an offer is Live state in product.md.",
+  "type": "object",
+  "required": [
+    "live_state_version",
+    "generated_at",
+    "records"
+  ],
+  "properties": {
+    "live_state_version": {
+      "description": "The Live State feed spec version this document follows; the feed is not a sheet and carries neither release nor $schema.",
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "generated_at": {
+      "description": "When the feed was generated, RFC 3339. A consumer applies the feed to a sheet only when this is later than the sheet's generated_at.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "records": {
+      "description": "One record per offer the feed answers for; may be empty. No two records carry the same identifier and areaServed.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "amount": {
+      "description": "An amount that is zero or positive, in the two carriers the Product Sheet spec gives amounts: a JSON number or a decimal string.",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?$"
+        }
+      ]
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "@id": {
+          "description": "The offer's @id, by exact string.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sku": {
+          "description": "The sku of the item the offer offers, by exact string.",
+          "type": "string",
+          "minLength": 1
+        },
+        "gtin": {
+          "description": "A GTIN of the item the offer offers: 8, 12, 13 or 14 digits, compared by exact string with the item's gtin and gtin13 values.",
+          "type": "string",
+          "pattern": "^(\\d{8}|\\d{12}|\\d{13}|\\d{14})$"
+        },
+        "areaServed": {
+          "description": "The market the record is for, in the form the offer's areaServed or eligibleRegion states it, compared by exact string.",
+          "type": "string",
+          "minLength": 1
+        },
+        "availability": {
+          "description": "A Schema.org ItemAvailability URI, in the form the Product Sheet schema accepts.",
+          "type": "string",
+          "pattern": "^https?://schema\\.org/(InStock|OutOfStock|PreOrder|BackOrder|InStoreOnly|LimitedAvailability|MadeToOrder|OnlineOnly|SoldOut|Discontinued|Reserved)$"
+        },
+        "price": {
+          "$ref": "#/$defs/amount"
+        },
+        "priceCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "priceSpecification": {
+          "description": "The VAT basis of the price, and nothing else.",
+          "type": "object",
+          "required": [
+            "valueAddedTaxIncluded"
+          ],
+          "properties": {
+            "@type": {
+              "const": "PriceSpecification"
+            },
+            "valueAddedTaxIncluded": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "areaServed"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "@id"
+          ]
+        },
+        {
+          "required": [
+            "sku"
+          ]
+        },
+        {
+          "required": [
+            "gtin"
+          ]
+        }
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "availability"
+          ]
+        },
+        {
+          "required": [
+            "price"
+          ]
+        },
+        {
+          "required": [
+            "priceSpecification"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "price": [
+          "priceCurrency"
+        ],
+        "priceCurrency": [
+          "price"
+        ]
+      },
+      "if": {
+        "required": [
+          "availability"
+        ],
+        "properties": {
+          "availability": {
+            "not": {
+              "pattern": "/(OutOfStock|SoldOut|Discontinued)$"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "price"
+        ]
+      }
+    }
+  }
+}

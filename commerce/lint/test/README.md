@@ -111,9 +111,10 @@ conformance by producing structurally identical reports for these inputs.
   Every other fixture declaring release 0.7.0 carries
   `https://schema.org/NewCondition` on its Offers for the same reason.
 - The catalog feed fixtures (`fixtures/feed-*/`) and ORG-W-014's declare
-  release 0.7.0 and run against the test manifest, whose 0.7.0 row
-  resolves Catalog Feed spec 0.1.0 to the editable head
-  `commerce/spec/feed.json`; `feed.test.mjs` validates them at Layer 1
+  release 0.7.0 and run against the test manifest, which since release
+  0.7.0 landed on 2026-12-04 equals the bundled one and resolves Catalog
+  Feed spec 0.1.0 to `commerce/spec/feed.json`, frozen as
+  `commerce/schemas/feed/v0.1.0.json`; `feed.test.mjs` validates them at Layer 1
   against that head (the three `fires` fixtures of FEED-E-004 failing it
   on purpose) and the organization head, and validates and lints the
   worked example, the Nitto Feed of the case study

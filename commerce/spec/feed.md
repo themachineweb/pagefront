@@ -1,6 +1,8 @@
 # Commerce Catalog Feed
 
-Status: normative spec, unreleased.
+Status: normative spec.
+Catalog Feed spec version: 0.1.0
+Commerce release: 0.7.0
 Schema.org version targeted: 30.0 (2026-03-19)
 
 The Commerce Catalog Feed is the Pagefront document that lists a storefront's sellable offers in bulk: one `Product` element per variant per offer, for one market and one language, in the vocabulary the Product Sheet already uses. It exists so that the flat product feeds the platforms ingest (Google Merchant Center, Meta Catalog, the OpenAI product feed, and whoever comes next) are produced from one Pagefront file by a mapping table, in place of a crawl of the collection tree and a fetch of every product sheet.
@@ -299,12 +301,11 @@ Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `inventoryLe
 
 ## Still to come
 
-- **The site route.** The site serves every other spec document; this one has no route yet, and the site's spec registry is untouched by this change. The route lands with the release that bundles the Feed.
 - **A divergence rule across sheets.** A linter that reads both a Feed and its sheets could report an element whose price or availability disagrees with its sheet; the single-document linter cannot.
 
 ## References
 
-- Catalog Feed schema, spec version 0.1.0 (unreleased): `https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json`
+- Catalog Feed schema, spec version 0.1.0: `https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json`
 - Pagefront Spec (Product Sheet): [`product.md`](product.md)
 - Commerce Organization Sheet: [`organization.md`](organization.md)
 - Commerce Collection Sheet: [`collection.md`](collection.md)

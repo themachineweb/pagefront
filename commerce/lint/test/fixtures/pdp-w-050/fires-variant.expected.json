@@ -16,25 +16,14 @@
       },
       "message": "Variant entry at `$['data']['hasVariant'][0]` is silent on `gtin`: no value and no declaration.",
       "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
-    },
-    {
-      "rule": "PDP-I-001",
-      "severity": "info",
-      "path": "$['data']['pagefront:absent']",
-      "values": {
-        "property": "pagefront:absent"
-      },
-      "message": "Property `pagefront:absent` at `$['data']['pagefront:absent']` is valid Schema.org but is not explicitly modeled by Pagefront.",
-      "remediation": "No action required. This finding is informational. If you find yourself using a Schema.org property frequently and would value formal Pagefront modeling for it, consider opening a spec proposal."
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 1,
-    "info": 1,
+    "info": 0,
     "rules_fired": [
-      "PDP-W-050",
-      "PDP-I-001"
+      "PDP-W-050"
     ]
   }
 }

@@ -106,7 +106,7 @@ test("release line: a sheet carrying both fields fails Layer 1", () => {
 });
 
 test("unknown release: Layer 1 fails with one error naming the release; Layer 2 fires PDP-E-018 as its only error", () => {
-  for (const release of ["0.7.0", "0.3", "9.9.9"]) {
+  for (const release of ["0.8.0", "0.3", "9.9.9"]) {
     const sheet = load("clean.json");
     sheet.release = release;
     assert.deepEqual(validateAndLint(sheet, OPTIONS), {

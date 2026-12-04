@@ -6,6 +6,10 @@ The history of [`collection.md`](collection.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+### 0.3.0 — 2026-12-04
+
+Minor. Released in commerce release 0.7.0; the schema head gains `pagefront:absent` and is frozen as `collection/v0.3.0.json`.
+
 - **Editorial: the Catalog Feed is no Sheet.** The "no separate catalog sheet" sentence under "Entry point" stays and gains that a Commerce Catalog Feed ([`feed.md`](feed.md)) describes no page and is reached from the organization sheet through `pagefront:catalogFeed`, beside `hasOfferCatalog`.
 
 - **Addition (minor): declared absence.** A new section, "Declared absence", under the data block: `pagefront:absent` is admitted on the `Collection` data block and on each member entry of `hasPart` and `isPartOf`, under the three states and the consumer rule stated once in [`vocabulary.md`](vocabulary.md) ("Declared absence"), each entry speaking for its own node; the spec names no answerable properties. **(schema)** The head moves to Collection Sheet spec 0.3.0: `absentEntry` added, `pagefront:absent` on the data block and on member entries. No valid sheet becomes invalid. **(linter)** COL-E-006, COL-E-007, COL-E-008 and COL-W-008, catalogue 0.25.0, from release 0.7.0; "Linter rules" lists them, and gains the COL-W-007 line it lacked.

@@ -6,6 +6,10 @@ The history of [`vocabulary.md`](vocabulary.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+### 0.7.0 — 2026-12-04
+
+Released as the vocabulary of commerce release 0.7.0.
+
 - **Addition (release 0.7.0): the Commerce Catalog Feed terms.** Four properties for the Feed ([`feed.md`](feed.md)), each filling a Schema.org gap: `pagefront:market`, the country and currency a Feed's offers are for, one object of `addressCountry` and `priceCurrency` with no type of its own (`spatialCoverage` carries no currency); `pagefront:catalogFeed`, on the Organization Sheet, the array of feed entries that reference the storefront's Feeds, the sheet's outbound edge to them (`Organization` has no property pointing at a `DataFeed`); `pagefront:availableFeeds`, on the Feed, the sibling Feeds for other markets, languages and splits (`workTranslation` is language alone, `hasPart` would make a split look like membership); `pagefront:isBundle`, on a Feed element only, derived by the producer from `bundle_component` relationships (Schema.org has no bundle flag on `Product`). A feed entry is `{ "@type": "DataFeed", "url", "inLanguage", "pagefront:market" }`, all four required; no entry-level term is minted. The four join the context document and the generated block under "JSON-LD Context".
 
 - **Addition (release 0.7.0): `pagefront:packQuantity` and `pagefront:adultContent`.** Two properties on `Product`, each filling a Schema.org gap the platform product feeds expose: `pagefront:packQuantity`, the number of identical units sold as one item, an integer of 2 or more (`Offer.eligibleQuantity` is the quantity a buyer may purchase, and nothing carries the pack's contents); `pagefront:adultContent`, the merchant's statement that the product is adult content in the advertising platforms' sense, a boolean never inferred and never derived from `audience` (`isFamilyFriendly` is defined on `CreativeWork`). Both join the context document and the generated block under "JSON-LD Context". Their rules in `product.md`: "Pack quantity" and "Adult content".

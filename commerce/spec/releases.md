@@ -1,7 +1,7 @@
 # Pagefront Commerce Releases
 
 Status: normative.
-Current commerce release: 0.6.0 (2026-11-17)
+Current commerce release: 0.7.0 (2026-12-04)
 Machine-readable manifest: [`releases.json`](releases.json)
 
 This document states how the commerce vertical is versioned, lists every commerce release with the member versions it bundles, and carries the release notes. The sheet specs, the vocabulary, the rule catalogue and the linter design each point here for the scheme and keep their own changelogs for their content.
@@ -10,7 +10,7 @@ This document states how the commerce vertical is versioned, lists every commerc
 
 **Each sheet spec has its own semver.** The Product Sheet spec ([`product.md`](product.md)), the Organization Sheet spec ([`organization.md`](organization.md)), the Collection Sheet spec ([`collection.md`](collection.md)) and the Review Sheet spec ([`review.md`](review.md)) carry a version of their own and evolve independently. No catalog sheet is planned: the catalogue entry point is `hasOfferCatalog` on the Organization Sheet. Standard semver applies, including before 1.0: in 0.x, a breaking change bumps the minor, an additive change bumps the minor, and a fix or clarification bumps the patch. The minor of the Product Sheet spec after 0.9.0 is 0.10.0.
 
-**A commerce release is a named, versioned bundle of member versions.** Its members are each sheet spec and the vocabulary. The release's bump follows its members: major if any member bumps major, else minor if any member bumps minor, else patch. A new sheet type joining the release is a minor bump. 1.0.0 is a release like any other: it is reached by the same rule and carries no completeness requirement on the set of sheet types.
+**A commerce release is a named, versioned bundle of member versions.** Its members are each sheet spec, the two feed specs (the Live State feed, [`live-state.md`](live-state.md), and the Catalog Feed, [`feed.md`](feed.md), each versioned on its own and released with the bundle like a sheet spec) and the vocabulary. The release's bump follows its members: major if any member bumps major, else minor if any member bumps minor, else patch. A new sheet type joining the release is a minor bump. 1.0.0 is a release like any other: it is reached by the same rule and carries no completeness requirement on the set of sheet types.
 
 **A sheet spec may depend on a Discovery version.** Pagefront Discovery ([`../../core/spec/discovery.md`](../../core/spec/discovery.md)) is format-level and versions on its own ("Format documents" below). A sheet spec that needs a Discovery feature names that feature in its own text, in one sentence, and the release notes of the release that bundles the spec name the Discovery version in force. The Review Sheet spec is the first to state such a dependency.
 
@@ -28,17 +28,19 @@ A sheet's envelope carries two version statements:
 
 - `release`: the commerce release the sheet is written against, a full semver (`"release": "0.5.0"`). The field name is generic because the envelope is shared across verticals; the vertical is identified by `$schema`.
 - `$schema`: the URL of the JSON Schema for the sheet's own sheet-spec version, with the full semver in its last segment. It is required on every sheet carrying `release`:
-  - `https://themachineweb.org/pagefront/spec/commerce/product/v0.12.0.json`
-  - `https://themachineweb.org/pagefront/spec/commerce/organization/v0.6.0.json`
-  - `https://themachineweb.org/pagefront/spec/commerce/collection/v0.2.0.json`
-  - `https://themachineweb.org/pagefront/spec/commerce/review/v0.1.0.json`
+  - `https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json`
+  - `https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json`
+  - `https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json`
+  - `https://themachineweb.org/pagefront/spec/commerce/review/v0.1.1.json`
+  - `https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json` (a Catalog Feed, which carries the same two statements)
+  - `https://themachineweb.org/pagefront/spec/commerce/live-state/v0.1.0.json` (a live-state feed, whose version field is `live_state_version`)
 
-A release and a sheet type resolve to exactly one sheet-spec version, through the release table below. `$schema` MUST name that version: a Product Sheet declaring release 0.6.0 points `$schema` at `product/v0.12.0.json`, one declaring release 0.5.0 at `product/v0.11.0.json`, one declaring release 0.4.0 at `product/v0.10.0.json`, and one declaring release 0.3.0 at `product/v0.9.0.json`. The linter checks it (PDP-E-002 for Product Sheets, ORG-E-003 for Organization Sheets, COL-E-003 for Collection Sheets, REV-E-016 for Review Sheets).
+A release and a sheet type resolve to exactly one sheet-spec version, through the release table below. `$schema` MUST name that version: a Product Sheet declaring release 0.7.0 points `$schema` at `product/v0.13.0.json`, one declaring release 0.6.0 at `product/v0.12.0.json`, one declaring release 0.5.0 at `product/v0.11.0.json`, one declaring release 0.4.0 at `product/v0.10.0.json`, and one declaring release 0.3.0 at `product/v0.9.0.json`. The linter checks it (PDP-E-002 for Product Sheets, ORG-E-003 for Organization Sheets, COL-E-003 for Collection Sheets, REV-E-016 for Review Sheets).
 
 ```json
 {
-  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.12.0.json",
-  "release": "0.6.0",
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json",
+  "release": "0.7.0",
   "schema_org_version": "30.0",
   "canonical_url": "https://merchant.com/product/widget-123",
   "sheet_url": "https://merchant.com/api/sheets/widget-123.json",
@@ -53,12 +55,13 @@ A sheet is judged by the release it declares. It is validated against the schema
 
 ## Release table
 
-| Release | Date | Product Sheet spec | Organization Sheet spec | Collection Sheet spec | Review Sheet spec | Vocabulary |
-|---|---|---|---|---|---|---|
-| 0.6.0 | 2026-11-17 | 0.12.0 | 0.6.0 | 0.2.0 | 0.1.0 | 0.6.0 |
-| 0.5.0 | 2026-10-18 | 0.11.0 | 0.5.0 | 0.1.0 | none | 0.5.0 |
-| 0.4.0 | 2026-10-02 | 0.10.0 | 0.4.0 | none | none | 0.4.0 |
-| 0.3.0 | 2026-10-01 | 0.9.0 | 0.3.0 | none | none | 0.3.0 |
+| Release | Date | Product Sheet spec | Organization Sheet spec | Collection Sheet spec | Review Sheet spec | Live State feed spec | Catalog Feed spec | Vocabulary |
+|---|---|---|---|---|---|---|---|---|
+| 0.7.0 | 2026-12-04 | 0.13.0 | 0.7.0 | 0.3.0 | 0.1.1 | 0.1.0 | 0.1.0 | 0.7.0 |
+| 0.6.0 | 2026-11-17 | 0.12.0 | 0.6.0 | 0.2.0 | 0.1.0 | none | none | 0.6.0 |
+| 0.5.0 | 2026-10-18 | 0.11.0 | 0.5.0 | 0.1.0 | none | none | none | 0.5.0 |
+| 0.4.0 | 2026-10-02 | 0.10.0 | 0.4.0 | none | none | none | none | 0.4.0 |
+| 0.3.0 | 2026-10-01 | 0.9.0 | 0.3.0 | none | none | none | none | 0.3.0 |
 
 The same table, for machines, is [`releases.json`](releases.json), where a sheet type a release does not bundle is absent from its `sheets`. The linter reads it to resolve a sheet's `release` and type to the sheet-spec version its `$schema` must name.
 
@@ -70,6 +73,7 @@ The same table, for machines, is [`releases.json`](releases.json), where a sheet
 |---|---|---|
 | 0.9.0 | 2026-10-01 | The Product Sheet spec as it stood at legacy format version 0.9 on 2026-10-01, with the envelope carrying `release` in place of `format_version`. |
 | 0.10.0 | 2026-10-02 | `$schema` required on sheets carrying `release`. Released in commerce release 0.4.0. |
+| 0.13.0 | 2026-12-04 | `itemCondition` required on every Offer; `pagefront:packQuantity` and `pagefront:adultContent`; declared absence (`pagefront:absent`) replacing `pagefront:priceOnRequest`; the live-state and brand-description reads beside the seller-terms read; Q&A provenance; `countryOfOrigin`; the recommended `@context` with the served context document. Released in commerce release 0.7.0. |
 | 0.12.0 | 2026-11-17 | `subjectOf` references the product's Commerce Review Sheet; unavailable offers without a price (`OutOfStock`, `SoldOut`, `Discontinued`); the purchase-host rule under "Where to buy"; merchant statements named as the two sources; the document a field reference with design notes beside it. Released in commerce release 0.6.0. |
 | 0.11.0 | 2026-10-18 | `sheet_url` optional; `isPartOf` collection references; "Where to buy" (`Offer.url`, `checkoutPageURLTemplate`); the discovery link is `rel="alternate"` with the media type `application/pagefront+json`, and Discovery moves to the format-level document; price and VAT basis are read from the page and never inferred. Released in commerce release 0.5.0. |
 
@@ -81,6 +85,7 @@ The same table, for machines, is [`releases.json`](releases.json), where a sheet
 | 0.2.0 | 2026-08-31 | `pagefront:authorizedResellers` added. |
 | 0.3.0 | 2026-09-30 | `pagefront:sheetUrl` on organization references added. Released on 2026-10-01 in commerce release 0.3.0, with the envelope carrying `release` in place of `format_version`. |
 | 0.4.0 | 2026-10-02 | `$schema` required on sheets carrying `release`. Released in commerce release 0.4.0. |
+| 0.7.0 | 2026-12-04 | `pagefront:catalogFeed`, the fourth outbound edge; `pagefront:liveState` on the seller block; declared absence on the data block and the locations; store Q&A; the recommended `@context` with the served context document. Released in commerce release 0.7.0. |
 | 0.6.0 | 2026-11-17 | `subjectOf` references the Organization review sheet, the sheet's third outbound edge; `pagefront:checkoutHosts` on a seller sheet. Released in commerce release 0.6.0. |
 | 0.5.0 | 2026-10-18 | `hasOfferCatalog` admitted as the catalogue entry point; `sheet_url` optional; the sheet is the root an origin's entry point reaches, including by DNS delegation. Released in commerce release 0.5.0. |
 
@@ -88,6 +93,7 @@ The same table, for machines, is [`releases.json`](releases.json), where a sheet
 
 | Version | Date | What it is |
 |---|---|---|
+| 0.3.0 | 2026-12-04 | Declared absence (`pagefront:absent`) on the data block and on member entries; the recommended `@context` with the served context document. Released in commerce release 0.7.0. |
 | 0.2.0 | 2026-11-17 | A collection filled by a rule has no sheet; producers read the rule from the platform's model. The schema is unchanged in content and frozen again as `collection/v0.2.0.json`. Released in commerce release 0.6.0. |
 | 0.1.0 | 2026-10-18 | First text: a `Collection`-rooted sheet for category, collection and brand listing pages, with direct exhaustive membership in `hasPart`, parents in `isPartOf`, the `pagefront:collectionKind` discriminator and the tree's roots on the Organization Sheet in `hasOfferCatalog`. Released in commerce release 0.5.0. |
 
@@ -95,13 +101,20 @@ The same table, for machines, is [`releases.json`](releases.json), where a sheet
 
 | Version | Date | What it is |
 |---|---|---|
+| 0.1.1 | 2026-12-04 | Three clarifications: `undisclosed` and `unclassified` named as this sheet's value-level form of declared absence, the section pointing at the vocabulary's provenance principle, the resolved open questions removed. The schema is unchanged in content and frozen again as `review/v0.1.1.json`. Released in commerce release 0.7.0. |
 | 0.1.0 | 2026-11-17 | First text: an `ItemList`-rooted sheet carrying the consumer reviews shown for one subject, each review with four declarations (`pagefront:reviewSubject`, `pagefront:reviewSource`, `pagefront:purchaseVerification`, `pagefront:reviewIncentive`), a sheet-level `pagefront:reviewPolicy`, and optional aspects; reached from the subject's sheet through `subjectOf`. Requires Pagefront Discovery 0.2.0. Released in commerce release 0.6.0. |
 
-**Catalog Feed spec.** A Feed, which is no Sheet: the Commerce Catalog Feed ([`feed.md`](feed.md)) describes no page, carries no `canonical_url`, is discovered by no `alternate` link, and is reached only through `pagefront:catalogFeed` on the Commerce Organization Sheet. It is a member of the commerce release like a sheet spec, versioned on its own, and has no legacy draft line.
+**Live State feed spec.** A feed, which is no Sheet: the live-state feed ([`live-state.md`](live-state.md)) is the document a seller's Organization Sheet declares in `pagefront:liveState`, carrying current availability and price for its offers; its version field is `live_state_version`. It joined the release line with commerce release 0.7.0 and has no legacy draft line.
 
 | Version | Date | What it is |
 |---|---|---|
-| 0.1.0 | unreleased | First text: a `DataFeed`-rooted bulk listing of a storefront's sellable offers for one market and one language, one `Product` element per variant per offer, derived from the Product Sheets, with the four minted terms `pagefront:market`, `pagefront:catalogFeed`, `pagefront:availableFeeds` and `pagefront:isBundle`, and the mapping tables to the Google Merchant Center, Meta Catalog and OpenAI product feeds. Joins the release line with the next commerce release. |
+| 0.1.0 | 2026-12-04 | First text: a dated list of records, one per offer and market, each carrying `availability`, `price` with its currency and VAT basis, or both; a consumer reads it in place of a sheet's dated values when it answers for the offer ("Live state" in [`product.md`](product.md)). Released in commerce release 0.7.0. |
+
+**Catalog Feed spec.** A Feed, which is no Sheet: the Commerce Catalog Feed ([`feed.md`](feed.md)) describes no page, carries no `canonical_url`, is discovered by no `alternate` link, and is reached only through `pagefront:catalogFeed` on the Commerce Organization Sheet. It is a member of the commerce release like a sheet spec, versioned on its own, and has no legacy draft line; it joined the release line with commerce release 0.7.0.
+
+| Version | Date | What it is |
+|---|---|---|
+| 0.1.0 | 2026-12-04 | First text: a `DataFeed`-rooted bulk listing of a storefront's sellable offers for one market and one language, one `Product` element per variant per offer, derived from the Product Sheets, with the four minted terms `pagefront:market`, `pagefront:catalogFeed`, `pagefront:availableFeeds` and `pagefront:isBundle`, and the mapping tables to the Google Merchant Center, Meta Catalog and OpenAI product feeds. Released in commerce release 0.7.0. |
 
 ## Format documents
 
@@ -111,6 +124,7 @@ Pagefront Discovery ([`../../core/spec/discovery.md`](../../core/spec/discovery.
 |---|---|---|
 | 0.1.0 | 2026-10-18 | First text: the discovery principle, the page-based carriers, the traversal-hint rule and the filename convention, moved from the Product Sheet spec, and the entry point (`/.well-known/pagefront`, the `Pagefront:` line in `/robots.txt`). |
 | 0.2.0 | 2026-11-17 | "Several Sheets for one page": a page declares at most one sheet link per sheet type, the type read from the `Link` header's `profile`, links in a stable order with the page's primary subject first; the traversal-hint confirmation step selects by type. Motivated by the Review Sheet spec, which requires it. |
+| 0.3.0 | 2026-12-04 | The body link carrier: a visible `<a rel="alternate" type="application/pagefront+json">` in the page body is an optional third page-level carrier, placed in running text inside the main content; publishers SHOULD serve sheets as `application/json`, the media type `application/pagefront+json` identifying the sheet in the page's declaration. Dated with commerce release 0.7.0. |
 
 ## The legacy draft line
 
@@ -123,6 +137,24 @@ Sheets carrying `format_version` belong to the legacy draft line, format version
 The "added in v0.7", "new in v0.9" and similar annotations throughout the sheet specs and the vocabulary name legacy format versions. They are kept as history. Annotations written from now on name the release ("added in release 0.3.0").
 
 ## Release notes
+
+### 0.7.0 — 2026-12-04
+
+It bundles Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0 and vocabulary 0.7.0. A minor: two feed specs join, the existing members add, and the one removal, `pagefront:priceOnRequest`, is a breaking change that stays a minor before 1.0. A sheet valid at 0.6.0 stays valid at 0.7.0 unless it carried `pagefront:priceOnRequest` or an Offer without `itemCondition`; "Moving a sheet from 0.6.0" says what to change. Pagefront Discovery 0.3.0, dated the same day, is the Discovery version in force.
+
+- **The Live State feed joins the release line** (Live State feed spec 0.1.0, [`live-state.md`](live-state.md)): a dated list of records a seller publishes beside its sheets, one per offer and market, carrying current `availability`, `price` with its currency and VAT basis, or both; the seller's Organization Sheet declares it in `pagefront:liveState`, a `pagefront:LiveState` object naming an `availabilityFeed`, a `pricingFeed` or both; a consumer reads it in place of a sheet's dated values when it answers for the offer ("Live state" in [`product.md`](product.md)).
+- **The Commerce Catalog Feed joins the release line** (Catalog Feed spec 0.1.0, [`feed.md`](feed.md)): a `DataFeed`-rooted bulk listing of a storefront's sellable offers for one market and one language, one `Product` element per variant per offer, derived from the Product Sheets so that the platforms' product feeds are produced from one file by a mapping table; a Feed and no Sheet, reached only through `pagefront:catalogFeed` on the Organization Sheet. Terms `pagefront:market`, `pagefront:catalogFeed`, `pagefront:availableFeeds`, `pagefront:isBundle`.
+- **Schemas.** `product/v0.13.0.json`, `organization/v0.7.0.json`, `collection/v0.3.0.json`, `review/v0.1.1.json`, `live-state/v0.1.0.json` and `feed/v0.1.0.json` are published. The earlier schemas stay published, unchanged: a sheet declaring an earlier release keeps validating against them.
+- **Declared absence** (Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0; "Declared absence" in [`vocabulary.md`](vocabulary.md)). A node states which of its properties are deliberately absent and why, in `pagefront:absent`, with a reason from `none`, `notApplicable`, `undisclosed`, `onRequest`; silence stays conformant and means the publisher said nothing. Each sheet spec lists the properties a producer answers.
+- **`pagefront:priceOnRequest` and `pagefront:PriceOnRequest` are removed** (Product Sheet spec 0.13.0, vocabulary 0.7.0). A price on request is now a `pagefront:absent` entry on the Offer: `{ "property": "price", "reason": "onRequest", "method": <the former method>, "contact": { "url" | "email" | "telephone" <the former contactUrl, contactEmail, contactPhone> }, "note": <the former note> }`. The format is pre-1.0; there is no deprecation alias. An unavailable offer without a price is read as `price` `notApplicable`, its availability being the declaration.
+- **`itemCondition` is required on every `Offer`** (Product Sheet spec 0.13.0). A page silent on condition is selling new, and the producer emits `https://schema.org/NewCondition`; the other three values only where the page states them. **`pagefront:packQuantity`** and **`pagefront:adultContent`** are minted on `Product`, the fields the platform product feeds require that the sheet lacked.
+- **Three cross-sheet reads** (Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0): the seller-terms read, the live-state read, and the brand-description read, under which the brand's own Product Sheet's descriptive fields take precedence over a reseller's for the same product ("Brand description precedence"). None generalizes to other fields.
+- **Q&A provenance and store Q&A** (Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0). `acceptedAnswer` is publisher-authored; community answers are `suggestedAnswer` entries with `author`; an Organization Sheet may carry store-wide `question` entries, structure first.
+- **The served context document** (vocabulary 0.7.0). The `pagefront` context is served at `https://themachineweb.org/pagefront/vocabulary/context.jsonld`, and the recommended `@context` is `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`; the inline prefix alone stays accepted.
+- **Discovery 0.3.0.** The body link carrier: a visible `<a rel="alternate" type="application/pagefront+json">` in the page body is an optional third page-level carrier, in running text inside the main content; publishers SHOULD serve sheets as `application/json`.
+- **Vocabulary 0.7.0.** Added: `pagefront:absent`, `pagefront:liveState`, `pagefront:LiveState`, `pagefront:availabilityFeed`, `pagefront:pricingFeed`, `pagefront:packQuantity`, `pagefront:adultContent`, `pagefront:market`, `pagefront:catalogFeed`, `pagefront:availableFeeds`, `pagefront:isBundle`, and the enumerations "Absence reasons" and "Absence request methods". Removed: `pagefront:priceOnRequest`, `pagefront:PriceOnRequest`.
+- **Moving a sheet from 0.6.0.** Set `release` to `"0.7.0"` and point `$schema` at the new sheet-spec version. On a Product Sheet, give every `Offer` an `itemCondition`, and replace a `pagefront:priceOnRequest` object with the `pagefront:absent` entry above. Nothing else changes.
+- **Linter.** Rule catalogue 0.27.0 supports releases 0.7.0, 0.6.0, 0.5.0, 0.4.0 and 0.3.0 and the legacy line. Rules new with 0.7.0 apply from it only: the `FEED-` catalogue for Catalog Feeds; the declared-absence rules (PDP-E-023 to PDP-E-025, PDP-W-049, PDP-W-050, ORG-E-007 to ORG-E-009, ORG-W-012, ORG-W-013, COL-E-006 to COL-E-008, COL-W-008); PDP-E-026 (an Offer without `itemCondition`), PDP-W-051, PDP-W-052; PDP-W-045 to PDP-W-048, ORG-W-010, ORG-W-011, ORG-W-014; ORG-E-005, ORG-E-006. PDP-W-015 is retired. Sheets declaring 0.6.0 or earlier are judged as before. The catalogue ships in `@pagefront/lint-commerce` 0.17.0; the package that bundles this release's schemas and manifest follows it.
 
 ### 0.6.0 — 2026-11-17
 

@@ -6,6 +6,10 @@ The history of [`review.md`](review.md). Changes land under "Unreleased" and are
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+### 0.1.1 — 2026-12-04
+
+Patch. Released in commerce release 0.7.0: three clarifications, no requirement changes; the schema is unchanged in content and frozen again as `review/v0.1.1.json`.
+
 - **Editorial: `undisclosed` and `unclassified` beside declared absence.** One sentence under "Undisclosed and unclassified are statements" says the two values are this sheet's value-level form of the distinction `pagefront:absent` draws for the other sheet types ("Declared absence" in [`vocabulary.md`](vocabulary.md)), and that `pagefront:absent` is not used for the review provenance fields. No requirement changes.
 - **Editorial: "Undisclosed and unclassified are statements" points at the vocabulary.** One closing sentence names the cross-sheet rule the section is an instance of, "Provenance is declared, never implied" under "Design principles" in [`vocabulary.md`](vocabulary.md). No requirement changes.
 - **Editorial: the "Open questions" section is removed.** Its six questions were each resolved in the draft and struck through; the sections they point at carry the decisions. No requirement changes.
