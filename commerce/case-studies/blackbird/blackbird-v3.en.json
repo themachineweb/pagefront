@@ -1,6 +1,6 @@
 {
-  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.12.0.json",
-  "release": "0.6.0",
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json",
+  "release": "0.7.0",
   "schema_org_version": "30.0",
   "canonical_url": "https://afs-foiling.com/product/blackbird-v3",
   "sheet_url": "https://afs-foiling.com/pagefront/commerce/product/blackbird-v3.en.json",
@@ -21,7 +21,10 @@
     ],
     "@context": [
       "https://schema.org",
-      {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "ProductGroup",
     "@id": "https://afs-foiling.com/product/blackbird-v3#group",

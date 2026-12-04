@@ -1,6 +1,6 @@
 {
-  "$schema": "https://themachineweb.org/pagefront/spec/commerce/organization/v0.6.0.json",
-  "release": "0.6.0",
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json",
+  "release": "0.7.0",
   "schema_org_version": "30.0",
   "canonical_url": "https://www.nittoknitwear.com/pages/atelier",
   "sheet_url": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json",
@@ -9,7 +9,10 @@
   "data": {
     "@context": [
       "https://schema.org",
-      {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "Organization",
     "@id": "https://www.nittoknitwear.com/#org",

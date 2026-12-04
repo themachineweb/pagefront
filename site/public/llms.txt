@@ -6,7 +6,7 @@ A sheet is Schema.org JSON-LD. The `pagefront:` vocabulary adds what commerce ne
 
 A sheet is found from the page it describes: a `<link rel="alternate" type="application/pagefront+json">` element or an HTTP `Link` header. A page may also carry a visible body link: `<a rel="alternate" type="application/pagefront+json" href="…">…</a>`, with non-empty text. It attributes a sheet only when its href is on the page's origin, its rel contains none of ugc, nofollow or sponsored, and the page carries no head declaration; a head declaration takes precedence. An origin's entry point is `/.well-known/pagefront`, or a `Pagefront:` line in robots.txt, and leads to the Organization Sheet. Never construct a sheet URL from a page URL.
 
-Commerce release 0.6.0 is the current release. It bundles the Product Sheet spec 0.12.0, the Organization Sheet spec 0.6.0, the Collection Sheet spec 0.2.0, the Review Sheet spec 0.1.0 and the vocabulary. The format is suitable for experimentation and feedback today; the stability policy applies from release 1.0.0.
+Commerce release 0.7.0 is the current release. It bundles the Product Sheet spec 0.13.0, the Organization Sheet spec 0.7.0, the Collection Sheet spec 0.3.0, the Review Sheet spec 0.1.1, the Live State feed spec 0.1.0, the Catalog Feed spec 0.1.0 and the vocabulary 0.7.0.
 
 ## Specification
 
@@ -19,6 +19,7 @@ Commerce release 0.6.0 is the current release. It bundles the Product Sheet spec
 - [Review sheet](https://themachineweb.org/pagefront/spec/commerce/review.md): the consumer reviews a publisher shows for one subject, a product, a variant family or the seller, each review declaring its subject, source, purchase verification and incentive. For each field, what it means and where its value comes from.
 - [Review sheet design notes](https://themachineweb.org/pagefront/spec/commerce/review-notes.md): the reasoning behind the review sheet's fields, note by note. Non-normative.
 - [Live-state feed](https://themachineweb.org/pagefront/spec/commerce/live-state.md): where a seller publishes current availability and price for its offers, declared on the organization sheet and read by consumers in place of the sheet's values. Joins the next release.
+- [Catalog feed](https://themachineweb.org/pagefront/spec/commerce/feed.md): a bulk listing of a storefront's sellable offers for one market and one language, one element per variant per offer, derived from the product sheets so the platforms' product feeds (Google Merchant Center, Meta Catalog, the OpenAI product feed) come from one file by a mapping table. A Feed and no Sheet: reached only through `pagefront:catalogFeed` on the organization sheet.
 - [Pagefront vocabulary](https://themachineweb.org/pagefront/spec/commerce/vocabulary.md): every term Pagefront adds on top of Schema.org, what it means, and why Schema.org could not carry it. Includes the JSON-LD context.
 - [Releases and versioning](https://themachineweb.org/pagefront/spec/commerce/releases.md): sheet-spec versions, releases, the release table and the legacy draft line.
 - [Rule catalogue](https://themachineweb.org/pagefront/spec/commerce/rules.md): every check the linter applies, with stable rule IDs, severities and fixes.
@@ -28,10 +29,12 @@ Commerce release 0.6.0 is the current release. It bundles the Product Sheet spec
 
 ## Schemas, registry and checking
 
-- [Product sheet JSON Schema 0.12.0](https://themachineweb.org/pagefront/spec/commerce/product/v0.12.0.json): the normative inventory of fields and shapes; the value a sheet declares as `$schema`.
-- [Organization sheet JSON Schema 0.6.0](https://themachineweb.org/pagefront/spec/commerce/organization/v0.6.0.json)
-- [Collection sheet JSON Schema 0.2.0](https://themachineweb.org/pagefront/spec/commerce/collection/v0.2.0.json)
-- [Review sheet JSON Schema 0.1.0](https://themachineweb.org/pagefront/spec/commerce/review/v0.1.0.json)
+- [Product sheet JSON Schema 0.13.0](https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json): the normative inventory of fields and shapes; the value a sheet declares as `$schema`.
+- [Organization sheet JSON Schema 0.7.0](https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json)
+- [Collection sheet JSON Schema 0.3.0](https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json)
+- [Review sheet JSON Schema 0.1.1](https://themachineweb.org/pagefront/spec/commerce/review/v0.1.1.json)
+- [Live State feed JSON Schema 0.1.0](https://themachineweb.org/pagefront/spec/commerce/live-state/v0.1.0.json)
+- [Catalog Feed JSON Schema 0.1.0](https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json)
 - [Property Registry](https://themachineweb.org/pagefront/commerce/registry/properties.json): the registered variant dimensions, registry version 0.1.0.
 - [Check](https://themachineweb.org/pagefront/commerce/validate): the hosted checker for people. Given a page URL it checks discovery, the hop to the sheet and the envelope's coherence with the page, then the conformance report; given a sheet URL, the conformance report.
 - [Check endpoint](https://themachineweb.org/pagefront/commerce/validate.json): the same report as JSON. `?url=` with a page URL or a served sheet's URL, `?sheet=` with the sheet JSON URL-encoded (up to about 60 KB; a longer URL is refused at the edge), or a POST with the JSON body (up to 1 MB), the form to prefer. Report only, rate-limited.

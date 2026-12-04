@@ -57,6 +57,18 @@
 	Content-Type: application/schema+json; charset=utf-8
 	Access-Control-Allow-Origin: *
 
+/pagefront/spec/commerce/review/*
+	Content-Type: application/schema+json; charset=utf-8
+	Access-Control-Allow-Origin: *
+
+/pagefront/spec/commerce/live-state/*
+	Content-Type: application/schema+json; charset=utf-8
+	Access-Control-Allow-Origin: *
+
+/pagefront/spec/commerce/feed/*
+	Content-Type: application/schema+json; charset=utf-8
+	Access-Control-Allow-Origin: *
+
 # The pagefront JSON-LD context (commerce/spec/context.jsonld), the document
 # every sheet's @context references: served as JSON-LD, with open CORS so
 # any processor loads it.
