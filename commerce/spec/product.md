@@ -692,7 +692,7 @@ Store-wide return and shipping terms live on the seller's Commerce Organization 
 - **`hasMerchantReturnPolicy`** on the Offer: a `MerchantReturnPolicy`, as the page states it, only when the product deviates from the store default (a final-sale item). A made-to-order product's returns exceptions live in `pagefront:madeToOrderTerms` and stay there.
 - **`shippingDetails`** on the Offer: an `OfferShippingDetails` ("Shipping cost declared alongside price"), only when the product deviates from the seller's `pagefront:fulfillmentTerms` (its own shipping rates, its own lead time).
 
-**Reading the terms.** A consumer reads the Offer's own terms if present. Otherwise it follows `Offer.seller` to the seller sheet, located by `pagefront:sheetUrl` and resolved per the linking contract in [`organization.md`](organization.md#linking-contract-identity-only), on the product sheet's own host, and uses its store-wide terms. Terms are inherited only from that sheet. When it cannot be resolved (no `pagefront:sheetUrl`, a failed host check, an `@id` or role mismatch), the terms are unknown, and a consumer draws no conclusion from the product's silence. The read covers return and shipping terms only; it does NOT generalize to other fields. Two reads cross from a product sheet to its seller sheet: the return-and-shipping-terms read (this section), which inherits terms, and the live-state read ("Live state" under "Offers"), which replaces an offer's availability and price from a feed the seller sheet declares. Neither generalizes to other seller properties.
+**Reading the terms.** A consumer reads the Offer's own terms if present. Otherwise it follows `Offer.seller` to the seller sheet, located by `pagefront:sheetUrl` and resolved per the linking contract in [`organization.md`](organization.md#linking-contract-identity-only), on the product sheet's own host, and uses its store-wide terms. Terms are inherited only from that sheet. When it cannot be resolved (no `pagefront:sheetUrl`, a failed host check, an `@id` or role mismatch), the terms are unknown, and a consumer draws no conclusion from the product's silence. The read covers return and shipping terms only; it does NOT generalize to other fields. Three reads cross from a product sheet to another publisher's sheet: the return-and-shipping-terms read (this section), which inherits terms from the seller sheet; the live-state read ("Live state"), which replaces an offer's availability and price from a feed the seller sheet declares; and the brand-description read ("Brand description precedence"), which replaces descriptive fields from the brand's own product sheet. None generalizes to other fields.
 
 A warranty is a separate matter from returns: see "Warranty".
 
@@ -703,6 +703,28 @@ An offer's `availability` and `price` are authoritative as of the sheet's genera
 The feed answers for an offer when it is reachable, well formed, its `generated_at` is later than the sheet's generation, and it carries a record whose identifier equals the offer's `@id`, `sku` or `gtin` and whose `areaServed` matches the offer's. Otherwise the sheet's values stand, under the sheet's `expires_at`. A record may make an unavailable offer buyable only by carrying a price.
 
 A seller reference without `pagefront:sheetUrl` leaves the feed unreachable from the product sheet. Check: PDP-W-031 (a seller reference carrying neither `pagefront:sheetUrl` nor `url`; its description names the feed).
+
+#### Brand description precedence
+
+A reseller's Product Sheet and the brand's own Product Sheet may describe one product. When they do, the brand's descriptive fields take precedence: the brand states what the product is, the reseller states its offer.
+
+**When the read applies.** A consumer holding a reseller's sheet:
+
+1. resolves `Product.brand` to the brand's Commerce Organization Sheet per the linking contract in [`organization.md`](organization.md#linking-contract-identity-only): located by `pagefront:sheetUrl` or through the reference's `url`, host-checked against the brand `@id`'s host, its `@id` confirmed at the sheet's Brand node, and `pagefront:commerceRole` confirmed to include `brand_owner`;
+2. locates the brand's Product Sheet for the same product: the sheet declared by the page the reseller's `sameAs` names, discovered from that page per Pagefront Discovery ("Discovery"), where that page is on the host of the brand's organization sheet; or, absent `sameAs`, a Product Sheet reached through the brand's catalogue entry point (`hasOfferCatalog`, "Catalogue entry point" in [`organization.md`](organization.md#catalogue-entry-point-any-role)) whose `gtin` or `gtin13` matches one of the reseller's;
+3. confirms the two sheets describe one product: a `gtin` or `gtin13` in common, or the reseller's `sameAs` equal to the brand sheet's `url`.
+
+If any step fails, the read does not apply and the reseller's sheet stands alone.
+
+**What takes precedence.** When the read applies, the brand sheet's value replaces the reseller's for these fields: `name`, `description`, `image`, `video`, `material`, `pagefront:materialComposition`, `pagefront:gemstone`, `pagefront:construction`, `pagefront:featureGroup`, `pagefront:document`, `pagefront:safetyWarning`, `pagefront:safetyNotice`, `pagefront:manufacturerWarranty`, `pagefront:sizeChart`, `pagefront:sizeRecommendation`, `pagefront:manufacturingChain`, `countryOfOrigin`, `pagefront:relatedProduct` entries whose `relationship` is `compatible_with`, `required_part` or `spare_part`, `question`, `additionalProperty`, `audience`, and the physical dimensions (`weight`, `width`, `height`, `depth`). A field absent from the brand sheet keeps the reseller's value.
+
+**What does not.** `offers` and everything inside them (price, availability, region, shipping, return policy, the seller's `warranty`, checkout), `isPartOf`, `pagefront:availableLanguages`, `aggregateRating`, and the reseller's identifiers. These describe the reseller's listing.
+
+**What a reseller sheet carries.** A reseller MAY omit any descriptive field the brand sheet provides, and SHOULD carry `sameAs` naming the brand's product page so the read resolves. A reseller SHOULD still carry `name`, `image` and the identifiers, so its sheet is usable when the brand sheet does not resolve. Descriptive fields a reseller does carry are read as its own statement and are replaced under this rule when the brand sheet resolves; they are the fallback otherwise.
+
+**Trust.** The brand's organization sheet is resolved on the host of the brand's `@id` and confirmed by `@id` match at its Brand node, and the brand's Product Sheet is reached from a page on that host or through the brand's own catalogue, so a reseller cannot direct consumers to a sheet the brand did not publish, and a brand's sheet says nothing a reseller put there. Whether the brand stands behind the reseller as a channel is a separate question, answered by `pagefront:authorizedResellers` on the brand's organization sheet ("Authorized resellers" in [`organization.md`](organization.md#authorized-resellers)); this read does not depend on it.
+
+**Scope.** This is a read of the brand's sheet in its own right, scoped to the descriptive fields listed. It does not generalize to other fields or other sheet relationships. Checks: none. A rule comparing a reseller's descriptive field with the brand's needs a linter that reads both sheets; the linter reads one sheet. [notes](product-notes.md#open-design-questions-surfaced-in-product-sheet-spec-0130)
 
 #### Warranty
 
@@ -756,7 +778,7 @@ A strip of commitments on the page ("2-year warranty · 30-day returns · free d
 
 ##### Cross-merchant canonical reference via `sameAs`
 
-- **`sameAs`** on a reseller's Sheet: the brand's canonical page for the same product. SHOULD be carried where the brand publishes one. A deduplication hint only: consumers MAY use a shared `sameAs` target as an additional correlation signal when clustering cross-merchant listings; a shared target does not merge two products whose identifiers differ, and a missing or divergent `sameAs` does not break an `@id` or identifier match. [why](product-notes.md#why-sameas-is-a-hint)
+- **`sameAs`** on a reseller's Sheet: the brand's canonical page for the same product. SHOULD be carried where the brand publishes one. A deduplication hint only: consumers MAY use a shared `sameAs` target as an additional correlation signal when clustering cross-merchant listings; a shared target does not merge two products whose identifiers differ, and a missing or divergent `sameAs` does not break an `@id` or identifier match. `sameAs` is also how a consumer locates the brand's product sheet for the brand-description read ("Brand description precedence"). [why](product-notes.md#why-sameas-is-a-hint)
 
 #### Price-on-request offers
 
@@ -943,7 +965,7 @@ Breaking changes follow semver: each of the changes below would make a conformin
 
 Normative spec: Product Sheet spec 0.12.0, a member of commerce release 0.6.0. The versioning scheme is in [`releases.md`](releases.md): the spec has its own semver, breaking changes follow it, and the envelope carries `release` in place of `format_version`. The legacy format versions this spec grew through, and the pending work carried from them, are in the design notes. [notes](product-notes.md#the-legacy-format-versions-this-spec-grew-through)
 
-The open design questions are in the design notes too: those carried forward [notes](product-notes.md#open-design-questions-carried-forward) and those surfaced in v0.4 [notes](product-notes.md#open-design-questions-surfaced-in-v04), v0.5 [notes](product-notes.md#open-design-questions-surfaced-in-v05), v0.6 [notes](product-notes.md#new-design-questions-surfaced-in-v06), v0.7 [notes](product-notes.md#new-design-questions-surfaced-in-v07) and v0.8 [notes](product-notes.md#new-design-questions-surfaced-in-v08), with what v0.8 deliberately does not address [notes](product-notes.md#what-v08-deliberately-does-not-address), and those the merchant-statement sources raise [notes](product-notes.md#why-a-platform-served-value-is-a-merchant-statement).
+The open design questions are in the design notes too: those carried forward [notes](product-notes.md#open-design-questions-carried-forward) and those surfaced in v0.4 [notes](product-notes.md#open-design-questions-surfaced-in-v04), v0.5 [notes](product-notes.md#open-design-questions-surfaced-in-v05), v0.6 [notes](product-notes.md#new-design-questions-surfaced-in-v06), v0.7 [notes](product-notes.md#new-design-questions-surfaced-in-v07) v0.8 [notes](product-notes.md#new-design-questions-surfaced-in-v08) and Product Sheet spec 0.13.0 [notes](product-notes.md#open-design-questions-surfaced-in-product-sheet-spec-0130), with what v0.8 deliberately does not address [notes](product-notes.md#what-v08-deliberately-does-not-address), and those the merchant-statement sources raise [notes](product-notes.md#why-a-platform-served-value-is-a-merchant-statement).
 
 ## Changelog
 
