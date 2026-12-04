@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.23.0
+Catalogue version: 0.24.0
 Supports: commerce releases 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -35,6 +35,7 @@ Rules that do not follow the default:
 | ORG-W-008 | release 0.6.0, which admits `pagefront:checkoutHosts` | no |
 | ORG-W-010 | release 0.7.0, whose Organization Sheet spec 0.7.0 adds "Store Q&A" | no |
 | ORG-E-005, ORG-E-006 | release 0.7.0, whose Organization Sheet spec 0.7.0 admits `pagefront:liveState` | no |
+| PDP-W-048, ORG-W-011 | release 0.7.0, from which the vocabulary's context document is the recommended `@context` entry | no |
 | REV-E-001 to REV-E-016, REV-W-001 to REV-W-010 | release 0.6.0 | no (the Review Sheet spec has no legacy draft line) |
 
 ### Definitions
@@ -94,11 +95,12 @@ The placeholders carry: on the release line, `` `release` `{release}` bundles Pr
 
 **Severity:** error
 **Target:** `$.data`
-**Description:** A `pagefront:` term is a compact IRI. It expands to the Pagefront vocabulary only when the `pagefront` prefix is declared in the active JSON-LD context, which is what the array form of `@context` in [`vocabulary.md#how-to-use-this-vocabulary`](vocabulary.md#how-to-use-this-vocabulary) does. Under the bare `"https://schema.org"` string, or an array that carries no such mapping, a `pagefront:` key is an opaque IRI with scheme `pagefront`: a consumer that processes JSON-LD never reaches the vocabulary, and the context's `@container` declarations never apply. The schema accepts both forms of `@context`; this rule carries the requirement until a schema revision enforces it.
-**Check:** Any property name, or any `@type` value, anywhere in `data` begins with `pagefront:`, and `data.@context` is not an array containing an object whose `pagefront` member is `https://themachineweb.org/pagefront/vocabulary/`. Fires once per Sheet, naming the first such term in document order.
-**Message:** The Sheet uses `{term}` but `@context` at `{path}` does not declare the `pagefront` prefix, so the term does not resolve to the Pagefront vocabulary.
-**Remediation:** Declare the prefix: `"@context": ["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`.
+**Description:** A `pagefront:` term is a compact IRI. It expands to the Pagefront vocabulary only when the `pagefront` prefix is in the active JSON-LD context, which either form of `@context` in [`vocabulary.md#how-to-use-this-vocabulary`](vocabulary.md#how-to-use-this-vocabulary) provides: the vocabulary's context document, `https://themachineweb.org/pagefront/vocabulary/context.jsonld`, which carries the prefix and maps the properties inside pagefront objects as well, or the inline prefix object. Under the bare `"https://schema.org"` string, or an array that carries neither, a `pagefront:` key is an opaque IRI with scheme `pagefront`: a consumer that processes JSON-LD never reaches the vocabulary, and the context's `@container` declarations never apply. The schema accepts every form of `@context`; this rule carries the requirement until a schema revision enforces it. PDP-W-048 covers the inline prefix without the context document.
+**Check:** Any property name, or any `@type` value, anywhere in `data` begins with `pagefront:`, and `data.@context` is not an array containing either the object `{"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}` or the string `"https://themachineweb.org/pagefront/vocabulary/context.jsonld"`. Fires once per Sheet, naming the first such term in document order.
+**Message:** The Sheet uses `{term}` but `@context` at `{path}` does not resolve the `pagefront` namespace, so the term does not resolve to the Pagefront vocabulary.
+**Remediation:** Reference the context document, `"@context": ["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, or at least declare the prefix inline, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`.
 **Introduced:** v0.9 (2026-09-08 revision)
+**Fixtures:** `fires` (the bare string), `fires-array-without-prefix`, `fires-nested` (the term inside a nested object), `clean` (the inline prefix), `clean-context-url` (the context document), `clean-no-terms`.
 **Spec reference:** `vocabulary.md#how-to-use-this-vocabulary`
 
 #### PDP-E-004 — Offer price disagrees with its mirroring price specification
@@ -886,6 +888,19 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 **Fixtures:** `fires` (`50 metres` against a `100` `MTR` rating), `clean` (`100 metres (10 ATM)`), `clean-other-unit` (`10 ATM` alone against the same rating)
 **Spec reference:** `product.md#qa-and-the-structured-fields`
 
+#### PDP-W-048 — Inline prefix without the context document
+
+**Severity:** warning
+**Target:** `$.data` (the finding sits at `@context`)
+**Description:** The inline prefix object resolves the `pagefront:` compact IRIs and nothing else. The properties inside pagefront objects (`colorGrade` in a `pagefront:Gemstone`, `purity` in a `pagefront:Material`, `productionLeadTime` in `pagefront:MadeToOrderTerms`) are bare names, which a JSON-LD processor expands under the active default vocabulary, Schema.org's, unless the vocabulary's context document, which maps them, is loaded ("How to use this vocabulary" in `vocabulary.md`). A sheet that references the context document in `@context` gives every processor that mapping; a sheet that declares the inline prefix alone leaves it to the consumer to know about the document. The inline form stays valid, so this is a warning.
+**Check:** Any property name, or any `@type` value, anywhere in `data` begins with `pagefront:`, and `data.@context` is an array containing the object `{"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}` and not containing the string `"https://themachineweb.org/pagefront/vocabulary/context.jsonld"`. Fires once per Sheet, at `@context`. Silent when the block uses no `pagefront:` term, and when `@context` carries neither form (PDP-E-003 reports that).
+**Message:** `@context` at `{path}` declares the `pagefront` prefix inline and does not reference the context document, so the properties inside pagefront objects expand under Schema.org unless the context document is loaded.
+**Remediation:** Reference the context document in `@context`: `["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, from which the context document is the recommended `@context` entry; never to the legacy line.
+**Fixtures:** `fires` (the inline prefix alone), `clean` (the context document), `clean-both-forms` (the context document beside the inline prefix), `clean-earlier-release` (the inline prefix on a sheet declaring release 0.6.0, where the rule is gated off); the 0.7.0 fixtures run against the test manifest.
+**Spec reference:** `vocabulary.md#how-to-use-this-vocabulary`
+
 #### PDP-I-001 — Property outside Pagefront's modeled set
 
 **Severity:** info
@@ -899,17 +914,18 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 
 ## Commerce Organization Sheet rules
 
-The organization-sheet catalogue, applying to Commerce Organization Sheets ([`organization.md`](organization.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published organization JSON Schema the sheet names (`../schemas/organization/`); these rules assume a schema-valid sheet. The warning rules implement organization.md's role-scoped-content guidance ("each declared role SHOULD have its corresponding content present … and content SHOULD NOT appear without its role declared": ORG-W-001–004, and ORG-W-006 for the brand-owner-only authorized-resellers statement), a shape check on the registration machine keys (ORG-W-005), the host rule of the catalogue entry point (ORG-W-007), the role and shape rule of the checkout hosts (ORG-W-008), and the structure-first rule of store Q&A (ORG-W-010). Per the registration-identity rules in organization.md, **no rule in this catalogue warns on absent registration identifiers** (`leiCode`, `iso6523Code`, `identifier`, `sameAs`): absence is jurisdiction-dependent and carries no quality signal. Three further error rules, ORG-E-002, ORG-E-003 and ORG-E-004, check the envelope's version fields and are the counterparts of PDP-E-016, PDP-E-002 and PDP-E-018. Two more, ORG-E-005 and ORG-E-006, check the two feed URLs of `pagefront:liveState`: on the sheet's host, and absolute `https`.
+The organization-sheet catalogue, applying to Commerce Organization Sheets ([`organization.md`](organization.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published organization JSON Schema the sheet names (`../schemas/organization/`); these rules assume a schema-valid sheet. The warning rules implement organization.md's role-scoped-content guidance ("each declared role SHOULD have its corresponding content present … and content SHOULD NOT appear without its role declared": ORG-W-001–004, and ORG-W-006 for the brand-owner-only authorized-resellers statement), a shape check on the registration machine keys (ORG-W-005), the host rule of the catalogue entry point (ORG-W-007), the role and shape rule of the checkout hosts (ORG-W-008), and the structure-first rule of store Q&A (ORG-W-010). Per the registration-identity rules in organization.md, **no rule in this catalogue warns on absent registration identifiers** (`leiCode`, `iso6523Code`, `identifier`, `sameAs`): absence is jurisdiction-dependent and carries no quality signal. Three further error rules, ORG-E-002, ORG-E-003 and ORG-E-004, check the envelope's version fields and are the counterparts of PDP-E-016, PDP-E-002 and PDP-E-018. Two more, ORG-E-005 and ORG-E-006, check the two feed URLs of `pagefront:liveState`: on the sheet's host, and absolute `https`. ORG-W-011 is the counterpart of PDP-W-048: the inline prefix without the context document.
 
 #### ORG-E-001 — `pagefront:` term without the vocabulary prefix in `@context`
 
 **Severity:** error
 **Target:** `$.data`
-**Description:** The organization-sheet counterpart of PDP-E-003, with the same rationale: a `pagefront:` term resolves to the Pagefront vocabulary only when the `pagefront` prefix is declared in the active JSON-LD context, in the array form of `@context` given in [`vocabulary.md#how-to-use-this-vocabulary`](vocabulary.md#how-to-use-this-vocabulary). Every organization sheet carries `pagefront:commerceRole`, so every organization sheet needs the prefix, and the bare `"https://schema.org"` string is never sufficient for this sheet type ([`organization.md#required-core-fields`](organization.md#required-core-fields)). The schema accepts both forms; this rule carries the requirement until a schema revision enforces it.
-**Check:** Any property name, or any `@type` value, anywhere in `data` begins with `pagefront:`, and `data.@context` is not an array containing an object whose `pagefront` member is `https://themachineweb.org/pagefront/vocabulary/`. Fires once per Sheet, naming the first such term in document order.
-**Message:** The Sheet uses `{term}` but `@context` at `{path}` does not declare the `pagefront` prefix, so the term does not resolve to the Pagefront vocabulary.
-**Remediation:** Declare the prefix: `"@context": ["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`.
+**Description:** The organization-sheet counterpart of PDP-E-003, with the same rationale: a `pagefront:` term resolves to the Pagefront vocabulary only when the `pagefront` prefix is in the active JSON-LD context, which either form of `@context` in [`vocabulary.md#how-to-use-this-vocabulary`](vocabulary.md#how-to-use-this-vocabulary) provides, the context document or the inline prefix object. Every organization sheet carries `pagefront:commerceRole`, so every organization sheet needs one of the two, and the bare `"https://schema.org"` string is never sufficient for this sheet type ([`organization.md#required-core-fields`](organization.md#required-core-fields)). The schema accepts every form; this rule carries the requirement until a schema revision enforces it. ORG-W-011 covers the inline prefix without the context document.
+**Check:** Any property name, or any `@type` value, anywhere in `data` begins with `pagefront:`, and `data.@context` is not an array containing either the object `{"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}` or the string `"https://themachineweb.org/pagefront/vocabulary/context.jsonld"`. Fires once per Sheet, naming the first such term in document order.
+**Message:** The Sheet uses `{term}` but `@context` at `{path}` does not resolve the `pagefront` namespace, so the term does not resolve to the Pagefront vocabulary.
+**Remediation:** Reference the context document, `"@context": ["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, or at least declare the prefix inline, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`.
 **Introduced:** v0.9 (2026-09-08 revision)
+**Fixtures:** `fires` (the bare string), `clean` (the inline prefix), `clean-context-url` (the context document).
 **Spec reference:** `vocabulary.md#how-to-use-this-vocabulary`
 
 #### ORG-E-002 — Sheet carries both format_version and release
@@ -1094,6 +1110,19 @@ The `{problem}` placeholder renders "the sheet does not declare the `seller` rol
 **Applies from:** release 0.7.0, whose Organization Sheet spec 0.7.0 adds "Store Q&A"; never to the legacy line.
 **Fixtures:** `fires-returns` (an English returns question, no `hasMerchantReturnPolicy`), `fires-shipping-fr` (a French shipping question, no `pagefront:fulfillmentTerms`), `fires-hours` (an hours question, no `location`), `clean` (the four topics beside their four fields), `clean-no-topic` (a sourcing question on a sheet with none of the four fields but `paymentAccepted`)
 **Spec reference:** `organization.md#store-qa`
+
+#### ORG-W-011 — Inline prefix without the context document
+
+**Severity:** warning
+**Target:** `$.data` (the finding sits at `@context`)
+**Description:** The organization-sheet counterpart of PDP-W-048, with the same rationale: the inline prefix object resolves the compact IRIs alone, and the properties inside pagefront objects (`platform` in a `pagefront:SocialAccount`, `exhaustive` in `pagefront:AuthorizedResellers`, `availabilityFeed` in `pagefront:LiveState`) expand under Schema.org unless the vocabulary's context document is loaded ("How to use this vocabulary" in `vocabulary.md`).
+**Check:** As PDP-W-048: `data` uses a `pagefront:` term, and `data.@context` is an array containing the object `{"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}` and not containing the string `"https://themachineweb.org/pagefront/vocabulary/context.jsonld"`. Fires once per Sheet, at `@context`. Silent when `@context` carries neither form (ORG-E-001 reports that).
+**Message:** `@context` at `{path}` declares the `pagefront` prefix inline and does not reference the context document, so the properties inside pagefront objects expand under Schema.org unless the context document is loaded.
+**Remediation:** Reference the context document in `@context`: `["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (the inline prefix alone), `clean` (the context document), `clean-earlier-release` (the inline prefix on a sheet declaring release 0.6.0, where the rule is gated off); the 0.7.0 fixtures run against the test manifest.
+**Spec reference:** `vocabulary.md#how-to-use-this-vocabulary`
 
 ## Commerce Collection Sheet rules
 

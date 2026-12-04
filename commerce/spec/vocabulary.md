@@ -11,13 +11,13 @@ The vocabulary follows Schema.org's conventions wherever possible. Where Schema.
 
 ## How to use this vocabulary
 
-A pagefront sheet references this vocabulary by declaring the `pagefront:` prefix in its JSON-LD `@context`:
+A pagefront sheet references this vocabulary through its JSON-LD `@context`. The recommended form names Schema.org and the vocabulary's context document:
 
 ```json
 {
   "@context": [
     "https://schema.org",
-    { "pagefront": "https://themachineweb.org/pagefront/vocabulary/" }
+    "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
   ],
   "@type": "Product",
   ...
@@ -25,9 +25,11 @@ A pagefront sheet references this vocabulary by declaring the `pagefront:` prefi
 }
 ```
 
-JSON-LD processors that follow the prefix will resolve `pagefront:SizeChart` to `https://themachineweb.org/pagefront/vocabulary/SizeChart`. Consumers that don't dereference the prefix still parse the sheet correctly because the property names are self-describing.
+The context document maps every pagefront term, the compact IRIs (`pagefront:sizeChart`, `pagefront:SizeChart`) and the properties inside pagefront objects (`colorGrade`, `purity`, `productionLeadTime`) alike, so a JSON-LD processor that loads it expands each to an IRI under `https://themachineweb.org/pagefront/vocabulary/`. It carries the `pagefront` prefix mapping itself, so a sheet referencing it needs no separate inline prefix. Consumers that don't dereference the context still parse the sheet correctly because the property names are self-describing.
 
-The JSON-LD context for the vocabulary is the block under "JSON-LD Context" below. No context file is served at a URL of its own; a sheet needs none, since the prefix declaration above is what a JSON-LD processor expands the terms with.
+A sheet that declares only the inline prefix, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`, remains valid: its `pagefront:` compact IRIs expand, but the properties inside pagefront objects expand under Schema.org's vocabulary, so consumers that process JSON-LD SHOULD load the context document when expanding such a sheet. Checks: PDP-E-003 and ORG-E-001 (a `pagefront:` term with neither form in `@context`), PDP-W-048 and ORG-W-011 (the inline prefix without the context document).
+
+The context document is the block under "JSON-LD Context" below, served at the address above as `application/ld+json`. Its scoped contexts and JSON literals are JSON-LD 1.1 features (`"@version": 1.1`): a JSON-LD 1.0 processor ignores them and expands the properties inside pagefront objects under Schema.org, the behaviour before the context document existed. That is a limit of the processor and no error in the sheet.
 
 ## Design principles
 
@@ -781,65 +783,1126 @@ The corpus illustrates each rung. Nitto (MBTJM SAS) carries `iso6523Code` on ICD
 
 ## JSON-LD Context
 
-The following is the machine-readable JSON-LD context for the pagefront vocabulary. It is published in this document; a sheet declares the `pagefront` prefix inline, as shown at the top of this document, and a JSON-LD processor needs nothing more to expand the terms.
+The following is the machine-readable JSON-LD context for the pagefront vocabulary, served at `https://themachineweb.org/pagefront/vocabulary/context.jsonld` as `application/ld+json`; sheets reference it in `@context` ("How to use this vocabulary"). The block and the served document are one generated artifact: `scripts/build-context.mjs` in the repository builds both from `context-terms.json`, one definition per type and per property, and a test fails when either differs. Each type alias (`Gemstone`) carries a type-scoped context over the type's pagefront-minted members, and each property holding a pagefront object (`gemstone`) carries the same members as a property-scoped context, which applies to the value whatever `@type` string the sheet wrote; both appear under the alias spelling and under the compact IRI spelling sheets write (`pagefront:Gemstone`, `pagefront:gemstone`), since a scoped context attaches to the term a processor finds under the string as written. A member holding a pagefront object carries that type's scoped context in turn (`productionLeadTime` under `MadeToOrderTerms` carries `Duration`'s). Schema.org-native members (`name`, `url`, `description`, `material`, `sizeSystem`, `organization`, `areaServed`) are not mapped and expand under Schema.org. A member holding a map with free keys (`baseConfiguration`, `modifiers`, a measurement's `values`, an exclusion) is a JSON literal (`"@type": "@json"`), so its keys are read as data and not as terms. `sheetUrl`, `availabilityFeed` and `pricingFeed` are IRI references.
 
 ```json
 {
   "@context": {
+    "@version": 1.1,
     "pagefront": "https://themachineweb.org/pagefront/vocabulary/",
-    "AftermarketService": "pagefront:AftermarketService",
-    "AuthorizedResellers": "pagefront:AuthorizedResellers",
-    "Configurator": "pagefront:Configurator",
-    "ConfiguratorDimension": "pagefront:ConfiguratorDimension",
-    "ConfiguratorPricing": "pagefront:ConfiguratorPricing",
-    "Construction": "pagefront:Construction",
-    "DeliveryEstimate": "pagefront:DeliveryEstimate",
-    "Document": "pagefront:Document",
-    "Duration": "pagefront:Duration",
-    "FeatureGroup": "pagefront:FeatureGroup",
-    "Gemstone": "pagefront:Gemstone",
-    "LegalEntity": "pagefront:LegalEntity",
-    "LiveState": "pagefront:LiveState",
-    "MadeToOrderTerms": "pagefront:MadeToOrderTerms",
-    "ManufacturingStage": "pagefront:ManufacturingStage",
-    "Material": "pagefront:Material",
-    "Measurement": "pagefront:Measurement",
-    "ModelReference": "pagefront:ModelReference",
-    "PricingCondition": "pagefront:PricingCondition",
-    "Promotion": "pagefront:Promotion",
-    "RelatedProduct": "pagefront:RelatedProduct",
-    "ReviewAspect": "pagefront:ReviewAspect",
-    "ReviewPolicy": "pagefront:ReviewPolicy",
-    "ReviewSource": "pagefront:ReviewSource",
-    "SafetyNotice": "pagefront:SafetyNotice",
-    "SafetyWarning": "pagefront:SafetyWarning",
-    "SizeAdjustment": "pagefront:SizeAdjustment",
-    "SizeChart": "pagefront:SizeChart",
-    "SizeRecommendation": "pagefront:SizeRecommendation",
-    "SocialAccount": "pagefront:SocialAccount",
-
+    "AftermarketService": {
+      "@id": "pagefront:AftermarketService",
+      "@context": {
+        "service": {
+          "@id": "pagefront:service"
+        },
+        "limit": {
+          "@id": "pagefront:limit"
+        }
+      }
+    },
+    "pagefront:AftermarketService": {
+      "@id": "pagefront:AftermarketService",
+      "@context": {
+        "service": {
+          "@id": "pagefront:service"
+        },
+        "limit": {
+          "@id": "pagefront:limit"
+        }
+      }
+    },
+    "AuthorizedResellers": {
+      "@id": "pagefront:AuthorizedResellers",
+      "@context": {
+        "exhaustive": {
+          "@id": "pagefront:exhaustive"
+        },
+        "reseller": {
+          "@id": "pagefront:reseller",
+          "@container": "@list"
+        }
+      }
+    },
+    "pagefront:AuthorizedResellers": {
+      "@id": "pagefront:AuthorizedResellers",
+      "@context": {
+        "exhaustive": {
+          "@id": "pagefront:exhaustive"
+        },
+        "reseller": {
+          "@id": "pagefront:reseller",
+          "@container": "@list"
+        }
+      }
+    },
+    "Configurator": {
+      "@id": "pagefront:Configurator",
+      "@context": {
+        "dimensions": {
+          "@id": "pagefront:dimensions",
+          "@container": "@list",
+          "@context": {
+            "options": {
+              "@id": "pagefront:options",
+              "@container": "@list"
+            },
+            "inputType": {
+              "@id": "pagefront:inputType"
+            },
+            "maxLength": {
+              "@id": "pagefront:maxLength"
+            },
+            "affectsPrice": {
+              "@id": "pagefront:affectsPrice"
+            },
+            "system": {
+              "@id": "pagefront:system"
+            },
+            "note": {
+              "@id": "pagefront:note"
+            }
+          }
+        },
+        "exclusions": {
+          "@id": "pagefront:exclusions",
+          "@type": "@json"
+        }
+      }
+    },
+    "pagefront:Configurator": {
+      "@id": "pagefront:Configurator",
+      "@context": {
+        "dimensions": {
+          "@id": "pagefront:dimensions",
+          "@container": "@list",
+          "@context": {
+            "options": {
+              "@id": "pagefront:options",
+              "@container": "@list"
+            },
+            "inputType": {
+              "@id": "pagefront:inputType"
+            },
+            "maxLength": {
+              "@id": "pagefront:maxLength"
+            },
+            "affectsPrice": {
+              "@id": "pagefront:affectsPrice"
+            },
+            "system": {
+              "@id": "pagefront:system"
+            },
+            "note": {
+              "@id": "pagefront:note"
+            }
+          }
+        },
+        "exclusions": {
+          "@id": "pagefront:exclusions",
+          "@type": "@json"
+        }
+      }
+    },
+    "ConfiguratorDimension": {
+      "@id": "pagefront:ConfiguratorDimension",
+      "@context": {
+        "options": {
+          "@id": "pagefront:options",
+          "@container": "@list"
+        },
+        "inputType": {
+          "@id": "pagefront:inputType"
+        },
+        "maxLength": {
+          "@id": "pagefront:maxLength"
+        },
+        "affectsPrice": {
+          "@id": "pagefront:affectsPrice"
+        },
+        "system": {
+          "@id": "pagefront:system"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        }
+      }
+    },
+    "pagefront:ConfiguratorDimension": {
+      "@id": "pagefront:ConfiguratorDimension",
+      "@context": {
+        "options": {
+          "@id": "pagefront:options",
+          "@container": "@list"
+        },
+        "inputType": {
+          "@id": "pagefront:inputType"
+        },
+        "maxLength": {
+          "@id": "pagefront:maxLength"
+        },
+        "affectsPrice": {
+          "@id": "pagefront:affectsPrice"
+        },
+        "system": {
+          "@id": "pagefront:system"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        }
+      }
+    },
+    "ConfiguratorPricing": {
+      "@id": "pagefront:ConfiguratorPricing",
+      "@context": {
+        "configurator": {
+          "@id": "pagefront:configurator"
+        },
+        "baseConfiguration": {
+          "@id": "pagefront:baseConfiguration",
+          "@type": "@json"
+        },
+        "basePrice": {
+          "@id": "pagefront:basePrice"
+        },
+        "modifiers": {
+          "@id": "pagefront:modifiers",
+          "@type": "@json"
+        },
+        "adjustments": {
+          "@id": "pagefront:adjustments",
+          "@container": "@list",
+          "@context": {
+            "when": {
+              "@id": "pagefront:when",
+              "@type": "@json"
+            },
+            "priceModifier": {
+              "@id": "pagefront:priceModifier"
+            }
+          }
+        },
+        "pricing": {
+          "@id": "pagefront:pricing"
+        }
+      }
+    },
+    "pagefront:ConfiguratorPricing": {
+      "@id": "pagefront:ConfiguratorPricing",
+      "@context": {
+        "configurator": {
+          "@id": "pagefront:configurator"
+        },
+        "baseConfiguration": {
+          "@id": "pagefront:baseConfiguration",
+          "@type": "@json"
+        },
+        "basePrice": {
+          "@id": "pagefront:basePrice"
+        },
+        "modifiers": {
+          "@id": "pagefront:modifiers",
+          "@type": "@json"
+        },
+        "adjustments": {
+          "@id": "pagefront:adjustments",
+          "@container": "@list",
+          "@context": {
+            "when": {
+              "@id": "pagefront:when",
+              "@type": "@json"
+            },
+            "priceModifier": {
+              "@id": "pagefront:priceModifier"
+            }
+          }
+        },
+        "pricing": {
+          "@id": "pagefront:pricing"
+        }
+      }
+    },
+    "Construction": {
+      "@id": "pagefront:Construction",
+      "@context": {
+        "stitch": {
+          "@id": "pagefront:stitch"
+        },
+        "gauge": {
+          "@id": "pagefront:gauge"
+        },
+        "machine": {
+          "@id": "pagefront:machine"
+        },
+        "constructionNotes": {
+          "@id": "pagefront:constructionNotes"
+        }
+      }
+    },
+    "pagefront:Construction": {
+      "@id": "pagefront:Construction",
+      "@context": {
+        "stitch": {
+          "@id": "pagefront:stitch"
+        },
+        "gauge": {
+          "@id": "pagefront:gauge"
+        },
+        "machine": {
+          "@id": "pagefront:machine"
+        },
+        "constructionNotes": {
+          "@id": "pagefront:constructionNotes"
+        }
+      }
+    },
+    "DeliveryEstimate": {
+      "@id": "pagefront:DeliveryEstimate",
+      "@context": {
+        "earliest": {
+          "@id": "pagefront:earliest"
+        },
+        "latest": {
+          "@id": "pagefront:latest"
+        }
+      }
+    },
+    "pagefront:DeliveryEstimate": {
+      "@id": "pagefront:DeliveryEstimate",
+      "@context": {
+        "earliest": {
+          "@id": "pagefront:earliest"
+        },
+        "latest": {
+          "@id": "pagefront:latest"
+        }
+      }
+    },
+    "Document": {
+      "@id": "pagefront:Document",
+      "@context": {
+        "role": {
+          "@id": "pagefront:role"
+        }
+      }
+    },
+    "pagefront:Document": {
+      "@id": "pagefront:Document",
+      "@context": {
+        "role": {
+          "@id": "pagefront:role"
+        }
+      }
+    },
+    "Duration": {
+      "@id": "pagefront:Duration",
+      "@context": {
+        "minDays": {
+          "@id": "pagefront:minDays"
+        },
+        "maxDays": {
+          "@id": "pagefront:maxDays"
+        }
+      }
+    },
+    "pagefront:Duration": {
+      "@id": "pagefront:Duration",
+      "@context": {
+        "minDays": {
+          "@id": "pagefront:minDays"
+        },
+        "maxDays": {
+          "@id": "pagefront:maxDays"
+        }
+      }
+    },
+    "FeatureGroup": {
+      "@id": "pagefront:FeatureGroup",
+      "@context": {
+        "sortOrder": {
+          "@id": "pagefront:sortOrder"
+        },
+        "feature": {
+          "@id": "pagefront:feature",
+          "@container": "@list"
+        }
+      }
+    },
+    "pagefront:FeatureGroup": {
+      "@id": "pagefront:FeatureGroup",
+      "@context": {
+        "sortOrder": {
+          "@id": "pagefront:sortOrder"
+        },
+        "feature": {
+          "@id": "pagefront:feature",
+          "@container": "@list"
+        }
+      }
+    },
+    "Gemstone": {
+      "@id": "pagefront:Gemstone",
+      "@context": {
+        "type": {
+          "@id": "pagefront:type"
+        },
+        "origin": {
+          "@id": "pagefront:origin"
+        },
+        "shape": {
+          "@id": "pagefront:shape"
+        },
+        "caratWeight": {
+          "@id": "pagefront:caratWeight"
+        },
+        "colorGrade": {
+          "@id": "pagefront:colorGrade"
+        },
+        "clarityGrade": {
+          "@id": "pagefront:clarityGrade"
+        },
+        "cutGrade": {
+          "@id": "pagefront:cutGrade"
+        },
+        "certifyingBody": {
+          "@id": "pagefront:certifyingBody"
+        }
+      }
+    },
+    "pagefront:Gemstone": {
+      "@id": "pagefront:Gemstone",
+      "@context": {
+        "type": {
+          "@id": "pagefront:type"
+        },
+        "origin": {
+          "@id": "pagefront:origin"
+        },
+        "shape": {
+          "@id": "pagefront:shape"
+        },
+        "caratWeight": {
+          "@id": "pagefront:caratWeight"
+        },
+        "colorGrade": {
+          "@id": "pagefront:colorGrade"
+        },
+        "clarityGrade": {
+          "@id": "pagefront:clarityGrade"
+        },
+        "cutGrade": {
+          "@id": "pagefront:cutGrade"
+        },
+        "certifyingBody": {
+          "@id": "pagefront:certifyingBody"
+        }
+      }
+    },
+    "LegalEntity": {
+      "@id": "pagefront:LegalEntity",
+      "@context": {
+        "role": {
+          "@id": "pagefront:role"
+        }
+      }
+    },
+    "pagefront:LegalEntity": {
+      "@id": "pagefront:LegalEntity",
+      "@context": {
+        "role": {
+          "@id": "pagefront:role"
+        }
+      }
+    },
+    "LiveState": {
+      "@id": "pagefront:LiveState",
+      "@context": {
+        "availabilityFeed": {
+          "@id": "pagefront:availabilityFeed",
+          "@type": "@id"
+        },
+        "pricingFeed": {
+          "@id": "pagefront:pricingFeed",
+          "@type": "@id"
+        }
+      }
+    },
+    "pagefront:LiveState": {
+      "@id": "pagefront:LiveState",
+      "@context": {
+        "availabilityFeed": {
+          "@id": "pagefront:availabilityFeed",
+          "@type": "@id"
+        },
+        "pricingFeed": {
+          "@id": "pagefront:pricingFeed",
+          "@type": "@id"
+        }
+      }
+    },
+    "MadeToOrderTerms": {
+      "@id": "pagefront:MadeToOrderTerms",
+      "@context": {
+        "productionLeadTime": {
+          "@id": "pagefront:productionLeadTime",
+          "@context": {
+            "minDays": {
+              "@id": "pagefront:minDays"
+            },
+            "maxDays": {
+              "@id": "pagefront:maxDays"
+            }
+          }
+        },
+        "cancellationPolicy": {
+          "@id": "pagefront:cancellationPolicy"
+        },
+        "returnsExceptions": {
+          "@id": "pagefront:returnsExceptions",
+          "@container": "@list"
+        },
+        "aftermarketServices": {
+          "@id": "pagefront:aftermarketServices",
+          "@container": "@list",
+          "@context": {
+            "service": {
+              "@id": "pagefront:service"
+            },
+            "limit": {
+              "@id": "pagefront:limit"
+            }
+          }
+        }
+      }
+    },
+    "pagefront:MadeToOrderTerms": {
+      "@id": "pagefront:MadeToOrderTerms",
+      "@context": {
+        "productionLeadTime": {
+          "@id": "pagefront:productionLeadTime",
+          "@context": {
+            "minDays": {
+              "@id": "pagefront:minDays"
+            },
+            "maxDays": {
+              "@id": "pagefront:maxDays"
+            }
+          }
+        },
+        "cancellationPolicy": {
+          "@id": "pagefront:cancellationPolicy"
+        },
+        "returnsExceptions": {
+          "@id": "pagefront:returnsExceptions",
+          "@container": "@list"
+        },
+        "aftermarketServices": {
+          "@id": "pagefront:aftermarketServices",
+          "@container": "@list",
+          "@context": {
+            "service": {
+              "@id": "pagefront:service"
+            },
+            "limit": {
+              "@id": "pagefront:limit"
+            }
+          }
+        }
+      }
+    },
+    "ManufacturingStage": {
+      "@id": "pagefront:ManufacturingStage",
+      "@context": {
+        "stage": {
+          "@id": "pagefront:stage"
+        },
+        "country": {
+          "@id": "pagefront:country"
+        },
+        "facility": {
+          "@id": "pagefront:facility"
+        },
+        "facilityCountry": {
+          "@id": "pagefront:facilityCountry"
+        }
+      }
+    },
+    "pagefront:ManufacturingStage": {
+      "@id": "pagefront:ManufacturingStage",
+      "@context": {
+        "stage": {
+          "@id": "pagefront:stage"
+        },
+        "country": {
+          "@id": "pagefront:country"
+        },
+        "facility": {
+          "@id": "pagefront:facility"
+        },
+        "facilityCountry": {
+          "@id": "pagefront:facilityCountry"
+        }
+      }
+    },
+    "Material": {
+      "@id": "pagefront:Material",
+      "@context": {
+        "percentage": {
+          "@id": "pagefront:percentage"
+        },
+        "purity": {
+          "@id": "pagefront:purity"
+        },
+        "purityPercentage": {
+          "@id": "pagefront:purityPercentage"
+        },
+        "provenance": {
+          "@id": "pagefront:provenance"
+        },
+        "weightGrams": {
+          "@id": "pagefront:weightGrams"
+        }
+      }
+    },
+    "pagefront:Material": {
+      "@id": "pagefront:Material",
+      "@context": {
+        "percentage": {
+          "@id": "pagefront:percentage"
+        },
+        "purity": {
+          "@id": "pagefront:purity"
+        },
+        "purityPercentage": {
+          "@id": "pagefront:purityPercentage"
+        },
+        "provenance": {
+          "@id": "pagefront:provenance"
+        },
+        "weightGrams": {
+          "@id": "pagefront:weightGrams"
+        }
+      }
+    },
+    "Measurement": {
+      "@id": "pagefront:Measurement",
+      "@context": {
+        "values": {
+          "@id": "pagefront:values",
+          "@type": "@json"
+        }
+      }
+    },
+    "pagefront:Measurement": {
+      "@id": "pagefront:Measurement",
+      "@context": {
+        "values": {
+          "@id": "pagefront:values",
+          "@type": "@json"
+        }
+      }
+    },
+    "ModelReference": {
+      "@id": "pagefront:ModelReference",
+      "@context": {
+        "heightCm": {
+          "@id": "pagefront:heightCm"
+        },
+        "wearsSize": {
+          "@id": "pagefront:wearsSize"
+        }
+      }
+    },
+    "pagefront:ModelReference": {
+      "@id": "pagefront:ModelReference",
+      "@context": {
+        "heightCm": {
+          "@id": "pagefront:heightCm"
+        },
+        "wearsSize": {
+          "@id": "pagefront:wearsSize"
+        }
+      }
+    },
+    "PriceOnRequest": {
+      "@id": "pagefront:PriceOnRequest",
+      "@context": {
+        "method": {
+          "@id": "pagefront:method"
+        },
+        "contactUrl": {
+          "@id": "pagefront:contactUrl"
+        },
+        "contactEmail": {
+          "@id": "pagefront:contactEmail"
+        },
+        "contactPhone": {
+          "@id": "pagefront:contactPhone"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        }
+      }
+    },
+    "pagefront:PriceOnRequest": {
+      "@id": "pagefront:PriceOnRequest",
+      "@context": {
+        "method": {
+          "@id": "pagefront:method"
+        },
+        "contactUrl": {
+          "@id": "pagefront:contactUrl"
+        },
+        "contactEmail": {
+          "@id": "pagefront:contactEmail"
+        },
+        "contactPhone": {
+          "@id": "pagefront:contactPhone"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        }
+      }
+    },
+    "PricingCondition": {
+      "@id": "pagefront:PricingCondition",
+      "@context": {
+        "minimumOrderValue": {
+          "@id": "pagefront:minimumOrderValue"
+        }
+      }
+    },
+    "pagefront:PricingCondition": {
+      "@id": "pagefront:PricingCondition",
+      "@context": {
+        "minimumOrderValue": {
+          "@id": "pagefront:minimumOrderValue"
+        }
+      }
+    },
+    "Promotion": {
+      "@id": "pagefront:Promotion",
+      "@context": {
+        "scope": {
+          "@id": "pagefront:scope"
+        },
+        "code": {
+          "@id": "pagefront:code"
+        },
+        "discountPercentage": {
+          "@id": "pagefront:discountPercentage"
+        },
+        "discountAmount": {
+          "@id": "pagefront:discountAmount"
+        },
+        "discountCurrency": {
+          "@id": "pagefront:discountCurrency"
+        },
+        "occasion": {
+          "@id": "pagefront:occasion"
+        },
+        "validUntil": {
+          "@id": "pagefront:validUntil"
+        }
+      }
+    },
+    "pagefront:Promotion": {
+      "@id": "pagefront:Promotion",
+      "@context": {
+        "scope": {
+          "@id": "pagefront:scope"
+        },
+        "code": {
+          "@id": "pagefront:code"
+        },
+        "discountPercentage": {
+          "@id": "pagefront:discountPercentage"
+        },
+        "discountAmount": {
+          "@id": "pagefront:discountAmount"
+        },
+        "discountCurrency": {
+          "@id": "pagefront:discountCurrency"
+        },
+        "occasion": {
+          "@id": "pagefront:occasion"
+        },
+        "validUntil": {
+          "@id": "pagefront:validUntil"
+        }
+      }
+    },
+    "RelatedProduct": {
+      "@id": "pagefront:RelatedProduct",
+      "@context": {
+        "relationship": {
+          "@id": "pagefront:relationship"
+        }
+      }
+    },
+    "pagefront:RelatedProduct": {
+      "@id": "pagefront:RelatedProduct",
+      "@context": {
+        "relationship": {
+          "@id": "pagefront:relationship"
+        }
+      }
+    },
+    "ReviewAspect": {
+      "@id": "pagefront:ReviewAspect",
+      "@context": {
+        "aspect": {
+          "@id": "pagefront:aspect"
+        }
+      }
+    },
+    "pagefront:ReviewAspect": {
+      "@id": "pagefront:ReviewAspect",
+      "@context": {
+        "aspect": {
+          "@id": "pagefront:aspect"
+        }
+      }
+    },
+    "ReviewPolicy": {
+      "@id": "pagefront:ReviewPolicy",
+      "@context": {
+        "collection": {
+          "@id": "pagefront:collection"
+        },
+        "solicitation": {
+          "@id": "pagefront:solicitation"
+        }
+      }
+    },
+    "pagefront:ReviewPolicy": {
+      "@id": "pagefront:ReviewPolicy",
+      "@context": {
+        "collection": {
+          "@id": "pagefront:collection"
+        },
+        "solicitation": {
+          "@id": "pagefront:solicitation"
+        }
+      }
+    },
+    "ReviewSource": {
+      "@id": "pagefront:ReviewSource",
+      "@context": {
+        "kind": {
+          "@id": "pagefront:kind"
+        }
+      }
+    },
+    "pagefront:ReviewSource": {
+      "@id": "pagefront:ReviewSource",
+      "@context": {
+        "kind": {
+          "@id": "pagefront:kind"
+        }
+      }
+    },
+    "SafetyNotice": {
+      "@id": "pagefront:SafetyNotice",
+      "@context": {
+        "noticeType": {
+          "@id": "pagefront:noticeType"
+        },
+        "hazard": {
+          "@id": "pagefront:hazard"
+        },
+        "remedy": {
+          "@id": "pagefront:remedy"
+        },
+        "reference": {
+          "@id": "pagefront:reference"
+        }
+      }
+    },
+    "pagefront:SafetyNotice": {
+      "@id": "pagefront:SafetyNotice",
+      "@context": {
+        "noticeType": {
+          "@id": "pagefront:noticeType"
+        },
+        "hazard": {
+          "@id": "pagefront:hazard"
+        },
+        "remedy": {
+          "@id": "pagefront:remedy"
+        },
+        "reference": {
+          "@id": "pagefront:reference"
+        }
+      }
+    },
+    "SafetyWarning": {
+      "@id": "pagefront:SafetyWarning",
+      "@context": {
+        "pictogram": {
+          "@id": "pagefront:pictogram"
+        },
+        "hazardCategory": {
+          "@id": "pagefront:hazardCategory"
+        }
+      }
+    },
+    "pagefront:SafetyWarning": {
+      "@id": "pagefront:SafetyWarning",
+      "@context": {
+        "pictogram": {
+          "@id": "pagefront:pictogram"
+        },
+        "hazardCategory": {
+          "@id": "pagefront:hazardCategory"
+        }
+      }
+    },
+    "SizeAdjustment": {
+      "@id": "pagefront:SizeAdjustment",
+      "@context": {
+        "direction": {
+          "@id": "pagefront:direction"
+        },
+        "magnitude": {
+          "@id": "pagefront:magnitude"
+        }
+      }
+    },
+    "pagefront:SizeAdjustment": {
+      "@id": "pagefront:SizeAdjustment",
+      "@context": {
+        "direction": {
+          "@id": "pagefront:direction"
+        },
+        "magnitude": {
+          "@id": "pagefront:magnitude"
+        }
+      }
+    },
+    "SizeChart": {
+      "@id": "pagefront:SizeChart",
+      "@context": {
+        "sizes": {
+          "@id": "pagefront:sizes",
+          "@container": "@list"
+        },
+        "measurements": {
+          "@id": "pagefront:measurements",
+          "@container": "@list",
+          "@context": {
+            "values": {
+              "@id": "pagefront:values",
+              "@type": "@json"
+            }
+          }
+        },
+        "modelReferences": {
+          "@id": "pagefront:modelReferences",
+          "@container": "@list",
+          "@context": {
+            "heightCm": {
+              "@id": "pagefront:heightCm"
+            },
+            "wearsSize": {
+              "@id": "pagefront:wearsSize"
+            }
+          }
+        }
+      }
+    },
+    "pagefront:SizeChart": {
+      "@id": "pagefront:SizeChart",
+      "@context": {
+        "sizes": {
+          "@id": "pagefront:sizes",
+          "@container": "@list"
+        },
+        "measurements": {
+          "@id": "pagefront:measurements",
+          "@container": "@list",
+          "@context": {
+            "values": {
+              "@id": "pagefront:values",
+              "@type": "@json"
+            }
+          }
+        },
+        "modelReferences": {
+          "@id": "pagefront:modelReferences",
+          "@container": "@list",
+          "@context": {
+            "heightCm": {
+              "@id": "pagefront:heightCm"
+            },
+            "wearsSize": {
+              "@id": "pagefront:wearsSize"
+            }
+          }
+        }
+      }
+    },
+    "SizeRecommendation": {
+      "@id": "pagefront:SizeRecommendation",
+      "@context": {
+        "fitProfile": {
+          "@id": "pagefront:fitProfile"
+        },
+        "sizeAdjustment": {
+          "@id": "pagefront:sizeAdjustment",
+          "@context": {
+            "direction": {
+              "@id": "pagefront:direction"
+            },
+            "magnitude": {
+              "@id": "pagefront:magnitude"
+            }
+          }
+        },
+        "appliesTo": {
+          "@id": "pagefront:appliesTo"
+        }
+      }
+    },
+    "pagefront:SizeRecommendation": {
+      "@id": "pagefront:SizeRecommendation",
+      "@context": {
+        "fitProfile": {
+          "@id": "pagefront:fitProfile"
+        },
+        "sizeAdjustment": {
+          "@id": "pagefront:sizeAdjustment",
+          "@context": {
+            "direction": {
+              "@id": "pagefront:direction"
+            },
+            "magnitude": {
+              "@id": "pagefront:magnitude"
+            }
+          }
+        },
+        "appliesTo": {
+          "@id": "pagefront:appliesTo"
+        }
+      }
+    },
+    "SocialAccount": {
+      "@id": "pagefront:SocialAccount",
+      "@context": {
+        "platform": {
+          "@id": "pagefront:platform"
+        },
+        "handle": {
+          "@id": "pagefront:handle"
+        }
+      }
+    },
+    "pagefront:SocialAccount": {
+      "@id": "pagefront:SocialAccount",
+      "@context": {
+        "platform": {
+          "@id": "pagefront:platform"
+        },
+        "handle": {
+          "@id": "pagefront:handle"
+        }
+      }
+    },
     "appliesWhen": {
-      "@id": "pagefront:appliesWhen"
+      "@id": "pagefront:appliesWhen",
+      "@context": {
+        "minimumOrderValue": {
+          "@id": "pagefront:minimumOrderValue"
+        }
+      }
+    },
+    "pagefront:appliesWhen": {
+      "@id": "pagefront:appliesWhen",
+      "@context": {
+        "minimumOrderValue": {
+          "@id": "pagefront:minimumOrderValue"
+        }
+      }
     },
     "aspect": {
       "@id": "pagefront:aspect",
-      "@container": "@set"
+      "@container": "@set",
+      "@context": {
+        "aspect": {
+          "@id": "pagefront:aspect"
+        }
+      }
+    },
+    "pagefront:aspect": {
+      "@id": "pagefront:aspect",
+      "@container": "@set",
+      "@context": {
+        "aspect": {
+          "@id": "pagefront:aspect"
+        }
+      }
     },
     "aspectSource": {
       "@id": "pagefront:aspectSource"
     },
+    "pagefront:aspectSource": {
+      "@id": "pagefront:aspectSource"
+    },
     "authorizedResellers": {
-      "@id": "pagefront:authorizedResellers"
+      "@id": "pagefront:authorizedResellers",
+      "@context": {
+        "exhaustive": {
+          "@id": "pagefront:exhaustive"
+        },
+        "reseller": {
+          "@id": "pagefront:reseller",
+          "@container": "@list"
+        }
+      }
+    },
+    "pagefront:authorizedResellers": {
+      "@id": "pagefront:authorizedResellers",
+      "@context": {
+        "exhaustive": {
+          "@id": "pagefront:exhaustive"
+        },
+        "reseller": {
+          "@id": "pagefront:reseller",
+          "@container": "@list"
+        }
+      }
     },
     "availabilityFeed": {
       "@id": "pagefront:availabilityFeed",
       "@type": "@id"
     },
+    "pagefront:availabilityFeed": {
+      "@id": "pagefront:availabilityFeed",
+      "@type": "@id"
+    },
     "availableLanguages": {
       "@id": "pagefront:availableLanguages",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "lang": {
+          "@id": "pagefront:lang"
+        }
+      }
+    },
+    "pagefront:availableLanguages": {
+      "@id": "pagefront:availableLanguages",
+      "@container": "@list",
+      "@context": {
+        "lang": {
+          "@id": "pagefront:lang"
+        }
+      }
     },
     "careInstructions": {
+      "@id": "pagefront:careInstructions",
+      "@container": "@list"
+    },
+    "pagefront:careInstructions": {
       "@id": "pagefront:careInstructions",
       "@container": "@list"
     },
@@ -847,80 +1910,635 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
       "@id": "pagefront:checkoutHosts",
       "@container": "@set"
     },
+    "pagefront:checkoutHosts": {
+      "@id": "pagefront:checkoutHosts",
+      "@container": "@set"
+    },
     "collectionKind": {
+      "@id": "pagefront:collectionKind"
+    },
+    "pagefront:collectionKind": {
       "@id": "pagefront:collectionKind"
     },
     "commerceRole": {
       "@id": "pagefront:commerceRole",
       "@container": "@set"
     },
+    "pagefront:commerceRole": {
+      "@id": "pagefront:commerceRole",
+      "@container": "@set"
+    },
     "configurator": {
-      "@id": "pagefront:configurator"
+      "@id": "pagefront:configurator",
+      "@context": {
+        "dimensions": {
+          "@id": "pagefront:dimensions",
+          "@container": "@list",
+          "@context": {
+            "options": {
+              "@id": "pagefront:options",
+              "@container": "@list"
+            },
+            "inputType": {
+              "@id": "pagefront:inputType"
+            },
+            "maxLength": {
+              "@id": "pagefront:maxLength"
+            },
+            "affectsPrice": {
+              "@id": "pagefront:affectsPrice"
+            },
+            "system": {
+              "@id": "pagefront:system"
+            },
+            "note": {
+              "@id": "pagefront:note"
+            }
+          }
+        },
+        "exclusions": {
+          "@id": "pagefront:exclusions",
+          "@type": "@json"
+        }
+      }
+    },
+    "pagefront:configurator": {
+      "@id": "pagefront:configurator",
+      "@context": {
+        "dimensions": {
+          "@id": "pagefront:dimensions",
+          "@container": "@list",
+          "@context": {
+            "options": {
+              "@id": "pagefront:options",
+              "@container": "@list"
+            },
+            "inputType": {
+              "@id": "pagefront:inputType"
+            },
+            "maxLength": {
+              "@id": "pagefront:maxLength"
+            },
+            "affectsPrice": {
+              "@id": "pagefront:affectsPrice"
+            },
+            "system": {
+              "@id": "pagefront:system"
+            },
+            "note": {
+              "@id": "pagefront:note"
+            }
+          }
+        },
+        "exclusions": {
+          "@id": "pagefront:exclusions",
+          "@type": "@json"
+        }
+      }
     },
     "configuratorPricing": {
-      "@id": "pagefront:configuratorPricing"
+      "@id": "pagefront:configuratorPricing",
+      "@context": {
+        "configurator": {
+          "@id": "pagefront:configurator"
+        },
+        "baseConfiguration": {
+          "@id": "pagefront:baseConfiguration",
+          "@type": "@json"
+        },
+        "basePrice": {
+          "@id": "pagefront:basePrice"
+        },
+        "modifiers": {
+          "@id": "pagefront:modifiers",
+          "@type": "@json"
+        },
+        "adjustments": {
+          "@id": "pagefront:adjustments",
+          "@container": "@list",
+          "@context": {
+            "when": {
+              "@id": "pagefront:when",
+              "@type": "@json"
+            },
+            "priceModifier": {
+              "@id": "pagefront:priceModifier"
+            }
+          }
+        },
+        "pricing": {
+          "@id": "pagefront:pricing"
+        }
+      }
+    },
+    "pagefront:configuratorPricing": {
+      "@id": "pagefront:configuratorPricing",
+      "@context": {
+        "configurator": {
+          "@id": "pagefront:configurator"
+        },
+        "baseConfiguration": {
+          "@id": "pagefront:baseConfiguration",
+          "@type": "@json"
+        },
+        "basePrice": {
+          "@id": "pagefront:basePrice"
+        },
+        "modifiers": {
+          "@id": "pagefront:modifiers",
+          "@type": "@json"
+        },
+        "adjustments": {
+          "@id": "pagefront:adjustments",
+          "@container": "@list",
+          "@context": {
+            "when": {
+              "@id": "pagefront:when",
+              "@type": "@json"
+            },
+            "priceModifier": {
+              "@id": "pagefront:priceModifier"
+            }
+          }
+        },
+        "pricing": {
+          "@id": "pagefront:pricing"
+        }
+      }
     },
     "construction": {
-      "@id": "pagefront:construction"
+      "@id": "pagefront:construction",
+      "@context": {
+        "stitch": {
+          "@id": "pagefront:stitch"
+        },
+        "gauge": {
+          "@id": "pagefront:gauge"
+        },
+        "machine": {
+          "@id": "pagefront:machine"
+        },
+        "constructionNotes": {
+          "@id": "pagefront:constructionNotes"
+        }
+      }
+    },
+    "pagefront:construction": {
+      "@id": "pagefront:construction",
+      "@context": {
+        "stitch": {
+          "@id": "pagefront:stitch"
+        },
+        "gauge": {
+          "@id": "pagefront:gauge"
+        },
+        "machine": {
+          "@id": "pagefront:machine"
+        },
+        "constructionNotes": {
+          "@id": "pagefront:constructionNotes"
+        }
+      }
     },
     "document": {
       "@id": "pagefront:document",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "role": {
+          "@id": "pagefront:role"
+        }
+      }
+    },
+    "pagefront:document": {
+      "@id": "pagefront:document",
+      "@container": "@list",
+      "@context": {
+        "role": {
+          "@id": "pagefront:role"
+        }
+      }
     },
     "dutiesIncludedRegions": {
       "@id": "pagefront:dutiesIncludedRegions",
       "@container": "@list"
     },
+    "pagefront:dutiesIncludedRegions": {
+      "@id": "pagefront:dutiesIncludedRegions",
+      "@container": "@list"
+    },
     "estimatedDelivery": {
-      "@id": "pagefront:estimatedDelivery"
+      "@id": "pagefront:estimatedDelivery",
+      "@context": {
+        "earliest": {
+          "@id": "pagefront:earliest"
+        },
+        "latest": {
+          "@id": "pagefront:latest"
+        }
+      }
+    },
+    "pagefront:estimatedDelivery": {
+      "@id": "pagefront:estimatedDelivery",
+      "@context": {
+        "earliest": {
+          "@id": "pagefront:earliest"
+        },
+        "latest": {
+          "@id": "pagefront:latest"
+        }
+      }
     },
     "fabricComposition": {
       "@id": "pagefront:fabricComposition",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "percentage": {
+          "@id": "pagefront:percentage"
+        },
+        "purity": {
+          "@id": "pagefront:purity"
+        },
+        "purityPercentage": {
+          "@id": "pagefront:purityPercentage"
+        },
+        "provenance": {
+          "@id": "pagefront:provenance"
+        },
+        "weightGrams": {
+          "@id": "pagefront:weightGrams"
+        }
+      }
+    },
+    "pagefront:fabricComposition": {
+      "@id": "pagefront:fabricComposition",
+      "@container": "@list",
+      "@context": {
+        "percentage": {
+          "@id": "pagefront:percentage"
+        },
+        "purity": {
+          "@id": "pagefront:purity"
+        },
+        "purityPercentage": {
+          "@id": "pagefront:purityPercentage"
+        },
+        "provenance": {
+          "@id": "pagefront:provenance"
+        },
+        "weightGrams": {
+          "@id": "pagefront:weightGrams"
+        }
+      }
     },
     "feature": {
       "@id": "pagefront:feature",
       "@container": "@list"
     },
+    "pagefront:feature": {
+      "@id": "pagefront:feature",
+      "@container": "@list"
+    },
     "featureGroup": {
       "@id": "pagefront:featureGroup",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "sortOrder": {
+          "@id": "pagefront:sortOrder"
+        },
+        "feature": {
+          "@id": "pagefront:feature",
+          "@container": "@list"
+        }
+      }
+    },
+    "pagefront:featureGroup": {
+      "@id": "pagefront:featureGroup",
+      "@container": "@list",
+      "@context": {
+        "sortOrder": {
+          "@id": "pagefront:sortOrder"
+        },
+        "feature": {
+          "@id": "pagefront:feature",
+          "@container": "@list"
+        }
+      }
     },
     "fulfillmentTerms": {
       "@id": "pagefront:fulfillmentTerms",
       "@container": "@list"
     },
+    "pagefront:fulfillmentTerms": {
+      "@id": "pagefront:fulfillmentTerms",
+      "@container": "@list"
+    },
     "gemstone": {
-      "@id": "pagefront:gemstone"
+      "@id": "pagefront:gemstone",
+      "@context": {
+        "type": {
+          "@id": "pagefront:type"
+        },
+        "origin": {
+          "@id": "pagefront:origin"
+        },
+        "shape": {
+          "@id": "pagefront:shape"
+        },
+        "caratWeight": {
+          "@id": "pagefront:caratWeight"
+        },
+        "colorGrade": {
+          "@id": "pagefront:colorGrade"
+        },
+        "clarityGrade": {
+          "@id": "pagefront:clarityGrade"
+        },
+        "cutGrade": {
+          "@id": "pagefront:cutGrade"
+        },
+        "certifyingBody": {
+          "@id": "pagefront:certifyingBody"
+        }
+      }
+    },
+    "pagefront:gemstone": {
+      "@id": "pagefront:gemstone",
+      "@context": {
+        "type": {
+          "@id": "pagefront:type"
+        },
+        "origin": {
+          "@id": "pagefront:origin"
+        },
+        "shape": {
+          "@id": "pagefront:shape"
+        },
+        "caratWeight": {
+          "@id": "pagefront:caratWeight"
+        },
+        "colorGrade": {
+          "@id": "pagefront:colorGrade"
+        },
+        "clarityGrade": {
+          "@id": "pagefront:clarityGrade"
+        },
+        "cutGrade": {
+          "@id": "pagefront:cutGrade"
+        },
+        "certifyingBody": {
+          "@id": "pagefront:certifyingBody"
+        }
+      }
     },
     "legalEntity": {
       "@id": "pagefront:legalEntity",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "role": {
+          "@id": "pagefront:role"
+        }
+      }
+    },
+    "pagefront:legalEntity": {
+      "@id": "pagefront:legalEntity",
+      "@container": "@list",
+      "@context": {
+        "role": {
+          "@id": "pagefront:role"
+        }
+      }
     },
     "liveState": {
-      "@id": "pagefront:liveState"
+      "@id": "pagefront:liveState",
+      "@context": {
+        "availabilityFeed": {
+          "@id": "pagefront:availabilityFeed",
+          "@type": "@id"
+        },
+        "pricingFeed": {
+          "@id": "pagefront:pricingFeed",
+          "@type": "@id"
+        }
+      }
+    },
+    "pagefront:liveState": {
+      "@id": "pagefront:liveState",
+      "@context": {
+        "availabilityFeed": {
+          "@id": "pagefront:availabilityFeed",
+          "@type": "@id"
+        },
+        "pricingFeed": {
+          "@id": "pagefront:pricingFeed",
+          "@type": "@id"
+        }
+      }
     },
     "madeToOrderTerms": {
-      "@id": "pagefront:madeToOrderTerms"
+      "@id": "pagefront:madeToOrderTerms",
+      "@context": {
+        "productionLeadTime": {
+          "@id": "pagefront:productionLeadTime",
+          "@context": {
+            "minDays": {
+              "@id": "pagefront:minDays"
+            },
+            "maxDays": {
+              "@id": "pagefront:maxDays"
+            }
+          }
+        },
+        "cancellationPolicy": {
+          "@id": "pagefront:cancellationPolicy"
+        },
+        "returnsExceptions": {
+          "@id": "pagefront:returnsExceptions",
+          "@container": "@list"
+        },
+        "aftermarketServices": {
+          "@id": "pagefront:aftermarketServices",
+          "@container": "@list",
+          "@context": {
+            "service": {
+              "@id": "pagefront:service"
+            },
+            "limit": {
+              "@id": "pagefront:limit"
+            }
+          }
+        }
+      }
+    },
+    "pagefront:madeToOrderTerms": {
+      "@id": "pagefront:madeToOrderTerms",
+      "@context": {
+        "productionLeadTime": {
+          "@id": "pagefront:productionLeadTime",
+          "@context": {
+            "minDays": {
+              "@id": "pagefront:minDays"
+            },
+            "maxDays": {
+              "@id": "pagefront:maxDays"
+            }
+          }
+        },
+        "cancellationPolicy": {
+          "@id": "pagefront:cancellationPolicy"
+        },
+        "returnsExceptions": {
+          "@id": "pagefront:returnsExceptions",
+          "@container": "@list"
+        },
+        "aftermarketServices": {
+          "@id": "pagefront:aftermarketServices",
+          "@container": "@list",
+          "@context": {
+            "service": {
+              "@id": "pagefront:service"
+            },
+            "limit": {
+              "@id": "pagefront:limit"
+            }
+          }
+        }
+      }
     },
     "manufacturerWarranty": {
       "@id": "pagefront:manufacturerWarranty"
     },
+    "pagefront:manufacturerWarranty": {
+      "@id": "pagefront:manufacturerWarranty"
+    },
     "manufacturingChain": {
       "@id": "pagefront:manufacturingChain",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "stage": {
+          "@id": "pagefront:stage"
+        },
+        "country": {
+          "@id": "pagefront:country"
+        },
+        "facility": {
+          "@id": "pagefront:facility"
+        },
+        "facilityCountry": {
+          "@id": "pagefront:facilityCountry"
+        }
+      }
+    },
+    "pagefront:manufacturingChain": {
+      "@id": "pagefront:manufacturingChain",
+      "@container": "@list",
+      "@context": {
+        "stage": {
+          "@id": "pagefront:stage"
+        },
+        "country": {
+          "@id": "pagefront:country"
+        },
+        "facility": {
+          "@id": "pagefront:facility"
+        },
+        "facilityCountry": {
+          "@id": "pagefront:facilityCountry"
+        }
+      }
     },
     "materialComposition": {
       "@id": "pagefront:materialComposition",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "percentage": {
+          "@id": "pagefront:percentage"
+        },
+        "purity": {
+          "@id": "pagefront:purity"
+        },
+        "purityPercentage": {
+          "@id": "pagefront:purityPercentage"
+        },
+        "provenance": {
+          "@id": "pagefront:provenance"
+        },
+        "weightGrams": {
+          "@id": "pagefront:weightGrams"
+        }
+      }
+    },
+    "pagefront:materialComposition": {
+      "@id": "pagefront:materialComposition",
+      "@container": "@list",
+      "@context": {
+        "percentage": {
+          "@id": "pagefront:percentage"
+        },
+        "purity": {
+          "@id": "pagefront:purity"
+        },
+        "purityPercentage": {
+          "@id": "pagefront:purityPercentage"
+        },
+        "provenance": {
+          "@id": "pagefront:provenance"
+        },
+        "weightGrams": {
+          "@id": "pagefront:weightGrams"
+        }
+      }
     },
     "presentationValue": {
       "@id": "pagefront:presentationValue"
     },
+    "pagefront:presentationValue": {
+      "@id": "pagefront:presentationValue"
+    },
     "priceOnRequest": {
-      "@id": "pagefront:priceOnRequest"
+      "@id": "pagefront:priceOnRequest",
+      "@context": {
+        "method": {
+          "@id": "pagefront:method"
+        },
+        "contactUrl": {
+          "@id": "pagefront:contactUrl"
+        },
+        "contactEmail": {
+          "@id": "pagefront:contactEmail"
+        },
+        "contactPhone": {
+          "@id": "pagefront:contactPhone"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        }
+      }
+    },
+    "pagefront:priceOnRequest": {
+      "@id": "pagefront:priceOnRequest",
+      "@context": {
+        "method": {
+          "@id": "pagefront:method"
+        },
+        "contactUrl": {
+          "@id": "pagefront:contactUrl"
+        },
+        "contactEmail": {
+          "@id": "pagefront:contactEmail"
+        },
+        "contactPhone": {
+          "@id": "pagefront:contactPhone"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        }
+      }
     },
     "pricingFeed": {
+      "@id": "pagefront:pricingFeed",
+      "@type": "@id"
+    },
+    "pagefront:pricingFeed": {
       "@id": "pagefront:pricingFeed",
       "@type": "@id"
     },
@@ -928,54 +2546,343 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
       "@id": "pagefront:productHighlights",
       "@container": "@list"
     },
+    "pagefront:productHighlights": {
+      "@id": "pagefront:productHighlights",
+      "@container": "@list"
+    },
     "promotions": {
       "@id": "pagefront:promotions",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "scope": {
+          "@id": "pagefront:scope"
+        },
+        "code": {
+          "@id": "pagefront:code"
+        },
+        "discountPercentage": {
+          "@id": "pagefront:discountPercentage"
+        },
+        "discountAmount": {
+          "@id": "pagefront:discountAmount"
+        },
+        "discountCurrency": {
+          "@id": "pagefront:discountCurrency"
+        },
+        "occasion": {
+          "@id": "pagefront:occasion"
+        },
+        "validUntil": {
+          "@id": "pagefront:validUntil"
+        }
+      }
+    },
+    "pagefront:promotions": {
+      "@id": "pagefront:promotions",
+      "@container": "@list",
+      "@context": {
+        "scope": {
+          "@id": "pagefront:scope"
+        },
+        "code": {
+          "@id": "pagefront:code"
+        },
+        "discountPercentage": {
+          "@id": "pagefront:discountPercentage"
+        },
+        "discountAmount": {
+          "@id": "pagefront:discountAmount"
+        },
+        "discountCurrency": {
+          "@id": "pagefront:discountCurrency"
+        },
+        "occasion": {
+          "@id": "pagefront:occasion"
+        },
+        "validUntil": {
+          "@id": "pagefront:validUntil"
+        }
+      }
     },
     "purchaseVerification": {
       "@id": "pagefront:purchaseVerification"
     },
+    "pagefront:purchaseVerification": {
+      "@id": "pagefront:purchaseVerification"
+    },
     "relatedProduct": {
       "@id": "pagefront:relatedProduct",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "relationship": {
+          "@id": "pagefront:relationship"
+        }
+      }
+    },
+    "pagefront:relatedProduct": {
+      "@id": "pagefront:relatedProduct",
+      "@container": "@list",
+      "@context": {
+        "relationship": {
+          "@id": "pagefront:relationship"
+        }
+      }
     },
     "reseller": {
+      "@id": "pagefront:reseller",
+      "@container": "@list"
+    },
+    "pagefront:reseller": {
       "@id": "pagefront:reseller",
       "@container": "@list"
     },
     "reviewIncentive": {
       "@id": "pagefront:reviewIncentive"
     },
+    "pagefront:reviewIncentive": {
+      "@id": "pagefront:reviewIncentive"
+    },
     "reviewPolicy": {
-      "@id": "pagefront:reviewPolicy"
+      "@id": "pagefront:reviewPolicy",
+      "@context": {
+        "collection": {
+          "@id": "pagefront:collection"
+        },
+        "solicitation": {
+          "@id": "pagefront:solicitation"
+        }
+      }
+    },
+    "pagefront:reviewPolicy": {
+      "@id": "pagefront:reviewPolicy",
+      "@context": {
+        "collection": {
+          "@id": "pagefront:collection"
+        },
+        "solicitation": {
+          "@id": "pagefront:solicitation"
+        }
+      }
     },
     "reviewSource": {
-      "@id": "pagefront:reviewSource"
+      "@id": "pagefront:reviewSource",
+      "@context": {
+        "kind": {
+          "@id": "pagefront:kind"
+        }
+      }
+    },
+    "pagefront:reviewSource": {
+      "@id": "pagefront:reviewSource",
+      "@context": {
+        "kind": {
+          "@id": "pagefront:kind"
+        }
+      }
     },
     "reviewSubject": {
       "@id": "pagefront:reviewSubject"
     },
+    "pagefront:reviewSubject": {
+      "@id": "pagefront:reviewSubject"
+    },
     "safetyNotice": {
       "@id": "pagefront:safetyNotice",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "noticeType": {
+          "@id": "pagefront:noticeType"
+        },
+        "hazard": {
+          "@id": "pagefront:hazard"
+        },
+        "remedy": {
+          "@id": "pagefront:remedy"
+        },
+        "reference": {
+          "@id": "pagefront:reference"
+        }
+      }
+    },
+    "pagefront:safetyNotice": {
+      "@id": "pagefront:safetyNotice",
+      "@container": "@list",
+      "@context": {
+        "noticeType": {
+          "@id": "pagefront:noticeType"
+        },
+        "hazard": {
+          "@id": "pagefront:hazard"
+        },
+        "remedy": {
+          "@id": "pagefront:remedy"
+        },
+        "reference": {
+          "@id": "pagefront:reference"
+        }
+      }
     },
     "safetyWarning": {
       "@id": "pagefront:safetyWarning",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "pictogram": {
+          "@id": "pagefront:pictogram"
+        },
+        "hazardCategory": {
+          "@id": "pagefront:hazardCategory"
+        }
+      }
+    },
+    "pagefront:safetyWarning": {
+      "@id": "pagefront:safetyWarning",
+      "@container": "@list",
+      "@context": {
+        "pictogram": {
+          "@id": "pagefront:pictogram"
+        },
+        "hazardCategory": {
+          "@id": "pagefront:hazardCategory"
+        }
+      }
     },
     "sheetUrl": {
       "@id": "pagefront:sheetUrl",
       "@type": "@id"
     },
+    "pagefront:sheetUrl": {
+      "@id": "pagefront:sheetUrl",
+      "@type": "@id"
+    },
     "sizeChart": {
-      "@id": "pagefront:sizeChart"
+      "@id": "pagefront:sizeChart",
+      "@context": {
+        "sizes": {
+          "@id": "pagefront:sizes",
+          "@container": "@list"
+        },
+        "measurements": {
+          "@id": "pagefront:measurements",
+          "@container": "@list",
+          "@context": {
+            "values": {
+              "@id": "pagefront:values",
+              "@type": "@json"
+            }
+          }
+        },
+        "modelReferences": {
+          "@id": "pagefront:modelReferences",
+          "@container": "@list",
+          "@context": {
+            "heightCm": {
+              "@id": "pagefront:heightCm"
+            },
+            "wearsSize": {
+              "@id": "pagefront:wearsSize"
+            }
+          }
+        }
+      }
+    },
+    "pagefront:sizeChart": {
+      "@id": "pagefront:sizeChart",
+      "@context": {
+        "sizes": {
+          "@id": "pagefront:sizes",
+          "@container": "@list"
+        },
+        "measurements": {
+          "@id": "pagefront:measurements",
+          "@container": "@list",
+          "@context": {
+            "values": {
+              "@id": "pagefront:values",
+              "@type": "@json"
+            }
+          }
+        },
+        "modelReferences": {
+          "@id": "pagefront:modelReferences",
+          "@container": "@list",
+          "@context": {
+            "heightCm": {
+              "@id": "pagefront:heightCm"
+            },
+            "wearsSize": {
+              "@id": "pagefront:wearsSize"
+            }
+          }
+        }
+      }
     },
     "sizeRecommendation": {
-      "@id": "pagefront:sizeRecommendation"
+      "@id": "pagefront:sizeRecommendation",
+      "@context": {
+        "fitProfile": {
+          "@id": "pagefront:fitProfile"
+        },
+        "sizeAdjustment": {
+          "@id": "pagefront:sizeAdjustment",
+          "@context": {
+            "direction": {
+              "@id": "pagefront:direction"
+            },
+            "magnitude": {
+              "@id": "pagefront:magnitude"
+            }
+          }
+        },
+        "appliesTo": {
+          "@id": "pagefront:appliesTo"
+        }
+      }
+    },
+    "pagefront:sizeRecommendation": {
+      "@id": "pagefront:sizeRecommendation",
+      "@context": {
+        "fitProfile": {
+          "@id": "pagefront:fitProfile"
+        },
+        "sizeAdjustment": {
+          "@id": "pagefront:sizeAdjustment",
+          "@context": {
+            "direction": {
+              "@id": "pagefront:direction"
+            },
+            "magnitude": {
+              "@id": "pagefront:magnitude"
+            }
+          }
+        },
+        "appliesTo": {
+          "@id": "pagefront:appliesTo"
+        }
+      }
     },
     "socialAccount": {
       "@id": "pagefront:socialAccount",
-      "@container": "@list"
+      "@container": "@list",
+      "@context": {
+        "platform": {
+          "@id": "pagefront:platform"
+        },
+        "handle": {
+          "@id": "pagefront:handle"
+        }
+      }
+    },
+    "pagefront:socialAccount": {
+      "@id": "pagefront:socialAccount",
+      "@container": "@list",
+      "@context": {
+        "platform": {
+          "@id": "pagefront:platform"
+        },
+        "handle": {
+          "@id": "pagefront:handle"
+        }
+      }
     }
   }
 }

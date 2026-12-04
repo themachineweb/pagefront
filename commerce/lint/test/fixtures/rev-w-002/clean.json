@@ -11,7 +11,7 @@
       "https://schema.org",
       {
         "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
-      }
+      }, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "ItemList",
     "@id": "https://merchant.example/products/aurora-jumper#reviews",

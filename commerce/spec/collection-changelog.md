@@ -6,6 +6,8 @@ The history of [`collection.md`](collection.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Recommended `@context` references the served context document.** "Required core fields" and the worked example name Schema.org, the inline prefix and the vocabulary's context document, `"https://themachineweb.org/pagefront/vocabulary/context.jsonld"` ("How to use this vocabulary" in [`vocabulary.md`](vocabulary.md)). The schema of spec 0.2.0 requires the inline prefix object in the array, so a collection sheet keeps it and references the context document beside it; a later spec version admits the context document alone. The inline-prefix form alone remains valid as the accepted minimal form. No schema change and no rule change: the collection catalogue has no prefix rule.
+
 ### 0.2.0 — 2026-11-17
 
 Released in commerce release 0.6.0. The text changes alone; the schema is frozen again as `collection/v0.2.0.json`, identical in content to 0.1.0 with the new `$id`.

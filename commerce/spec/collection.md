@@ -52,7 +52,7 @@ The `data` block roots on Schema.org **`Collection`**. Its `hasPart` / `isPartOf
 
 ### Required core fields
 
-- `@context`: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`. Every collection sheet uses `pagefront:collectionKind`, so the bare string is never sufficient here.
+- `@context`: the array form, naming Schema.org, the inline prefix `{"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}` and the vocabulary's context document, `"https://themachineweb.org/pagefront/vocabulary/context.jsonld"`, as the example below does. Every collection sheet uses `pagefront:collectionKind`, so the bare string is never sufficient here. The schema of this spec version requires the inline prefix object in the array; the context document, which maps the properties inside pagefront objects as well as the compact IRIs, is referenced beside it, and a later spec version admits it alone. The inline prefix alone is the accepted minimal form; see "How to use this vocabulary" in [`vocabulary.md`](vocabulary.md) for why the context document is preferred.
 - `@type`: `"Collection"`
 - `@id`: stable URL-shaped identifier for the set. It is the identity every reference to this set carries, and it is matched by exact string (see "Identity").
 - `name`: the set's name as the page displays it, in `inLanguage`
@@ -106,7 +106,7 @@ No price, availability or image rides on the entry. A consumer that needs them f
 
 ```json
 {
-  "@context": ["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}],
+  "@context": ["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"],
   "@type": "Collection",
   "@id": "https://merchant.com/collections/knitwear#collection",
   "name": "Knitwear",

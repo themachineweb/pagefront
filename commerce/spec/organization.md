@@ -65,7 +65,7 @@ The sheet URL is the publisher's choice: any URL on the publisher's domain that 
 
 ### Required core fields
 
-- **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`. Every organization sheet uses `pagefront:` terms, since `pagefront:commerceRole` is required, so the bare `"https://schema.org"` string is never sufficient here; see [vocabulary.md, "How to use this vocabulary"](vocabulary.md#how-to-use-this-vocabulary).
+- **`@context`**: the array form `["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, the vocabulary's context document, which maps every pagefront term, the properties inside pagefront objects included. Every organization sheet uses `pagefront:` terms, since `pagefront:commerceRole` is required, so the bare `"https://schema.org"` string is never sufficient here. The inline prefix, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`, is the accepted minimal form; see [vocabulary.md, "How to use this vocabulary"](vocabulary.md#how-to-use-this-vocabulary) for why the context document is preferred. Checks: ORG-E-001 (neither form), ORG-W-011 (the inline prefix without the context document).
 - **`@type`**: `"Organization"` (or a recognized subtype).
 - **`@id`**: a stable URL-shaped identifier for the organization.
 - **`name`**: the organization's name as displayed to humans.

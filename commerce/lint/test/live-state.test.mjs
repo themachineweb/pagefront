@@ -6,7 +6,7 @@
  * the editable head and not yet frozen: this file validates them at
  * Layer 1 against that head under the test manifest, checks that the head
  * types the field as the spec says, expands a sheet carrying the field
- * with the vocabulary's JSON-LD context to see the feed terms land in the
+ * under the served JSON-LD context to see the feed terms land in the
  * Pagefront namespace, and validates the feed example of live-state.md
  * against the feed's editable schema head, live-state.json, along with the
  * shapes that head must refuse.
@@ -111,29 +111,24 @@ test("the head accepts one feed URL alone and refuses an object with neither, wi
 
 // --- The context: the feed terms expand in the Pagefront namespace.
 
-/** The JSON-LD context block published in vocabulary.md, read from the document so the two cannot drift. */
-function vocabularyContext() {
-  const doc = readFileSync(join(specDir, "vocabulary.md"), "utf8");
-  const section = doc.slice(doc.indexOf("\n## JSON-LD Context"));
-  const block = /```json\n([\s\S]*?)```/.exec(section);
-  assert.ok(block, "vocabulary.md carries the context block as a JSON block");
-  return JSON.parse(block[1])["@context"];
-}
+const CONTEXT_URL = "https://themachineweb.org/pagefront/vocabulary/context.jsonld";
+/** The served context document, commerce/spec/context.jsonld, which the site serves verbatim at CONTEXT_URL. */
+const CONTEXT_DOCUMENT = JSON.parse(readFileSync(join(specDir, "context.jsonld"), "utf8"));
 
 // Schema.org's context declares a vocabulary, so an unmapped bare key would
 // expand under it. The stub stands in for the remote document, which the
-// test never fetches.
-const SCHEMA_ORG = { "@context": { "@vocab": "http://schema.org/" } };
+// test never fetches; the context document is resolved from its URL.
 const documentLoader = async (url) => {
+  if (url === CONTEXT_URL) return { contextUrl: null, document: CONTEXT_DOCUMENT, documentUrl: url };
   if (url === "https://schema.org" || url === "https://schema.org/") {
-    return { contextUrl: null, document: SCHEMA_ORG, documentUrl: url };
+    return { contextUrl: null, document: { "@context": { "@vocab": "http://schema.org/" } }, documentUrl: url };
   }
-  throw new Error(`the test fetches no remote context: ${url}`);
+  throw new Error(`the test fetches no remote document: ${url}`);
 };
 
-test("an organization sheet carrying pagefront:liveState expands its feed terms into the Pagefront namespace, under the vocabulary's context", async () => {
+test("an organization sheet carrying pagefront:liveState expands its feed terms into the Pagefront namespace, under the served context", async () => {
   const data = fixture("org-e-005", "clean.json").data;
-  data["@context"] = ["https://schema.org", vocabularyContext()];
+  assert.deepEqual(data["@context"], ["https://schema.org", CONTEXT_URL]);
   const [org] = await jsonld.expand(data, { documentLoader });
   const [liveState] = org[`${PAGEFRONT}liveState`];
   assert.deepEqual(liveState["@type"], [`${PAGEFRONT}LiveState`]);
@@ -146,14 +141,15 @@ test("an organization sheet carrying pagefront:liveState expands its feed terms 
   }
 });
 
-test("the vocabulary's context maps the live-state terms as the spec says: the property an embedded object, the two feeds IRI references, the type aliased", () => {
-  const ctx = vocabularyContext();
-  assert.deepEqual(ctx.liveState, { "@id": "pagefront:liveState" });
-  assert.deepEqual(ctx.availabilityFeed, { "@id": "pagefront:availabilityFeed", "@type": "@id" });
-  assert.deepEqual(ctx.pricingFeed, { "@id": "pagefront:pricingFeed", "@type": "@id" });
-  assert.equal(ctx.LiveState, "pagefront:LiveState");
-  assert.equal(ctx.Gemstone, "pagefront:Gemstone");
-  assert.deepEqual(ctx.gemstone, { "@id": "pagefront:gemstone" });
+test("the served context maps the live-state terms as the spec says: the type and the property scoped over the two feeds, the feeds IRI references", () => {
+  const ctx = CONTEXT_DOCUMENT["@context"];
+  const feeds = { availabilityFeed: { "@id": "pagefront:availabilityFeed", "@type": "@id" }, pricingFeed: { "@id": "pagefront:pricingFeed", "@type": "@id" } };
+  assert.deepEqual(ctx.liveState, { "@id": "pagefront:liveState", "@context": feeds });
+  assert.deepEqual(ctx["pagefront:liveState"], ctx.liveState);
+  assert.deepEqual(ctx.LiveState, { "@id": "pagefront:LiveState", "@context": feeds });
+  assert.deepEqual(ctx["pagefront:LiveState"], ctx.LiveState);
+  assert.deepEqual(ctx.availabilityFeed, feeds.availabilityFeed);
+  assert.deepEqual(ctx.pricingFeed, feeds.pricingFeed);
 });
 
 // --- The feed side: the example of live-state.md and the shapes the head refuses.

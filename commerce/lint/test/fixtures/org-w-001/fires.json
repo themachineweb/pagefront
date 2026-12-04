@@ -8,9 +8,7 @@
   "data": {
     "@context": [
       "https://schema.org",
-      {
-        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
-      }
+      {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "Organization",
     "@id": "https://merchant.example/#org",
