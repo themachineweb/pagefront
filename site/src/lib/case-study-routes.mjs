@@ -25,6 +25,7 @@ export const CASE_STUDIES = {
     sheets: [
       { file: 'pull-col-roule-youri-orange.fr.json', label: 'Product sheet — Pull col roulé Youri, orange', kind: 'product' },
       { file: 'nitto-knitwear.fr.json', label: 'Organization sheet — Nitto Knitwear', kind: 'organization' },
+      { file: 'nitto-feed-fr-eur.fr.json', label: 'Catalog feed — France, in euros, in French', kind: 'feed' },
     ],
     description:
       'Pagefront case study: Nitto Knitwear’s Youri turtleneck as a product sheet and an organization sheet — what the page says today, what the sheet adds, and what publishing would take.',
