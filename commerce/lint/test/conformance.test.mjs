@@ -45,10 +45,13 @@ const PURCHASE_HOST = new Set(["pdp-w-041", "org-w-008"]);
 // 0.7.0): their fixtures declare release 0.7.0, which the test manifest adds
 // ahead of its release, resolving both specs to the editable heads.
 const PRODUCT_QA = new Set(["pdp-w-045", "pdp-w-046", "pdp-w-047", "org-w-010"]);
+// The live-state rules (organization.md, Organization Sheet spec 0.7.0): their
+// fixtures declare release 0.7.0 too, resolved by the test manifest as above.
+const LIVE_STATE = new Set(["org-e-005", "org-e-006"]);
 // The review rules (review.md): their fixtures declare release 0.6.0, whose
 // row in the test manifest bundles Review Sheet spec 0.1.0 ahead of its release.
 const runsAgainstTestManifest = (ruleDir) =>
-  ruleDir.startsWith("col-") || ruleDir.startsWith("rev-") || ruleDir === "org-w-007" || WHERE_TO_BUY.has(ruleDir) || UNAVAILABLE_OFFERS.has(ruleDir) || PURCHASE_HOST.has(ruleDir) || PRODUCT_QA.has(ruleDir);
+  ruleDir.startsWith("col-") || ruleDir.startsWith("rev-") || ruleDir === "org-w-007" || WHERE_TO_BUY.has(ruleDir) || UNAVAILABLE_OFFERS.has(ruleDir) || PURCHASE_HOST.has(ruleDir) || PRODUCT_QA.has(ruleDir) || LIVE_STATE.has(ruleDir);
 
 const ruleDirs = readdirSync(fixturesDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

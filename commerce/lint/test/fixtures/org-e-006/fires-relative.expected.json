@@ -1,0 +1,38 @@
+{
+  "sheet": "https://merchant.example/pages/about",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.7.0",
+  "catalogue_version": "0.23.0",
+  "findings": [
+    {
+      "rule": "ORG-E-006",
+      "severity": "error",
+      "path": "$['data']['pagefront:liveState']['availability']",
+      "values": {
+        "url": "\"/pagefront/commerce/live-state.json\""
+      },
+      "message": "Live-state feed URL at `$['data']['pagefront:liveState']['availability']` is `\"/pagefront/commerce/live-state.json\"`, which is not an absolute `https` URL.",
+      "remediation": "Give each feed its absolute `https` address on the storefront host."
+    },
+    {
+      "rule": "ORG-E-006",
+      "severity": "error",
+      "path": "$['data']['pagefront:liveState']['pricing']",
+      "values": {
+        "url": "42"
+      },
+      "message": "Live-state feed URL at `$['data']['pagefront:liveState']['pricing']` is `42`, which is not an absolute `https` URL.",
+      "remediation": "Give each feed its absolute `https` address on the storefront host."
+    }
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "ORG-E-006"
+    ]
+  }
+}

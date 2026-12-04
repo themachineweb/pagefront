@@ -683,6 +683,14 @@ Store-wide return and shipping terms live on the seller's Commerce Organization 
 
 A warranty is a separate matter from returns: see "Warranty".
 
+#### Live state
+
+An offer's `availability` and `price` are authoritative as of the sheet's generation. Where the seller's Organization Sheet, reached through `Offer.seller.pagefront:sheetUrl`, declares `pagefront:liveState` ("Seller block" in [`organization.md`](organization.md#seller-block-seller)), a consumer MAY read the feed ([`live-state.md`](live-state.md)), and when it answers for the offer, the record's `availability`, `price`, `priceCurrency` and VAT basis replace the sheet's.
+
+The feed answers for an offer when it is reachable, well formed, its `generated_at` is later than the sheet's generation, and it carries a record whose identifier equals the offer's `@id`, `sku` or `gtin` and whose `areaServed` matches the offer's. Otherwise the sheet's values stand, under the sheet's `expires_at`. A record may make an unavailable offer buyable only by carrying a price.
+
+A seller reference without `pagefront:sheetUrl` leaves the feed unreachable from the product sheet. Check: PDP-W-031 (a seller reference carrying neither `pagefront:sheetUrl` nor `url`; its description names the feed).
+
 #### Warranty
 
 A warranty the page **states** ("2-year warranty") is a `WarrantyPromise`. A warranty **document** (the terms as a file) is a `pagefront:document` entry with `role: "warranty"` ("Documents"). A page may carry both.

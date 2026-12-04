@@ -68,6 +68,12 @@ conformance by producing structurally identical reports for these inputs.
   bundled manifest: the rule under test is silent there, and PDP-E-020's
   carries the PDP-W-029 warning its region-less offer earns on every
   release.
+- The live-state fixtures (ORG-E-005 and ORG-E-006) declare release 0.7.0
+  and run against the test manifest, whose 0.7.0 row resolves Organization
+  Sheet spec 0.7.0 to the editable head, which types `pagefront:liveState`;
+  `live-state.test.mjs` validates them at Layer 1 against that head and the
+  feed example of `commerce/spec/live-state.md` against the feed's editable
+  schema head, `commerce/spec/live-state.json`.
 - A blank (empty or whitespace-only) `pagefront:sheetUrl` on a member
   entry is treated as absent: COL-W-002 reports it on a member, COL-W-007
   on a parent, and COL-E-005 skips a hint with no host

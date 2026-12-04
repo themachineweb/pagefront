@@ -8,7 +8,12 @@ import type { Rule } from "@pagefront/lint-core";
  * `pagefront:sheetUrl` nor `url`, and the offer carries neither
  * `hasMerchantReturnPolicy` nor `shippingDetails`: the terms it would
  * inherit sit on a seller sheet no consumer can reach, by the hint or
- * through the seller's page. The finding sits at the `seller` path.
+ * through the seller's page. A seller sheet's `pagefront:liveState`
+ * (product.md, "Live state") is reached the same way, so such a
+ * reference leaves the live-state feed unreachable too; the linter reads
+ * one sheet and cannot see what the seller's sheet declares, so the rule
+ * fires on the terms condition alone. The finding sits at the `seller`
+ * path.
  */
 export const pdpW031: Rule = {
   id: "PDP-W-031",

@@ -85,6 +85,16 @@ export const SPEC_DOCS = {
       route: 'commerce/review-notes',
     },
   },
+  'commerce/spec/live-state': {
+    route: 'commerce/live-state',
+    source: 'commerce/spec/live-state.md',
+    title: 'Live-state feed',
+    status: 'normative',
+    statusLine:
+      `Normative. Live-state feed 0.1.0, joining the next commerce release after ${CURRENT_RELEASE}: ${MATURITY}`,
+    blurb:
+      'Where a seller publishes current availability and price for its offers: the feed a sheet is a snapshot of, declared on the organization sheet and read by consumers in place of the sheet\'s values.',
+  },
   'commerce/spec/vocabulary': {
     route: 'commerce/vocabulary',
     source: 'commerce/spec/vocabulary.md',

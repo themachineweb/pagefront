@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.22.0
+Catalogue version: 0.23.0
 Supports: commerce releases 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -34,6 +34,7 @@ Rules that do not follow the default:
 | ORG-W-007 | release 0.5.0, which admits `hasOfferCatalog` | no |
 | ORG-W-008 | release 0.6.0, which admits `pagefront:checkoutHosts` | no |
 | ORG-W-010 | release 0.7.0, whose Organization Sheet spec 0.7.0 adds "Store Q&A" | no |
+| ORG-E-005, ORG-E-006 | release 0.7.0, whose Organization Sheet spec 0.7.0 admits `pagefront:liveState` | no |
 | REV-E-001 to REV-E-016, REV-W-001 to REV-W-010 | release 0.6.0 | no (the Review Sheet spec has no legacy draft line) |
 
 ### Definitions
@@ -684,7 +685,7 @@ The `{name}` placeholder renders the parent question's `name`; the defensive fal
 
 **Severity:** warning
 **Target:** `$.data.offers[*]`
-**Description:** An Offer that states no return or shipping terms of its own inherits them from its seller's Commerce Organization Sheet (product-else-seller resolution, "Return policy" in `product.md`). A consumer reaches that sheet through `pagefront:sheetUrl` on the seller reference, or through the seller's `url` and the link that page declares, and never from the `@id` (the linking contract in `organization.md`). A seller reference carrying neither leaves the return and shipping terms unknown to every consumer, even when the seller publishes a sheet.
+**Description:** An Offer that states no return or shipping terms of its own inherits them from its seller's Commerce Organization Sheet (product-else-seller resolution, "Return policy" in `product.md`). A consumer reaches that sheet through `pagefront:sheetUrl` on the seller reference, or through the seller's `url` and the link that page declares, and never from the `@id` (the linking contract in `organization.md`). A seller reference carrying neither leaves the return and shipping terms unknown to every consumer, even when the seller publishes a sheet. A seller sheet that declares `pagefront:liveState` ("Live state" in `product.md`) is reached the same way, so such a reference leaves the live-state feed unreachable too, and the offer's availability and price stay those of the sheet's generation; the linter reads one Sheet and cannot see what the seller's sheet declares, so the rule fires on the terms condition below and on no other.
 **Check:** An Offer's `seller` is an object carrying `@id` and neither `pagefront:sheetUrl` nor `url`, and the Offer carries neither `hasMerchantReturnPolicy` nor `shippingDetails`. One finding per Offer, at the `seller` path.
 **Message:** Seller at `{path}` has an `@id` but neither `pagefront:sheetUrl` nor `url`, and the Offer states no return or shipping terms of its own.
 **Remediation:** Add `url` or `pagefront:sheetUrl` to the seller reference, or state the terms on the Offer.
@@ -898,7 +899,7 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 
 ## Commerce Organization Sheet rules
 
-The organization-sheet catalogue, applying to Commerce Organization Sheets ([`organization.md`](organization.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published organization JSON Schema the sheet names (`../schemas/organization/`); these rules assume a schema-valid sheet. The warning rules implement organization.md's role-scoped-content guidance ("each declared role SHOULD have its corresponding content present … and content SHOULD NOT appear without its role declared": ORG-W-001–004, and ORG-W-006 for the brand-owner-only authorized-resellers statement), a shape check on the registration machine keys (ORG-W-005), the host rule of the catalogue entry point (ORG-W-007), the role and shape rule of the checkout hosts (ORG-W-008), and the structure-first rule of store Q&A (ORG-W-010). Per the registration-identity rules in organization.md, **no rule in this catalogue warns on absent registration identifiers** (`leiCode`, `iso6523Code`, `identifier`, `sameAs`): absence is jurisdiction-dependent and carries no quality signal. Three further error rules, ORG-E-002, ORG-E-003 and ORG-E-004, check the envelope's version fields and are the counterparts of PDP-E-016, PDP-E-002 and PDP-E-018.
+The organization-sheet catalogue, applying to Commerce Organization Sheets ([`organization.md`](organization.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published organization JSON Schema the sheet names (`../schemas/organization/`); these rules assume a schema-valid sheet. The warning rules implement organization.md's role-scoped-content guidance ("each declared role SHOULD have its corresponding content present … and content SHOULD NOT appear without its role declared": ORG-W-001–004, and ORG-W-006 for the brand-owner-only authorized-resellers statement), a shape check on the registration machine keys (ORG-W-005), the host rule of the catalogue entry point (ORG-W-007), the role and shape rule of the checkout hosts (ORG-W-008), and the structure-first rule of store Q&A (ORG-W-010). Per the registration-identity rules in organization.md, **no rule in this catalogue warns on absent registration identifiers** (`leiCode`, `iso6523Code`, `identifier`, `sameAs`): absence is jurisdiction-dependent and carries no quality signal. Three further error rules, ORG-E-002, ORG-E-003 and ORG-E-004, check the envelope's version fields and are the counterparts of PDP-E-016, PDP-E-002 and PDP-E-018. Two more, ORG-E-005 and ORG-E-006, check the two feed URLs of `pagefront:liveState`: on the sheet's host, and absolute `https`.
 
 #### ORG-E-001 — `pagefront:` term without the vocabulary prefix in `@context`
 
@@ -945,6 +946,34 @@ The placeholders carry the same texts as in PDP-E-002, with `Organization Sheet 
 **Introduced:** release 0.4.0
 **Applies from:** every declared release, as PDP-E-018.
 **Spec reference:** `organization.md#the-envelope`
+
+#### ORG-E-005 — Live-state feed URL off the sheet's host
+
+**Severity:** error
+**Target:** `$.data` (the finding sits at `pagefront:liveState`'s `availability` or `pricing`)
+**Description:** `pagefront:liveState` declares where the seller publishes current availability and price for its offers, as two feed URLs ("Seller block" in `organization.md`). The feed is the seller's own statement, so the spec requires each feed's host to equal the sheet's host: a consumer that follows `Offer.seller` to this sheet, on the product sheet's canonical host, reads live values from that host and nowhere else. A feed on another host is one the spec forbids a consumer to read, so the declaration leads nowhere and the sheet's values stand.
+**Check:** Fires once per field, `availability` and `pricing`, whose value is a *full absolute URL* with a *host* (see Definitions) that differs from the *canonical host*. A value with no host, or that is not a string, is ORG-E-006's and does not fire here. Silent when `pagefront:liveState` is absent.
+**Message:** Live-state feed URL at `{path}` is on host `{feedHost}`; the canonical page is on `{host}`.
+The `{host}` placeholder renders `(none)` when `canonical_url` has no host, which is unreachable on Layer-1-valid input.
+**Remediation:** Publish the feed on the storefront host, the host of this sheet's canonical page, and declare that address.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, whose Organization Sheet spec 0.7.0 admits `pagefront:liveState`; not the legacy line.
+**Fixtures:** `fires` (both URLs on another host), `fires-one` (the `pricing` URL on another host, `availability` on the canonical host), `clean`; all declare release 0.7.0 and run against the test manifest.
+**Spec reference:** `organization.md#seller-block-seller`
+
+#### ORG-E-006 — Live-state feed URL is not an absolute `https` URL
+
+**Severity:** error
+**Target:** `$.data` (the finding sits at `pagefront:liveState`'s `availability` or `pricing`)
+**Description:** Each feed URL of `pagefront:liveState` is an address a consumer requests with GET ("Seller block" in `organization.md`), so it has to stand on its own and be fetched over a channel the consumer can trust for a value it will act on: a relative path, a bare token or a fragment names no feed, and an `http` address exposes current prices and stock to tampering on the way. The spec asks for the absolute URL of the feed; this rule holds it to `https`.
+**Check:** Fires once per field, `availability` and `pricing`, whose value is not a string, or is not a *full absolute URL* (see Definitions) with the scheme `https`, compared case-insensitively. Silent when `pagefront:liveState` is absent. A value that passes here and is on another host is ORG-E-005's.
+**Message:** Live-state feed URL at `{path}` is `{url}`, which is not an absolute `https` URL.
+The `{url}` placeholder renders the value as JSON.
+**Remediation:** Give each feed its absolute `https` address on the storefront host.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, whose Organization Sheet spec 0.7.0 admits `pagefront:liveState`; not the legacy line.
+**Fixtures:** `fires-http` (both URLs with the scheme `http`), `fires-relative` (a relative path and a value that is not a string), `clean`; all declare release 0.7.0 and run against the test manifest.
+**Spec reference:** `organization.md#seller-block-seller`
 
 #### ORG-W-001 — brand_owner declared without a brand node
 
