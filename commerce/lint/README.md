@@ -214,8 +214,9 @@ with the Commerce Collection Sheet spec
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
 
-Added in catalogue 0.27.0 (not yet published; the package version is set
-at publish), with the Commerce Catalog Feed spec draft
+Added in 0.17.0 (catalogue 0.27.0; catalogue 0.26.0 was never published on
+its own). Requires `@pagefront/lint-core` 0.4.0, unchanged. With the
+Commerce Catalog Feed spec
 ([`feed.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/feed.md),
 Catalog Feed spec 0.1.0, unreleased). All the rules below apply from
 release 0.7.0 and never to the legacy line, and wait for that release as
@@ -239,9 +240,8 @@ the other 0.7.0 rules do:
   line has no such schema (at `/format_version`).
 - New export: `feedCatalogue`. `SheetType` gains `"feed"`.
 
-Added in catalogue 0.26.0 (not yet published; the package version is set
-at publish), from the product spec's "Offers", "Pack quantity" and "Adult
-content" (Product Sheet spec 0.13.0, unreleased), the fields the platform
+Also in 0.17.0, from catalogue 0.26.0: from the product spec's "Offers",
+"Pack quantity" and "Adult content" (Product Sheet spec 0.13.0, unreleased), the fields the platform
 product feeds require. All three apply from release 0.7.0 and never to the
 legacy line:
 
