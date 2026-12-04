@@ -17,6 +17,7 @@ const BLACKBIRD = fixture("case-studies/blackbird/blackbird-v3.en.json");
 const ORGANIZATION = fixture("lint/test/fixtures/org-e-001/clean.json");
 const ORGANIZATION_WARNS = fixture("lint/test/fixtures/org-w-001/fires.json");
 const COLLECTION = fixture("lint/test/fixtures/col-e-001/clean.json");
+const FEED = fixture("case-studies/nitto/nitto-feed-fr-eur.fr.json");
 
 test("clean sheet → report with zero findings", () => {
   const model = buildResult(CLEAN, "paste");
@@ -88,12 +89,13 @@ test("findings-bearing sheet (Blackbird) → report with PDP-W-014", () => {
   sheet.$schema = schemaUrlFor("product", sheetSpecVersionFor(CURRENT_RELEASE, "product"));
   const model = buildResult(JSON.stringify(sheet), "paste");
   assert.equal(model.kind, "report");
-  // The published linter predates `pagefront:absent`, which the sheet now
-  // carries, so it adds PDP-I-001 (info) until lint-commerce ships
-  // catalogue 0.25.0; the one warning is the content finding.
+  // At release 0.7.0 the sheet also earns PDP-W-050, the silence warning on
+  // answerable properties it neither carries nor declares absent (the
+  // case study records them); the content finding, PDP-W-014, is the one
+  // other warning, and nothing is an error.
   assert.ok(model.report.summary.rules_fired.includes("PDP-W-014"), model.report.summary.rules_fired.join(","));
-  assert.deepEqual(model.report.summary.rules_fired.filter((id) => id.includes("-W-")), ["PDP-W-014"]);
-  assert.equal(model.report.summary.warnings, 1);
+  assert.deepEqual(model.report.summary.rules_fired.filter((id) => id.includes("-W-")).sort(), ["PDP-W-014", "PDP-W-050"]);
+  assert.equal(model.report.summary.errors, 0);
 });
 
 /** CLEAN as a legacy draft-line sheet: format_version in place of release. */
@@ -165,10 +167,20 @@ test("release sheet without $schema → layer1 from the current schema, report o
   assert.deepEqual(model.report.summary.rules_fired, []);
 });
 
+test("a Catalog Feed (Nitto, release 0.7.0) → report with no findings", () => {
+  const model = buildResult(FEED, "paste");
+  assert.equal(model.kind, "report", JSON.stringify(model).slice(0, 300));
+  assert.equal(model.sheet_type, "feed");
+  assert.equal(model.report.release, "0.7.0");
+  assert.equal(model.report.sheet_spec_version, "0.1.0");
+  assert.deepEqual(model.report.summary.rules_fired, []);
+});
+
 test("type detection: $schema first, then @type with its discriminator; nothing defaults to product", () => {
   assert.equal(detectDeclaredType(JSON.parse(CLEAN)), "product");
   assert.equal(detectDeclaredType(JSON.parse(ORGANIZATION)), "organization");
   assert.equal(detectDeclaredType(JSON.parse(COLLECTION)), "collection");
+  assert.equal(detectDeclaredType(JSON.parse(FEED)), "feed");
 
   // $schema wins over the data block.
   const crossed = JSON.parse(CLEAN);
@@ -187,6 +199,11 @@ test("type detection: $schema first, then @type with its discriminator; nothing 
   delete col.data["pagefront:collectionKind"];
   assert.equal(detectDeclaredType(col), undefined);
 
+  const feed = JSON.parse(FEED);
+  delete feed.$schema;
+  assert.equal(detectDeclaredType(feed), "feed");
+  delete feed.data["pagefront:market"];
+  assert.equal(detectDeclaredType(feed), undefined);
   assert.equal(detectDeclaredType({ release: "0.4.0", data: { "@type": "Thing" } }), undefined);
   assert.equal(detectDeclaredType({ release: "0.4.0" }), undefined);
   assert.equal(detectDeclaredType([1, 2]), undefined);
