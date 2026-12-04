@@ -4,6 +4,8 @@ import { orgE001 } from "./rules/org-e-001.js";
 import { orgE002 } from "./rules/org-e-002.js";
 import { orgE003 } from "./rules/org-e-003.js";
 import { orgE004 } from "./rules/org-e-004.js";
+import { orgE005 } from "./rules/org-e-005.js";
+import { orgE006 } from "./rules/org-e-006.js";
 import { orgW001 } from "./rules/org-w-001.js";
 import { orgW002 } from "./rules/org-w-002.js";
 import { orgW003 } from "./rules/org-w-003.js";
@@ -26,6 +28,6 @@ import { orgW010 } from "./rules/org-w-010.js";
 export const organizationCatalogue: Catalogue = {
   vertical: "commerce",
   releases: KNOWN_RELEASES,
-  catalogueVersion: "0.22.0",
-  rules: [orgE001, orgE002, orgE003, orgE004, orgW001, orgW002, orgW003, orgW004, orgW005, orgW006, orgW007, orgW008, orgW010],
+  catalogueVersion: "0.23.0",
+  rules: [orgE001, orgE002, orgE003, orgE004, orgE005, orgE006, orgW001, orgW002, orgW003, orgW004, orgW005, orgW006, orgW007, orgW008, orgW010],
 };

@@ -480,6 +480,10 @@ Used on `Product` to express typed gemstone grading. Value is a `pagefront:Gemst
 
 Used on `Product` (or `ProductGroup`) to declare the role-typed legal entities behind the product. Value is an array of `pagefront:LegalEntity` objects.
 
+### pagefront:liveState
+
+Used on the `Organization` data block of a Commerce Organization Sheet whose `commerceRole` includes `seller` (see "Seller block" in [`organization.md`](organization.md)) to declare where the seller publishes current availability and price for its offers. Value is an object carrying `availability` and `pricing`, each the absolute URL of a live-state feed ([`live-state.md`](live-state.md)) on the sheet's host; one URL may serve both. In the JSON-LD context the two URL values are IRI references (`"@type": "@id"`), through a scoped context on the term. Publisher-stated only, as `pagefront:checkoutHosts` is: a producer MUST NOT construct one from a platform's URL pattern. A consumer reads it on the seller sheet reached through the linking contract and applies the feed's records under "Live state" in [`product.md`](product.md). Not used on Product Sheets. Added with the live-state feed, for the next release.
+
 ### pagefront:madeToOrderTerms
 
 Used on `Product` to express terms that follow from made-to-order production. Value is a `pagefront:MadeToOrderTerms`.
@@ -869,6 +873,13 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
     "legalEntity": {
       "@id": "pagefront:legalEntity",
       "@container": "@list"
+    },
+    "liveState": {
+      "@id": "pagefront:liveState",
+      "@context": {
+        "availability": { "@type": "@id" },
+        "pricing": { "@type": "@id" }
+      }
     },
     "madeToOrderTerms": {
       "@id": "pagefront:madeToOrderTerms"

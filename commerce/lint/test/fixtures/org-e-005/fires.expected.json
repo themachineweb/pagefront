@@ -1,0 +1,40 @@
+{
+  "sheet": "https://merchant.example/pages/about",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.7.0",
+  "catalogue_version": "0.23.0",
+  "findings": [
+    {
+      "rule": "ORG-E-005",
+      "severity": "error",
+      "path": "$['data']['pagefront:liveState']['availability']",
+      "values": {
+        "feedHost": "feeds.elsewhere.example",
+        "host": "merchant.example"
+      },
+      "message": "Live-state feed URL at `$['data']['pagefront:liveState']['availability']` is on host `feeds.elsewhere.example`; the canonical page is on `merchant.example`.",
+      "remediation": "Publish the feed on the storefront host, the host of this sheet's canonical page, and declare that address."
+    },
+    {
+      "rule": "ORG-E-005",
+      "severity": "error",
+      "path": "$['data']['pagefront:liveState']['pricing']",
+      "values": {
+        "feedHost": "feeds.elsewhere.example",
+        "host": "merchant.example"
+      },
+      "message": "Live-state feed URL at `$['data']['pagefront:liveState']['pricing']` is on host `feeds.elsewhere.example`; the canonical page is on `merchant.example`.",
+      "remediation": "Publish the feed on the storefront host, the host of this sheet's canonical page, and declare that address."
+    }
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "ORG-E-005"
+    ]
+  }
+}
