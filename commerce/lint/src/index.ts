@@ -23,6 +23,7 @@ export { commerceCatalogue } from "./catalogue.js";
 export { organizationCatalogue } from "./organization-catalogue.js";
 export { collectionCatalogue } from "./collection-catalogue.js";
 export { reviewCatalogue } from "./review-catalogue.js";
+export { feedCatalogue } from "./feed-catalogue.js";
 export { detectSheetType, detectSheetLine } from "./sheet-type.js";
 export type { SheetType, SheetLine } from "./sheet-type.js";
 export {

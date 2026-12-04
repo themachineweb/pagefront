@@ -80,6 +80,8 @@
       },
       "additionalProperties": false
     },
+    "market": {"type": "object", "required": ["addressCountry", "priceCurrency"], "properties": {"addressCountry": {"type": "string", "pattern": "^[A-Z]{2}$"}, "priceCurrency": {"type": "string", "pattern": "^[A-Z]{3}$"}}, "additionalProperties": false},
+    "feedEntry": {"type": "object", "required": ["@type", "url", "inLanguage", "pagefront:market"], "properties": {"@type": {"const": "DataFeed"}, "url": {"type": "string", "format": "uri"}, "inLanguage": {"type": "string"}, "pagefront:market": {"$ref": "#/$defs/market"}}, "additionalProperties": false},
     "absentEntry": {
       "description": "One declared absence (vocabulary.md, Declared absence): a property of the node this entry sits on, deliberately absent, with its reason; method and contact where the reason is onRequest; nothing else.",
       "type": "object",
@@ -306,6 +308,7 @@
             }
           ]
         },
+        "pagefront:catalogFeed": {"type": "array", "items": {"$ref": "#/$defs/feedEntry"}},
         "hasOfferCatalog": {
           "type": "object",
           "required": [

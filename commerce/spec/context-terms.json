@@ -280,6 +280,9 @@
     "authorizedResellers": {
       "type": "AuthorizedResellers"
     },
+    "availableFeeds": {
+      "container": "@set"
+    },
     "availableLanguages": {
       "container": "@list",
       "members": {
@@ -288,6 +291,9 @@
     },
     "careInstructions": {
       "container": "@list"
+    },
+    "catalogFeed": {
+      "container": "@set"
     },
     "checkoutHosts": {
       "container": "@set"
@@ -332,6 +338,7 @@
     "gemstone": {
       "type": "Gemstone"
     },
+    "isBundle": {},
     "legalEntity": {
       "container": "@list",
       "type": "LegalEntity"
@@ -347,6 +354,7 @@
       "container": "@list",
       "type": "ManufacturingStage"
     },
+    "market": {},
     "materialComposition": {
       "container": "@list",
       "type": "Material"

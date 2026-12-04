@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.26.0
+Catalogue version: 0.27.0
 Supports: commerce releases 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -38,6 +38,7 @@ Rules that do not follow the default:
 | PDP-W-048, ORG-W-011 | release 0.7.0, from which the vocabulary's context document is the recommended `@context` entry | no |
 | PDP-E-023, PDP-E-024, PDP-E-025, PDP-W-049, PDP-W-050, ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012, ORG-W-013, COL-E-006, COL-E-007, COL-E-008, COL-W-008 | release 0.7.0, whose sheet specs admit `pagefront:absent` ("Declared absence" in `vocabulary.md`) | no |
 | PDP-E-026, PDP-W-051, PDP-W-052 | release 0.7.0, whose Product Sheet spec 0.13.0 requires `itemCondition` on every Offer and admits `pagefront:packQuantity` and `pagefront:adultContent` | no |
+| FEED-E-001 to FEED-E-005, FEED-W-001, FEED-W-002, ORG-W-014 | release 0.7.0, the release that bundles Catalog Feed spec 0.1.0 and admits `pagefront:catalogFeed` on the Organization Sheet | no (the Catalog Feed has no legacy draft line) |
 | REV-E-001 to REV-E-016, REV-W-001 to REV-W-010 | release 0.6.0 | no (the Review Sheet spec has no legacy draft line) |
 
 ### Definitions
@@ -1294,6 +1295,20 @@ The `{problem}` placeholder renders "the sheet does not declare the `seller` rol
 **Fixtures:** `fires` (a seller sheet silent on payment and hours), `fires-no-contact` (a brand-owner sheet silent on a contact channel), `clean` (every property carried or declared).
 **Spec reference:** `organization.md#declared-absence`
 
+#### ORG-W-014 — Catalog Feed entry off the sheet's host
+
+**Severity:** warning
+**Target:** `$.data['pagefront:catalogFeed']` (the Check walks the entries)
+**Description:** `pagefront:catalogFeed` lists the storefront's Commerce Catalog Feeds ("Catalog feeds" in `organization.md`; [`feed.md`](feed.md)): one feed entry per market and language, each a `DataFeed` with `url`, `inLanguage` and `pagefront:market`. A Feed is served by the storefront it lists, so each entry's `url` is on the organization sheet's own host, as the collection sheets `hasOfferCatalog` leads to are (ORG-W-007). An entry on another host points a consumer at a listing the storefront's host does not vouch for.
+**Check:** `pagefront:catalogFeed` is an array, and an entry of it is an object carrying `url` whose *host* differs from the *canonical host* (see Definitions). A value with no host, an empty or whitespace-only string among them, is treated as absent and skipped. One finding per entry, at the `url` path.
+**Message:** Catalog Feed entry URL at `{path}` is on host `{urlHost}`; the canonical page is on `{host}`.
+The `{host}` placeholder renders `(none)` when `canonical_url` has no host, which is unreachable on Layer-1-valid input.
+**Remediation:** Point the entry's `url` at the Feed on this organization sheet's own host. A storefront serves its own Feeds.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (one entry on another host), `clean`; both declare release 0.7.0 and run against the test manifest.
+**Spec reference:** `organization.md#catalog-feeds`
+
 ## Commerce Collection Sheet rules
 
 The collection-sheet catalogue, applying to Commerce Collection Sheets ([`collection.md`](collection.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published collection JSON Schema the release bundles (`../schemas/collection/`, once a release publishes one; [`collection.json`](collection.json) is its editable head); these rules assume a schema-valid sheet. The schema enforces the array form of `@context` with the `pagefront` prefix, so this catalogue has no counterpart of PDP-E-003 and ORG-E-001. The error rules check the identity of member entries (COL-E-001), the kind discriminator (COL-E-002), the envelope's version fields (COL-E-003 and COL-E-004, the counterparts of ORG-E-003 and ORG-E-004) and the host of every sheet URL the sheet carries (COL-E-005). The warning rules cover membership (COL-W-001, COL-W-002, COL-W-006), the kind rules (COL-W-004, COL-W-005) and the hierarchy (COL-W-007). COL-W-003 is reserved and awaiting implementation. The rules apply from release 0.5.0, the release that bundles Collection Sheet spec 0.1.0, and never to the legacy draft line, which has no Collection Sheet; COL-E-004 judges the declared release itself and applies to every one. Until release 0.5.0 lands, the collection fixtures declare it and run against a test manifest, [`../lint/test/manifest/releases.json`](../lint/test/manifest/releases.json): the real manifest plus the 0.5.0 row, with Collection Sheet spec 0.1.0 resolved to the editable head [`collection.json`](collection.json) at Layer 1. The release pull request adds the 0.5.0 row to `commerce/spec/releases.json` and to the release table in `releases.md`, and freezes the head as `commerce/schemas/collection/v0.1.0.json`; the fixtures and their expected reports do not change.
@@ -1918,6 +1933,106 @@ The `{id}` placeholder renders the entry's `@id`; when absent, the fixed fallbac
 **Applies from:** release 0.6.0; not the legacy line.
 **Fixtures:** `fires` (an `unclassified` review with aspects), `clean` (the minimum entry: the four declarations as `undisclosed` and `unclassified`, no aspects).
 **Spec reference:** `review.md#pagefront-declarations`
+
+## Commerce Catalog Feed rules
+
+The catalog-feed catalogue, applying to Commerce Catalog Feeds ([`feed.md`](feed.md), Catalog Feed spec 0.1.0, unreleased) only, per the sheet-type dispatch described at the top of this document: a document whose `$schema` path contains `/spec/commerce/feed/`, or whose data block is a `DataFeed` carrying `pagefront:market`. Layer 1 for this type is the Catalog Feed JSON Schema the release bundles (`../schemas/feed/`, once a release publishes one; [`feed.json`](feed.json) is its editable head); these rules assume a schema-valid Feed. The schema enforces the envelope (no `canonical_url`, no `sheet_url`, no `format_version`), the array form of `@context` with the `pagefront` prefix, the shape of the market and of the feed entries, and exactly one entry in each element's `offers`, so this catalogue has no counterpart of PDP-E-003 and no envelope version rules of its own: a `release` the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports. A Feed carries no `canonical_url`: where these rules say *the Feed's host*, they mean the *host* (see Definitions) of the data block's `@id`, the exact-string identity the Feed is minted on. The error rules check the two hosts (FEED-E-001, FEED-E-002), the one-market rule (FEED-E-003), the one-offer rule (FEED-E-004) and the one-language rule (FEED-E-005); the warnings report markup in a description (FEED-W-001) and a duplicated element (FEED-W-002). Every rule applies from release 0.7.0 and never to the legacy line, which has no Catalog Feed. The organization sheet's side of the Feed, `pagefront:catalogFeed`, is ORG-W-014.
+
+### Errors
+
+#### FEED-E-001 — Provider sheet URL off the Feed's host
+
+**Severity:** error
+**Target:** `$.data.provider` (the finding sits at `pagefront:sheetUrl`)
+**Description:** The Feed's `provider` is the publishing organization, in the organization-reference shape, and its `pagefront:sheetUrl` names the Commerce Organization Sheet on the Feed's host ("Identity and host rules" in `feed.md`): a Feed is served by the storefront it lists, and that storefront's organization sheet is the one that references it back in `pagefront:catalogFeed`. A reference on another host names a publisher the Feed's host does not vouch for.
+**Check:** `provider` is an object carrying `pagefront:sheetUrl` whose *host* differs from the Feed's host. A value with no host is treated as absent and skipped (the schema requires the field).
+**Message:** Provider sheet URL at `{path}` is on host `{sheetUrlHost}`; the Feed is on `{host}`.
+**Remediation:** Point `pagefront:sheetUrl` at the organization sheet on the Feed's own host, the host of the data block's `@id`. A Feed is served by the storefront it lists.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (a provider sheet on another host), `clean`, `clean-earlier-release` (release 0.6.0, which bundles no Feed: Layer 1 reports it and this rule is gated off).
+**Spec reference:** `feed.md#identity-and-host-rules`
+
+#### FEED-E-002 — Element sheet URL off the Feed's host
+
+**Severity:** error
+**Target:** `$.data.dataFeedElement[*]` (the finding sits at the element's `pagefront:sheetUrl`)
+**Description:** Every element restates one Product Sheet of the storefront, named by its `pagefront:sheetUrl` on the Feed's host ("Linking contract" in `feed.md`): the Feed never introduces a product the storefront has no sheet for. An element whose sheet URL is on another host restates a sheet that is not this storefront's.
+**Check:** An element carrying `pagefront:sheetUrl` whose *host* differs from the Feed's host. A value with no host is treated as absent and skipped (the schema requires the field). One finding per element.
+**Message:** Element sheet URL at `{path}` is on host `{sheetUrlHost}`; the Feed is on `{host}`.
+**Remediation:** Point `pagefront:sheetUrl` at the element's Product Sheet on the Feed's own host, or leave the element out: a Feed restates the storefront's own sheets.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `feed.md#linking-contract`
+
+#### FEED-E-003 — Offer currency outside the Feed's market
+
+**Severity:** error
+**Target:** `$.data.dataFeedElement[*]` (the finding sits at the offer's `priceCurrency`)
+**Description:** One market per Feed: `pagefront:market` names the country and the currency, and every element's offer is the offer for that market, priced in that currency ("Data block" in `feed.md`). An offer in another currency belongs to another Feed, listed in `pagefront:availableFeeds`.
+**Check:** For each entry of an element's `offers`, a `priceCurrency` that is a string and differs, by exact string, from `pagefront:market.priceCurrency`. Silent when the market states no currency or the offer none (the schema requires both). One finding per offer.
+**Message:** Offer at `{path}` is priced in `{currency}`; the Feed's market is in `{market}`.
+**Remediation:** Put the offer for this market in the element, or publish the other currency's offers in the Feed for that market, listed in `pagefront:availableFeeds`.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (an offer in USD in a EUR Feed), `clean`.
+**Spec reference:** `feed.md#data-block`
+
+#### FEED-E-004 — Element without exactly one Offer
+
+**Severity:** error
+**Target:** `$.data.dataFeedElement[*]` (the finding sits at the element's `offers`)
+**Description:** A Feed element is one sellable offer for one variant in one market ("Element" in `feed.md`): its `offers` carries exactly one entry, an `Offer`. A product with several offers in the market is several elements, one per offer. An `AggregateOffer` is never an element: a range is not a row. The schema rejects the same shapes; this rule reports them for callers that lint without validating.
+**Check:** An element whose `offers` is absent, is an array of other than one entry, or is a single value, or whose one entry is an object with `@type` other than `Offer` (an `AggregateOffer` among them). One finding per element.
+**Message:** Element at `{path}` carries {found}; a Feed element carries exactly one `Offer`.
+The `{found}` placeholder renders `<n> offers`, `an AggregateOffer`, or `an entry that is no Offer`.
+**Remediation:** Give the element the one Offer for the Feed's market. A product with several offers in the market is several elements, one per offer, each with its own `@id`. A price range is no element: list the offers.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires-none` (no offer), `fires-several` (two offers), `fires-aggregate` (an `AggregateOffer`), `clean`.
+**Spec reference:** `feed.md#element`
+
+#### FEED-E-005 — Element language outside the Feed's
+
+**Severity:** error
+**Target:** `$.data.dataFeedElement[*]` (the finding sits at the element's `inLanguage`)
+**Description:** One language per Feed: the data block's `inLanguage` is the language of every element's `name` and `description` ("Data block" in `feed.md`). An element MAY repeat it; an element that declares another language belongs to another Feed, listed in `pagefront:availableFeeds`.
+**Check:** An element carrying `inLanguage` as a string that differs, by exact string, from the data block's `inLanguage`. Silent on an element without the field, and when the Feed states no language (the schema requires it). One finding per element.
+**Message:** Element at `{path}` declares `inLanguage` `{language}`; the Feed is in `{feedLanguage}`.
+**Remediation:** Put the element's text in the Feed's language and drop its `inLanguage`, or publish the other language's elements in the Feed for that language, listed in `pagefront:availableFeeds`.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (an element in `fr` in an `en` Feed), `clean`, `clean-same-language` (an element repeating the Feed's language).
+**Spec reference:** `feed.md#data-block`
+
+### Warnings
+
+#### FEED-W-001 — Element description with markup
+
+**Severity:** warning
+**Target:** `$.data.dataFeedElement[*]` (the finding sits at the element's `description`)
+**Description:** An element's `description` is plain text: the producer strips the page's HTML when deriving the element, since the platforms reject markup in a description ("Element" in `feed.md`). A tag or a character entity left in the text is a derivation the producer did not finish.
+**Check:** An element whose `description` is a string containing an HTML tag (`<` followed by a letter, `/` or `!`, up to `>`) or a character entity (`&` followed by a name or a numeric reference and `;`). One finding per element, naming the first match.
+**Message:** Description at `{path}` contains markup (`{markup}`); the platforms reject it.
+**Remediation:** Strip tags and decode entities when deriving the element from the sheet: the description is plain text.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (a `<br>` and an `&amp;`), `clean`.
+**Spec reference:** `feed.md#element`
+
+#### FEED-W-002 — Duplicate element
+
+**Severity:** warning
+**Target:** `$.data.dataFeedElement` (one finding per repeated entry, at the entry's path)
+**Description:** An element's `@id` is the join key back to its sheet and the platforms' row id ("Element" in `feed.md`): the same `@id` twice is a duplicated row, which the platforms reject or merge. A product with several offers in the market is several elements with distinct `@id`s minted on the offer. The first occurrence stands; every later one fires.
+**Check:** Two entries of `dataFeedElement` with the same non-blank `@id`, by exact string. One finding per later entry, at its own path, naming the index of the first.
+**Message:** Element `{id}` at `{path}` repeats the element at `{first}`.
+**Remediation:** Keep one element per offer. A product with several offers in the market is several elements with distinct `@id`s minted on the offer.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (the same element twice), `clean` (two distinct elements).
+**Spec reference:** `feed.md#element`
 
 ## Status
 

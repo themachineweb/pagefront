@@ -20,7 +20,7 @@ import type { Sheet } from "@pagefront/lint-core";
  * heuristics. The default is `product`, the page type the catalogue
  * predates dispatch with.
  */
-export type SheetType = "product" | "organization" | "collection" | "review";
+export type SheetType = "product" | "organization" | "collection" | "review" | "feed";
 
 /** The sheet types as the rule messages name them. */
 export const SHEET_LABEL: Record<SheetType, string> = {
@@ -28,6 +28,7 @@ export const SHEET_LABEL: Record<SheetType, string> = {
   organization: "Organization Sheet",
   collection: "Collection Sheet",
   review: "Review Sheet",
+  feed: "Catalog Feed",
 };
 
 /**
@@ -70,6 +71,7 @@ export function detectSheetType(sheet: Sheet): SheetType {
     if (schema.includes("/spec/commerce/product/")) return "product";
     if (schema.includes("/spec/commerce/collection/")) return "collection";
     if (schema.includes("/spec/commerce/review/")) return "review";
+    if (schema.includes("/spec/commerce/feed/")) return "feed";
     if (schema.includes("/schemas/organization/")) return "organization";
     if (schema.includes("/schemas/product/")) return "product";
   }
@@ -88,6 +90,9 @@ export function detectSheetType(sheet: Sheet): SheetType {
     }
     if (d["@type"] === "ItemList" && d["pagefront:reviewPolicy"] !== undefined) {
       return "review";
+    }
+    if (d["@type"] === "DataFeed" && d["pagefront:market"] !== undefined) {
+      return "feed";
     }
   }
   return "product";

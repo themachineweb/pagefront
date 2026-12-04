@@ -4,6 +4,20 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.35.0 — 2026-12-04
+
+For commerce release 0.6.0.
+
+- **A producer prompt for Commerce Catalog Feeds.** `write-feed-from-sheets.md`,
+  at the folder root, outside both routes: given a shop's Organization
+  sheet, walk `hasOfferCatalog`, the collection sheets and the product
+  sheets, and emit one Feed per market and language per the Catalog Feed
+  spec ([`../spec/feed.md`](../spec/feed.md)), every value copied from the
+  sheets, `pagefront:isBundle` the one derived field, with a report naming
+  the Feeds, the products left out and the `pagefront:catalogFeed` entries
+  the Organization sheet needs. The Feed spec is unreleased; the prompt
+  names it by its repository address until the site serves it.
+
 ## 1.34.0 — 2026-12-04
 
 For commerce release 0.6.0.

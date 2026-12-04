@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.1.0",
+  "catalogue_version": "0.27.0",
+  "findings": [
+    {
+      "rule": "FEED-E-004",
+      "severity": "error",
+      "path": "$['data']['dataFeedElement'][0]['offers']",
+      "values": {
+        "found": "0 offers"
+      },
+      "message": "Element at `$['data']['dataFeedElement'][0]['offers']` carries 0 offers; a Feed element carries exactly one `Offer`.",
+      "remediation": "Give the element the one Offer for the Feed's market. A product with several offers in the market is several elements, one per offer, each with its own `@id`. A price range is no element: list the offers."
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "FEED-E-004"
+    ]
+  }
+}

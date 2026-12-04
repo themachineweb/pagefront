@@ -97,6 +97,12 @@ The same table, for machines, is [`releases.json`](releases.json), where a sheet
 |---|---|---|
 | 0.1.0 | 2026-11-17 | First text: an `ItemList`-rooted sheet carrying the consumer reviews shown for one subject, each review with four declarations (`pagefront:reviewSubject`, `pagefront:reviewSource`, `pagefront:purchaseVerification`, `pagefront:reviewIncentive`), a sheet-level `pagefront:reviewPolicy`, and optional aspects; reached from the subject's sheet through `subjectOf`. Requires Pagefront Discovery 0.2.0. Released in commerce release 0.6.0. |
 
+**Catalog Feed spec.** A Feed, which is no Sheet: the Commerce Catalog Feed ([`feed.md`](feed.md)) describes no page, carries no `canonical_url`, is discovered by no `alternate` link, and is reached only through `pagefront:catalogFeed` on the Commerce Organization Sheet. It is a member of the commerce release like a sheet spec, versioned on its own, and has no legacy draft line.
+
+| Version | Date | What it is |
+|---|---|---|
+| 0.1.0 | unreleased | First text: a `DataFeed`-rooted bulk listing of a storefront's sellable offers for one market and one language, one `Product` element per variant per offer, derived from the Product Sheets, with the four minted terms `pagefront:market`, `pagefront:catalogFeed`, `pagefront:availableFeeds` and `pagefront:isBundle`, and the mapping tables to the Google Merchant Center, Meta Catalog and OpenAI product feeds. Joins the release line with the next commerce release. |
+
 ## Format documents
 
 Pagefront Discovery ([`../../core/spec/discovery.md`](../../core/spec/discovery.md)) is format-level: it governs how a consumer locates a Sheet of any type in any vertical, and how a consumer holding only an origin reaches that origin's Sheets. It is not a member of the commerce release and carries its own semver. It is listed here so that one page shows what a release relies on; a release's notes name the Discovery version in force.

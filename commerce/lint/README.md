@@ -28,17 +28,18 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.26.0, supporting commerce releases 0.6.0 (Product Sheet spec
+Catalogue 0.27.0, supporting commerce releases 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
 Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec
 0.5.0, Collection Sheet spec 0.1.0), 0.4.0
 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0, and the
 legacy draft line (format 0.9): 75 product rules (`PDP-E-001` to `PDP-E-026`, `PDP-W-001` to
-`PDP-W-041`, `PDP-W-045` to `PDP-W-052`, `PDP-I-001`; `PDP-W-015` is retired), 21 organization rules (`ORG-E-001` to
-`ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-013`; `ORG-W-009` is reserved), 15 collection rules
+`PDP-W-041`, `PDP-W-045` to `PDP-W-052`, `PDP-I-001`; `PDP-W-015` is retired), 22 organization rules (`ORG-E-001` to
+`ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-014`; `ORG-W-009` is reserved), 15 collection rules
 (`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
-`COL-W-008`; `COL-W-003` is reserved) and 29 review rules (`REV-E-001` to
-`REV-E-017`, `REV-W-001` to `REV-W-012`), each defined in
+`COL-W-008`; `COL-W-003` is reserved), 29 review rules (`REV-E-001` to
+`REV-E-017`, `REV-W-001` to `REV-W-012`) and 7 catalog feed rules (`FEED-E-001` to
+`FEED-E-005`, `FEED-W-001`, `FEED-W-002`), each defined in
 [`rules.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/rules.md)
 with its target, check, message and remediation. Every report carries the
 `catalogue_version` it was produced with.
@@ -212,6 +213,31 @@ with the Commerce Collection Sheet spec
   `/release`), and a legacy-line sheet of that type that the legacy line has
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
+
+Added in catalogue 0.27.0 (not yet published; the package version is set
+at publish), with the Commerce Catalog Feed spec draft
+([`feed.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/feed.md),
+Catalog Feed spec 0.1.0, unreleased). All the rules below apply from
+release 0.7.0 and never to the legacy line, and wait for that release as
+the other 0.7.0 rules do:
+
+- A fifth page type. A document whose `$schema` path contains
+  `/spec/commerce/feed/`, or whose data block is a `DataFeed` carrying
+  `pagefront:market`, lints with the feed catalogue: `FEED-E-001` (the
+  provider's sheet URL off the Feed's host), `FEED-E-002` (an element's
+  sheet URL off the Feed's host), `FEED-E-003` (an offer priced outside the
+  Feed's market currency), `FEED-E-004` (an element without exactly one
+  `Offer`), `FEED-E-005` (an element declaring another language than the
+  Feed's), `FEED-W-001` (an element description with markup), `FEED-W-002`
+  (a duplicate element `@id`). A Feed has no `canonical_url`: its host is
+  the host of the data block's `@id`.
+- `ORG-W-014` — a `pagefront:catalogFeed` entry whose `url` is on another
+  host than the canonical host, the counterpart of `ORG-W-007` for Feeds.
+- Until a release bundles the Catalog Feed spec, Layer 1 reports that the
+  declared release bundles no Catalog Feed schema (one error at
+  `/release`), and a legacy-line document of that type that the legacy
+  line has no such schema (at `/format_version`).
+- New export: `feedCatalogue`. `SheetType` gains `"feed"`.
 
 Added in catalogue 0.26.0 (not yet published; the package version is set
 at publish), from the product spec's "Offers", "Pack quantity" and "Adult
@@ -397,9 +423,11 @@ internal):
   `/spec/commerce/collection/` path or a `Collection` data block with
   `pagefront:collectionKind` present, or `"review"` for a
   `/spec/commerce/review/` path or an `ItemList` data block with
-  `pagefront:reviewPolicy` present; `"product"` otherwise.
+  `pagefront:reviewPolicy` present, or `"feed"` for a
+  `/spec/commerce/feed/` path or a `DataFeed` data block with
+  `pagefront:market` present; `"product"` otherwise.
 - `commerceCatalogue`, `organizationCatalogue`, `collectionCatalogue`,
-  `reviewCatalogue` —
+  `reviewCatalogue`, `feedCatalogue` —
   the per-page-type catalogue objects (read-only), for direct engine use
   or introspection. No page type's rules run on another page type's
   sheets.

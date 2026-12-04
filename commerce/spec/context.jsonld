@@ -1100,6 +1100,14 @@
       "@id": "pagefront:availabilityFeed",
       "@type": "@id"
     },
+    "availableFeeds": {
+      "@id": "pagefront:availableFeeds",
+      "@container": "@set"
+    },
+    "pagefront:availableFeeds": {
+      "@id": "pagefront:availableFeeds",
+      "@container": "@set"
+    },
     "availableLanguages": {
       "@id": "pagefront:availableLanguages",
       "@container": "@list",
@@ -1125,6 +1133,14 @@
     "pagefront:careInstructions": {
       "@id": "pagefront:careInstructions",
       "@container": "@list"
+    },
+    "catalogFeed": {
+      "@id": "pagefront:catalogFeed",
+      "@container": "@set"
+    },
+    "pagefront:catalogFeed": {
+      "@id": "pagefront:catalogFeed",
+      "@container": "@set"
     },
     "checkoutHosts": {
       "@id": "pagefront:checkoutHosts",
@@ -1510,6 +1526,12 @@
         }
       }
     },
+    "isBundle": {
+      "@id": "pagefront:isBundle"
+    },
+    "pagefront:isBundle": {
+      "@id": "pagefront:isBundle"
+    },
     "legalEntity": {
       "@id": "pagefront:legalEntity",
       "@container": "@list",
@@ -1665,6 +1687,12 @@
           "@id": "pagefront:facilityCountry"
         }
       }
+    },
+    "market": {
+      "@id": "pagefront:market"
+    },
+    "pagefront:market": {
+      "@id": "pagefront:market"
     },
     "materialComposition": {
       "@id": "pagefront:materialComposition",
