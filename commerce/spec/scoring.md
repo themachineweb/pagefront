@@ -20,7 +20,7 @@ Illustrative fields: `description`, `category`, `color`, `material`, `weight`, `
 Illustrative fields: `image` (with `role` annotations and captions), `video` (with roles, thumbnails, captions/transcripts).
 
 **offers** — the commercial terms: what it costs, whether it's available, and under what conditions it changes hands.
-Illustrative fields: `offers[]` with `price`, `priceCurrency`, `priceSpecification`, `availability`, `itemCondition`, `seller`, `shippingDetails`, `hasMerchantReturnPolicy`, `areaServed`/`eligibleRegion`, `acceptedPaymentMethod`, `pagefront:estimatedDelivery`, `pagefront:promotions`, `pagefront:priceOnRequest`; and the price-space and terms constructs `pagefront:configurator`, `pagefront:madeToOrderTerms`.
+Illustrative fields: `offers[]` with `price`, `priceCurrency`, `priceSpecification`, `availability`, `itemCondition`, `seller`, `shippingDetails`, `hasMerchantReturnPolicy`, `areaServed`/`eligibleRegion`, `acceptedPaymentMethod`, `pagefront:estimatedDelivery`, `pagefront:promotions`, `pagefront:absent` (a price on request); and the price-space and terms constructs `pagefront:configurator`, `pagefront:madeToOrderTerms`.
 
 **trust** — signals a consumer can verify or hold someone to: third-party attestations, responsible entities, safety, and provenance.
 Illustrative fields: `aggregateRating`, `review`, `hasCertification`, `manufacturer`, `pagefront:legalEntity`, `pagefront:safetyWarning`, `pagefront:safetyNotice`, `pagefront:manufacturingChain`, `pagefront:document` (certificates, declarations of conformity, test reports, and similar).

@@ -318,6 +318,19 @@ and its limit. The French price list was read from the French page's data
 file. The names of the oval and marquise sibling pages were not re-read
 that day.
 
+
+## Declared absences
+
+Added 2026-12-04, under "Declared absence" in the vocabulary. The product
+sheet declares `gtin` undisclosed on the product: the page and the store
+data read for this study (the Shopify product data and the page, 2026-10-27
+and 2026-11-25) publish no GTIN for a made-to-order piece, and the sheet
+carries the shop's own identifier; the notes establish no statement that
+none exists, so the reason is `undisclosed` and no fact is inferred. The
+organization sheet declares nothing: every answerable property it lacks a
+value for exists on the pages read (the two store pages give opening hours
+and phones), so the gap is the sheet's and no absence of the merchant's.
+
 ## History
 
 - **v0.3 to v0.4.1** — second worked example, chosen for structural

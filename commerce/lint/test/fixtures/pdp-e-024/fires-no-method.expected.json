@@ -1,0 +1,29 @@
+{
+  "sheet": "https://merchant.example/products/aurora-lamp",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.13.0",
+  "catalogue_version": "0.25.0",
+  "findings": [
+    {
+      "rule": "PDP-E-024",
+      "severity": "error",
+      "path": "$['data']['offers'][0]['pagefront:absent'][0]",
+      "values": {
+        "property": "pagefront:estimatedDelivery",
+        "missing": "`method`"
+      },
+      "message": "`pagefront:estimatedDelivery` at `$['data']['offers'][0]['pagefront:absent'][0]` is on request but the entry gives no `method`.",
+      "remediation": "Give the entry its `method` and its `contact` (`url`, `email` or `telephone`), or change the reason to the one that holds."
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "PDP-E-024"
+    ]
+  }
+}

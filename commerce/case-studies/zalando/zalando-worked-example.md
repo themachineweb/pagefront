@@ -38,3 +38,7 @@ With the "Store locations" section landing on the Organization Sheet (Schema.org
 - `zalando.de` itself answers 403 to non-browser fetches, so no locator published under Zalando SE's own domain could be verified either way. Absence of `location` on the seller sheet is conformant — no rule warns on it.
 
 Net: the corpus stays unchanged, and the exercise validated the section's boundary rather than exercising its field — the entity behind a store list matters, exactly as the entity behind a reseller list does in `pagefront:authorizedResellers`.
+
+## Declared absences (2026-12-04)
+
+Under "Declared absence" in the vocabulary, both sheets carry one `undisclosed` entry. The seller sheet declares `paymentAccepted` undisclosed: `zalando.de` answers 403 to non-browser fetches, and the pages read for this example recorded the return and shipping terms and no payment methods. The brand sheet declares `contactPoint` undisclosed: the Friboo Impressum was read for its registration identity and no contact channel was recorded. Neither is established as absent in fact, so neither takes `none`.

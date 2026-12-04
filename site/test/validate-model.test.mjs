@@ -88,7 +88,11 @@ test("findings-bearing sheet (Blackbird) → report with PDP-W-014", () => {
   sheet.$schema = schemaUrlFor("product", sheetSpecVersionFor(CURRENT_RELEASE, "product"));
   const model = buildResult(JSON.stringify(sheet), "paste");
   assert.equal(model.kind, "report");
-  assert.deepEqual(model.report.summary.rules_fired, ["PDP-W-014"]);
+  // The published linter predates `pagefront:absent`, which the sheet now
+  // carries, so it adds PDP-I-001 (info) until lint-commerce ships
+  // catalogue 0.25.0; the one warning is the content finding.
+  assert.ok(model.report.summary.rules_fired.includes("PDP-W-014"), model.report.summary.rules_fired.join(","));
+  assert.deepEqual(model.report.summary.rules_fired.filter((id) => id.includes("-W-")), ["PDP-W-014"]);
   assert.equal(model.report.summary.warnings, 1);
 });
 

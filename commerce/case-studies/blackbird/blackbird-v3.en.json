@@ -7,6 +7,18 @@
   "generated_at": "2026-10-27T11:13:00Z",
   "expires_at": "2026-11-03T11:13:00Z",
   "data": {
+    "pagefront:absent": [
+      {
+        "property": "gtin",
+        "reason": "undisclosed",
+        "note": "The page and the shop's public API read for the case study publish no GTIN; the shop's own identifiers are carried."
+      },
+      {
+        "property": "pagefront:careInstructions",
+        "reason": "undisclosed",
+        "note": "The pages read for the case study carry no care instructions."
+      }
+    ],
     "@context": [
       "https://schema.org",
       {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"

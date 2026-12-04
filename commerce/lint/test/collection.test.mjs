@@ -1,6 +1,6 @@
 /**
  * Tests for the Commerce Collection Sheet: the editable schema head
- * (commerce/spec/collection.json, spec 0.2.0, frozen with release 0.6.0),
+ * (commerce/spec/collection.json, spec 0.3.0, the editable head; 0.2.0 is frozen with release 0.6.0),
  * the sheet-type dispatch, and the collection catalogue on the worked
  * example of collection.md, which lints clean. The catalogue applies
  * from release 0.5.0, which has not landed: the Layer 2 and end-to-end
@@ -53,8 +53,8 @@ addFormats(ajv);
 const validateHead = ajv.compile(HEAD);
 const errorsFor = (sheet) => (validateHead(sheet) ? [] : validateHead.errors.map((e) => [e.instancePath, e.keyword]));
 
-test("the schema head names Collection Sheet spec 0.2.0 and validates the worked example", () => {
-  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/collection/v0.2.0.json");
+test("the schema head names Collection Sheet spec 0.3.0 and validates the worked example", () => {
+  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json");
   assert.deepEqual(errorsFor(loadExample()), []);
 });
 
@@ -121,7 +121,7 @@ test("schema head: a member entry carries @type, @id and url; the brand referenc
 test("the worked example lints clean against the collection catalogue, under the test manifest", () => {
   const report = underTestManifest(() => lintSheet(loadExample(), OPTS));
   assert.deepEqual(report.summary, { errors: 0, warnings: 0, info: 0, rules_fired: [] });
-  assert.equal(report.catalogue_version, "0.24.0");
+  assert.equal(report.catalogue_version, "0.25.0");
   assert.equal(report.release, "0.5.0");
   assert.equal(report.sheet_spec_version, "0.1.0");
 });

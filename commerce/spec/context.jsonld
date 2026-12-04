@@ -636,46 +636,6 @@
         }
       }
     },
-    "PriceOnRequest": {
-      "@id": "pagefront:PriceOnRequest",
-      "@context": {
-        "method": {
-          "@id": "pagefront:method"
-        },
-        "contactUrl": {
-          "@id": "pagefront:contactUrl"
-        },
-        "contactEmail": {
-          "@id": "pagefront:contactEmail"
-        },
-        "contactPhone": {
-          "@id": "pagefront:contactPhone"
-        },
-        "note": {
-          "@id": "pagefront:note"
-        }
-      }
-    },
-    "pagefront:PriceOnRequest": {
-      "@id": "pagefront:PriceOnRequest",
-      "@context": {
-        "method": {
-          "@id": "pagefront:method"
-        },
-        "contactUrl": {
-          "@id": "pagefront:contactUrl"
-        },
-        "contactEmail": {
-          "@id": "pagefront:contactEmail"
-        },
-        "contactPhone": {
-          "@id": "pagefront:contactPhone"
-        },
-        "note": {
-          "@id": "pagefront:note"
-        }
-      }
-    },
     "PricingCondition": {
       "@id": "pagefront:PricingCondition",
       "@context": {
@@ -1017,6 +977,48 @@
         },
         "handle": {
           "@id": "pagefront:handle"
+        }
+      }
+    },
+    "absent": {
+      "@id": "pagefront:absent",
+      "@container": "@set",
+      "@context": {
+        "property": {
+          "@id": "pagefront:property"
+        },
+        "reason": {
+          "@id": "pagefront:reason"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        },
+        "method": {
+          "@id": "pagefront:method"
+        },
+        "contact": {
+          "@id": "pagefront:contact"
+        }
+      }
+    },
+    "pagefront:absent": {
+      "@id": "pagefront:absent",
+      "@container": "@set",
+      "@context": {
+        "property": {
+          "@id": "pagefront:property"
+        },
+        "reason": {
+          "@id": "pagefront:reason"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        },
+        "method": {
+          "@id": "pagefront:method"
+        },
+        "contact": {
+          "@id": "pagefront:contact"
         }
       }
     },
@@ -1705,46 +1707,6 @@
     },
     "pagefront:presentationValue": {
       "@id": "pagefront:presentationValue"
-    },
-    "priceOnRequest": {
-      "@id": "pagefront:priceOnRequest",
-      "@context": {
-        "method": {
-          "@id": "pagefront:method"
-        },
-        "contactUrl": {
-          "@id": "pagefront:contactUrl"
-        },
-        "contactEmail": {
-          "@id": "pagefront:contactEmail"
-        },
-        "contactPhone": {
-          "@id": "pagefront:contactPhone"
-        },
-        "note": {
-          "@id": "pagefront:note"
-        }
-      }
-    },
-    "pagefront:priceOnRequest": {
-      "@id": "pagefront:priceOnRequest",
-      "@context": {
-        "method": {
-          "@id": "pagefront:method"
-        },
-        "contactUrl": {
-          "@id": "pagefront:contactUrl"
-        },
-        "contactEmail": {
-          "@id": "pagefront:contactEmail"
-        },
-        "contactPhone": {
-          "@id": "pagefront:contactPhone"
-        },
-        "note": {
-          "@id": "pagefront:note"
-        }
-      }
     },
     "pricingFeed": {
       "@id": "pagefront:pricingFeed",

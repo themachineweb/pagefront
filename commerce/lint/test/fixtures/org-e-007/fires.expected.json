@@ -1,0 +1,28 @@
+{
+  "sheet": "https://merchant.example/pages/about",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.7.0",
+  "catalogue_version": "0.25.0",
+  "findings": [
+    {
+      "rule": "ORG-E-007",
+      "severity": "error",
+      "path": "$['data']['pagefront:absent'][0]",
+      "values": {
+        "property": "paymentAccepted"
+      },
+      "message": "`paymentAccepted` at `$['data']['pagefront:absent'][0]` is declared absent and the node carries it.",
+      "remediation": "Remove the entry, or remove the value: the node states the fact or declares its absence, never both."
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "ORG-E-007"
+    ]
+  }
+}

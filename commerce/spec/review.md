@@ -168,7 +168,7 @@ The subject declaration takes `unclassified` where the provenance declarations t
 
 **The minimum entry** is `@id`, `datePublished`, `reviewRating`, and the four declarations as `undisclosed`, `undisclosed`, `undisclosed`, `unclassified`. It is conformant, it contributes to no product aggregate, and it tells a consumer exactly what it is. Messy sets are the common case, and the format carries them without pretending otherwise.
 
-This is the review sheet's instance of the cross-sheet rule stated under "Provenance is declared, never implied" in [`vocabulary.md`](vocabulary.md#design-principles).
+This is the review sheet's instance of the cross-sheet rule stated under "Provenance is declared, never implied" in [`vocabulary.md`](vocabulary.md#design-principles). `undisclosed` and `unclassified` are this sheet's value-level form of the distinction the other sheet types draw with `pagefront:absent` ("Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence)): the provenance declarations are required, so their unknown is a value and never an absence, and `pagefront:absent` is not used for the review provenance fields.
 
 ## Scoping the aggregate
 

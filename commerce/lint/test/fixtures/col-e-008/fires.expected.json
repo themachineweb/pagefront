@@ -1,0 +1,29 @@
+{
+  "sheet": "https://merchant.example/collections/knitwear",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.3.0",
+  "catalogue_version": "0.25.0",
+  "findings": [
+    {
+      "rule": "COL-E-008",
+      "severity": "error",
+      "path": "$['data']['pagefront:absent'][0]",
+      "values": {
+        "property": "image",
+        "reason": "\"unknown\""
+      },
+      "message": "`image` at `$['data']['pagefront:absent'][0]` has reason \"unknown\", which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.",
+      "remediation": "Use one of the four reasons."
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "COL-E-008"
+    ]
+  }
+}

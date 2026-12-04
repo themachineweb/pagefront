@@ -105,7 +105,7 @@ test("release line: a sheet carrying both fields fails Layer 1", () => {
   assert.deepEqual(lintSheet(both, OPTIONS).summary.rules_fired, ["PDP-E-016"]);
 });
 
-test("unknown release: Layer 1 fails with one error naming the release; Layer 2 alone fires PDP-E-018", () => {
+test("unknown release: Layer 1 fails with one error naming the release; Layer 2 fires PDP-E-018 as its only error", () => {
   for (const release of ["0.7.0", "0.3", "9.9.9"]) {
     const sheet = load("clean.json");
     sheet.release = release;
@@ -115,7 +115,12 @@ test("unknown release: Layer 1 fails with one error naming the release; Layer 2 
         { instancePath: "/release", message: `names no release this linter knows: ${release}`, keyword: "release" },
       ],
     });
-    assert.deepEqual(lintSheet(sheet, OPTIONS).summary.rules_fired, ["PDP-E-018"]);
+    // A release that cannot be gated gets every rule, the ungated warnings
+    // among them (PDP-W-050 on a sheet silent on answerable properties);
+    // PDP-E-018 is the one error.
+    const fired = lintSheet(sheet, OPTIONS).summary.rules_fired;
+    assert.ok(fired.includes("PDP-E-018"), fired.join(","));
+    assert.deepEqual(fired.filter((id) => id.includes("-E-")), ["PDP-E-018"]);
   }
 });
 

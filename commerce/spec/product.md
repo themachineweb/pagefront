@@ -66,6 +66,18 @@ Nothing else is a merchant statement: a value inferred from a pattern, a URL con
 
 The principle this section applies is stated once under "Provenance is declared, never implied" in [`vocabulary.md`](vocabulary.md#design-principles).
 
+### Declared absence
+
+A property the merchant does not state is left out, and the sheet is silent on it. Where the merchant states that the thing does not exist, does not apply, is not disclosed or is given on request, the node declares it in `pagefront:absent`, under the three states, the entry shape and the consumer rule of "Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence): silence means the publisher said nothing, a declaration means the publisher said this much. The term is admitted on the data block (`Product` or `ProductGroup`), on each `hasVariant` entry and on each `Offer`, each entry speaking for the node it sits on and for no other. Silence stays conformant.
+
+**Answerable properties.** The properties a shopper asks about, where silence costs a consumer most. A producer SHOULD carry a value or a declaration for each, on the node named:
+
+- On the `Offer`: `hasMerchantReturnPolicy` (returns), `shippingDetails` (shipping), `pagefront:estimatedDelivery` (delivery time) and `warranty`. Returns and shipping inherit from the seller sheet ("Return policy"), so an Offer carrying neither value nor declaration is silent only where its `seller` reference carries no `pagefront:sheetUrl`; a warranty is answered as well by `pagefront:manufacturerWarranty` on the Product ("Warranty").
+- On the `Product` or `ProductGroup`: materials (`material` or `pagefront:materialComposition`, either answers), `pagefront:careInstructions`, an identifier (`gtin`, `gtin13` or `mpn`, any one answers), `countryOfOrigin`, and `pagefront:madeToOrderTerms` where an Offer's `availability` is `MadeToOrder`.
+- On each `hasVariant` entry: an identifier, as on the Product.
+
+`price` is outside this list: its silence is PDP-W-016's alone ("Price-on-request offers"). Checks: PDP-E-023 (a property both present on the node and declared absent on it), PDP-E-024 (`onRequest` without `method` or `contact`), PDP-E-025 (a reason outside the four values, which the schema rejects as well), PDP-W-049 (an entry naming a property this spec does not define for that node), PDP-W-050 (silence on an answerable property).
+
 ### Required and recommended core fields
 
 Required:
@@ -671,7 +683,7 @@ An Offer in `offers`: what a shopper in one market is offered. One Offer per var
 - **`areaServed` or `eligibleRegion`**: the market the price is for. Source: only where the merchant states it ("Merchant statements"): text on the page, its terms of sale, its structured data, or a store setting its platform exposes; never inferred from the URL, the domain, the currency, the market or the seller's country. A statement that the shop ships everywhere names destinations and no market for the price: `areaServed` is left out. Required before a checkout template. Check: PDP-W-029.
 - **`acceptedPaymentMethod`**: as the page states.
 
-The subsections below define the rest: `hasMerchantReturnPolicy` and `shippingDetails` ("Return policy"), `warranty`, `availableDeliveryMethod` and `availableAtOrFrom` ("Delivery"), `checkoutPageURLTemplate` ("Where to buy"), `itemOffered`, `pagefront:priceOnRequest`, and `priceSpecification` for the tax basis, a former price and quantity tiers ("Common pricing patterns").
+The subsections below define the rest: `hasMerchantReturnPolicy` and `shippingDetails` ("Return policy"), `warranty`, `availableDeliveryMethod` and `availableAtOrFrom` ("Delivery"), `checkoutPageURLTemplate` ("Where to buy"), `itemOffered`, the `pagefront:absent` entry for a price on request ("Price-on-request offers"), and `priceSpecification` for the tax basis, a former price and quantity tiers ("Common pricing patterns").
 
 #### Return policy
 
@@ -748,12 +760,24 @@ A strip of commitments on the page ("2-year warranty · 30-day returns · free d
 
 #### Price-on-request offers
 
-- **`pagefront:priceOnRequest`** on the Offer: SHOULD be declared when the merchant intentionally publishes no price. The Offer is then exempt from the otherwise-required `price` or `priceSpecification`; every other Offer field applies, and `priceCurrency` stays useful as the currency the eventual price will be quoted in. A `pagefront:PriceOnRequest` object: [why](product-notes.md#why-some-merchants-publish-no-price)
-  - `method` *(required)*: `authorized_retailer` (the merchant routes buyers to brand-authorized retailers), `dealer_network` (regional dealer coverage, industrial and commercial products), `quote_form` (a structured intake form that produces a quote), `email`, `phone` (the merchant directs buyers to an address or a number for pricing), `unspecified` (no structured inquiry channel). Additional values require a spec amendment.
-  - `contactUrl`, `contactEmail`, `contactPhone` *(optional)*: the channel the method names: `contactUrl` for `authorized_retailer`, `dealer_network` and `quote_form`, `contactEmail` for `email`, `contactPhone` for `phone`.
+- **A price on request** is an instance of declared absence ("Declared absence"): a merchant that intentionally publishes no price declares it on the Offer, as an entry of `pagefront:absent` with `property` `price` and `reason` `onRequest`. The Offer is then exempt from the otherwise-required `price` or `priceSpecification`; every other Offer field applies, and `priceCurrency` stays useful as the currency the eventual price will be quoted in. The entry: [why](product-notes.md#why-some-merchants-publish-no-price)
+  - `method` *(required)*: `authorized_retailer` (the merchant routes buyers to brand-authorized retailers), `dealer_network` (regional dealer coverage, industrial and commercial products), `quote_form` (a structured intake form that produces a quote), `email`, `phone` (the merchant directs buyers to an address or a number for pricing), `unspecified` (no structured inquiry channel). Additional values require a spec amendment ("Absence request methods" in [`vocabulary.md`](vocabulary.md)).
+  - `contact` *(required)*: the route, an object with `url` (for `authorized_retailer`, `dealer_network` and `quote_form`), `email` (for `email`) and `telephone` (for `phone`), at least one of them; under `unspecified`, the merchant's general channel.
   - `note` *(optional)*: free-text guidance shown to consumers.
 
-Checks: PDP-W-015 (a method other than `unspecified` with no contact channel), PDP-W-016 (an Offer with `availability` and `priceCurrency` but neither a price nor `pagefront:priceOnRequest`; silent on an unavailable offer without a price).
+```json
+"pagefront:absent": [
+  {
+    "property": "price",
+    "reason": "onRequest",
+    "method": "authorized_retailer",
+    "contact": { "url": "https://merchant.com/store-locator" },
+    "note": "Available exclusively through authorized retailers."
+  }
+]
+```
+
+Checks: PDP-E-024 (`onRequest` without `method` or `contact`), PDP-W-016 (an Offer with `availability` and `priceCurrency` but neither a price nor a `pagefront:absent` entry for `price`; silent on an unavailable offer without a price).
 
 Made-to-order products: `pagefront:madeToOrderTerms`. Configurable products: `pagefront:configurator`, with the prices on the offer in `pagefront:configuratorPricing` ("Configurator pricing and price bands"). Site-level promotions: `pagefront:promotions` on each Offer.
 
@@ -807,7 +831,7 @@ The merchant's structured data checks availability and is never its source. Wher
 
 **When a price cannot be published.** A sheet without an offer is a valid state. An unstated VAT basis never withholds the offer; it is published without the flag. [why](product-notes.md#why-a-sheet-may-carry-no-offer)
 
-**Unavailable offers without a price.** An offer the page shows as unavailable with no price is published without one: `availability` is `https://schema.org/OutOfStock`, `https://schema.org/SoldOut` or `https://schema.org/Discontinued`, and `price`, `priceCurrency` and `priceSpecification` are absent; a consumer reads it as not purchasable now, at no stated price. Where the page shows a price for an unavailable offer, the offer carries it. Availability comes from the page, as "Source of availability" states; a price the page shows is never dropped because structured data says the item is unavailable. Only these three values allow a priceless offer; `PreOrder`, `BackOrder`, `MadeToOrder`, `LimitedAvailability`, `InStoreOnly` and `InStock` describe an item that can be bought, and need a price. The offer keeps `url`, `itemOffered` and `areaServed` (SHOULD still be declared, since availability is per market) and MUST NOT carry `checkoutPageURLTemplate` (PDP-E-022). PDP-W-016 is silent on it.
+**Unavailable offers without a price.** An offer the page shows as unavailable with no price is published without one: `availability` is `https://schema.org/OutOfStock`, `https://schema.org/SoldOut` or `https://schema.org/Discontinued`, and `price`, `priceCurrency` and `priceSpecification` are absent; a consumer reads it as not purchasable now, at no stated price. Where the page shows a price for an unavailable offer, the offer carries it. Availability comes from the page, as "Source of availability" states; a price the page shows is never dropped because structured data says the item is unavailable. Only these three values allow a priceless offer; `PreOrder`, `BackOrder`, `MadeToOrder`, `LimitedAvailability`, `InStoreOnly` and `InStock` describe an item that can be bought, and need a price. The offer keeps `url`, `itemOffered` and `areaServed` (SHOULD still be declared, since availability is per market) and MUST NOT carry `checkoutPageURLTemplate` (PDP-E-022). PDP-W-016 is silent on it. In the terms of "Declared absence", such an offer is read as `price` `notApplicable`: the availability value is the declaration, and no `pagefront:absent` entry is required or expected.
 
 **Prices that cannot state a basis.** `hasVariant[].price` render hints carry no region and no `priceSpecification`, so they cannot state a tax basis; they are display hints, and consumers MUST NOT use them for computation or for quoting a price, and MUST resolve the region-matched `Offer` for an authoritative amount. A `pagefront:configurator` carries no prices; the amounts in a `pagefront:configuratorPricing` block sit inside an offer and take their currency, region and tax basis from it. An `AggregateOffer` is an offer and carries its own `areaServed` and `priceSpecification`.
 
@@ -859,7 +883,7 @@ The full set; the vocabulary document defines each term's fields.
 - `pagefront:gemstone`: typed gemstone descriptions with grading.
 - `pagefront:promotions`: site-level promotional codes scoped to product, category or site_wide.
 - `pagefront:availableLanguages`: cross-language navigation hints.
-- `pagefront:priceOnRequest`: the declaration that no price is published ("Price-on-request offers").
+- `pagefront:absent`: a node's declaration that a property is deliberately absent and why ("Declared absence"); on an Offer, with `property` `price` and `reason` `onRequest`, the declaration that no price is published ("Price-on-request offers").
 - `pagefront:document`: typed product documents ("Documents").
 - `pagefront:relatedProduct`: typed relationships between products ("Related products").
 - `pagefront:sizeRecommendation`: fit guidance relative to the labeled size ("Size guidance").
@@ -912,7 +936,7 @@ Discovery is specified in Pagefront Discovery ([`../../core/spec/discovery.md`](
 
 Breaking changes follow semver: each of the changes below would make a conforming sheet non-conforming, and ships in a future minor of this spec under the 0.x rules, with the release bumping accordingly ([`releases.md`](releases.md)). None ships in Product Sheet spec 0.10.0. Planned as of 2026-10-02:
 
-- **`@context` must declare the `pagefront` prefix wherever a `pagefront:` term is used.** Stated as prose in "Required and recommended core fields" and enforced by the linter (PDP-E-003, ORG-E-001); the JSON Schemas still accept the bare `"https://schema.org"` string beside `pagefront:` terms. A future schema version adds the constraint: when any data-block property name begins with `pagefront:`, `@context` is an array containing the object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/` or the string `https://themachineweb.org/pagefront/vocabulary/context.jsonld`, the vocabulary's context document. The top-level form does not see terms nested inside other objects, such as `pagefront:priceOnRequest` in an offer; the linter rules do.
+- **`@context` must declare the `pagefront` prefix wherever a `pagefront:` term is used.** Stated as prose in "Required and recommended core fields" and enforced by the linter (PDP-E-003, ORG-E-001); the JSON Schemas still accept the bare `"https://schema.org"` string beside `pagefront:` terms. A future schema version adds the constraint: when any data-block property name begins with `pagefront:`, `@context` is an array containing the object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/` or the string `https://themachineweb.org/pagefront/vocabulary/context.jsonld`, the vocabulary's context document. The top-level form does not see terms nested inside other objects, such as `pagefront:estimatedDelivery` in an offer; the linter rules do.
 - **The Collection and Review Sheet schemas accept the context document in place of the prefix object.** Their frozen schemas require the array to contain the prefix object, so a sheet of those types carrying the context document alone fails them today; the recommended form carries both, so nothing is blocked. The next revision of each schema relaxes the constraint to "an array containing the prefix object or the context document URL", the same constraint the item above adds to the Product and Organization schemas. Logged 2026-12-04.
 
 ## Status

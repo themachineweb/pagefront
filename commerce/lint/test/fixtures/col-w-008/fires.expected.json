@@ -1,0 +1,29 @@
+{
+  "sheet": "https://merchant.example/collections/knitwear",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.3.0",
+  "catalogue_version": "0.25.0",
+  "findings": [
+    {
+      "rule": "COL-W-008",
+      "severity": "warning",
+      "path": "$['data']['hasPart'][0]['pagefront:absent'][0]",
+      "values": {
+        "property": "price",
+        "node": "a member entry"
+      },
+      "message": "`price` at `$['data']['hasPart'][0]['pagefront:absent'][0]` is not a property the spec defines for a member entry.",
+      "remediation": "Name the property as the node uses it, and put the entry on the node the property belongs to."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 0,
+    "rules_fired": [
+      "COL-W-008"
+    ]
+  }
+}

@@ -176,6 +176,20 @@ for each size, which the sheet does not carry: it is the date the board
 leaves the workshop, and the sheet's delivery estimate names the date the
 customer receives it.
 
+
+## Declared absences
+
+Added 2026-12-04, under "Declared absence" in the vocabulary. The product
+sheet declares two absences on the product group, both `undisclosed`:
+`gtin`, since the page and the shop's public API read on 2026-10-27 give
+each size's price and stock and no barcode, the sheet carrying the shop's
+own identifiers; and `pagefront:careInstructions`, since the pages read
+carry a specification table and a rider-weight guide and no care text.
+The organization sheet declares `openingHoursSpecification` undisclosed on
+the factory's `location` entry: the legal notice names the factory and its
+address and publishes no hours. None of the three is established as a
+fact that does not exist, so none takes the reason `none`.
+
 ## History
 
 - **v0.4.1 to v0.9, Whitebird Mid Length** — the merchant's first worked

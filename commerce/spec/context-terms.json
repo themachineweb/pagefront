@@ -21,7 +21,6 @@
     "Material": { "members": { "percentage": {}, "purity": {}, "purityPercentage": {}, "provenance": {}, "weightGrams": {} } },
     "Measurement": { "members": { "values": { "json": true } } },
     "ModelReference": { "members": { "heightCm": {}, "wearsSize": {} } },
-    "PriceOnRequest": { "members": { "method": {}, "contactUrl": {}, "contactEmail": {}, "contactPhone": {}, "note": {} } },
     "PricingCondition": { "members": { "minimumOrderValue": {} } },
     "Promotion": { "members": { "scope": {}, "code": {}, "discountPercentage": {}, "discountAmount": {}, "discountCurrency": {}, "occasion": {}, "validUntil": {} } },
     "RelatedProduct": { "members": { "relationship": {} } },
@@ -36,6 +35,7 @@
     "SocialAccount": { "members": { "platform": {}, "handle": {} } }
   },
   "properties": {
+    "absent": { "container": "@set", "members": { "property": {}, "reason": {}, "note": {}, "method": {}, "contact": {} } },
     "appliesWhen": { "type": "PricingCondition" },
     "aspect": { "container": "@set", "type": "ReviewAspect" },
     "aspectSource": {},
@@ -63,7 +63,6 @@
     "manufacturingChain": { "container": "@list", "type": "ManufacturingStage" },
     "materialComposition": { "container": "@list", "type": "Material" },
     "presentationValue": {},
-    "priceOnRequest": { "type": "PriceOnRequest" },
     "productHighlights": { "container": "@list" },
     "promotions": { "container": "@list", "type": "Promotion" },
     "purchaseVerification": {},
