@@ -216,6 +216,23 @@ with the Commerce Collection Sheet spec
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
 
+Changed in 0.18.0 (catalogue 0.27.0, unchanged). Requires
+`@pagefront/lint-core` 0.4.0, unchanged. The package bundles commerce
+release 0.7.0, cut on 2026-12-04:
+
+- The release manifest gains the 0.7.0 row, and the store the six schemas
+  it bundles: `product/v0.13.0.json`, `organization/v0.7.0.json`,
+  `collection/v0.3.0.json`, `review/v0.1.1.json`, `live-state/v0.1.0.json`
+  and `feed/v0.1.0.json`. A sheet declaring 0.7.0 validates at Layer 1
+  against them, and a Catalog Feed declaring 0.7.0 is validated and linted;
+  0.17.0 reported 0.7.0 as a release it did not know.
+- Every rule gated to release 0.7.0 now runs on a sheet that declares it:
+  the declared-absence rules, the feed fields, the Q&A rules, the
+  live-state and context-document rules, and the `FEED-` catalogue.
+- `PDP-I-001` reads its property inventory from Product Sheet spec 0.13.0,
+  so `pagefront:absent`, `pagefront:packQuantity` and `pagefront:adultContent`
+  are modelled properties and no longer reported.
+
 Added in 0.17.0 (catalogue 0.27.0; catalogue 0.26.0 was never published on
 its own). Requires `@pagefront/lint-core` 0.4.0, unchanged. With the
 Commerce Catalog Feed spec
