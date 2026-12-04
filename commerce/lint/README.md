@@ -28,17 +28,17 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.22.0, supporting commerce releases 0.6.0 (Product Sheet spec
+Catalogue 0.25.0, supporting commerce releases 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
 Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec
 0.5.0, Collection Sheet spec 0.1.0), 0.4.0
 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0, and the
-legacy draft line (format 0.9): 67 product rules (`PDP-E-001` to `PDP-E-022`, `PDP-W-001` to
-`PDP-W-041`, `PDP-W-045` to `PDP-W-047`, `PDP-I-001`), 13 organization rules (`ORG-E-001` to
-`ORG-E-004`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010`; `ORG-W-009` is reserved), 11 collection rules
-(`COL-E-001` to `COL-E-005`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
-`COL-W-007`; `COL-W-003` is reserved) and 29 review rules (`REV-E-001` to
-`REV-E-017`, `REV-W-001` to `REV-W-010`), each defined in
+legacy draft line (format 0.9): 72 product rules (`PDP-E-001` to `PDP-E-025`, `PDP-W-001` to
+`PDP-W-041`, `PDP-W-045` to `PDP-W-050`, `PDP-I-001`; `PDP-W-015` is retired), 21 organization rules (`ORG-E-001` to
+`ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-013`; `ORG-W-009` is reserved), 15 collection rules
+(`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
+`COL-W-008`; `COL-W-003` is reserved) and 29 review rules (`REV-E-001` to
+`REV-E-017`, `REV-W-001` to `REV-W-012`), each defined in
 [`rules.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/rules.md)
 with its target, check, message and remediation. Every report carries the
 `catalogue_version` it was produced with.
@@ -213,9 +213,56 @@ with the Commerce Collection Sheet spec
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
 
-Added in catalogue 0.22.0 (not yet published; the package version is set
-at publish), from the product spec's "Product Q&A" (Product Sheet spec
-0.13.0, unreleased):
+Added in 0.16.0 (catalogue 0.25.0; catalogues 0.22.0 to 0.24.0 were never
+published on their own). Requires `@pagefront/lint-core` 0.4.0, unchanged.
+Every rule below applies from release 0.7.0 and never to the legacy line, so
+each waits for that release: the bundled release manifest has no 0.7.0 row
+yet, and a sheet declaring 0.7.0 fails Layer 1 (`PDP-E-018`, `ORG-E-004`,
+`COL-E-004`) until it lands. `PDP-I-001` keeps reporting `pagefront:absent`
+on a data block until the release bundles a Product Sheet schema that
+defines it.
+
+From the vocabulary's "Declared absence" (`pagefront:absent`, which
+replaces `pagefront:priceOnRequest`; Product Sheet spec 0.13.0,
+Organization Sheet spec 0.7.0 and Collection Sheet spec 0.3.0, unreleased):
+
+- Three errors per sheet type, read by one shared helper: a property both
+  present on a node and declared absent on it (`PDP-E-023`, `ORG-E-007`,
+  `COL-E-006`); a reason `onRequest` without `method` or `contact`
+  (`PDP-E-024`, `ORG-E-008`, `COL-E-007`); a reason outside the four
+  values (`PDP-E-025`, `ORG-E-009`, `COL-E-008`).
+- `PDP-W-049`, `ORG-W-012`, `COL-W-008` — an entry naming a property the
+  sheet spec does not define for that node.
+- `PDP-W-050`, `ORG-W-013` — silence on an answerable property: no value
+  and no declaration. The properties checked per node are listed in
+  `rules.md`; `price` stays `PDP-W-016`'s.
+- `PDP-W-016` keeps its condition, with the `pagefront:absent` entry for
+  `price` standing where the removed term stood; `PDP-W-028`, `PDP-W-029`
+  and `PDP-W-033` exempt an Offer that declares `price` absent.
+- `PDP-W-015` is retired, superseded by `PDP-E-024`; its number is not
+  reused.
+
+From the vocabulary's "How to use this vocabulary" (the served context
+document, catalogue 0.24.0):
+
+- `PDP-E-003` and `ORG-E-001` accept either form of `@context` that
+  resolves the `pagefront` namespace: the context document's URL
+  (`https://themachineweb.org/pagefront/vocabulary/context.jsonld`) or the
+  inline prefix object. Their remediation gives the recommended form, both
+  together.
+- `PDP-W-048`, `ORG-W-011` — the inline prefix without the context
+  document, once per sheet at `@context`, when the block uses a
+  `pagefront:` term.
+
+From the organization spec's "Seller block" (`pagefront:liveState`,
+catalogue 0.23.0):
+
+- `ORG-E-006` — a feed URL (`availabilityFeed`, `pricingFeed`) that is not
+  an absolute `https` URL, one finding per field.
+- `ORG-E-005` — a feed URL whose host differs from the canonical host.
+
+From the product spec's "Product Q&A" and the organization spec's "Store
+Q&A" (catalogue 0.22.0):
 
 - `PDP-W-045` (applies from release 0.7.0) — a `suggestedAnswer` entry
   without `author`: absent, an empty or whitespace-only string, or an
