@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.25.0
+Catalogue version: 0.26.0
 Supports: commerce releases 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -37,6 +37,7 @@ Rules that do not follow the default:
 | ORG-E-005, ORG-E-006 | release 0.7.0, whose Organization Sheet spec 0.7.0 admits `pagefront:liveState` | no |
 | PDP-W-048, ORG-W-011 | release 0.7.0, from which the vocabulary's context document is the recommended `@context` entry | no |
 | PDP-E-023, PDP-E-024, PDP-E-025, PDP-W-049, PDP-W-050, ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012, ORG-W-013, COL-E-006, COL-E-007, COL-E-008, COL-W-008 | release 0.7.0, whose sheet specs admit `pagefront:absent` ("Declared absence" in `vocabulary.md`) | no |
+| PDP-E-026, PDP-W-051, PDP-W-052 | release 0.7.0, whose Product Sheet spec 0.13.0 requires `itemCondition` on every Offer and admits `pagefront:packQuantity` and `pagefront:adultContent` | no |
 | REV-E-001 to REV-E-016, REV-W-001 to REV-W-010 | release 0.6.0 | no (the Review Sheet spec has no legacy draft line) |
 
 ### Definitions
@@ -940,6 +941,19 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 **Fixtures:** `fires`, `clean`.
 **Spec reference:** `vocabulary.md#declared-absence`
 
+#### PDP-E-026 — Offer without `itemCondition`
+
+**Severity:** error
+**Target:** `$.data.offers[*]` (the finding sits at the Offer)
+**Description:** From release 0.7.0 every `Offer` states the condition of the item it sells ("Offers" in `product.md`): a page silent on condition is selling new, and the producer emits `https://schema.org/NewCondition`; `UsedCondition`, `RefurbishedCondition` and `DamagedCondition` are emitted only where the page states them. A price-on-request offer and an unavailable offer without a price carry it like any other. An `AggregateOffer` is outside the rule.
+**Check:** Fires on each entry of `offers` whose `@type` is `Offer` and that carries no `itemCondition`, or one that is empty or whitespace-only. A value outside the four condition URIs is the schema's concern (Layer 1).
+**Message:** Offer at `{path}` carries no `itemCondition`.
+**Remediation:** State the condition the page shows; where the page shows none, the item is new: emit `https://schema.org/NewCondition`.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, whose Product Sheet spec 0.13.0 requires the field; never to the legacy line.
+**Fixtures:** `fires` (an Offer without the field), `fires-blank` (an empty string), `clean` (every Offer states it), `clean-aggregate` (an `AggregateOffer` without it), `clean-earlier-release` (release 0.6.0, where the field is recommended).
+**Spec reference:** `product.md#offers`
+
 #### PDP-W-049 — Declared absence of a property the node does not define
 
 **Severity:** warning
@@ -965,6 +979,32 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 **Applies from:** release 0.7.0; never to the legacy line.
 **Fixtures:** `fires` (a Product and an Offer silent on several), `fires-variant` (an identifier missing on a variant entry), `clean` (every property carried or declared), `clean-seller-sheet` (returns and shipping left to a seller reference carrying `pagefront:sheetUrl`).
 **Spec reference:** `product.md#declared-absence`
+
+#### PDP-W-051 — Pack quantity on a ProductGroup
+
+**Severity:** warning
+**Target:** `$.data`
+**Description:** `pagefront:packQuantity` is a property of the sellable unit ("Pack quantity" in `product.md`): on a `ProductGroup` it belongs on each `hasVariant` entry, or on the variant's own sheet, since the variants of one group may come in different packs.
+**Check:** Fires when the data block's `@type` is `ProductGroup` and the data block carries `pagefront:packQuantity`. Silent on a `Product` or a subtype, and on the `hasVariant` entries.
+**Message:** `pagefront:packQuantity` at `{path}` sits on a ProductGroup; the pack is a property of the sellable unit.
+**Remediation:** Move the value to each `hasVariant` entry, or to the variant's own sheet, and remove it from the group.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, whose Product Sheet spec 0.13.0 admits the term; never to the legacy line.
+**Fixtures:** `fires` (a ProductGroup carrying it), `clean` (the pack on each variant entry).
+**Spec reference:** `product.md#pack-quantity`
+
+#### PDP-W-052 — Adult content on a product for children
+
+**Severity:** warning
+**Target:** `$.data`
+**Description:** `pagefront:adultContent` set to `true` beside an `audience` whose `suggestedMaxAge` is under 18 is a contradiction worth a review ("Adult content" in `product.md`): the flag says the product is for adults, the age recommendation says it is for children. One of the two statements is wrong, or the flag was derived from something other than a merchant statement.
+**Check:** Fires when the data block's `pagefront:adultContent` is `true` and `audience` is an object, or an array containing an object, whose `suggestedMaxAge` is a number less than 18. Silent when the flag is absent or `false`, when `audience` is absent, or when `suggestedMaxAge` is absent or 18 or more.
+**Message:** `pagefront:adultContent` is `true` at `{path}` while `audience.suggestedMaxAge` is `{maxAge}`.
+**Remediation:** Review the two statements: remove the flag unless the page or the platform's model states adult content, or correct the audience.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, whose Product Sheet spec 0.13.0 admits the term; never to the legacy line.
+**Fixtures:** `fires` (`true` with `suggestedMaxAge` 12), `clean` (`true` with an adult audience), `clean-no-flag` (a children's product without the flag).
+**Spec reference:** `product.md#adult-content`
 
 #### PDP-I-001 — Property outside Pagefront's modeled set
 

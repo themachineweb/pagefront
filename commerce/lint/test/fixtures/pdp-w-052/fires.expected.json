@@ -1,0 +1,49 @@
+{
+  "sheet": "https://merchant.example/products/aurora-lamp",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.13.0",
+  "catalogue_version": "0.26.0",
+  "findings": [
+    {
+      "rule": "PDP-W-052",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "maxAge": "12"
+      },
+      "message": "`pagefront:adultContent` is `true` at `$['data']` while `audience.suggestedMaxAge` is `12`.",
+      "remediation": "Review the two statements: remove the flag unless the page or the platform's model states adult content, or correct the audience."
+    },
+    {
+      "rule": "PDP-I-001",
+      "severity": "info",
+      "path": "$['data']['audience']",
+      "values": {
+        "property": "audience"
+      },
+      "message": "Property `audience` at `$['data']['audience']` is valid Schema.org but is not explicitly modeled by Pagefront.",
+      "remediation": "No action required. This finding is informational. If you find yourself using a Schema.org property frequently and would value formal Pagefront modeling for it, consider opening a spec proposal."
+    },
+    {
+      "rule": "PDP-I-001",
+      "severity": "info",
+      "path": "$['data']['pagefront:adultContent']",
+      "values": {
+        "property": "pagefront:adultContent"
+      },
+      "message": "Property `pagefront:adultContent` at `$['data']['pagefront:adultContent']` is valid Schema.org but is not explicitly modeled by Pagefront.",
+      "remediation": "No action required. This finding is informational. If you find yourself using a Schema.org property frequently and would value formal Pagefront modeling for it, consider opening a spec proposal."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 2,
+    "rules_fired": [
+      "PDP-W-052",
+      "PDP-I-001"
+    ]
+  }
+}

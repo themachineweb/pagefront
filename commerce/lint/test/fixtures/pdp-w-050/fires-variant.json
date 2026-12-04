@@ -69,7 +69,8 @@
         },
         "itemOffered": {
           "@id": "https://merchant.example/products/aurora-lamp#white"
-        }
+        },
+        "itemCondition": "https://schema.org/NewCondition"
       }
     ],
     "productGroupID": "aurora-lamp",

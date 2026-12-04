@@ -68,7 +68,8 @@
           "@type": "pagefront:DeliveryEstimate",
           "earliest": "2026-11-05",
           "latest": "2026-11-08"
-        }
+        },
+        "itemCondition": "https://schema.org/NewCondition"
       }
     ],
     "pagefront:absent": [

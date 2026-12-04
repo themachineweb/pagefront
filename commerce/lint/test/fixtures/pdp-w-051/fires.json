@@ -1,0 +1,143 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "canonical_url": "https://merchant.example/products/crew-socks",
+  "sheet_url": "https://merchant.example/pagefront/commerce/product/crew-socks.en.json",
+  "generated_at": "2026-11-01T00:00:00Z",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "ProductGroup",
+    "@id": "https://merchant.example/products/crew-socks#group",
+    "name": "Crew socks",
+    "inLanguage": "en",
+    "url": "https://merchant.example/products/crew-socks",
+    "description": "A table lamp.",
+    "image": [
+      {
+        "@type": "ImageObject",
+        "contentUrl": "https://merchant.example/images/aurora.jpg",
+        "url": "https://merchant.example/images/aurora.jpg"
+      }
+    ],
+    "brand": {
+      "@type": "Brand",
+      "name": "Merchant"
+    },
+    "productGroupID": "SOCK-CREW",
+    "variesBy": [
+      "https://schema.org/color"
+    ],
+    "hasVariant": [
+      {
+        "@type": "Product",
+        "@id": "https://merchant.example/products/crew-socks#black",
+        "name": "Crew socks, 6-pack, black",
+        "sku": "SOCK-CREW-BLK-6",
+        "color": "black",
+        "pagefront:packQuantity": 6,
+        "url": "https://merchant.example/products/crew-socks?variant=black",
+        "mpn": "SOCK-CREW-BLK-6"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://merchant.example/products/crew-socks#white",
+        "name": "Crew socks, 6-pack, white",
+        "sku": "SOCK-CREW-WHT-6",
+        "color": "white",
+        "pagefront:packQuantity": 6,
+        "url": "https://merchant.example/products/crew-socks?variant=white",
+        "mpn": "SOCK-CREW-WHT-6"
+      }
+    ],
+    "offers": [
+      {
+        "@type": "Offer",
+        "@id": "https://merchant.example/products/crew-socks#offer-black",
+        "itemOffered": {
+          "@id": "https://merchant.example/products/crew-socks#black"
+        },
+        "price": "18.00",
+        "priceCurrency": "EUR",
+        "availability": "https://schema.org/InStock",
+        "areaServed": "FR",
+        "itemCondition": "https://schema.org/NewCondition",
+        "priceSpecification": [
+          {
+            "@type": "UnitPriceSpecification",
+            "price": "18.00",
+            "priceCurrency": "EUR",
+            "valueAddedTaxIncluded": true
+          }
+        ],
+        "seller": {
+          "@type": "Organization",
+          "@id": "https://merchant.example/#org",
+          "name": "Merchant",
+          "url": "https://merchant.example",
+          "pagefront:sheetUrl": "https://merchant.example/pagefront/commerce/organization/merchant.en.json"
+        },
+        "url": "https://merchant.example/products/crew-socks?variant=black",
+        "warranty": {
+          "@type": "WarrantyPromise",
+          "description": "Two-year warranty."
+        },
+        "pagefront:estimatedDelivery": {
+          "@type": "pagefront:DeliveryEstimate",
+          "earliest": "2026-11-05",
+          "latest": "2026-11-08"
+        }
+      },
+      {
+        "@type": "Offer",
+        "@id": "https://merchant.example/products/crew-socks#offer-white",
+        "itemOffered": {
+          "@id": "https://merchant.example/products/crew-socks#white"
+        },
+        "price": "18.00",
+        "priceCurrency": "EUR",
+        "availability": "https://schema.org/InStock",
+        "areaServed": "FR",
+        "itemCondition": "https://schema.org/NewCondition",
+        "priceSpecification": [
+          {
+            "@type": "UnitPriceSpecification",
+            "price": "18.00",
+            "priceCurrency": "EUR",
+            "valueAddedTaxIncluded": true
+          }
+        ],
+        "seller": {
+          "@type": "Organization",
+          "@id": "https://merchant.example/#org",
+          "name": "Merchant",
+          "url": "https://merchant.example",
+          "pagefront:sheetUrl": "https://merchant.example/pagefront/commerce/organization/merchant.en.json"
+        },
+        "url": "https://merchant.example/products/crew-socks?variant=white",
+        "warranty": {
+          "@type": "WarrantyPromise",
+          "description": "Two-year warranty."
+        },
+        "pagefront:estimatedDelivery": {
+          "@type": "pagefront:DeliveryEstimate",
+          "earliest": "2026-11-05",
+          "latest": "2026-11-08"
+        }
+      }
+    ],
+    "pagefront:packQuantity": 6,
+    "material": "cotton",
+    "pagefront:careInstructions": [
+      "Machine wash at 40 degrees."
+    ],
+    "countryOfOrigin": "PT",
+    "mpn": "SOCK-CREW"
+  }
+}

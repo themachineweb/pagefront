@@ -55,13 +55,16 @@ const CONTEXT_DOCUMENT = new Set(["pdp-w-048", "org-w-011"]);
 // declare release 0.7.0, whose row in the test manifest resolves the product,
 // organization and collection heads.
 const DECLARED_ABSENCE = new Set(["pdp-e-023", "pdp-e-024", "pdp-e-025", "pdp-w-049", "pdp-w-050", "org-e-007", "org-e-008", "org-e-009", "org-w-012", "org-w-013"]);
+// The feed-field rules ("Offers", "Pack quantity" and "Adult content" in product.md,
+// Product Sheet spec 0.13.0): their fixtures declare release 0.7.0, resolved by the test manifest as above.
+const FEED_FIELDS = new Set(["pdp-e-026", "pdp-w-051", "pdp-w-052"]);
 // PDP-E-003's fires-nested fixture carries the pagefront:absent entry for price at release 0.7.0;
 // the directory's other fixtures declare 0.4.0, which the test manifest lists identically.
 const NESTED_TERM = new Set(["pdp-e-003"]);
 // The review rules (review.md): their fixtures declare release 0.6.0, whose
 // row in the test manifest bundles Review Sheet spec 0.1.0 ahead of its release.
 const runsAgainstTestManifest = (ruleDir) =>
-  ruleDir.startsWith("col-") || ruleDir.startsWith("rev-") || ruleDir === "org-w-007" || WHERE_TO_BUY.has(ruleDir) || UNAVAILABLE_OFFERS.has(ruleDir) || PURCHASE_HOST.has(ruleDir) || PRODUCT_QA.has(ruleDir) || LIVE_STATE.has(ruleDir) || CONTEXT_DOCUMENT.has(ruleDir) || DECLARED_ABSENCE.has(ruleDir) || NESTED_TERM.has(ruleDir);
+  ruleDir.startsWith("col-") || ruleDir.startsWith("rev-") || ruleDir === "org-w-007" || WHERE_TO_BUY.has(ruleDir) || UNAVAILABLE_OFFERS.has(ruleDir) || PURCHASE_HOST.has(ruleDir) || PRODUCT_QA.has(ruleDir) || LIVE_STATE.has(ruleDir) || CONTEXT_DOCUMENT.has(ruleDir) || DECLARED_ABSENCE.has(ruleDir) || FEED_FIELDS.has(ruleDir) || NESTED_TERM.has(ruleDir);
 
 const ruleDirs = readdirSync(fixturesDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

@@ -54,7 +54,8 @@
           "@id": "https://merchant.example/#org",
           "name": "Merchant",
           "url": "https://merchant.example"
-        }
+        },
+        "itemCondition": "https://schema.org/NewCondition"
       }
     ]
   }

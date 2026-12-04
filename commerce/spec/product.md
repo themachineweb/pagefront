@@ -89,6 +89,7 @@ Required:
 - **`inLanguage`**: a BCP 47 language tag (`fr`, `fr-CA`, `en-GB`); the language of all prose fields and language-scoped media in this sheet. Source: the language the page declares in `<html lang>`, confirmed by the page's text; where the two disagree, the language of the text, and the producer reports the disagreement.
 - **`url`**: the canonical URL of the human page. Required for `Product` and subtypes, optional for `ProductGroup`: a parent `ProductGroup` Sheet with no backing family page omits `url` and is reached by the `sheet_url` hint on its variants' `isVariantOf` (see "Multi-Sheet variant families").
 - **One identifier**, by `@type`: for `Product` and product subtypes, one of `sku`, `gtin13`, `gtin`, `mpn` or `productID`; for `ProductGroup`, `productGroupID`, and per-variant SKUs SHOULD also be declared on each entry in `hasVariant`. A GTIN of 13 digits goes in `gtin13`; one of 8, 12 or 14 digits in `gtin`. `productID` is an identifier the merchant publishes for the product; a platform's internal record number is never one. Source: the platform's data or the page's structured data, as stated, either source under "Merchant statements". The product *type* identification GPSR Art. 9(5) asks for is covered by `mpn`/`productID`. Batch and serial numbers identify individual units, so they are out of scope for a Sheet and MUST NOT be stuffed into `sku`.
+- **`itemCondition`** on every `Offer` (from release 0.7.0): the condition the page shows, `NewCondition` where it shows none ("Offers").
 
 Recommended:
 
@@ -354,9 +355,26 @@ A desk with three priced dimensions (top size, top material, frame), one unprice
 - **`audience`**: a `PeopleAudience` with `suggestedMinAge` and/or `suggestedMaxAge`, numbers, in years; products carrying an age recommendation (toys, games, children's equipment) SHOULD declare it. An open-ended recommendation ("5 and up") declares only `suggestedMinAge`. `suggestedGender` MAY be added where the merchant themselves declares a gendered audience; producers SHOULD NOT infer one.
 - **`age_warning`**: a regulatory age warning ("Not suitable for children under 36 months"), carried as an `additionalProperty` entry, a `PropertyValue` with `name: "age_warning"` and the warning text as `value`, in the sheet's `inLanguage`. A recommendation and a warning coexist on the same product, and neither substitutes for the other. [why](product-notes.md#why-an-age-warning-is-a-separate-statement)
 
+#### Adult content
+
+- **`pagefront:adultContent`**: `true`, the merchant's statement that the product is adult content, sexually suggestive in the sense the advertising platforms give the term. Boolean; `false` is the default and is never emitted. Source: the page or the platform's product model, where either states it. Producers MUST NOT infer it, and MUST NOT derive it from `audience`: an age recommendation of 18 and over on a knife, a bottle of wine or a power tool is a different fact and does not flag the product. Schema.org's `isFamilyFriendly` is defined on `CreativeWork`, so `Product` has no native carrier. Check: PDP-W-052 (`true` on a product whose `audience` declares `suggestedMaxAge` under 18).
+
 #### Country of origin
 
 - **`countryOfOrigin`** (Schema.org): the country where the product is made, as its ISO 3166-1 alpha-2 code, upper case (`"PT"`). Source: a merchant statement of where the product is made, assembled or produced ("Merchant statements"): a platform field the merchant sets, the page's structured data, or the page's text ("Made in Portugal"). A statement naming one country gives that country's code; a statement naming a subdivision of a country (Scotland) gives its country's code (`GB`). A statement naming a region, a group of countries or a name that fits more than one country gives no code, and the field is left out. Where a product is designed, or where one of its materials comes from ("designed in Copenhagen", "Italian wool"), states no country of origin. Origin spread over several countries or manufacturing stages is `pagefront:manufacturingChain` (see "Country of origin" in [`vocabulary.md`](vocabulary.md)). Check: the schema's pattern, two upper-case letters. [why](product-notes.md#why-a-stated-country-takes-its-code)
+
+#### Pack quantity
+
+- **`pagefront:packQuantity`**: the number of identical units sold as one item (a 6-pack of socks, a 3-pack of filters). An integer of 2 or more; absent means a single unit, and `1` is never emitted. Source: the page's statement of the pack, as shown; never read from the product title. Schema.org's `Offer.eligibleQuantity` is the quantity a buyer may purchase, and no Schema.org property carries the pack's contents. A pack is a property of the sellable unit: on a `ProductGroup` it goes on each `hasVariant` entry, or on the variant's own sheet, and never on the group. Check: PDP-W-051 (present on a `ProductGroup`).
+
+```json
+{
+  "@type": "Product",
+  "name": "Crew socks, 6-pack",
+  "sku": "SOCK-CREW-6",
+  "pagefront:packQuantity": 6
+}
+```
 
 ### Image roles
 
@@ -678,7 +696,7 @@ An Offer in `offers`: what a shopper in one market is offered. One Offer per var
 - **`price`**: the displayed consumer price for the offer's declared region: the unit amount a consumer there is shown and pays for the item itself, in `priceCurrency`, at `generated_at`. Includes value-added tax where the region's law requires displayed prices to include it; excludes sales tax where prices are displayed before tax added at checkout; always excludes shipping (`shippingDetails`, or the seller sheet's `pagefront:fulfillmentTerms`). Source: the price rendered on the product page, under "Source of the price" in "Tax inclusion"; a producer MUST NOT publish an amount the consumer is never shown. A JSON number or a decimal string, one carrier per sheet ("Amounts"). The tax basis is stated only where the merchant states it ("Tax inclusion"). A former price, a range and quantity tiers: "Common pricing patterns". Checks: PDP-W-028 (no basis stated), PDP-W-029 (no region declared). [why](product-notes.md#why-price-is-the-displayed-consumer-price)
 - **`priceCurrency`**: the ISO 4217 code of `price`. Source: the code the page states for the price, or the platform's data where the page shows a symbol alone, since a symbol names no currency ("Merchant statements"). Check: PDP-W-004 (price without currency).
 - **`availability`**: a Schema.org URI: `InStock`, `OutOfStock`, `SoldOut`, `Discontinued`, `PreOrder`, `BackOrder`, `MadeToOrder`, `LimitedAvailability`, `InStoreOnly`. Source: as the page shows it, under "Source of availability" in "Tax inclusion"; the merchant's structured data and a platform-served stock signal check it and are never its source ("Merchant statements"). `https://schema.org/` is canonical; the `http://` form is accepted and consumers SHOULD treat the two as equivalent. Check: PDP-W-013 (legacy `http` form). [why](product-notes.md#why-both-schemaorg-schemes-are-accepted)
-- **`itemCondition`**: a Schema.org URI such as `NewCondition` or `UsedCondition`, in either scheme form. Source: the page.
+- **`itemCondition`** *(required on every `Offer`, from release 0.7.0)*: a Schema.org URI, `NewCondition`, `UsedCondition`, `RefurbishedCondition` or `DamagedCondition`, in either scheme form. Source: the page. A page silent on condition is selling new: the producer emits `https://schema.org/NewCondition`. A producer emits `UsedCondition`, `RefurbishedCondition` or `DamagedCondition` only where the page states that condition. A price-on-request offer and an unavailable offer without a price carry it like any other; an `AggregateOffer` MAY carry it. Check: PDP-E-026 (absent).
 - **`seller`**: the organization selling: `@id`, `name`, `url`, and `pagefront:sheetUrl` to its Commerce Organization Sheet on this sheet's host, under the linking contract in [`organization.md`](organization.md#linking-contract-identity-only). Returns and shipping the Offer does not state are read from that sheet ("Return policy").
 - **`areaServed` or `eligibleRegion`**: the market the price is for. Source: only where the merchant states it ("Merchant statements"): text on the page, its terms of sale, its structured data, or a store setting its platform exposes; never inferred from the URL, the domain, the currency, the market or the seller's country. A statement that the shop ships everywhere names destinations and no market for the price: `areaServed` is left out. Required before a checkout template. Check: PDP-W-029.
 - **`acceptedPaymentMethod`**: as the page states.
@@ -915,6 +933,8 @@ The full set; the vocabulary document defines each term's fields.
 - `pagefront:safetyWarning`: typed, language-scoped product safety warnings ("Safety warnings").
 - `pagefront:safetyNotice`: structured recall and safety notices with hazard and remedy ("Safety notices").
 - `pagefront:manufacturerWarranty`: a warranty given by the manufacturer, on the Product as a `WarrantyPromise` ("Warranty").
+- `pagefront:packQuantity`: the number of identical units sold as one item ("Pack quantity").
+- `pagefront:adultContent`: the merchant's statement that the product is adult content ("Adult content").
 
 ### Materials: `material` and `pagefront:materialComposition`
 

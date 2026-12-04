@@ -1,0 +1,26 @@
+{
+  "sheet": "https://merchant.example/products/aurora-lamp",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.13.0",
+  "catalogue_version": "0.26.0",
+  "findings": [
+    {
+      "rule": "PDP-E-026",
+      "severity": "error",
+      "path": "$['data']['offers'][0]",
+      "values": {},
+      "message": "Offer at `$['data']['offers'][0]` carries no `itemCondition`.",
+      "remediation": "State the condition the page shows; where the page shows none, the item is new: emit `https://schema.org/NewCondition`."
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "PDP-E-026"
+    ]
+  }
+}

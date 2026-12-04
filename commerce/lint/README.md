@@ -28,13 +28,13 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.25.0, supporting commerce releases 0.6.0 (Product Sheet spec
+Catalogue 0.26.0, supporting commerce releases 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
 Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec
 0.5.0, Collection Sheet spec 0.1.0), 0.4.0
 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0, and the
-legacy draft line (format 0.9): 72 product rules (`PDP-E-001` to `PDP-E-025`, `PDP-W-001` to
-`PDP-W-041`, `PDP-W-045` to `PDP-W-050`, `PDP-I-001`; `PDP-W-015` is retired), 21 organization rules (`ORG-E-001` to
+legacy draft line (format 0.9): 75 product rules (`PDP-E-001` to `PDP-E-026`, `PDP-W-001` to
+`PDP-W-041`, `PDP-W-045` to `PDP-W-052`, `PDP-I-001`; `PDP-W-015` is retired), 21 organization rules (`ORG-E-001` to
 `ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-013`; `ORG-W-009` is reserved), 15 collection rules
 (`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
 `COL-W-008`; `COL-W-003` is reserved) and 29 review rules (`REV-E-001` to
@@ -212,6 +212,21 @@ with the Commerce Collection Sheet spec
   `/release`), and a legacy-line sheet of that type that the legacy line has
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
+
+Added in catalogue 0.26.0 (not yet published; the package version is set
+at publish), from the product spec's "Offers", "Pack quantity" and "Adult
+content" (Product Sheet spec 0.13.0, unreleased), the fields the platform
+product feeds require. All three apply from release 0.7.0 and never to the
+legacy line:
+
+- `PDP-E-026` — an `Offer` without `itemCondition`, which the spec now
+  requires on every Offer: a page silent on condition is selling new, and
+  the producer emits `https://schema.org/NewCondition`. An `AggregateOffer`
+  is outside the rule.
+- `PDP-W-051` — `pagefront:packQuantity` on a `ProductGroup`; the pack is
+  a property of the sellable unit and belongs on each variant.
+- `PDP-W-052` — `pagefront:adultContent` set to `true` beside an `audience`
+  whose `suggestedMaxAge` is under 18.
 
 Added in 0.16.0 (catalogue 0.25.0; catalogues 0.22.0 to 0.24.0 were never
 published on their own). Requires `@pagefront/lint-core` 0.4.0, unchanged.

@@ -430,6 +430,10 @@ In addition to the types above, the vocabulary defines a small number of propert
 
 Used on a node that carries properties, to state which of that node's properties are deliberately absent and why: the `Product` or `ProductGroup` data block, a `hasVariant` entry and an `Offer` of a Product Sheet; the `Organization` data block and a `location` entry of a Commerce Organization Sheet; the `Collection` data block and a member entry of a Commerce Collection Sheet. Value is an array of entries, each with `property`, `reason` (the closed enum "Absence reasons"), an optional `note`, and `method` (the closed enum "Absence request methods") with `contact` where the reason is `onRequest`; the states, the meanings and the node scoping are under "Declared absence". Not used for the review provenance fields, whose `undisclosed` and `unclassified` values carry the distinction. Added for release 0.7.0, replacing the price-on-request term of earlier releases (its name is in the changelog): a price on request is an entry with `property` `price` and `reason` `onRequest` on the Offer.
 
+### pagefront:adultContent
+
+Used on `Product` to state that the product is adult content, sexually suggestive in the sense the advertising platforms give the term. Value is a boolean; `false` is the default and is never emitted. The merchant states it, on the page or in the platform's product model; a producer never infers it and never derives it from `audience`, since an age recommendation is a different fact ("Adult content" in [`product.md`](product.md#adult-content)). Schema.org's `isFamilyFriendly` is defined on `CreativeWork`, so `Product` has no native carrier.
+
 ### pagefront:appliesWhen
 
 Used on `OfferShippingDetails` to express conditions under which the shipping rate applies. Value is a `pagefront:PricingCondition`.
@@ -550,6 +554,10 @@ Used on `Product` to express an ordered manufacturing chain. Value is an array o
 ### pagefront:materialComposition
 
 Used on `Product` to express decomposed material composition with optional purity and provenance. Value is an array of `pagefront:Material` objects.
+
+### pagefront:packQuantity
+
+Used on `Product`, including a `hasVariant` entry, to state the number of identical units sold as one item (a 6-pack of socks, a 3-pack of filters). Value is an integer of 2 or more; absent means a single unit, and `1` is never emitted. Read from the page's statement of the pack and never from the product title. Schema.org's `Offer.eligibleQuantity` is the quantity a buyer may purchase, and no Schema.org property carries the pack's contents ("Pack quantity" in [`product.md`](product.md#pack-quantity)). A pack is a property of the sellable unit: on a `ProductGroup` it goes on each variant.
 
 ### pagefront:presentationValue
 
@@ -1849,6 +1857,12 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
         }
       }
     },
+    "adultContent": {
+      "@id": "pagefront:adultContent"
+    },
+    "pagefront:adultContent": {
+      "@id": "pagefront:adultContent"
+    },
     "appliesWhen": {
       "@id": "pagefront:appliesWhen",
       "@context": {
@@ -2528,6 +2542,12 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
           "@id": "pagefront:weightGrams"
         }
       }
+    },
+    "packQuantity": {
+      "@id": "pagefront:packQuantity"
+    },
+    "pagefront:packQuantity": {
+      "@id": "pagefront:packQuantity"
     },
     "presentationValue": {
       "@id": "pagefront:presentationValue"
