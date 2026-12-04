@@ -44,7 +44,7 @@ The keys of a Sheet's envelope where they apply, so that Layer 1 reuses its chec
 - **`release`** *(required)*: the commerce release the Feed is written against. A release the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports.
 - **`schema_org_version`** *(required)*.
 - **`generated_at`** *(required)*, **`expires_at`** *(recommended)*: a Feed is derived and goes stale. `expires_at` SHOULD be no later than the earliest `expires_at` of the sheets the Feed was derived from.
-- **`feed_url`** *(optional)*: the address the Feed is served from as known at generation time, informational, as `sheet_url` is on a Sheet.
+- **`feed_url`** *(optional)*: the address the Feed is served from as known at generation time, informational, as `sheet_url` is on a Sheet. Where present it equals the data block's `@id`.
 - **`data`** *(required)*.
 
 `canonical_url`, `sheet_url` and `format_version` are rejected: the Feed has no page and no legacy draft line. A file carrying one of them is no Feed.
@@ -55,7 +55,7 @@ Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateMod
 
 - **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, as every Feed uses `pagefront:market`; the schema requires the inline prefix object in the array. See "How to use this vocabulary" in [`vocabulary.md`](vocabulary.md#how-to-use-this-vocabulary).
 - **`@type`**: `"DataFeed"`.
-- **`@id`**: the Feed's exact-string identity, URL-shaped, minted on the storefront host; one `@id` per host, market and language. Its host is the Feed's host ("Identity and host rules").
+- **`@id`**: the Feed's own URL on the storefront origin, the address it is served from: a Feed has no page, so its address is its identity ("Identity and host rules"). An exact string, one per host, market and language. Its host is the Feed's host.
 - **`name`**: the Feed's name, in `inLanguage`.
 - **`inLanguage`**: one language per Feed, a BCP 47 tag. Every element's `name` and `description` are in it. Check: FEED-E-005 (an element declaring another language).
 - **`provider`**: the publishing organization, in the organization-reference shape (`@type`, `@id`, `pagefront:sheetUrl` required; `name` and `url` recommended, `name` so that a mapping needs no second fetch for a seller name). The organization sheet is on the Feed's host. Check: FEED-E-001.
@@ -143,9 +143,9 @@ Platforms fetch their own format from a URL, so the Feed URL is not the URL a me
 
 ## Identity and host rules
 
-`@id` is the exact-string identity key, as everywhere in the format (see "Product identity and deduplication" in [`product.md`](product.md)). An element's `@id` is the `@id` the variant's Product Sheet emits, unchanged; the Feed's own `@id` is minted once per host, market and language.
+`@id` is the exact-string identity key, as everywhere in the format (see "Product identity and deduplication" in [`product.md`](product.md)). **A Feed's `@id` is the Feed's own URL on the storefront origin**: a Feed has no page, so its address is its identity, and a consumer that holds the `@id` holds the address. This differs from an organization `@id`, which may be minted on another domain the organization controls ("Linking contract" in [`organization.md`](organization.md#linking-contract-identity-only)); a Feed's identity and its origin are one. An element's `@id` is the `@id` the variant's Product Sheet emits, unchanged; the Feed's own `@id` is minted once per host, market and language.
 
-**The Feed's host** is the *host* (see Definitions in [`rules.md`](rules.md)) of the data block's `@id`, since a Feed has no `canonical_url`. `feed_url`, where present, is on that host. Two references are checked against it: the `provider`'s `pagefront:sheetUrl` (Check: FEED-E-001) and every element's `pagefront:sheetUrl` (Check: FEED-E-002). A Feed is served by the storefront it lists, and it lists that storefront's sheets and no other publisher's.
+**The Feed's host** is the *host* (see Definitions in [`rules.md`](rules.md)) of the data block's `@id`, which the sentence above makes the Feed's own address; a Feed has no `canonical_url` to read it from. `feed_url`, where present, equals the `@id`. Two references are checked against that host: the `provider`'s `pagefront:sheetUrl` (Check: FEED-E-001) and every element's `pagefront:sheetUrl` (Check: FEED-E-002); both rules rest on the sentence above. A Feed is served by the storefront it lists, and it lists that storefront's sheets and no other publisher's.
 
 ## Linking contract
 
@@ -173,7 +173,7 @@ The envelope's version fields, the market and feed-entry shapes and the one-offe
 
 Platform column from Feed element path. "—" means the platform has no equivalent; "×" means the Feed does not carry it and the merchant supplies it in the platform's own setup. Re-checked 2026-12-04 against the Google Merchant Center product data specification, Meta's catalog product fields reference and the OpenAI product feed specification.
 
-**Rows every mapping drops:** an element whose offer carries no `price` (a price-on-request offer, declared by a `pagefront:absent` entry for `price`, or a priceless unavailable offer). All three platforms require a price on every row and have no price-on-request field. A configurator offer is kept at its base `price`.
+**Rows every mapping drops:** an element whose offer's `price` is a `pagefront:absent` entry (a price on request; an entry naming another property drops nothing), and an element whose offer carries no `price` at all (a priceless unavailable offer). All three platforms require a price on every row and have no price-on-request field. A configurator offer is kept at its base `price`.
 
 **The row id.** The platform id is the element `@id`. Where a platform caps the length (Google at 50 characters, Meta at 100), `sku` is the fallback, decided once per merchant and kept stable; the `@id` then travels in a custom label or in the merchant's mapping table.
 
@@ -228,7 +228,7 @@ Platform column from Feed element path. "—" means the platform has no equivale
 | `brand` | `brand.name` | 100 characters |
 | `item_group_id`, `color`, `size`, `gender`, `age_group`, `material`, `pattern` | as Google | `item_group_id` 100 characters; Meta's `age_group` adds `teen` and `all ages` |
 | `sale_price`, `sale_price_effective_date` | as Google | the sale price below the full price |
-| `gtin`, `mpn`, `product_type`, `google_product_category`, `shipping`, `additional_image_link` | as Google | `additional_image_link` max 50; `product_type` 1,000 characters |
+| `gtin`, `mpn`, `product_type`, `google_product_category`, `shipping`, `additional_image_link` | as Google | `additional_image_link` max 50, per Meta's catalog product fields reference read 2026-12-04 (the draft said 20); `product_type` 1,000 characters |
 | `quantity_to_sell_on_facebook` | `offers[0].inventoryLevel.value` | checkout only; × when the sheet has no inventory |
 
 ### OpenAI product feed

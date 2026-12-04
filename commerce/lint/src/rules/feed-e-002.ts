@@ -7,7 +7,8 @@ import { hostOf, renderHost } from "./sheet-url-host.js";
  * Transcribed from commerce/spec/rules.md (normative).
  *
  * Every element restates a Product Sheet on the Feed's host, which its
- * `pagefront:sheetUrl` names ("Linking contract" in feed.md): the Feed
+ * `pagefront:sheetUrl` names ("Linking contract" in feed.md; the host is
+ * the Feed's `@id`'s, its own URL per "Identity and host rules"): the Feed
  * never introduces a product the storefront has no sheet for. An element
  * whose sheet URL is on another host fires, at that URL. A value with no
  * host is treated as absent and skipped (the schema requires the field).
