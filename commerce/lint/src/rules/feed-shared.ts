@@ -5,8 +5,8 @@ import { hostOf } from "./sheet-url-host.js";
 /**
  * Shared helpers for the Commerce Catalog Feed rules (feed.md). A Feed
  * has no `canonical_url`: its *host* is the host of the data block's
- * `@id` ("Identity and host rules" in feed.md), the exact-string identity
- * the Feed is minted on. The elements are the entries of
+ * `@id`, which is the Feed's own URL on the storefront origin, its
+ * address being its identity ("Identity and host rules" in feed.md). The elements are the entries of
  * `dataFeedElement`, each a `Product` for one offer in the Feed's market.
  */
 export { asRecord };

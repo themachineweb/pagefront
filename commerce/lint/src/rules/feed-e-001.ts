@@ -8,7 +8,9 @@ import { hostOf, renderHost } from "./sheet-url-host.js";
  *
  * The Feed's `provider` is the publishing organization, referenced by
  * `pagefront:sheetUrl`; the organization sheet is on the Feed's host
- * ("Identity and host rules" in feed.md). A reference on another host
+ * ("Identity and host rules" in feed.md, whose identity sentence makes
+ * the Feed's `@id` its own URL on the storefront origin, hence the
+ * Feed's host). A reference on another host
  * names a publisher the Feed's host does not vouch for. A value with no
  * host is treated as absent and skipped (the schema requires the field).
  */

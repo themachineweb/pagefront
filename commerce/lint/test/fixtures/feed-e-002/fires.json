@@ -14,7 +14,7 @@
       "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "DataFeed",
-    "@id": "https://merchant.example/pagefront/commerce/feed/fr-eur.en.json#feed",
+    "@id": "https://merchant.example/pagefront/commerce/feed/fr-eur.en.json",
     "name": "Merchant, offers for France in euros",
     "inLanguage": "en",
     "provider": {

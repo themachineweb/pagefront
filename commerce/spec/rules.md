@@ -1944,7 +1944,7 @@ The catalog-feed catalogue, applying to Commerce Catalog Feeds ([`feed.md`](feed
 
 **Severity:** error
 **Target:** `$.data.provider` (the finding sits at `pagefront:sheetUrl`)
-**Description:** The Feed's `provider` is the publishing organization, in the organization-reference shape, and its `pagefront:sheetUrl` names the Commerce Organization Sheet on the Feed's host ("Identity and host rules" in `feed.md`): a Feed is served by the storefront it lists, and that storefront's organization sheet is the one that references it back in `pagefront:catalogFeed`. A reference on another host names a publisher the Feed's host does not vouch for.
+**Description:** The Feed's `provider` is the publishing organization, in the organization-reference shape, and its `pagefront:sheetUrl` names the Commerce Organization Sheet on the Feed's host. The ground is the identity sentence of "Identity and host rules" in `feed.md`: a Feed's `@id` is its own URL on the storefront origin, so the Feed's host is that `@id`'s host. A Feed is served by the storefront it lists, and that storefront's organization sheet is the one that references it back in `pagefront:catalogFeed`. A reference on another host names a publisher the Feed's host does not vouch for.
 **Check:** `provider` is an object carrying `pagefront:sheetUrl` whose *host* differs from the Feed's host. A value with no host is treated as absent and skipped (the schema requires the field).
 **Message:** Provider sheet URL at `{path}` is on host `{sheetUrlHost}`; the Feed is on `{host}`.
 **Remediation:** Point `pagefront:sheetUrl` at the organization sheet on the Feed's own host, the host of the data block's `@id`. A Feed is served by the storefront it lists.
@@ -1957,7 +1957,7 @@ The catalog-feed catalogue, applying to Commerce Catalog Feeds ([`feed.md`](feed
 
 **Severity:** error
 **Target:** `$.data.dataFeedElement[*]` (the finding sits at the element's `pagefront:sheetUrl`)
-**Description:** Every element restates one Product Sheet of the storefront, named by its `pagefront:sheetUrl` on the Feed's host ("Linking contract" in `feed.md`): the Feed never introduces a product the storefront has no sheet for. An element whose sheet URL is on another host restates a sheet that is not this storefront's.
+**Description:** Every element restates one Product Sheet of the storefront, named by its `pagefront:sheetUrl` on the Feed's host, the host of the Feed's `@id`, which is its own URL on the storefront origin ("Identity and host rules" and "Linking contract" in `feed.md`): the Feed never introduces a product the storefront has no sheet for. An element whose sheet URL is on another host restates a sheet that is not this storefront's.
 **Check:** An element carrying `pagefront:sheetUrl` whose *host* differs from the Feed's host. A value with no host is treated as absent and skipped (the schema requires the field). One finding per element.
 **Message:** Element sheet URL at `{path}` is on host `{sheetUrlHost}`; the Feed is on `{host}`.
 **Remediation:** Point `pagefront:sheetUrl` at the element's Product Sheet on the Feed's own host, or leave the element out: a Feed restates the storefront's own sheets.

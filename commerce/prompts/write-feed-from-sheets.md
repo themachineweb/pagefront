@@ -66,7 +66,8 @@ authoritative; the Feed restates them.
 6. **The Feed's own block.** `@type` `DataFeed`; `@id` minted on the
    shop's host, one per market and language, in the path convention the
    spec gives under "Serving" (`/pagefront/commerce/feed/{country}-{currency}.{lang}.json`,
-   the `@id` being that address with `#feed`); `name` and `description`
+   the `@id` being that address itself, since a Feed's address is its
+   identity); `name` and `description`
    in the Feed's language; `inLanguage`; `provider` as the Organization
    sheet's `@type`, `@id`, `name`, `url` and the sheet's address as
    `pagefront:sheetUrl`; `dateModified` and the envelope's `generated_at`

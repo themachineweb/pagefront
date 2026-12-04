@@ -14,7 +14,7 @@
       "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "DataFeed",
-    "@id": "https://www.nittoknitwear.com/pagefront/commerce/feed/fr-eur.fr.json#feed",
+    "@id": "https://www.nittoknitwear.com/pagefront/commerce/feed/fr-eur.fr.json",
     "name": "Nitto Knitwear, offres France, en euros",
     "description": "Les offres du catalogue Nitto Knitwear pour la France, en euros, en français : un élément par taille proposée, dérivé des fiches produit publiées.",
     "inLanguage": "fr",
