@@ -4,6 +4,7 @@ import { commerceCatalogue } from "./catalogue.js";
 import { collectionCatalogue } from "./collection-catalogue.js";
 import { organizationCatalogue } from "./organization-catalogue.js";
 import { reviewCatalogue } from "./review-catalogue.js";
+import { feedCatalogue } from "./feed-catalogue.js";
 import { detectSheetType } from "./sheet-type.js";
 import { PACKAGE_VERSION } from "./version.js";
 
@@ -12,7 +13,7 @@ import { PACKAGE_VERSION } from "./version.js";
  * the product catalogue for product sheets, the organization catalogue
  * for Commerce Organization Sheets, the collection catalogue for
  * Commerce Collection Sheets, the review catalogue for Commerce Review
- * Sheets, dispatched by sheet-type detection (see
+ * Sheets, the feed catalogue for Commerce Catalog Feeds, dispatched by sheet-type detection (see
  * sheet-type.ts). No page type's rules run on another page type's
  * sheets.
  *
@@ -28,6 +29,7 @@ export function lintSheet(sheet: Sheet, options?: LintOptions): Report {
     type === "organization" ? organizationCatalogue
     : type === "collection" ? collectionCatalogue
     : type === "review" ? reviewCatalogue
+    : type === "feed" ? feedCatalogue
     : commerceCatalogue;
   return lint(sheet, catalogue, opts);
 }

@@ -1,0 +1,695 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "generated_at": "2026-12-04T18:00:00Z",
+  "expires_at": "2026-12-11T18:00:00Z",
+  "feed_url": "https://www.nittoknitwear.com/pagefront/commerce/feed/fr-eur.fr.json",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "DataFeed",
+    "@id": "https://www.nittoknitwear.com/pagefront/commerce/feed/fr-eur.fr.json#feed",
+    "name": "Nitto Knitwear, offres France, en euros",
+    "description": "Les offres du catalogue Nitto Knitwear pour la France, en euros, en français : un élément par taille proposée, dérivé des fiches produit publiées.",
+    "inLanguage": "fr",
+    "provider": {
+      "@type": "Organization",
+      "@id": "https://www.nittoknitwear.com/#org",
+      "name": "Nitto Knitwear",
+      "url": "https://www.nittoknitwear.com",
+      "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
+    },
+    "dateModified": "2026-12-04T18:00:00Z",
+    "pagefront:market": {
+      "addressCountry": "FR",
+      "priceCurrency": "EUR"
+    },
+    "dataFeedElement": [
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#size-s",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/product/pull-col-roule-youri-orange.fr.json",
+        "name": "Pull Col Roulé Youri - Orange — S",
+        "description": "Le pull col roulé Youri orange met en lumière tout le travail réalisé autour de la maille. Son coloris révèle le relief du tricot et souligne la précision de fabrication qui caractérise chaque création Nitto Knitwear. Confectionné en France dans notre atelier, il est réalisé en 100 % laine mérinos extra-fine (19,5 microns). Douce, respirante et naturellement thermorégulatrice, cette laine est associée à une maille piquée serrée (jauge 14) qui offre une excellente tenue tout en conservant la souplesse propre au pull Youri. Chez Nitto Knitwear, chaque étape de fabrication est réalisée avec le même niveau d'exigence : la sélection du fil, les réglages du tricotage, l'ennoblissement de la laine et les finitions. Ce savoir-faire donne naissance à un pull col roulé résistant, conçu pour conserver son confort et sa qualité au fil des années. Le coloris orange met en valeur la richesse de la maille et affirme le caractère intemporel du modèle. Un pull fabriqué en France, pensé pour durer et vous accompagner pendant de nombreuses saisons.",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076299714889",
+        "image": [
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_2.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "hero"
+              },
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_3.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_1.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/ZOOM_ORANGE_YOURI.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "detail"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_LAINE_MERINOS_ORANGE_YOURI_FRONT.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "packshot"
+              }
+            ]
+          }
+        ],
+        "brand": {
+          "@type": "Brand",
+          "@id": "https://www.nittoknitwear.com/#brand",
+          "name": "Nitto Knitwear"
+        },
+        "sku": "SHP_YOURI_COL_ROULE_ORANGE_S",
+        "isVariantOf": {
+          "@type": "ProductGroup",
+          "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#product",
+          "productGroupID": "pull-col-roule-youri-orange"
+        },
+        "size": "S",
+        "category": "Pulls",
+        "dateModified": "2026-10-27T07:53:00Z",
+        "offers": [
+          {
+            "@type": "Offer",
+            "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#offer-s",
+            "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076299714889",
+            "price": "195.00",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/LimitedAvailability",
+            "itemCondition": "https://schema.org/NewCondition",
+            "areaServed": "FR",
+            "priceSpecification": [
+              {
+                "@type": "UnitPriceSpecification",
+                "price": "195.00",
+                "priceCurrency": "EUR",
+                "valueAddedTaxIncluded": true
+              }
+            ],
+            "seller": {
+              "@type": "Organization",
+              "@id": "https://www.nittoknitwear.com/#org",
+              "name": "Nitto Knitwear",
+              "url": "https://www.nittoknitwear.com",
+              "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
+            },
+            "acceptedPaymentMethod": [
+              "Visa",
+              "Mastercard",
+              "American Express",
+              "PayPal",
+              "Apple Pay",
+              "Google Pay"
+            ],
+            "pagefront:estimatedDelivery": {
+              "@type": "pagefront:DeliveryEstimate",
+              "earliest": "2026-10-30",
+              "latest": "2026-11-01",
+              "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
+            }
+          }
+        ],
+        "color": "Orange",
+        "material": "100% laine mérinos extra-fine",
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 850,
+          "unitCode": "GRM",
+          "description": "En taille L"
+        }
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#size-m",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/product/pull-col-roule-youri-orange.fr.json",
+        "name": "Pull Col Roulé Youri - Orange — M",
+        "description": "Le pull col roulé Youri orange met en lumière tout le travail réalisé autour de la maille. Son coloris révèle le relief du tricot et souligne la précision de fabrication qui caractérise chaque création Nitto Knitwear. Confectionné en France dans notre atelier, il est réalisé en 100 % laine mérinos extra-fine (19,5 microns). Douce, respirante et naturellement thermorégulatrice, cette laine est associée à une maille piquée serrée (jauge 14) qui offre une excellente tenue tout en conservant la souplesse propre au pull Youri. Chez Nitto Knitwear, chaque étape de fabrication est réalisée avec le même niveau d'exigence : la sélection du fil, les réglages du tricotage, l'ennoblissement de la laine et les finitions. Ce savoir-faire donne naissance à un pull col roulé résistant, conçu pour conserver son confort et sa qualité au fil des années. Le coloris orange met en valeur la richesse de la maille et affirme le caractère intemporel du modèle. Un pull fabriqué en France, pensé pour durer et vous accompagner pendant de nombreuses saisons.",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076299813193",
+        "image": [
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_2.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "hero"
+              },
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_3.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_1.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/ZOOM_ORANGE_YOURI.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "detail"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_LAINE_MERINOS_ORANGE_YOURI_FRONT.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "packshot"
+              }
+            ]
+          }
+        ],
+        "brand": {
+          "@type": "Brand",
+          "@id": "https://www.nittoknitwear.com/#brand",
+          "name": "Nitto Knitwear"
+        },
+        "sku": "SHP_YOURI_COL_ROULE_ORANGE_M",
+        "isVariantOf": {
+          "@type": "ProductGroup",
+          "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#product",
+          "productGroupID": "pull-col-roule-youri-orange"
+        },
+        "size": "M",
+        "category": "Pulls",
+        "dateModified": "2026-10-27T07:53:00Z",
+        "offers": [
+          {
+            "@type": "Offer",
+            "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#offer-m",
+            "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076299813193",
+            "price": "195.00",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/LimitedAvailability",
+            "itemCondition": "https://schema.org/NewCondition",
+            "areaServed": "FR",
+            "priceSpecification": [
+              {
+                "@type": "UnitPriceSpecification",
+                "price": "195.00",
+                "priceCurrency": "EUR",
+                "valueAddedTaxIncluded": true
+              }
+            ],
+            "seller": {
+              "@type": "Organization",
+              "@id": "https://www.nittoknitwear.com/#org",
+              "name": "Nitto Knitwear",
+              "url": "https://www.nittoknitwear.com",
+              "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
+            },
+            "acceptedPaymentMethod": [
+              "Visa",
+              "Mastercard",
+              "American Express",
+              "PayPal",
+              "Apple Pay",
+              "Google Pay"
+            ],
+            "pagefront:estimatedDelivery": {
+              "@type": "pagefront:DeliveryEstimate",
+              "earliest": "2026-10-30",
+              "latest": "2026-11-01",
+              "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
+            }
+          }
+        ],
+        "color": "Orange",
+        "material": "100% laine mérinos extra-fine",
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 850,
+          "unitCode": "GRM",
+          "description": "En taille L"
+        }
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#size-l",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/product/pull-col-roule-youri-orange.fr.json",
+        "name": "Pull Col Roulé Youri - Orange — L",
+        "description": "Le pull col roulé Youri orange met en lumière tout le travail réalisé autour de la maille. Son coloris révèle le relief du tricot et souligne la précision de fabrication qui caractérise chaque création Nitto Knitwear. Confectionné en France dans notre atelier, il est réalisé en 100 % laine mérinos extra-fine (19,5 microns). Douce, respirante et naturellement thermorégulatrice, cette laine est associée à une maille piquée serrée (jauge 14) qui offre une excellente tenue tout en conservant la souplesse propre au pull Youri. Chez Nitto Knitwear, chaque étape de fabrication est réalisée avec le même niveau d'exigence : la sélection du fil, les réglages du tricotage, l'ennoblissement de la laine et les finitions. Ce savoir-faire donne naissance à un pull col roulé résistant, conçu pour conserver son confort et sa qualité au fil des années. Le coloris orange met en valeur la richesse de la maille et affirme le caractère intemporel du modèle. Un pull fabriqué en France, pensé pour durer et vous accompagner pendant de nombreuses saisons.",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076299911497",
+        "image": [
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_2.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "hero"
+              },
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_3.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_1.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/ZOOM_ORANGE_YOURI.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "detail"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_LAINE_MERINOS_ORANGE_YOURI_FRONT.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "packshot"
+              }
+            ]
+          }
+        ],
+        "brand": {
+          "@type": "Brand",
+          "@id": "https://www.nittoknitwear.com/#brand",
+          "name": "Nitto Knitwear"
+        },
+        "sku": "SHP_YOURI_COL_ROULE_ORANGE_L",
+        "isVariantOf": {
+          "@type": "ProductGroup",
+          "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#product",
+          "productGroupID": "pull-col-roule-youri-orange"
+        },
+        "size": "L",
+        "category": "Pulls",
+        "dateModified": "2026-10-27T07:53:00Z",
+        "offers": [
+          {
+            "@type": "Offer",
+            "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#offer-l",
+            "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076299911497",
+            "price": "195.00",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/LimitedAvailability",
+            "itemCondition": "https://schema.org/NewCondition",
+            "areaServed": "FR",
+            "priceSpecification": [
+              {
+                "@type": "UnitPriceSpecification",
+                "price": "195.00",
+                "priceCurrency": "EUR",
+                "valueAddedTaxIncluded": true
+              }
+            ],
+            "seller": {
+              "@type": "Organization",
+              "@id": "https://www.nittoknitwear.com/#org",
+              "name": "Nitto Knitwear",
+              "url": "https://www.nittoknitwear.com",
+              "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
+            },
+            "acceptedPaymentMethod": [
+              "Visa",
+              "Mastercard",
+              "American Express",
+              "PayPal",
+              "Apple Pay",
+              "Google Pay"
+            ],
+            "pagefront:estimatedDelivery": {
+              "@type": "pagefront:DeliveryEstimate",
+              "earliest": "2026-10-30",
+              "latest": "2026-11-01",
+              "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
+            }
+          }
+        ],
+        "color": "Orange",
+        "material": "100% laine mérinos extra-fine",
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 850,
+          "unitCode": "GRM",
+          "description": "En taille L"
+        }
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#size-xl",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/product/pull-col-roule-youri-orange.fr.json",
+        "name": "Pull Col Roulé Youri - Orange — XL",
+        "description": "Le pull col roulé Youri orange met en lumière tout le travail réalisé autour de la maille. Son coloris révèle le relief du tricot et souligne la précision de fabrication qui caractérise chaque création Nitto Knitwear. Confectionné en France dans notre atelier, il est réalisé en 100 % laine mérinos extra-fine (19,5 microns). Douce, respirante et naturellement thermorégulatrice, cette laine est associée à une maille piquée serrée (jauge 14) qui offre une excellente tenue tout en conservant la souplesse propre au pull Youri. Chez Nitto Knitwear, chaque étape de fabrication est réalisée avec le même niveau d'exigence : la sélection du fil, les réglages du tricotage, l'ennoblissement de la laine et les finitions. Ce savoir-faire donne naissance à un pull col roulé résistant, conçu pour conserver son confort et sa qualité au fil des années. Le coloris orange met en valeur la richesse de la maille et affirme le caractère intemporel du modèle. Un pull fabriqué en France, pensé pour durer et vous accompagner pendant de nombreuses saisons.",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076300009801",
+        "image": [
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_2.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "hero"
+              },
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_3.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_1.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/ZOOM_ORANGE_YOURI.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "detail"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_LAINE_MERINOS_ORANGE_YOURI_FRONT.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "packshot"
+              }
+            ]
+          }
+        ],
+        "brand": {
+          "@type": "Brand",
+          "@id": "https://www.nittoknitwear.com/#brand",
+          "name": "Nitto Knitwear"
+        },
+        "sku": "SHP_YOURI_COL_ROULE_ORANGE_XL",
+        "isVariantOf": {
+          "@type": "ProductGroup",
+          "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#product",
+          "productGroupID": "pull-col-roule-youri-orange"
+        },
+        "size": "XL",
+        "category": "Pulls",
+        "dateModified": "2026-10-27T07:53:00Z",
+        "offers": [
+          {
+            "@type": "Offer",
+            "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#offer-xl",
+            "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076300009801",
+            "price": "195.00",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/LimitedAvailability",
+            "itemCondition": "https://schema.org/NewCondition",
+            "areaServed": "FR",
+            "priceSpecification": [
+              {
+                "@type": "UnitPriceSpecification",
+                "price": "195.00",
+                "priceCurrency": "EUR",
+                "valueAddedTaxIncluded": true
+              }
+            ],
+            "seller": {
+              "@type": "Organization",
+              "@id": "https://www.nittoknitwear.com/#org",
+              "name": "Nitto Knitwear",
+              "url": "https://www.nittoknitwear.com",
+              "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
+            },
+            "acceptedPaymentMethod": [
+              "Visa",
+              "Mastercard",
+              "American Express",
+              "PayPal",
+              "Apple Pay",
+              "Google Pay"
+            ],
+            "pagefront:estimatedDelivery": {
+              "@type": "pagefront:DeliveryEstimate",
+              "earliest": "2026-10-30",
+              "latest": "2026-11-01",
+              "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
+            }
+          }
+        ],
+        "color": "Orange",
+        "material": "100% laine mérinos extra-fine",
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 850,
+          "unitCode": "GRM",
+          "description": "En taille L"
+        }
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#size-xxl",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/product/pull-col-roule-youri-orange.fr.json",
+        "name": "Pull Col Roulé Youri - Orange — XXL",
+        "description": "Le pull col roulé Youri orange met en lumière tout le travail réalisé autour de la maille. Son coloris révèle le relief du tricot et souligne la précision de fabrication qui caractérise chaque création Nitto Knitwear. Confectionné en France dans notre atelier, il est réalisé en 100 % laine mérinos extra-fine (19,5 microns). Douce, respirante et naturellement thermorégulatrice, cette laine est associée à une maille piquée serrée (jauge 14) qui offre une excellente tenue tout en conservant la souplesse propre au pull Youri. Chez Nitto Knitwear, chaque étape de fabrication est réalisée avec le même niveau d'exigence : la sélection du fil, les réglages du tricotage, l'ennoblissement de la laine et les finitions. Ce savoir-faire donne naissance à un pull col roulé résistant, conçu pour conserver son confort et sa qualité au fil des années. Le coloris orange met en valeur la richesse de la maille et affirme le caractère intemporel du modèle. Un pull fabriqué en France, pensé pour durer et vous accompagner pendant de nombreuses saisons.",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076300108105",
+        "image": [
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_2.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "hero"
+              },
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_3.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_1.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "lifestyle"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/ZOOM_ORANGE_YOURI.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "detail"
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_LAINE_MERINOS_ORANGE_YOURI_FRONT.webp",
+            "additionalProperty": [
+              {
+                "@type": "PropertyValue",
+                "name": "role",
+                "value": "packshot"
+              }
+            ]
+          }
+        ],
+        "brand": {
+          "@type": "Brand",
+          "@id": "https://www.nittoknitwear.com/#brand",
+          "name": "Nitto Knitwear"
+        },
+        "sku": "SHP_YOURI_COL_ROULE_ORANGE_XXL",
+        "isVariantOf": {
+          "@type": "ProductGroup",
+          "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#product",
+          "productGroupID": "pull-col-roule-youri-orange"
+        },
+        "size": "XXL",
+        "category": "Pulls",
+        "dateModified": "2026-10-27T07:53:00Z",
+        "offers": [
+          {
+            "@type": "Offer",
+            "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#offer-xxl",
+            "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076300108105",
+            "price": "195.00",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/OutOfStock",
+            "itemCondition": "https://schema.org/NewCondition",
+            "areaServed": "FR",
+            "priceSpecification": [
+              {
+                "@type": "UnitPriceSpecification",
+                "price": "195.00",
+                "priceCurrency": "EUR",
+                "valueAddedTaxIncluded": true
+              }
+            ],
+            "seller": {
+              "@type": "Organization",
+              "@id": "https://www.nittoknitwear.com/#org",
+              "name": "Nitto Knitwear",
+              "url": "https://www.nittoknitwear.com",
+              "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
+            },
+            "acceptedPaymentMethod": [
+              "Visa",
+              "Mastercard",
+              "American Express",
+              "PayPal",
+              "Apple Pay",
+              "Google Pay"
+            ]
+          }
+        ],
+        "color": "Orange",
+        "material": "100% laine mérinos extra-fine",
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 850,
+          "unitCode": "GRM",
+          "description": "En taille L"
+        }
+      }
+    ]
+  }
+}

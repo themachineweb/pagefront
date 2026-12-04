@@ -121,6 +121,16 @@ and the text read in batches; the changes made after the WooCommerce walk
 the combined-listing parent); `undo.md`, written and never run; the hosted
 Check on an open Shopify store.
 
+## What the folder root holds
+
+- `write-feed-from-sheets.md`: the producer prompt for Commerce Catalog
+  Feeds ([`../spec/feed.md`](../spec/feed.md)): given a shop's
+  Organization sheet, it walks `hasOfferCatalog`, the collection sheets and
+  the product sheets, and emits one Feed per market and language. It stands
+  alone, outside both routes: a Feed is derived from published sheets, so
+  the prompt has no platform section and no built variants, and the site
+  does not render it yet. It carries the set's version like every prompt.
+
 ## Rebuilding
 
 After editing a core or a platform section of either route:
@@ -140,7 +150,7 @@ independent of the commerce release, stating which release they target.
 The version is the second line of every prompt's header block:
 
 ```
-- Prompt set 1.34.0, for commerce release 0.6.0.
+- Prompt set 1.35.0, for commerce release 0.6.0.
 ```
 
 The whole set shares one version. The rule:

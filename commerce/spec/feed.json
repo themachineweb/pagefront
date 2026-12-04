@@ -1,0 +1,968 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json",
+  "title": "Pagefront Commerce Catalog Feed 0.1.0",
+  "description": "Formal schema for the Pagefront Commerce Catalog Feed, spec version 0.1.0, the editable head for the next commerce release. A Feed is a DataFeed-rooted bulk listing of a storefront's sellable offers for one market and one language, one Product element per variant per offer, derived from the storefront's Product Sheets and reached only through pagefront:catalogFeed on its Commerce Organization Sheet (feed.md). It is a Feed and no Sheet: the envelope carries no canonical_url and no sheet_url, and format_version is rejected. The envelope and the pagefront-namespaced shapes validate strictly; Schema.org-typed blocks permit additional unspecified properties. The Offer, image, amount, identifier and member-entry definitions are copies of the Product Sheet schema's, since a published schema is self-contained.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "release",
+    "schema_org_version",
+    "generated_at",
+    "data"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "schema_org_version": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d+)?$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "feed_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "data": {
+      "$ref": "#/$defs/dataBlock"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "market": {
+      "type": "object",
+      "required": [
+        "addressCountry",
+        "priceCurrency"
+      ],
+      "properties": {
+        "addressCountry": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "priceCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "feedEntry": {
+      "type": "object",
+      "required": [
+        "@type",
+        "url",
+        "inLanguage",
+        "pagefront:market"
+      ],
+      "properties": {
+        "@type": {
+          "const": "DataFeed"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "inLanguage": {
+          "type": "string"
+        },
+        "pagefront:market": {
+          "$ref": "#/$defs/market"
+        }
+      },
+      "additionalProperties": false
+    },
+    "organizationReference": {
+      "type": "object",
+      "required": [
+        "@type",
+        "@id",
+        "pagefront:sheetUrl"
+      ],
+      "properties": {
+        "@type": {
+          "type": "string"
+        },
+        "@id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pagefront:sheetUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": true
+    },
+    "dataBlock": {
+      "type": "object",
+      "required": [
+        "@context",
+        "@type",
+        "@id",
+        "name",
+        "inLanguage",
+        "provider",
+        "dateModified",
+        "pagefront:market",
+        "dataFeedElement"
+      ],
+      "properties": {
+        "@context": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "contains": {
+            "type": "object",
+            "required": [
+              "pagefront"
+            ],
+            "properties": {
+              "pagefront": {
+                "const": "https://themachineweb.org/pagefront/vocabulary/"
+              }
+            }
+          }
+        },
+        "@type": {
+          "const": "DataFeed"
+        },
+        "@id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "inLanguage": {
+          "type": "string",
+          "minLength": 2
+        },
+        "provider": {
+          "$ref": "#/$defs/organizationReference"
+        },
+        "dateModified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pagefront:market": {
+          "$ref": "#/$defs/market"
+        },
+        "pagefront:availableFeeds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feedEntry"
+          }
+        },
+        "dataFeedElement": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/element"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "element": {
+      "type": "object",
+      "required": [
+        "@type",
+        "@id",
+        "pagefront:sheetUrl",
+        "name",
+        "description",
+        "url",
+        "image",
+        "brand",
+        "offers"
+      ],
+      "properties": {
+        "@type": {
+          "type": "string",
+          "not": {
+            "const": "ProductGroup"
+          }
+        },
+        "@id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pagefront:sheetUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "image": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/imageObject"
+          }
+        },
+        "brand": {
+          "type": "object",
+          "required": [
+            "@type",
+            "name"
+          ],
+          "properties": {
+            "@type": {
+              "type": "string"
+            },
+            "@id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": true
+        },
+        "sku": {
+          "type": "string"
+        },
+        "gtin": {
+          "$ref": "#/$defs/gtinValue"
+        },
+        "gtin13": {
+          "$ref": "#/$defs/gtin13Value"
+        },
+        "mpn": {
+          "type": "string"
+        },
+        "productID": {
+          "type": "string"
+        },
+        "offers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/offer"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "@type": {
+                    "const": "Offer"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "isVariantOf": {
+          "type": "object",
+          "required": [
+            "@id"
+          ],
+          "properties": {
+            "@type": {
+              "type": "string"
+            },
+            "@id": {
+              "type": "string",
+              "format": "uri"
+            },
+            "productGroupID": {
+              "type": "string"
+            },
+            "sheet_url": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "additionalProperties": true
+        },
+        "inLanguage": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "material": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "category": {},
+        "audience": {
+          "type": "object"
+        },
+        "weight": {
+          "type": "object"
+        },
+        "height": {
+          "type": "object"
+        },
+        "width": {
+          "type": "object"
+        },
+        "depth": {
+          "type": "object"
+        },
+        "aggregateRating": {
+          "type": "object"
+        },
+        "hasEnergyConsumptionDetails": {
+          "type": "object"
+        },
+        "hasCertification": {
+          "type": "array"
+        },
+        "isPartOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memberEntry"
+          }
+        },
+        "sameAs": {
+          "type": "string",
+          "format": "uri"
+        },
+        "dateModified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pagefront:packQuantity": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "pagefront:adultContent": {
+          "type": "boolean"
+        },
+        "pagefront:isBundle": {
+          "type": "boolean"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "sku"
+          ]
+        },
+        {
+          "required": [
+            "gtin"
+          ]
+        },
+        {
+          "required": [
+            "gtin13"
+          ]
+        },
+        {
+          "required": [
+            "mpn"
+          ]
+        },
+        {
+          "required": [
+            "productID"
+          ]
+        }
+      ],
+      "additionalProperties": true
+    },
+    "absentEntry": {
+      "description": "One declared absence (vocabulary.md, Declared absence): a property of the node this entry sits on, deliberately absent, with its reason; method and contact where the reason is onRequest; nothing else.",
+      "type": "object",
+      "required": [
+        "property",
+        "reason"
+      ],
+      "properties": {
+        "property": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "none",
+            "notApplicable",
+            "undisclosed",
+            "onRequest"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "authorized_retailer",
+            "dealer_network",
+            "quote_form",
+            "email",
+            "phone",
+            "unspecified"
+          ]
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "telephone": {
+              "type": "string"
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "url"
+              ]
+            },
+            {
+              "required": [
+                "email"
+              ]
+            },
+            {
+              "required": [
+                "telephone"
+              ]
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "if": {
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "const": "onRequest"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "method",
+          "contact"
+        ]
+      },
+      "additionalProperties": false
+    },
+    "amount": {
+      "description": "A currency amount: a JSON number, or a decimal string with a dot as decimal point, no thousands separators and no currency symbol. A Sheet uses one of the two carriers for all its amounts.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        }
+      ]
+    },
+    "configurationSelection": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    "configuratorPricing": {
+      "type": "object",
+      "required": [
+        "@type",
+        "configurator",
+        "baseConfiguration",
+        "basePrice",
+        "modifiers"
+      ],
+      "properties": {
+        "@type": {
+          "const": "pagefront:ConfiguratorPricing"
+        },
+        "configurator": {
+          "type": "object",
+          "required": [
+            "@id"
+          ],
+          "properties": {
+            "@type": {
+              "const": "pagefront:Configurator"
+            },
+            "@id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "baseConfiguration": {
+          "$ref": "#/$defs/configurationSelection"
+        },
+        "basePrice": {
+          "$ref": "#/$defs/nonNegativeAmount"
+        },
+        "modifiers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/amount"
+            }
+          }
+        },
+        "adjustments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "when",
+              "priceModifier"
+            ],
+            "properties": {
+              "when": {
+                "$ref": "#/$defs/configurationSelection",
+                "type": "object",
+                "minProperties": 1
+              },
+              "priceModifier": {
+                "$ref": "#/$defs/amount"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "pricing": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial"
+          ],
+          "default": "complete"
+        }
+      },
+      "additionalProperties": false
+    },
+    "deliveryEstimate": {
+      "type": "object",
+      "required": [
+        "@type"
+      ],
+      "properties": {
+        "@type": {
+          "const": "pagefront:DeliveryEstimate"
+        },
+        "earliest": {
+          "type": "string",
+          "format": "date"
+        },
+        "latest": {
+          "type": "string",
+          "format": "date"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "gtin13Value": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{13}$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{13}$"
+          },
+          "minItems": 1
+        }
+      ]
+    },
+    "gtinValue": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      ]
+    },
+    "imageObject": {
+      "type": "object",
+      "required": [
+        "@type",
+        "url"
+      ],
+      "properties": {
+        "@type": {
+          "const": "ImageObject"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "additionalProperty": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "@type": {
+                "const": "PropertyValue"
+              },
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "name": {
+                      "const": "role"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "enum": [
+                        "hero",
+                        "packshot",
+                        "lifestyle",
+                        "detail",
+                        "flatlay",
+                        "swatch",
+                        "size_chart",
+                        "context"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "memberEntry": {
+      "type": "object",
+      "required": [
+        "@type",
+        "@id",
+        "url"
+      ],
+      "properties": {
+        "@type": {
+          "type": "string"
+        },
+        "@id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pagefront:sheetUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "nonNegativeAmount": {
+      "description": "An amount that is zero or positive: the same two carriers as amount, with no leading minus. Used for prices, price bounds, base prices, price hints and discount amounts; only modifiers and adjustment amounts are signed.",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?$"
+        }
+      ]
+    },
+    "offer": {
+      "type": "object",
+      "required": [
+        "@type",
+        "itemCondition"
+      ],
+      "properties": {
+        "@type": {
+          "const": "Offer"
+        },
+        "@id": {
+          "type": "string"
+        },
+        "itemOffered": {
+          "type": "object"
+        },
+        "price": {
+          "$ref": "#/$defs/nonNegativeAmount"
+        },
+        "priceCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "priceSpecification": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "availability": {
+          "type": "string",
+          "pattern": "^https?://schema\\.org/(InStock|OutOfStock|PreOrder|BackOrder|InStoreOnly|LimitedAvailability|MadeToOrder|OnlineOnly|SoldOut|Discontinued|Reserved)$"
+        },
+        "itemCondition": {
+          "type": "string",
+          "pattern": "^https?://schema\\.org/(NewCondition|UsedCondition|RefurbishedCondition|DamagedCondition)$"
+        },
+        "seller": {
+          "type": "object",
+          "properties": {
+            "pagefront:sheetUrl": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "shippingDetails": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "hasMerchantReturnPolicy": {
+          "type": "object"
+        },
+        "warranty": {
+          "type": "object"
+        },
+        "areaServed": {},
+        "eligibleRegion": {
+          "type": "array"
+        },
+        "acceptedPaymentMethod": {
+          "type": "array"
+        },
+        "pagefront:estimatedDelivery": {
+          "$ref": "#/$defs/deliveryEstimate"
+        },
+        "pagefront:promotions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/promotion"
+          }
+        },
+        "pagefront:configuratorPricing": {
+          "$ref": "#/$defs/configuratorPricing"
+        },
+        "pagefront:absent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/absentEntry"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "price",
+            "priceCurrency"
+          ]
+        },
+        {
+          "required": [
+            "priceSpecification"
+          ]
+        },
+        {
+          "$comment": "Since 0.13.0: a price on request is a declared absence (product.md, Price-on-request offers): an entry of pagefront:absent naming price.",
+          "required": [
+            "pagefront:absent"
+          ],
+          "properties": {
+            "pagefront:absent": {
+              "type": "array",
+              "contains": {
+                "type": "object",
+                "required": [
+                  "property"
+                ],
+                "properties": {
+                  "property": {
+                    "const": "price"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Since 0.12.0: an offer the page shows as unavailable, with no price shown, is published without a price (product.md, Unavailable offers without a price).",
+          "required": [
+            "availability"
+          ],
+          "properties": {
+            "availability": {
+              "type": "string",
+              "pattern": "^https?://schema\\.org/(OutOfStock|SoldOut|Discontinued)$"
+            }
+          }
+        }
+      ],
+      "dependentRequired": {
+        "pagefront:configuratorPricing": [
+          "price",
+          "priceCurrency"
+        ]
+      },
+      "additionalProperties": true
+    },
+    "promotion": {
+      "type": "object",
+      "required": [
+        "@type",
+        "scope"
+      ],
+      "properties": {
+        "@type": {
+          "const": "pagefront:Promotion"
+        },
+        "code": {
+          "type": "string"
+        },
+        "discountPercentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "discountAmount": {
+          "$ref": "#/$defs/nonNegativeAmount"
+        },
+        "discountCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "product",
+            "category",
+            "site_wide"
+          ]
+        },
+        "occasion": {
+          "type": "string"
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

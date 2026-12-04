@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.1.0",
+  "catalogue_version": "0.27.0",
+  "findings": [
+    {
+      "rule": "FEED-W-001",
+      "severity": "warning",
+      "path": "$['data']['dataFeedElement'][0]['description']",
+      "values": {
+        "markup": "<br>"
+      },
+      "message": "Description at `$['data']['dataFeedElement'][0]['description']` contains markup (`<br>`); the platforms reject it.",
+      "remediation": "Strip tags and decode entities when deriving the element from the sheet: the description is plain text."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 0,
+    "rules_fired": [
+      "FEED-W-001"
+    ]
+  }
+}

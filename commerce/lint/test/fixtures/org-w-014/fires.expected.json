@@ -1,0 +1,29 @@
+{
+  "sheet": "https://merchant.example/pages/about",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.7.0",
+  "catalogue_version": "0.27.0",
+  "findings": [
+    {
+      "rule": "ORG-W-014",
+      "severity": "warning",
+      "path": "$['data']['pagefront:catalogFeed'][1]['url']",
+      "values": {
+        "urlHost": "feeds.example",
+        "host": "merchant.example"
+      },
+      "message": "Catalog Feed entry URL at `$['data']['pagefront:catalogFeed'][1]['url']` is on host `feeds.example`; the canonical page is on `merchant.example`.",
+      "remediation": "Point the entry's `url` at the Feed on this organization sheet's own host. A storefront serves its own Feeds."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 0,
+    "rules_fired": [
+      "ORG-W-014"
+    ]
+  }
+}

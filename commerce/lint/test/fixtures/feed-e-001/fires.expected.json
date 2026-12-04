@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.1.0",
+  "catalogue_version": "0.27.0",
+  "findings": [
+    {
+      "rule": "FEED-E-001",
+      "severity": "error",
+      "path": "$['data']['provider']['pagefront:sheetUrl']",
+      "values": {
+        "sheetUrlHost": "other.example",
+        "host": "merchant.example"
+      },
+      "message": "Provider sheet URL at `$['data']['provider']['pagefront:sheetUrl']` is on host `other.example`; the Feed is on `merchant.example`.",
+      "remediation": "Point `pagefront:sheetUrl` at the organization sheet on the Feed's own host, the host of the data block's `@id`. A Feed is served by the storefront it lists."
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "FEED-E-001"
+    ]
+  }
+}

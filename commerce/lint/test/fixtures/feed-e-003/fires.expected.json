@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.1.0",
+  "catalogue_version": "0.27.0",
+  "findings": [
+    {
+      "rule": "FEED-E-003",
+      "severity": "error",
+      "path": "$['data']['dataFeedElement'][0]['offers'][0]['priceCurrency']",
+      "values": {
+        "currency": "USD",
+        "market": "EUR"
+      },
+      "message": "Offer at `$['data']['dataFeedElement'][0]['offers'][0]['priceCurrency']` is priced in `USD`; the Feed's market is in `EUR`.",
+      "remediation": "Put the offer for this market in the element, or publish the other currency's offers in the Feed for that market, listed in `pagefront:availableFeeds`."
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "FEED-E-003"
+    ]
+  }
+}

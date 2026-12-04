@@ -1,0 +1,320 @@
+# Commerce Catalog Feed
+
+Status: normative spec, unreleased.
+Schema.org version targeted: 30.0 (2026-03-19)
+
+The Commerce Catalog Feed is the Pagefront document that lists a storefront's sellable offers in bulk: one `Product` element per variant per offer, for one market and one language, in the vocabulary the Product Sheet already uses. It exists so that the flat product feeds the platforms ingest (Google Merchant Center, Meta Catalog, the OpenAI product feed, and whoever comes next) are produced from one Pagefront file by a mapping table, in place of a crawl of the collection tree and a fetch of every product sheet.
+
+It is a Feed and no Sheet. A Sheet describes a page; a catalogue has no page, which is why [`organization.md`](organization.md) and [`collection.md`](collection.md) say no catalog sheet is planned, and that decision stands. The Feed has no `canonical_url`, no `alternate` link discovers it, and it is reached only by reference from the Commerce Organization Sheet. The Product Sheets stay authoritative; the Feed restates what they say, for bulk ingestion.
+
+## Purpose
+
+Checked 2026-12-04 against each platform's own specification, the three feeds are one shape:
+
+| | Google Merchant Center | Meta Catalog | OpenAI product feed |
+|---|---|---|---|
+| Row | one item, at variant level; `item_group_id` groups | one item, at variant level; `item_group_id` | one item (`item_id`); `group_id` with `listing_has_variations` |
+| Required on every row | `id`, `title`, `description`, `link`, `image_link`, `availability`, `price`; `brand` for new products | `title`, `link`, `image_link`, `price`, `availability`, `condition`; `description` and one of `gtin`, `mpn`, `brand` for ads | `item_id`, `title`, `description`, `url`, `image_url`, `availability`, `price`, `brand`, `seller_name`, `target_countries`, `store_country` |
+| Delivery | file or API, per target country and language | file or API, scheduled fetch | JSONL, CSV or TSV, per market |
+| Price form | `79.99 EUR`, tax rules per country | `9.99 EUR`, one currency per feed | `79.99 USD` |
+
+Three things follow. The row is the offer for one variant in one market. Every required field is already in a Product Sheet's data block. Every platform partitions by market, country and currency, and by language, so the Feed does too.
+
+## Base type
+
+The `data` block roots on Schema.org **`DataFeed`**, its own type for a bulk listing, and its elements ride in `dataFeedElement`. `ItemList`, `OfferCatalog` and `ProductGroup` are never the base of a Feed.
+
+## Envelope
+
+The keys of a Sheet's envelope where they apply, so that Layer 1 reuses its checks; the page-bound keys are absent.
+
+```json
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "generated_at": "2026-12-04T18:00:00Z",
+  "expires_at": "2026-12-11T18:00:00Z",
+  "feed_url": "https://merchant.com/pagefront/commerce/feed/fr-eur.fr.json",
+  "data": { "...": "..." }
+}
+```
+
+- **`$schema`** *(required)*: this spec's schema for the declared release, `feed/v0.1.0.json`. It MUST name the version the release table bundles.
+- **`release`** *(required)*: the commerce release the Feed is written against. A release the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports.
+- **`schema_org_version`** *(required)*.
+- **`generated_at`** *(required)*, **`expires_at`** *(recommended)*: a Feed is derived and goes stale. `expires_at` SHOULD be no later than the earliest `expires_at` of the sheets the Feed was derived from.
+- **`feed_url`** *(optional)*: the address the Feed is served from as known at generation time, informational, as `sheet_url` is on a Sheet.
+- **`data`** *(required)*.
+
+`canonical_url`, `sheet_url` and `format_version` are rejected: the Feed has no page and no legacy draft line. A file carrying one of them is no Feed.
+
+## Data block
+
+Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateModified`, `pagefront:market`, `dataFeedElement`. Optional: `description`, `pagefront:availableFeeds`.
+
+- **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, as every Feed uses `pagefront:market`; the schema requires the inline prefix object in the array. See "How to use this vocabulary" in [`vocabulary.md`](vocabulary.md#how-to-use-this-vocabulary).
+- **`@type`**: `"DataFeed"`.
+- **`@id`**: the Feed's exact-string identity, URL-shaped, minted on the storefront host; one `@id` per host, market and language. Its host is the Feed's host ("Identity and host rules").
+- **`name`**: the Feed's name, in `inLanguage`.
+- **`inLanguage`**: one language per Feed, a BCP 47 tag. Every element's `name` and `description` are in it. Check: FEED-E-005 (an element declaring another language).
+- **`provider`**: the publishing organization, in the organization-reference shape (`@type`, `@id`, `pagefront:sheetUrl` required; `name` and `url` recommended, `name` so that a mapping needs no second fetch for a seller name). The organization sheet is on the Feed's host. Check: FEED-E-001.
+- **`dateModified`**: when the Feed's content last changed.
+- **`pagefront:market`**: `{ "addressCountry": "FR", "priceCurrency": "EUR" }`, an ISO 3166-1 alpha-2 code and an ISO 4217 code, nothing else, no `@type`. One market per Feed: every element's offer is the offer for that country, priced in that currency. Check: FEED-E-003 (an offer in another currency).
+- **`pagefront:availableFeeds`**: the sibling Feeds of the same storefront, for other markets, other languages and the splits of a large catalogue, as feed entries; the Feed-level analogue of `pagefront:availableLanguages`.
+- **`dataFeedElement`**: the elements ("Element"), as an array. It MAY be empty.
+
+**Feed entry.** The one reference shape, used by `pagefront:availableFeeds` here and by `pagefront:catalogFeed` on the organization sheet: `{ "@type": "DataFeed", "url", "inLanguage", "pagefront:market" }`, all four required. No entry-level term is minted.
+
+Delta feeds are outside this version: platforms ingest full feeds, and a mode nobody consumes yet earns no terms ("Decisions and their grounds").
+
+## Element
+
+One `Product` per sellable offer in the Feed's market. A `ProductGroup` is never an element; its variants are, each carrying `isVariantOf`. A product with several offers in the market (several sellers on a marketplace) is one element per offer, with distinct `@id`s minted on the offer (`…#offer-<seller>`). Check: FEED-W-002 (the same `@id` twice).
+
+Required on every element:
+
+| Field | Source in the Product Sheet | Note |
+|---|---|---|
+| `@type` | `Product` | a subtype of `Product` is accepted; `ProductGroup` is rejected |
+| `@id` | the variant's `@id` | the exact string the sheet emits: the join key back to the sheet and the platforms' row id |
+| `pagefront:sheetUrl` | the sheet's URL | on the Feed's host; consumers resolve the full sheet from it, under the traversal-hint rule. Check: FEED-E-002 |
+| `name` | `name` | |
+| `description` | `description`, as plain text | the producer strips the page's HTML; the platforms reject markup. Check: FEED-W-001 |
+| `url` | `url` | the variant's page, or the parent page with the variant preselected |
+| `image` | `image[]` | ordered; the first entry is the primary, the `hero` or `packshot` role first where roles are declared |
+| `brand` | `brand` | a `Brand` with `name` |
+| one of `sku`, `gtin`, `gtin13`, `mpn`, `productID` | the same | as the Product Sheet requires |
+| `offers` | the `Offer` for the Feed's market | exactly one `Offer`; an `AggregateOffer` is never accepted, since a range is not a row. Check: FEED-E-004 |
+
+The one `Offer` carries, from the sheet's offer: `price` and `priceCurrency` (the currency MUST equal `pagefront:market.priceCurrency`), `availability`, `itemCondition` (required on every Offer, as the Product Sheet requires it), `seller` (an organization reference), and, where the sheet has them, `priceSpecification` (sale pricing with `priceType`, `validFrom` and `validThrough`; the VAT basis), `shippingDetails`, `hasMerchantReturnPolicy`, `inventoryLevel`, `pagefront:promotions`, `checkoutPageURLTemplate`, `pagefront:absent`. The Offer definition is the Product Sheet schema's, copied.
+
+Every offer in the market is an element: a price-on-request offer (its `pagefront:absent` entry for `price` comes along), a configurator offer (it carries a base `price` through `pagefront:configuratorPricing`) and a priceless unavailable offer (it carries `availability`). The Feed is complete; what a platform cannot take, its mapping drops. The one shape that is never an element is `AggregateOffer`.
+
+Recommended on every element, where the sheet has them: `isVariantOf` (the `@id` of the `ProductGroup`, with `productGroupID`), the variant axes `color`, `size`, `material` and `pattern` as the sheet carries them, `category`, `audience` (`suggestedGender`, `suggestedMinAge`, `suggestedMaxAge`), `weight`, `height`, `width`, `depth`, `aggregateRating`, `hasEnergyConsumptionDetails`, `hasCertification`, `isPartOf` (collection membership, for a product type path), `sameAs`, `pagefront:packQuantity`, `pagefront:adultContent`, `dateModified` (the sheet's `generated_at`). An element MAY repeat the Feed's `inLanguage`.
+
+Derived on every element: **`pagefront:isBundle`**, a boolean. The Feed producer sets it `true` when the sheet carries a `pagefront:relatedProduct` whose `relationship` is `bundle_component`, or when the page states the product is a set and the producer could not extract the components. The Feed is the derived artifact, so the derivation happens here, once; a platform mapping reads the flag and infers nothing. The term is never on a Product Sheet.
+
+Everything else in the Product Sheet (media beyond images, documents, Q&A, reviews, materials, configurators, size charts, highlights) stays in the sheet. The element is thin by design: a Feed of 50,000 elements has to stay a few tens of megabytes. A consumer that wants the rest follows `pagefront:sheetUrl`.
+
+```json
+{
+  "@type": "Product",
+  "@id": "https://merchant.com/products/aurora-jumper#size-m",
+  "pagefront:sheetUrl": "https://merchant.com/pagefront/commerce/product/aurora-jumper.en.json",
+  "name": "Aurora Jumper, M",
+  "description": "A merino jumper, knitted in one piece.",
+  "url": "https://merchant.com/products/aurora-jumper?variant=m",
+  "image": [{ "@type": "ImageObject", "url": "https://merchant.com/images/aurora-jumper-1.jpg" }],
+  "brand": { "@type": "Brand", "name": "Merchant" },
+  "sku": "AUR-JUMP-M",
+  "isVariantOf": { "@type": "ProductGroup", "@id": "https://merchant.com/products/aurora-jumper#product", "productGroupID": "aurora-jumper" },
+  "size": "M",
+  "offers": [{
+    "@type": "Offer",
+    "@id": "https://merchant.com/products/aurora-jumper#offer-m",
+    "url": "https://merchant.com/products/aurora-jumper?variant=m",
+    "price": "149.00",
+    "priceCurrency": "EUR",
+    "availability": "https://schema.org/InStock",
+    "itemCondition": "https://schema.org/NewCondition",
+    "areaServed": "FR",
+    "seller": { "@type": "Organization", "@id": "https://merchant.com/#org", "name": "Merchant", "pagefront:sheetUrl": "https://merchant.com/pagefront/commerce/organization/merchant.fr.json" }
+  }]
+}
+```
+
+## Serving
+
+A Feed is one JSON object, as every Pagefront file. It is served from the storefront host, at the URL the organization sheet's `pagefront:catalogFeed` entry names. That entry is the only pointer: no page declares the Feed, no `alternate` link, no sitemap entry. The chain is the origin's entry point, the organization sheet, `pagefront:catalogFeed`, the Feed, as `hasOfferCatalog` leads to the collection roots.
+
+Above 10,000 elements a producer MUST split the Feed, through `pagefront:availableFeeds`, one Feed per top-level category being the natural cut, each still a full-shape Feed, and MUST NOT paginate: a Feed is ingested whole, and page-walking is what this spec exists to remove. There is no second serialization: JSON Lines is not introduced, since the platforms take neither Pagefront form directly.
+
+The path convention, parallel to the sheets' and like theirs never parsed by a consumer:
+
+```
+/pagefront/commerce/feed/{country}-{currency}.{lang}.json
+/pagefront/commerce/feed/fr-eur.fr.json
+/pagefront/commerce/feed/us-usd.en.json
+/pagefront/commerce/feed/fr-eur.fr/women.json      (a split Feed, listed in pagefront:availableFeeds)
+```
+
+Platforms fetch their own format from a URL, so the Feed URL is not the URL a merchant registers with Merchant Center, Commerce Manager or OpenAI. The platform file is produced from the Feed by the mapping tables below, either generated and served by the merchant at a second URL, or by a converter that takes the Feed URL and returns the platform file. The converter is the intended deployment: one Feed, N platform files, no per-platform pipeline on the merchant's side.
+
+## Identity and host rules
+
+`@id` is the exact-string identity key, as everywhere in the format (see "Product identity and deduplication" in [`product.md`](product.md)). An element's `@id` is the `@id` the variant's Product Sheet emits, unchanged; the Feed's own `@id` is minted once per host, market and language.
+
+**The Feed's host** is the *host* (see Definitions in [`rules.md`](rules.md)) of the data block's `@id`, since a Feed has no `canonical_url`. `feed_url`, where present, is on that host. Two references are checked against it: the `provider`'s `pagefront:sheetUrl` (Check: FEED-E-001) and every element's `pagefront:sheetUrl` (Check: FEED-E-002). A Feed is served by the storefront it lists, and it lists that storefront's sheets and no other publisher's.
+
+## Linking contract
+
+- The organization sheet references its Feeds in `pagefront:catalogFeed`, an array of feed entries, beside `hasOfferCatalog` ("Catalog feeds" in [`organization.md`](organization.md#catalog-feeds-any-role)). It is the sheet's fourth admitted outbound edge, on the ground `hasOfferCatalog` stands on: the list is short and stable, one entry per market and language, and what changes daily lives in the Feed. Check: ORG-W-014 (an entry off the sheet's host).
+- A consumer follows a feed entry by its `url`. The fetched Feed's `provider.@id` MUST equal the organization sheet's data-block `@id`, by exact string, and its `provider.pagefront:sheetUrl` MUST name that sheet; on a mismatch the consumer discards the Feed.
+- Every element's `@id` MUST equal the `@id` of a Product Sheet on the Feed's host, and its `pagefront:sheetUrl` MUST be on that host. The Feed never introduces a product the storefront has no sheet for: it restates, it publishes nothing of its own.
+- A consumer holding both prefers the sheet. Where an element and its sheet disagree (a price, an availability), the sheet is the publisher's statement and the Feed is stale; the consumer uses the sheet and MAY report the Feed's `generated_at`.
+
+## Rules
+
+Codes are reserved here and defined under "Commerce Catalog Feed rules" in [`rules.md`](rules.md), with their fixtures, since catalogue 0.27.0; the two lists are kept identical. Every rule applies from release 0.7.0 and never to the legacy line, which has no Catalog Feed.
+
+- **FEED-E-001** the `provider`'s `pagefront:sheetUrl` is off the Feed's host.
+- **FEED-E-002** an element's `pagefront:sheetUrl` is off the Feed's host.
+- **FEED-E-003** an element's offer `priceCurrency` differs from `pagefront:market.priceCurrency`.
+- **FEED-E-004** an element with no offer, with several, or with an `AggregateOffer`.
+- **FEED-E-005** an element declaring an `inLanguage` other than the Feed's.
+- **FEED-W-001** an element `description` containing markup.
+- **FEED-W-002** the same element `@id` twice.
+- **ORG-W-014**, on the Organization Sheet: a `pagefront:catalogFeed` entry whose `url` is off the sheet's host.
+
+The envelope's version fields, the market and feed-entry shapes and the one-offer rule are enforced by the schema at Layer 1, so this catalogue has no envelope rules of its own; a `release` the manifest does not list, or one that bundles no Catalog Feed schema, is a Layer 1 report.
+
+## Mapping tables
+
+Platform column from Feed element path. "—" means the platform has no equivalent; "×" means the Feed does not carry it and the merchant supplies it in the platform's own setup. Re-checked 2026-12-04 against the Google Merchant Center product data specification, Meta's catalog product fields reference and the OpenAI product feed specification.
+
+**Rows every mapping drops:** an element whose offer carries no `price` (a price-on-request offer, declared by a `pagefront:absent` entry for `price`, or a priceless unavailable offer). All three platforms require a price on every row and have no price-on-request field. A configurator offer is kept at its base `price`.
+
+**The row id.** The platform id is the element `@id`. Where a platform caps the length (Google at 50 characters, Meta at 100), `sku` is the fallback, decided once per merchant and kept stable; the `@id` then travels in a custom label or in the merchant's mapping table.
+
+### Google Merchant Center
+
+| Google attribute | Feed element | Transform |
+|---|---|---|
+| `id` | `@id` | 50 characters; `sku` as the fallback ("The row id") |
+| `title` | `name` | 150 characters |
+| `description` | `description` | 5,000 characters |
+| `link` | `url` | |
+| `image_link` | `image[0].url` (or `contentUrl`) | |
+| `additional_image_link` | `image[1..10]` | max 10 |
+| `availability` | `offers[0].availability` | `InStock`, `LimitedAvailability`, `OnlineOnly` → `in_stock`; `OutOfStock`, `SoldOut`, `Discontinued`, `InStoreOnly` → `out_of_stock` (an online feed); `PreOrder`, `MadeToOrder` → `preorder`; `BackOrder` → `backorder` |
+| `availability_date` | `offers[0].availabilityStarts`, or the lead time of `pagefront:madeToOrderTerms` | ISO 8601; required with `preorder`, within a year |
+| `price` | `offers[0].price` + `priceCurrency` | `"79.99 EUR"`. Google takes prices without tax for the US and Canada and with VAT or GST everywhere else; the sheet's `priceSpecification.valueAddedTaxIncluded` says which basis the page shows, and a basis the market does not want is reported by the mapping and left as the merchant stated it |
+| `sale_price` | `offers[0].price` where `priceSpecification` carries a `priceType` `ListPrice` entry; `price` then takes the list price | |
+| `sale_price_effective_date` | `priceSpecification.validFrom` / `validThrough` | ISO 8601, start and end separated by `/` |
+| `brand` | `brand.name` | 70 characters |
+| `gtin` | `gtin13` or `gtin` | the first value where an array; 8, 12, 13 or 14 digits |
+| `mpn` | `mpn` | 70 characters; with `brand` where no GTIN exists |
+| `identifier_exists` | — | `no` only when none of `gtin`, `mpn`, `brand` is present |
+| `condition` | `offers[0].itemCondition` | `NewCondition` → `new`, `RefurbishedCondition` → `refurbished`, `UsedCondition` and `DamagedCondition` → `used` |
+| `item_group_id` | `isVariantOf.@id`, or `isVariantOf.productGroupID` | 50 characters, same fallback as `id` |
+| `color`, `size`, `material`, `pattern` | the same fields | 100, 100, 200 and 100 characters |
+| `gender` | `audience.suggestedGender` | `male`, `female`, `unisex` |
+| `age_group` | `audience.suggestedMinAge` / `suggestedMaxAge` | `newborn` to 3 months, `infant` to 12 months, `toddler` to 5 years, `kids` to 13, `adult`; only where the sheet declares an audience |
+| `google_product_category` | × | the merchant's taxonomy map; `category` is the hint |
+| `product_type` | `isPartOf[].name` path, or `category` | joined with ` > `, 750 characters |
+| `shipping` | `offers[0].shippingDetails` | `country:region:service:price` from `shippingDestination`, `deliveryTime`, `shippingRate`; else × (account level) |
+| `shipping_weight` | `weight` | `value unit`, in `lb`, `oz`, `g` or `kg` |
+| `product_detail` | `additionalProperty[]` | `section:name:value` |
+| `product_highlight` | `pagefront:productHighlights` | 150 characters each; the Feed does not carry them: pull from the sheet or leave out |
+| `certification` | `hasCertification[]` | `authority:name:code` |
+| `energy_efficiency_class` | `hasEnergyConsumptionDetails.hasEnergyEfficiencyCategory` | the enum suffix |
+| `multipack` | `pagefront:packQuantity` | integer; absent → omit |
+| `is_bundle` | `pagefront:isBundle` | `yes` / `no` |
+| `adult` | `pagefront:adultContent` | `yes` / `no`; never derived from `audience` |
+
+### Meta Catalog
+
+| Meta field | Feed element | Transform |
+|---|---|---|
+| `id` | `@id` | 100 characters; same fallback as Google |
+| `title` | `name` | 200 characters |
+| `description` | `description` | 9,999 characters |
+| `availability` | `offers[0].availability` | Meta takes `in stock`, `out of stock` and `preorder`; map as Google, with the space form |
+| `condition` | `offers[0].itemCondition` | required: `new`, `refurbished`, `used`; Meta's finer used grades are not derived |
+| `price` | `offers[0].price` + `priceCurrency` | `"9.99 EUR"`, one currency per feed, which one market per Feed guarantees |
+| `link` | `url` | on the merchant's own domain, which the Feed's host rule guarantees |
+| `image_link` | `image[0]` | at least 500 × 500 pixels |
+| `brand` | `brand.name` | 100 characters |
+| `item_group_id`, `color`, `size`, `gender`, `age_group`, `material`, `pattern` | as Google | `item_group_id` 100 characters; Meta's `age_group` adds `teen` and `all ages` |
+| `sale_price`, `sale_price_effective_date` | as Google | the sale price below the full price |
+| `gtin`, `mpn`, `product_type`, `google_product_category`, `shipping`, `additional_image_link` | as Google | `additional_image_link` max 50; `product_type` 1,000 characters |
+| `quantity_to_sell_on_facebook` | `offers[0].inventoryLevel.value` | checkout only; × when the sheet has no inventory |
+
+### OpenAI product feed
+
+| OpenAI attribute | Feed element | Transform |
+|---|---|---|
+| `item_id` | `@id` | |
+| `title` | `name` | 150 characters |
+| `description` | `description` | 5,000 characters, plain text |
+| `url` | `url` | |
+| `brand` | `brand.name` | required |
+| `seller_name` | `provider.name`, else the organization sheet's `name` | required; the Feed carries `provider.name` so this needs no second fetch |
+| `seller_url` | `provider.url` | |
+| `image_url` | `image[0]` | |
+| `additional_image_urls` | `image[1..]` | an array in JSONL, comma-separated in CSV |
+| `availability` | `offers[0].availability` | `in_stock`, `out_of_stock`, `pre_order`, `backorder`, `unknown`; a row without one is rejected |
+| `price` | `offers[0].price` + `priceCurrency` | `"79.99 USD"` |
+| `sale_price` | as Google | greater than zero, below `price`, same currency |
+| `group_id`, `listing_has_variations` | `isVariantOf.@id`; `true` where present | `group_id` differs from `item_id`, which the group's own `@id` guarantees |
+| `variant_dict` | `{ color, size, material, pattern }` of the element, non-empty members only | with `listing_has_variations` `true` |
+| `gtin` | `gtin13` / `gtin` | 8, 12, 13 or 14 digits with a valid check digit |
+| `mpn` | `mpn` | with `brand` |
+| `condition` | `offers[0].itemCondition` | `new`, `refurbished`, `used` |
+| `product_category` | `isPartOf[].name` path, or `category` | joined with ` > ` |
+| `material`, `color`, `size`, `gender`, `age_group` | as Google | OpenAI's `age_group`: `newborn`, `infant`, `toddler`, `kids`, `adult` |
+| `dimensions`, `weight` | `height`, `width`, `depth`, `weight` | `dimensions` as an object with at least two of `length`, `width`, `height` and a `unit`; `weight` with `item_weight_unit`; units from `unitCode` |
+| `shipping_price`, `shipping` | `offers[0].shippingDetails` | omitted means unknown, which matches the sheet's silence |
+| `accepts_returns`, `return_deadline_in_days`, `return_policy` | `offers[0].hasMerchantReturnPolicy`, else the seller sheet's, by product-else-seller | `merchantReturnDays`, `url` |
+| `review_count`, `star_rating` | `aggregateRating.reviewCount`, `.ratingValue` | the rating 0 to 5, with a positive count |
+| `target_countries`, `store_country` | `pagefront:market.addressCountry`; the provider's address | one Feed, one country; OpenAI's shared format currently represents US, CA and MX |
+| `is_eligible_search`, `is_eligible_checkout`, `is_ads_eligible` | × | merchant policy, no catalogue data |
+| `seller_privacy_policy`, `seller_tos` | the organization sheet | × in the Feed |
+
+## Companion changes
+
+The changes made with this document, each recorded under "Unreleased" in the document it touched:
+
+- **`feed.json`**: the editable schema head for Catalog Feed spec 0.1.0, `$id` `https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json`. Envelope: `$schema`, `release`, `schema_org_version`, `generated_at`, `data` required; `expires_at`, `feed_url` optional; `canonical_url`, `sheet_url` and `format_version` rejected. Data block and element per this document; the Offer, image, amount, identifier and member-entry definitions are copies of the Product Sheet head's, since a published schema is self-contained. No schema is published until the release.
+- **`organization.md`** / **`organization.json`**: `pagefront:catalogFeed` under "Catalog feeds (any role)", the sheet's fourth admitted outbound edge, named in the linking contract's closing note; the "no separate catalog sheet" sentence says a Catalog Feed is no Sheet; the schema admits the field as an array of feed entries. ORG-W-014.
+- **`product.md`**: one paragraph under "Discovery": a Feed restates the sheet and the sheet wins on disagreement. No schema change.
+- **`collection.md`**: the "no separate catalog sheet" sentence gains the same clause.
+- **`vocabulary.md`**: `pagefront:market`, `pagefront:catalogFeed`, `pagefront:availableFeeds` and `pagefront:isBundle` in the properties list and in the context document ("Minted terms" below). `itemCondition`, `pagefront:packQuantity` and `pagefront:adultContent`, which the Feed element carries as the sheet does, landed with the Product Sheet in the previous change.
+- **`releases.md`**: the Catalog Feed spec added to "Sheet spec versions" at 0.1.0, unreleased, under a heading saying it is a Feed. No release is added; `releases.json` is unchanged.
+- **`rules.md`** and **`commerce/lint`**: catalogue 0.27.0 adds the "Commerce Catalog Feed rules" section and the `FEED-` catalogue (`feed-catalogue.ts`, one file per rule, fixtures per rule), ORG-W-014 with its fixtures, the feed type in the sheet-type dispatch (`$schema` path `/spec/commerce/feed/`, data-block fallback `DataFeed` with `pagefront:market`), and a Layer 1 report that the declared release bundles no Catalog Feed schema until a release does. The rules apply from release 0.7.0; the fixtures declare it and run against the test manifest, whose 0.7.0 row resolves this spec's 0.1.0 to `feed.json`, so the release pull request adds the row to `commerce/spec/releases.json` and to the release table, freezes the head as `commerce/schemas/feed/v0.1.0.json`, and changes nothing in the fixtures.
+- **`commerce/case-studies/nitto/nitto-feed-fr-eur.fr.json`**: the worked example, derived by hand from the Nitto product and organization sheets of the case study: the French-market, euro, French-language Feed, five elements, one per size of the one product sheet, validating at Layer 1 against the head and linting clean.
+- **`commerce/prompts/write-feed-from-sheets.md`**: the producer prompt, which walks an origin's organization sheet, `hasOfferCatalog`, the collection sheets and the product sheets, and emits one Feed per market and language.
+
+## Minted terms
+
+Four, each with a Schema.org gap as the trigger; the definitions are in [`vocabulary.md`](vocabulary.md).
+
+- `pagefront:market`, on the Feed and on feed entries: `spatialCoverage` covers the country on a `DataFeed`, and nothing on a `Dataset` carries a currency; the pair is one fact. Shape: `addressCountry` (ISO 3166-1 alpha-2), `priceCurrency` (ISO 4217).
+- `pagefront:catalogFeed`, on the organization sheet: `Organization` has no property pointing at a `DataFeed`; `includedInDataCatalog` runs the other way. Value: an array of feed entries.
+- `pagefront:availableFeeds`, on the Feed: `workTranslation` is language alone, and `hasPart` would make a split Feed look like membership; the siblings are peers. Value: an array of feed entries.
+- `pagefront:isBundle`, on a Feed element only: Schema.org has no bundle flag on `Product`, and the Product Sheet states bundling as a relationship (`bundle_component`), which a row cannot carry. Derived by the Feed producer; never on a Product Sheet.
+
+Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `inventoryLevel`, `url`, `inLanguage`; `pagefront:sheetUrl` already exists.
+
+## Decisions and their grounds
+
+- **A Feed and no Sheet.** A Sheet describes a page and a catalogue has no page. Adding a page-less document type keeps the "no catalog sheet" sentences of the organization and collection specs true, keeps discovery page-bound, and gives the Feed one pointer, `pagefront:catalogFeed`.
+- **One Feed per market and language.** Every platform partitions by country, currency and language, and a row is the offer for one variant in one market. A Feed that mixed markets would need per-element market fields that no platform row takes.
+- **Every offer is an element, `AggregateOffer` never.** The Feed is complete and the mapping drops what a platform cannot take; a range is not a row, and the offers behind a range are rows.
+- **`itemCondition`, `pagefront:packQuantity`, `pagefront:adultContent` on the Product Sheet.** The platforms require condition on every row and have multipack and adult flags; the facts belong to the product, so they landed on the sheet and the Feed restates them.
+- **`pagefront:isBundle` derived, on the Feed only.** The sheet already states bundling as relationships; a row needs a flag; the derivation happens once, in the Feed, where the mapping reads it.
+- **No delta feeds, no JSON Lines.** Platforms ingest full feeds, and a second serialization for one file type buys nothing while the platforms take neither Pagefront form directly. Splits through `pagefront:availableFeeds` replace pagination, since a Feed is ingested whole.
+- **The platform id is `@id`, `sku` the fallback.** `@id` is the join key the sheets already carry; where a platform caps the length, the fallback is decided once per merchant and said once, in the mapping tables.
+
+## Still to come
+
+- **The site route.** The site serves every other spec document; this one has no route yet, and the site's spec registry is untouched by this change. The route lands with the release that bundles the Feed.
+- **A divergence rule across sheets.** A linter that reads both a Feed and its sheets could report an element whose price or availability disagrees with its sheet; the single-document linter cannot.
+
+## References
+
+- Catalog Feed schema, spec version 0.1.0 (unreleased): `https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json`
+- Pagefront Spec (Product Sheet): [`product.md`](product.md)
+- Commerce Organization Sheet: [`organization.md`](organization.md)
+- Commerce Collection Sheet: [`collection.md`](collection.md)
+- Pagefront Vocabulary: [`vocabulary.md`](vocabulary.md)
+- Commerce releases: [`releases.md`](releases.md)
+- Schema.org `DataFeed`: `https://schema.org/DataFeed`; `DataFeedItem`: `https://schema.org/DataFeedItem`
+- Google Merchant Center product data specification: `https://support.google.com/merchants/answer/7052112`
+- Meta catalog product fields: `https://developers.facebook.com/docs/commerce-platform/catalog/fields/`
+- OpenAI product feed specification: `https://developers.openai.com/commerce/specs/feed`
+
+## Changelog
+
+The changelog, with its Unreleased entries, is [`feed-changelog.md`](feed-changelog.md).

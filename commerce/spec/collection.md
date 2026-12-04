@@ -205,7 +205,7 @@ The roots of the tree live on the **Commerce Organization Sheet**, in Schema.org
 - The referenced sheets are on the organization sheet's host, in the organization sheet's `inLanguage`. A root in another language is reached through `pagefront:availableLanguages` on the root sheet. Check: ORG-W-007 (an entry whose `pagefront:sheetUrl` is on another host).
 - The field is the organization sheet's second admitted outbound edge, after `pagefront:authorizedResellers`.
 
-No separate catalog sheet exists and none is planned. [why](collection-notes.md#why-there-is-no-catalog-sheet)
+No separate catalog sheet exists and none is planned. A Commerce Catalog Feed ([`feed.md`](feed.md)) is no Sheet: it describes no page, and the organization sheet reaches it through `pagefront:catalogFeed`, beside `hasOfferCatalog`. [why](collection-notes.md#why-there-is-no-catalog-sheet)
 
 ## Identity
 

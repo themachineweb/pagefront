@@ -454,6 +454,10 @@ Used on the `Organization` data block of a Commerce Organization Sheet whose `co
 
 Used on a `pagefront:LiveState` object to declare the absolute `https` URL of the feed carrying current availability for the seller's offers ([`live-state.md`](live-state.md)). Value is an IRI reference (`"@type": "@id"` in the context). Added with the live-state feed, for the next release.
 
+### pagefront:availableFeeds
+
+Used on a Commerce Catalog Feed ([`feed.md`](feed.md)) to list the sibling Feeds of the same storefront: the other markets, the other languages and the splits of a large catalogue, each a feed entry (`@type` `DataFeed`, `url`, `inLanguage`, `pagefront:market`, all four required). The Feed-level analogue of `pagefront:availableLanguages`. Schema.org's `workTranslation` carries language alone, and `hasPart` would make a split Feed look like membership; the siblings are peers.
+
 ### pagefront:availableLanguages
 
 Used on `Product` (or `ProductGroup`) to list the URLs of sibling sheets in other languages, when the publisher publishes the same resource in multiple languages. It is the language-variant mechanism: a publisher with more than one language variant of a sheet SHOULD declare it on each of them, listing every sibling. The discovery link carries no language attribute; each sibling is declared by its own page, and its `inLanguage` states its language.
@@ -474,6 +478,10 @@ Each `url` is a traversal hint under "Traversal hints" in Pagefront Discovery ([
 ### pagefront:careInstructions
 
 Used on `Product` to express care instructions. Value is an array of strings, each a single care instruction.
+
+### pagefront:catalogFeed
+
+Used on the `Organization` data block of a Commerce Organization Sheet to reference the storefront's Commerce Catalog Feeds ([`feed.md`](feed.md); "Catalog feeds" in [`organization.md`](organization.md#catalog-feeds)). Value is an array of feed entries (`@type` `DataFeed`, `url`, `inLanguage`, `pagefront:market`, all four required), one per market and language, each on the sheet's host. It is the sheet's admitted outbound edge to its Feeds, beside `hasOfferCatalog`, and the only pointer a Feed has: no page declares a Feed. Schema.org's `Organization` has no property pointing at a `DataFeed`; `includedInDataCatalog` runs the other way.
 
 ### pagefront:checkoutHosts
 
@@ -529,6 +537,10 @@ Composition over inheritance, per house pattern: Schema.org scopes `OfferShippin
 
 Used on `Product` to express typed gemstone grading. Value is a `pagefront:Gemstone`.
 
+### pagefront:isBundle
+
+Used on a Commerce Catalog Feed element only, never on a Product Sheet. Value is a boolean: `true` when the element is a set sold as one item. The Feed producer derives it from the Product Sheet, `true` where the sheet carries a `pagefront:relatedProduct` whose `relationship` is `bundle_component`, or where the page states the product is a set and the producer could not extract the components; a platform mapping reads the flag and infers nothing. Schema.org has no bundle flag on `Product`, and the Product Sheet states bundling as a relationship, which a feed row cannot carry ("Element" in [`feed.md`](feed.md#element)).
+
 ### pagefront:legalEntity
 
 Used on `Product` (or `ProductGroup`) to declare the role-typed legal entities behind the product. Value is an array of `pagefront:LegalEntity` objects.
@@ -550,6 +562,14 @@ Schema.org defines `warranty` on `Offer` and `Demand` only, so a manufacturer's 
 ### pagefront:manufacturingChain
 
 Used on `Product` to express an ordered manufacturing chain. Value is an array of `pagefront:ManufacturingStage` objects, ordered from raw material to finished product.
+
+### pagefront:market
+
+Used on a Commerce Catalog Feed and on each feed entry (`pagefront:catalogFeed`, `pagefront:availableFeeds`) to state the market the Feed's offers are for. Value is one object with two required members, `addressCountry`, an ISO 3166-1 alpha-2 code, and `priceCurrency`, an ISO 4217 code, and nothing else; it carries no `@type`. One market per Feed: every element's offer is the offer for that country, priced in that currency ("Data block" in [`feed.md`](feed.md#data-block)). Schema.org's `spatialCoverage` covers the country on a `DataFeed`, and nothing on a `Dataset` carries a currency; the pair is one fact.
+
+```json
+"pagefront:market": { "addressCountry": "FR", "priceCurrency": "EUR" }
+```
 
 ### pagefront:materialComposition
 
@@ -1935,6 +1955,14 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
       "@id": "pagefront:availabilityFeed",
       "@type": "@id"
     },
+    "availableFeeds": {
+      "@id": "pagefront:availableFeeds",
+      "@container": "@set"
+    },
+    "pagefront:availableFeeds": {
+      "@id": "pagefront:availableFeeds",
+      "@container": "@set"
+    },
     "availableLanguages": {
       "@id": "pagefront:availableLanguages",
       "@container": "@list",
@@ -1960,6 +1988,14 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
     "pagefront:careInstructions": {
       "@id": "pagefront:careInstructions",
       "@container": "@list"
+    },
+    "catalogFeed": {
+      "@id": "pagefront:catalogFeed",
+      "@container": "@set"
+    },
+    "pagefront:catalogFeed": {
+      "@id": "pagefront:catalogFeed",
+      "@container": "@set"
     },
     "checkoutHosts": {
       "@id": "pagefront:checkoutHosts",
@@ -2345,6 +2381,12 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
         }
       }
     },
+    "isBundle": {
+      "@id": "pagefront:isBundle"
+    },
+    "pagefront:isBundle": {
+      "@id": "pagefront:isBundle"
+    },
     "legalEntity": {
       "@id": "pagefront:legalEntity",
       "@container": "@list",
@@ -2500,6 +2542,12 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
           "@id": "pagefront:facilityCountry"
         }
       }
+    },
+    "market": {
+      "@id": "pagefront:market"
+    },
+    "pagefront:market": {
+      "@id": "pagefront:market"
     },
     "materialComposition": {
       "@id": "pagefront:materialComposition",

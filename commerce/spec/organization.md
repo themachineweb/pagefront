@@ -242,7 +242,7 @@ Checks: ORG-E-007 (a property both present on the node and declared absent on it
   - Any `pagefront:commerceRole` may carry it.
   - The referenced sheets are on this sheet's host, in this sheet's `inLanguage`; a root in another language is reached through `pagefront:availableLanguages` on the root sheet. Check: ORG-W-007 (an entry whose `pagefront:sheetUrl` is on another host).
   - Each `pagefront:sheetUrl` is a traversal hint under "Traversal hints" in Pagefront Discovery: it MAY be stale, and a consumer reaches the root through the entry's `url` and the Sheet that page declares when it does not resolve.
-  - No separate catalog sheet exists and none is planned.
+  - No separate catalog sheet exists and none is planned. A Commerce Catalog Feed is no Sheet; see [`feed.md`](feed.md) and "Catalog feeds" below.
 
 ```json
 "hasOfferCatalog": {
@@ -267,6 +267,31 @@ Checks: ORG-E-007 (a property both present on the node and declared absent on it
     }
   ]
 }
+```
+
+### Catalog feeds (any role)
+
+- **`pagefront:catalogFeed`**: the storefront's Commerce Catalog Feeds ([`feed.md`](feed.md)), bulk listings of its sellable offers derived from its Product Sheets, one per market and language. Value is an array of feed entries, each `{ "@type": "DataFeed", "url", "inLanguage", "pagefront:market" }`, all four required, `pagefront:market` being `{ "addressCountry", "priceCurrency" }`. Added in release 0.7.0.
+  - Each entry's `url` is on this sheet's host: a storefront serves its own Feeds. Check: ORG-W-014 (an entry whose `url` is on another host).
+  - This entry is the only pointer a Feed has. No page declares a Feed, no `alternate` link discovers it and no sitemap lists it; a consumer reaches it through the entry point of Pagefront Discovery, this sheet and this field, as `hasOfferCatalog` leads to the collection roots.
+  - Any `pagefront:commerceRole` may carry it. A sheet without it publishes no Feed, which is conformant.
+  - The field is the sheet's fourth admitted outbound edge, beside `pagefront:authorizedResellers`, `hasOfferCatalog` and `subjectOf`, on the ground `hasOfferCatalog` stands on: the list is short and stable, one entry per market and language, and what changes daily lives in the Feed.
+
+```json
+"pagefront:catalogFeed": [
+  {
+    "@type": "DataFeed",
+    "url": "https://merchant.com/pagefront/commerce/feed/fr-eur.fr.json",
+    "inLanguage": "fr",
+    "pagefront:market": { "addressCountry": "FR", "priceCurrency": "EUR" }
+  },
+  {
+    "@type": "DataFeed",
+    "url": "https://merchant.com/pagefront/commerce/feed/us-usd.en.json",
+    "inLanguage": "en",
+    "pagefront:market": { "addressCountry": "US", "priceCurrency": "USD" }
+  }
+]
 ```
 
 ### Entry point (commerce binding)
@@ -316,7 +341,7 @@ A consumer resolving a reference:
 - When a seller's `@id` host differs from its sheet's host, the identity is asserted by the publisher, and consumers MUST NOT treat it as origin-verified. A domain-association mechanism is deferred.
 - Brand `@id`s SHOULD be minted on the host that serves the brand's organization sheet, since brand references are checked against the `@id`'s host.
 - The organization sheet's own anchor, its `canonical_url` and the `alternate` link on that page, is unchanged; `pagefront:sheetUrl` is how a sheet is reached by reference.
-- The sheet lists neither its products nor its carried brands. Its outbound edges are three, `pagefront:authorizedResellers` ("Authorized resellers"), `hasOfferCatalog` ("Catalogue entry point") and `subjectOf` (the Organization review sheet, "Seller block"), each resolved by exact-string `@id` match at the fetched sheet. Three reads go beyond identity confirmation; see "Return policy", "Live state" and "Brand description precedence" in [`product.md`](product.md#brand-description-precedence). [why](organization-notes.md#why-the-sheet-enumerates-neither-products-nor-brands) [notes](organization-notes.md#worked-example-two-hosts-for-a-retailer-and-a-brand)
+- The sheet lists neither its products nor its carried brands. Its outbound edges are four, `pagefront:authorizedResellers` ("Authorized resellers"), `hasOfferCatalog` ("Catalogue entry point") and `subjectOf` (the Organization review sheet, "Seller block"), each resolved by exact-string `@id` match at the fetched sheet, and `pagefront:catalogFeed` ("Catalog feeds"), whose target is a Commerce Catalog Feed and no Sheet: a feed entry is followed by its `url`, on this sheet's host, and the Feed's `provider` names this sheet back. Three reads go beyond identity confirmation; see "Return policy", "Live state" and "Brand description precedence" in [`product.md`](product.md#brand-description-precedence). [why](organization-notes.md#why-the-sheet-enumerates-neither-products-nor-brands) [notes](organization-notes.md#worked-example-two-hosts-for-a-retailer-and-a-brand)
 
 ## Worked examples
 

@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.1.0",
+  "catalogue_version": "0.27.0",
+  "findings": [
+    {
+      "rule": "FEED-W-002",
+      "severity": "warning",
+      "path": "$['data']['dataFeedElement'][1]",
+      "values": {
+        "id": "https://merchant.example/products/aurora-lamp#product",
+        "first": "$['data']['dataFeedElement'][0]"
+      },
+      "message": "Element `https://merchant.example/products/aurora-lamp#product` at `$['data']['dataFeedElement'][1]` repeats the element at `$['data']['dataFeedElement'][0]`.",
+      "remediation": "Keep one element per offer. A product with several offers in the market is several elements with distinct `@id`s minted on the offer."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 0,
+    "rules_fired": [
+      "FEED-W-002"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.1.0",
+  "catalogue_version": "0.27.0",
+  "findings": [
+    {
+      "rule": "FEED-E-005",
+      "severity": "error",
+      "path": "$['data']['dataFeedElement'][0]['inLanguage']",
+      "values": {
+        "language": "fr",
+        "feedLanguage": "en"
+      },
+      "message": "Element at `$['data']['dataFeedElement'][0]['inLanguage']` declares `inLanguage` `fr`; the Feed is in `en`.",
+      "remediation": "Put the element's text in the Feed's language and drop its `inLanguage`, or publish the other language's elements in the Feed for that language, listed in `pagefront:availableFeeds`."
+    }
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 0,
+    "info": 0,
+    "rules_fired": [
+      "FEED-E-005"
+    ]
+  }
+}
