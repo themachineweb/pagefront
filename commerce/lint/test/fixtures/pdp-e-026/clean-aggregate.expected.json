@@ -1,0 +1,26 @@
+{
+  "sheet": "https://merchant.example/products/aurora-lamp",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.13.0",
+  "catalogue_version": "0.26.0",
+  "findings": [
+    {
+      "rule": "PDP-W-016",
+      "severity": "warning",
+      "path": "$['data']['offers'][0]",
+      "values": {},
+      "message": "Offer at `$['data']['offers'][0]` has commercial structure (availability, priceCurrency) but no price declaration (no `price`, no `priceSpecification`, no `pagefront:absent` entry for `price`).",
+      "remediation": "Add `price` (and confirm `priceCurrency`) if the price was missed during extraction. If the merchant intentionally publishes no price, declare it absent on the Offer: a `pagefront:absent` entry `{ \"property\": \"price\", \"reason\": \"onRequest\", \"method\": …, \"contact\": { … } }`, with `none`, `notApplicable` or `undisclosed` where the price has no route."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 0,
+    "rules_fired": [
+      "PDP-W-016"
+    ]
+  }
+}

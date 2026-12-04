@@ -104,6 +104,12 @@ conformance by producing structurally identical reports for these inputs.
   PDP-W-028 and PDP-W-029, `fires-nested` of PDP-E-003) carry the
   `pagefront:absent` entry for `price` at release 0.7.0; PDP-W-015's
   directory is gone with the retired rule.
+- The feed-field fixtures (PDP-E-026, PDP-W-051, PDP-W-052) declare release
+  0.7.0 and run against the test manifest; `feed-fields.test.mjs` validates
+  them at Layer 1 against the product head, which requires `itemCondition`
+  on every Offer, so the `fires` fixtures of PDP-E-026 fail it on purpose.
+  Every other fixture declaring release 0.7.0 carries
+  `https://schema.org/NewCondition` on its Offers for the same reason.
 - A blank (empty or whitespace-only) `pagefront:sheetUrl` on a member
   entry is treated as absent: COL-W-002 reports it on a member, COL-W-007
   on a parent, and COL-E-005 skips a hint with no host

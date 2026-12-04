@@ -70,7 +70,8 @@
             "reason": "onRequest",
             "method": "email"
           }
-        ]
+        ],
+        "itemCondition": "https://schema.org/NewCondition"
       }
     ]
   }

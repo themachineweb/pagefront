@@ -1022,6 +1022,12 @@
         }
       }
     },
+    "adultContent": {
+      "@id": "pagefront:adultContent"
+    },
+    "pagefront:adultContent": {
+      "@id": "pagefront:adultContent"
+    },
     "appliesWhen": {
       "@id": "pagefront:appliesWhen",
       "@context": {
@@ -1701,6 +1707,12 @@
           "@id": "pagefront:weightGrams"
         }
       }
+    },
+    "packQuantity": {
+      "@id": "pagefront:packQuantity"
+    },
+    "pagefront:packQuantity": {
+      "@id": "pagefront:packQuantity"
     },
     "presentationValue": {
       "@id": "pagefront:presentationValue"

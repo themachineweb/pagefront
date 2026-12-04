@@ -1,6 +1,6 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.33.0, for commerce release 0.6.0.
+- Prompt set 1.34.0, for commerce release 0.6.0.
 - Writes Product sheets (spec 0.12.0), Collection sheets (spec 0.2.0) and the Organization sheet (spec 0.6.0), commerce release 0.6.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.12.0.json
@@ -598,7 +598,11 @@ the spec leaves the choice to the producer or the platform settles it:
 - offers: on a ProductGroup, one Offer per variant in the group's
   `offers`, each naming its variant with `itemOffered: { "@id": "<the
   variant's @id>" }`; on a Product, one Offer. Every Offer field per the
-  spec, its `price` as a plain decimal string.
+  spec, its `price` as a plain decimal string, and its `itemCondition`:
+  the condition the page states; where the page says nothing about
+  condition the item is new, `https://schema.org/NewCondition`.
+  `UsedCondition`, `RefurbishedCondition` or `DamagedCondition` only where
+  the page states it.
   seller: a reference to the organization, with the organization sheet's
   `@id`, name and url, and `pagefront:sheetUrl` the organization sheet's
   address.

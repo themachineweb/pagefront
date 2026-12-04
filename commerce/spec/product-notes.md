@@ -319,6 +319,7 @@ The same block on an `Offer`, unchanged, publishes the base price as the offer's
 ```json
 {
   "@type": "Offer",
+  "itemCondition": "https://schema.org/NewCondition",
   "price": "349.00",
   "priceCurrency": "EUR",
   "areaServed": "DE",
@@ -1033,6 +1034,7 @@ For single-Offer sheets where the `itemOffered` is unambiguously the root produc
   {
     "@type": "Offer",
     "@id": "https://merchant.com/product/whitebird-mid-length#offer-58",
+    "itemCondition": "https://schema.org/NewCondition",
     "itemOffered": { "@id": "https://merchant.com/product/whitebird-mid-length#size-58" },
     "price": "1299.00",
     "priceCurrency": "EUR"
@@ -1143,6 +1145,7 @@ For "Tax inclusion" in [`product.md`](product.md#tax-inclusion).
 ```json
 {
   "@type": "Offer",
+  "itemCondition": "https://schema.org/NewCondition",
   "price": "2299.00",
   "priceCurrency": "EUR",
   "areaServed": "FR",

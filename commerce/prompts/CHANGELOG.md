@@ -4,6 +4,18 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.34.0 — 2026-12-04
+
+For commerce release 0.6.0.
+
+- **Write phase: every Offer states its condition.** The offers bullet of
+  the product sheet asks for `itemCondition` on every Offer, with the
+  producer rule the Product Sheet spec states under "Offers": the
+  condition the page states; where the page says nothing about condition
+  the item is new, `https://schema.org/NewCondition`; `UsedCondition`,
+  `RefurbishedCondition` or `DamagedCondition` only where the page states
+  it. The code route carries the passage through its include.
+
 ## 1.33.0 — 2026-12-03
 
 For commerce release 0.6.0.

@@ -72,7 +72,8 @@
               "email": "orders@merchant.example"
             }
           }
-        ]
+        ],
+        "itemCondition": "https://schema.org/NewCondition"
       }
     ]
   }

@@ -25,6 +25,7 @@ import { pdpE022 } from "./rules/pdp-e-022.js";
 import { pdpE023 } from "./rules/pdp-e-023.js";
 import { pdpE024 } from "./rules/pdp-e-024.js";
 import { pdpE025 } from "./rules/pdp-e-025.js";
+import { pdpE026 } from "./rules/pdp-e-026.js";
 import { pdpW001 } from "./rules/pdp-w-001.js";
 import { pdpW002 } from "./rules/pdp-w-002.js";
 import { pdpW003 } from "./rules/pdp-w-003.js";
@@ -71,6 +72,8 @@ import { pdpW047 } from "./rules/pdp-w-047.js";
 import { pdpW048 } from "./rules/pdp-w-048.js";
 import { pdpW049 } from "./rules/pdp-w-049.js";
 import { pdpW050 } from "./rules/pdp-w-050.js";
+import { pdpW051 } from "./rules/pdp-w-051.js";
+import { pdpW052 } from "./rules/pdp-w-052.js";
 import { pdpI001 } from "./rules/pdp-i-001.js";
 
 /**
@@ -83,6 +86,6 @@ import { pdpI001 } from "./rules/pdp-i-001.js";
 export const commerceCatalogue: Catalogue = {
   vertical: "commerce",
   releases: KNOWN_RELEASES,
-  catalogueVersion: "0.25.0",
-  rules: [pdpE001, pdpE002, pdpE003, pdpE004, pdpE005, pdpE006, pdpE007, pdpE008, pdpE009, pdpE010, pdpE011, pdpE012, pdpE013, pdpE014, pdpE015, pdpE016, pdpE017, pdpE018, pdpE019, pdpE020, pdpE021, pdpE022, pdpE023, pdpE024, pdpE025, pdpW001, pdpW002, pdpW003, pdpW004, pdpW005, pdpW006, pdpW007, pdpW008, pdpW009, pdpW010, pdpW011, pdpW012, pdpW013, pdpW014, pdpW016, pdpW017, pdpW018, pdpW019, pdpW020, pdpW021, pdpW022, pdpW023, pdpW024, pdpW025, pdpW026, pdpW027, pdpW028, pdpW029, pdpW030, pdpW031, pdpW032, pdpW033, pdpW034, pdpW035, pdpW036, pdpW037, pdpW038, pdpW039, pdpW040, pdpW041, pdpW045, pdpW046, pdpW047, pdpW048, pdpW049, pdpW050, pdpI001],
+  catalogueVersion: "0.26.0",
+  rules: [pdpE001, pdpE002, pdpE003, pdpE004, pdpE005, pdpE006, pdpE007, pdpE008, pdpE009, pdpE010, pdpE011, pdpE012, pdpE013, pdpE014, pdpE015, pdpE016, pdpE017, pdpE018, pdpE019, pdpE020, pdpE021, pdpE022, pdpE023, pdpE024, pdpE025, pdpE026, pdpW001, pdpW002, pdpW003, pdpW004, pdpW005, pdpW006, pdpW007, pdpW008, pdpW009, pdpW010, pdpW011, pdpW012, pdpW013, pdpW014, pdpW016, pdpW017, pdpW018, pdpW019, pdpW020, pdpW021, pdpW022, pdpW023, pdpW024, pdpW025, pdpW026, pdpW027, pdpW028, pdpW029, pdpW030, pdpW031, pdpW032, pdpW033, pdpW034, pdpW035, pdpW036, pdpW037, pdpW038, pdpW039, pdpW040, pdpW041, pdpW045, pdpW046, pdpW047, pdpW048, pdpW049, pdpW050, pdpW051, pdpW052, pdpI001],
 };
