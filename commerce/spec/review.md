@@ -1,8 +1,8 @@
 # Commerce Review Sheet
 
 Status: normative spec.
-Review Sheet spec version: 0.1.0
-Commerce release: 0.6.0
+Review Sheet spec version: 0.1.1
+Commerce release: 0.7.0
 Schema.org version targeted: 30.0 (2026-03-19)
 
 The Commerce Review Sheet is the Pagefront Sheet that carries the consumer reviews a publisher shows for one subject: a product, a variant family, or the seller itself. The Product Sheet carries the summary (`aggregateRating`); this sheet carries the reviews behind it, each with a declaration of where it came from, how it is tied to a purchase, what the author was given, and what the author is writing about.

@@ -2,7 +2,7 @@
 
 Status: normative spec.
 Live-state feed version: 0.1.0
-Commerce release: none yet; the feed joins the next commerce release.
+Commerce release: 0.7.0
 Schema.org version targeted: 30.0 (2026-03-19)
 
 A Pagefront sheet is a dated snapshot: an offer's `availability` and `price` are what the merchant stated at `generated_at`, and nothing in a sheet tells an agent where current stock and price are. The live-state feed is where. A seller declares it once, on its Commerce Organization Sheet, and a consumer that reads a Product Sheet reaches it through the offer's seller reference and replaces the sheet's availability and price with the feed's, under the rules in "Live state" in [`product.md`](product.md#live-state). The feed carries current values for the seller's offers and nothing else about the products.

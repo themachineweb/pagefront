@@ -25,22 +25,12 @@
       },
       "message": "Property `audience` at `$['data']['audience']` is valid Schema.org but is not explicitly modeled by Pagefront.",
       "remediation": "No action required. This finding is informational. If you find yourself using a Schema.org property frequently and would value formal Pagefront modeling for it, consider opening a spec proposal."
-    },
-    {
-      "rule": "PDP-I-001",
-      "severity": "info",
-      "path": "$['data']['pagefront:adultContent']",
-      "values": {
-        "property": "pagefront:adultContent"
-      },
-      "message": "Property `pagefront:adultContent` at `$['data']['pagefront:adultContent']` is valid Schema.org but is not explicitly modeled by Pagefront.",
-      "remediation": "No action required. This finding is informational. If you find yourself using a Schema.org property frequently and would value formal Pagefront modeling for it, consider opening a spec proposal."
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 1,
-    "info": 2,
+    "info": 1,
     "rules_fired": [
       "PDP-W-052",
       "PDP-I-001"

@@ -28,7 +28,9 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.27.0, supporting commerce releases 0.6.0 (Product Sheet spec
+Catalogue 0.27.0, supporting commerce releases 0.7.0 (Product Sheet spec
+0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review
+Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
 Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec
 0.5.0, Collection Sheet spec 0.1.0), 0.4.0
@@ -218,9 +220,10 @@ Added in 0.17.0 (catalogue 0.27.0; catalogue 0.26.0 was never published on
 its own). Requires `@pagefront/lint-core` 0.4.0, unchanged. With the
 Commerce Catalog Feed spec
 ([`feed.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/feed.md),
-Catalog Feed spec 0.1.0, unreleased). All the rules below apply from
-release 0.7.0 and never to the legacy line, and wait for that release as
-the other 0.7.0 rules do:
+Catalog Feed spec 0.1.0, released with commerce release 0.7.0 on
+2026-12-04). All the rules below apply from release 0.7.0 and never to the
+legacy line; the package built from a manifest without the 0.7.0 row keeps
+them silent until it bundles that release:
 
 - A fifth page type. A document whose `$schema` path contains
   `/spec/commerce/feed/`, or whose data block is a `DataFeed` carrying
@@ -234,10 +237,10 @@ the other 0.7.0 rules do:
   the host of the data block's `@id`.
 - `ORG-W-014` — a `pagefront:catalogFeed` entry whose `url` is on another
   host than the canonical host, the counterpart of `ORG-W-007` for Feeds.
-- Until a release bundles the Catalog Feed spec, Layer 1 reports that the
-  declared release bundles no Catalog Feed schema (one error at
-  `/release`), and a legacy-line document of that type that the legacy
-  line has no such schema (at `/format_version`).
+- A document declaring a release before 0.7.0 names one that bundles no
+  Catalog Feed schema: Layer 1 reports it (one error at `/release`), and a
+  legacy-line document of that type that the legacy line has no such
+  schema (at `/format_version`).
 - New export: `feedCatalogue`. `SheetType` gains `"feed"`.
 
 Also in 0.17.0, from catalogue 0.26.0: from the product spec's "Offers",

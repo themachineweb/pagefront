@@ -41,6 +41,19 @@
         "collection": "0.2.0",
         "review": "0.1.0"
       }
+    },
+    {
+      "release": "0.7.0",
+      "date": "2026-12-04",
+      "vocabulary": "0.7.0",
+      "sheets": {
+        "product": "0.13.0",
+        "organization": "0.7.0",
+        "collection": "0.3.0",
+        "review": "0.1.1",
+        "live-state": "0.1.0",
+        "feed": "0.1.0"
+      }
     }
   ],
   "legacy": {

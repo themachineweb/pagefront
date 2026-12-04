@@ -1,6 +1,6 @@
 /**
  * Tests for the Commerce Review Sheet: the editable schema head
- * (commerce/spec/review.json, frozen as review/v0.1.0.json with release
+ * (commerce/spec/review.json, spec 0.1.1, frozen as review/v0.1.1.json with release 0.7.0; 0.1.0 is frozen with release
  * 0.6.0), the sheet-type dispatch, and the review catalogue on the worked example of
  * review.md, which lints clean. The catalogue applies from release
  * 0.6.0; the Layer 2 and end-to-end tests run against the test manifest
@@ -63,7 +63,7 @@ const validateHead = ajv.compile(HEAD);
 const errorsFor = (sheet) => (validateHead(sheet) ? [] : validateHead.errors.map((e) => [e.instancePath, e.keyword]));
 
 test("the schema head names Review Sheet spec 0.1.0 and validates the worked example of review.md", () => {
-  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/review/v0.1.0.json");
+  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/review/v0.1.1.json");
   assert.deepEqual(errorsFor(loadWorkedExample()), []);
   assert.deepEqual(errorsFor(loadExample()), []);
 });

@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json",
+  "title": "Pagefront Commerce Organization Sheet 0.7.0",
+  "description": "Sheet spec version 0.7.0, the editable head for the next commerce release. Since 0.7.0 the sheet may carry pagefront:absent, declared absence (vocabulary.md, Declared absence), on the data block: an array of entries naming a property of that node with a reason from the closed enum none, notApplicable, undisclosed, onRequest, method and contact where the reason is onRequest; a location entry may carry it too, as a Place the schema does not constrain. Since 0.7.0 the sheet may carry question, store-scoped Q&A as an array of Question entries with the Product Sheet schema's Question and Answer definitions (organization.md, Store Q&A). Since 0.7.0 a seller sheet may carry pagefront:liveState, a pagefront:LiveState object with the absolute URLs (availabilityFeed, pricingFeed, at least one) of the live-state feed where the seller publishes current availability and price for its offers (live-state.md); ORG-E-005 reports a URL off the sheet's host and ORG-E-006 one that is not an absolute https URL. Since 0.6.0 the sheet may carry subjectOf, the Organization review sheet, as member entries (@type, @id and url required; pagefront:sheetUrl and name optional). Since 0.6.0 a seller sheet may carry pagefront:checkoutHosts, an array of bare host names outside the canonical host on which the seller's offers are bought or checked out; it counts only on the seller sheet reached through the linking contract, and ORG-W-008 warns on it without the seller role or on an entry that is not a bare host. Since 0.5.0 the sheet may carry hasOfferCatalog, the catalogue entry point: a flat Schema.org OfferCatalog whose itemListElement lists the storefront's root collections as Collection member entries (@type, @id and url required; pagefront:sheetUrl, name and pagefront:collectionKind optional), valid for any commerce role, referencing Commerce Collection Sheets on the sheet's own host. Since 0.5.0 sheet_url is optional: it is an address the sheet is served from as known at generation time, and the page's alternate link locates the sheet. Since 0.4.0 the envelope requires $schema. The envelope carries release in place of format_version, and $schema, which is required, names this sheet-spec version; a sheet carrying format_version belongs to the legacy draft line and validates against the legacy schema at .../organization/v0.9.json, which is otherwise identical. Formal schema for the Pagefront Commerce Organization Sheet — the sheet describing the entity behind products (brand owner, manufacturer, seller), introduced with commerce format 0.9 alongside the reference-capable legalEntity and the seller-sheet return/shipping model. The data block roots on Schema.org Organization (recognized subtypes permitted; @type is not constrained to a single value). pagefront:commerceRole is the required role discriminator, an array of one or more values from the closed enum brand_owner / manufacturer / seller. pagefront:fulfillmentTerms carries the store-wide shipping defaults as an array of Schema.org-native OfferShippingDetails objects; only the attachment shell is validated, the payload is Schema.org content. pagefront:socialAccount carries the organization's official social accounts (platform / url / handle; publisher-stated only), distinct from sameAs, which carries identity authority records only. pagefront:authorizedResellers carries the brand's authorization claim over its distribution — a pagefront:AuthorizedResellers object with an optional exhaustive flag and a reseller array whose entries name an Organization either as a reference stub (@id) or inline (name plus url and/or address), with optional Schema.org-native areaServed; valid only where commerceRole includes brand_owner (linter ORG-W-006). There is no GTIN-equivalent identifier requirement: identity is @id + name. Validates the envelope and pagefront-namespaced extensions strictly; Schema.org-typed blocks permit additional unspecified properties.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "release",
+    "schema_org_version",
+    "canonical_url",
+    "generated_at",
+    "data"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "schema_org_version": {
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d+)?$"
+    },
+    "canonical_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "sheet_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "$ref": "#/$defs/dataBlock"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "liveState": {
+      "description": "Where the seller publishes current availability and price for its offers (organization.md, Seller block): a pagefront:LiveState object with the feed URLs availabilityFeed and pricingFeed, at least one of them, each absolute and on the sheet's host, which one address may both be. The feed's shape is the live-state feed schema (live-state.md). ORG-E-005 reports a URL off the sheet's host and ORG-E-006 one that is not an absolute https URL.",
+      "type": "object",
+      "required": [
+        "@type"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "availabilityFeed"
+          ]
+        },
+        {
+          "required": [
+            "pricingFeed"
+          ]
+        }
+      ],
+      "properties": {
+        "@type": {
+          "const": "pagefront:LiveState"
+        },
+        "availabilityFeed": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pricingFeed": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": false
+    },
+    "market": {"type": "object", "required": ["addressCountry", "priceCurrency"], "properties": {"addressCountry": {"type": "string", "pattern": "^[A-Z]{2}$"}, "priceCurrency": {"type": "string", "pattern": "^[A-Z]{3}$"}}, "additionalProperties": false},
+    "feedEntry": {"type": "object", "required": ["@type", "url", "inLanguage", "pagefront:market"], "properties": {"@type": {"const": "DataFeed"}, "url": {"type": "string", "format": "uri"}, "inLanguage": {"type": "string"}, "pagefront:market": {"$ref": "#/$defs/market"}}, "additionalProperties": false},
+    "absentEntry": {
+      "description": "One declared absence (vocabulary.md, Declared absence): a property of the node this entry sits on, deliberately absent, with its reason; method and contact where the reason is onRequest; nothing else.",
+      "type": "object",
+      "required": ["property", "reason"],
+      "properties": {
+        "property": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "enum": ["none", "notApplicable", "undisclosed", "onRequest"]},
+        "note": {"type": "string"},
+        "method": {"type": "string", "enum": ["authorized_retailer", "dealer_network", "quote_form", "email", "phone", "unspecified"]},
+        "contact": {
+          "type": "object",
+          "properties": {
+            "url": {"type": "string", "format": "uri"},
+            "email": {"type": "string", "format": "email"},
+            "telephone": {"type": "string"}
+          },
+          "anyOf": [{"required": ["url"]}, {"required": ["email"]}, {"required": ["telephone"]}],
+          "additionalProperties": false
+        }
+      },
+      "if": {"required": ["reason"], "properties": {"reason": {"const": "onRequest"}}},
+      "then": {"required": ["method", "contact"]},
+      "additionalProperties": false
+    },
+    "dataBlock": {
+      "type": "object",
+      "required": [
+        "@context",
+        "@type",
+        "@id",
+        "name",
+        "inLanguage",
+        "pagefront:commerceRole"
+      ],
+      "properties": {
+        "@context": {
+          "oneOf": [
+            {
+              "const": "https://schema.org"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              },
+              "minItems": 1
+            }
+          ]
+        },
+        "@type": {
+          "type": "string"
+        },
+        "@id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legalName": {
+          "type": "string"
+        },
+        "inLanguage": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string"
+        },
+        "slogan": {
+          "type": "string"
+        },
+        "logo": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "iso6523Code": {
+          "type": "string"
+        },
+        "identifier": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "sameAs": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          ]
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "address": {
+          "type": "object"
+        },
+        "contactPoint": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "foundingDate": {
+          "type": "string"
+        },
+        "numberOfEmployees": {
+          "type": "object"
+        },
+        "parentOrganization": {
+          "type": "object"
+        },
+        "subOrganization": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "location": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "brand": {
+          "type": "object"
+        },
+        "aggregateRating": {
+          "type": "object"
+        },
+        "hasCertification": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/certification"
+          }
+        },
+        "hasMerchantReturnPolicy": {
+          "type": "object"
+        },
+        "question": {
+          "$comment": "Since 0.7.0: store-scoped Q&A (organization.md, Store Q&A), with the Product Sheet schema's definitions.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/questionObject"
+          }
+        },
+        "paymentAccepted": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "pagefront:catalogFeed": {"type": "array", "items": {"$ref": "#/$defs/feedEntry"}},
+        "hasOfferCatalog": {
+          "type": "object",
+          "required": [
+            "@type",
+            "itemListElement"
+          ],
+          "properties": {
+            "@type": {
+              "const": "OfferCatalog"
+            },
+            "name": {
+              "type": "string"
+            },
+            "itemListElement": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/memberEntry"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "subjectOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memberEntry"
+          }
+        },
+        "pagefront:commerceRole": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "brand_owner",
+              "manufacturer",
+              "seller"
+            ]
+          }
+        },
+        "pagefront:fulfillmentTerms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "@type"
+            ],
+            "properties": {
+              "@type": {
+                "const": "OfferShippingDetails"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "pagefront:socialAccount": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "platform",
+              "url"
+            ],
+            "properties": {
+              "@type": {
+                "const": "pagefront:SocialAccount"
+              },
+              "platform": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "handle": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "pagefront:checkoutHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pagefront:liveState": {
+          "$ref": "#/$defs/liveState"
+        },
+        "pagefront:authorizedResellers": {
+          "type": "object",
+          "required": [
+            "reseller"
+          ],
+          "properties": {
+            "@type": {
+              "const": "pagefront:AuthorizedResellers"
+            },
+            "exhaustive": {
+              "type": "boolean"
+            },
+            "reseller": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "organization"
+                ],
+                "properties": {
+                  "organization": {
+                    "type": "object",
+                    "properties": {
+                      "@type": {
+                        "type": "string"
+                      },
+                      "@id": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "address": {
+                        "type": "object"
+                      }
+                    },
+                    "anyOf": [
+                      {
+                        "required": [
+                          "@id"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "name",
+                          "url"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "name",
+                          "address"
+                        ]
+                      }
+                    ],
+                    "additionalProperties": true
+                  },
+                  "areaServed": {
+                    "oneOf": [
+                      {
+                        "type": "object"
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "pagefront:absent": {"type": "array", "items": {"$ref": "#/$defs/absentEntry"}},
+        "pagefront:availableLanguages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "lang",
+              "url"
+            ],
+            "properties": {
+              "lang": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "answerObject": {
+      "$comment": "Since 0.7.0: the Product Sheet schema's Answer definition (product.json), kept in step by hand since each schema file stands alone.",
+      "type": "object",
+      "required": ["@type", "text"],
+      "properties": {
+        "@type": {"const": "Answer"},
+        "text": {"type": "string", "minLength": 1},
+        "dateModified": {"type": "string", "format": "date"},
+        "author": {
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {
+              "type": "object",
+              "properties": {
+                "@type": {"type": "string", "enum": ["Person", "Organization"]},
+                "@id": {"type": "string"},
+                "name": {"type": "string"}
+              },
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "questionObject": {
+      "$comment": "Since 0.7.0: the Product Sheet schema's Question definition (product.json); acceptedAnswer optional, suggestedAnswer an array of Answer.",
+      "type": "object",
+      "required": ["@type", "name"],
+      "properties": {
+        "@type": {"const": "Question"},
+        "name": {"type": "string", "minLength": 1},
+        "url": {"type": "string", "format": "uri"},
+        "keywords": {
+          "oneOf": [
+            {"type": "string"},
+            {"type": "array", "items": {"type": "string"}}
+          ]
+        },
+        "dateModified": {"type": "string", "format": "date"},
+        "acceptedAnswer": {"$ref": "#/$defs/answerObject"},
+        "suggestedAnswer": {"type": "array", "items": {"$ref": "#/$defs/answerObject"}}
+      },
+      "additionalProperties": true
+    },
+    "certification": {
+      "type": "object",
+      "required": [
+        "@type",
+        "name"
+      ],
+      "properties": {
+        "@type": {
+          "const": "Certification"
+        },
+        "name": {
+          "type": "string"
+        },
+        "issuedBy": {
+          "type": "object"
+        },
+        "about": {
+          "type": "string"
+        },
+        "additionalProperty": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": true
+    },
+    "memberEntry": {
+      "type": "object",
+      "required": [
+        "@type",
+        "@id",
+        "url"
+      ],
+      "properties": {
+        "@type": {
+          "type": "string"
+        },
+        "@id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pagefront:sheetUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pagefront:collectionKind": {
+          "type": "string",
+          "enum": [
+            "category",
+            "collection",
+            "brand"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

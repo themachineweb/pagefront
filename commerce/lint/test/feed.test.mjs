@@ -4,11 +4,12 @@
  * sheet-type dispatch, the feed catalogue on the fixtures and on the
  * worked example (the Nitto Feed of the case study, derived from its
  * sheets), which validates at Layer 1 against the head and lints clean.
- * The catalogue applies from release 0.7.0, which has not landed: the
- * Layer 1, Layer 2 and end-to-end tests run against the test manifest
- * (test/manifest/releases.json), whose 0.7.0 row resolves the Feed to
- * the head, through the test-only hook; one test keeps the production
- * path, which bundles no Feed schema. ORG-W-014's fixtures are checked at
+ * The catalogue applies from release 0.7.0, which landed on 2026-12-04 and
+ * froze the head as feed/v0.1.0.json: the Layer 1, Layer 2 and end-to-end
+ * tests run against the test manifest (test/manifest/releases.json), which
+ * equals the bundled one, through the test-only hook; one test keeps the
+ * production path, where 0.7.0 bundles the Feed and earlier releases do
+ * not. ORG-W-014's fixtures are checked at
  * Layer 1 against the organization head here too. See test/README.md.
  */
 import test from "node:test";
@@ -182,11 +183,18 @@ test("sheet-type dispatch: $schema wins, the data block is the fallback, and no 
   assert.ok(underTestManifest(() => lintSheet(feed, OPTS)).findings.every((f) => f.rule.startsWith("FEED-")));
 });
 
-test("production path: no release bundles the Catalog Feed yet, and the legacy line never does", () => {
+test("production path: release 0.7.0 bundles the Catalog Feed, earlier releases do not, and the legacy line never does", () => {
   const feed = example();
-  assert.deepEqual(validateAndLint(feed, OPTS), {
+  const result = validateAndLint(feed, OPTS);
+  assert.equal(result.layer, 2, JSON.stringify(result));
+  assert.equal(result.report.release, "0.7.0");
+  assert.equal(result.report.sheet_spec_version, "0.1.0");
+  assert.deepEqual(result.report.summary.rules_fired, []);
+  const earlier = example();
+  earlier.release = "0.6.0";
+  assert.deepEqual(validateAndLint(earlier, OPTS), {
     layer: 1,
-    schemaErrors: [{ instancePath: "/release", message: "names no release this linter knows: 0.7.0", keyword: "release" }],
+    schemaErrors: [{ instancePath: "/release", message: "release 0.6.0 bundles no Catalog Feed schema", keyword: "release" }],
   });
   const legacy = example();
   delete legacy.release;
