@@ -1,4 +1,5 @@
 import type { Sheet } from "@pagefront/lint-core";
+import { declaresAbsent } from "./absent.js";
 
 /**
  * Shared helpers for the configurator-pricing rules (PDP-E-001's
@@ -237,11 +238,11 @@ export function offerEntries(sheet: Sheet): unknown[] {
 /**
  * True when an `offers` entry states a price, in the sense PDP-W-033 and
  * PDP-W-034 share: an `AggregateOffer`, or an `Offer` with `price` or a
- * non-empty `priceSpecification`. Price-on-request offers state none.
+ * non-empty `priceSpecification`. An offer declaring `price` absent states none.
  */
 export function entryStatesPrice(entry: unknown): boolean {
   const o = asObject(entry);
-  if (o === null || o["pagefront:priceOnRequest"] !== undefined) return false;
+  if (o === null || declaresAbsent(o, "price")) return false;
   if (o["@type"] === "AggregateOffer") return true;
   if (o["price"] !== undefined) return true;
   const spec = o["priceSpecification"];

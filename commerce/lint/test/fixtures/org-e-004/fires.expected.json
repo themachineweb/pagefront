@@ -4,8 +4,30 @@
   "linter_version": "0.0.0-test",
   "release": "9.9.9",
   "sheet_spec_version": "0.4.0",
-  "catalogue_version": "0.24.0",
+  "catalogue_version": "0.25.0",
   "findings": [
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Organization",
+        "property": "contactPoint"
+      },
+      "message": "Organization at `$['data']` is silent on `contactPoint`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Organization",
+        "property": "address"
+      },
+      "message": "Organization at `$['data']` is silent on `address`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
     {
       "rule": "ORG-E-004",
       "severity": "error",
@@ -20,9 +42,10 @@
   ],
   "summary": {
     "errors": 1,
-    "warnings": 0,
+    "warnings": 2,
     "info": 0,
     "rules_fired": [
+      "ORG-W-013",
       "ORG-E-004"
     ]
   }

@@ -7,6 +7,13 @@
   "generated_at": "2026-08-14T00:00:00Z",
   "expires_at": "2026-09-14T00:00:00Z",
   "data": {
+    "pagefront:absent": [
+      {
+        "property": "paymentAccepted",
+        "reason": "undisclosed",
+        "note": "zalando.de answers 403 to non-browser fetches; the pages read for the worked example record no payment methods."
+      }
+    ],
     "@context": [
       "https://schema.org",
       {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"

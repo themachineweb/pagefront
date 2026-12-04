@@ -44,6 +44,34 @@ The context document is the block under "JSON-LD Context" below, served at the a
 
   Pagefront certifies nothing. It makes the publisher say what it knows, and makes the absence of a declaration the worst state a value can be in.
 
+## Declared absence
+
+A sheet says what the merchant states, and a consumer reads a property of a node in one of three states:
+
+- **Present**: the node carries the property with a value. The publisher asserts it.
+- **Declared absent**: the node carries no value for the property, and its `pagefront:absent` array names the property with a reason. The publisher said this much: the thing does not exist, does not apply, is not disclosed, or is given on request.
+- **Silent**: neither. The publisher said nothing. Silence stays conformant.
+
+The consumer rule: silence means the publisher said nothing; a declaration means the publisher said this much. A consumer MUST NOT read silence as `none`, and MUST NOT read a declaration as more than its reason states. Each sheet spec points here from its own "Declared absence" section, which names the nodes that admit the term and the properties whose silence costs a consumer most.
+
+**`pagefront:absent`** is an array on a node that carries properties: the `Product` or `ProductGroup` data block, a `hasVariant` entry and an `Offer` ([`product.md`](product.md#declared-absence)); the `Organization` data block and a `location` entry ([`organization.md`](organization.md#declared-absence)); the `Collection` data block and its member entries ([`collection.md`](collection.md#declared-absence)). Each entry is an object:
+
+- `property` *(required)*: the name of the property as it is used on that node (`warranty`, `gtin`, `pagefront:careInstructions`), one the sheet spec defines for that node.
+- `reason` *(required)*: one of the closed enum "Absence reasons" under "Enumerated values":
+  - `none`: the thing does not exist (no warranty is offered). A consumer reads it as a fact and may aggregate on it.
+  - `notApplicable`: the property makes no sense for this product. A consumer skips it without penalty.
+  - `undisclosed`: the fact may exist; the publisher does not know or will not say. A consumer discounts and does not infer.
+  - `onRequest`: the fact exists, is not published, and is obtainable through the given route.
+- `note` *(optional)*: short text.
+- `method` *(required when `reason` is `onRequest`)*: how the fact is obtained, one of the closed enum "Absence request methods".
+- `contact` *(required when `reason` is `onRequest`)*: the route, an object carrying `url`, `email` and `telephone`, at least one of them.
+
+Declarations are node-scoped: an entry names a property of the node it sits on, never of a parent, child or sibling node. A declaration about an Offer's price sits on that Offer; one about a product's GTIN sits on that Product; one about a variant's GTIN sits on that variant entry. There is no sheet-level block and no path expression. A node MUST NOT both carry a property and declare it absent, and a `reason` outside the enum does not validate.
+
+An offer the page shows as unavailable with no price is the one case the availability value itself declares: `price` is read as `notApplicable` with no entry ("Unavailable offers without a price" in [`product.md`](product.md)). The Review Sheet's `undisclosed` and `unclassified` values ("Undisclosed and unclassified are statements" in [`review.md`](review.md)) are that sheet's value-level form of the same distinction: its provenance declarations are required, so their unknown is a value and never an absence, and `pagefront:absent` is not used for the review provenance fields.
+
+Checks, per sheet type: a property both present and declared absent (PDP-E-023, ORG-E-007, COL-E-006); `onRequest` without `method` or `contact` (PDP-E-024, ORG-E-008, COL-E-007); a reason outside the four values (PDP-E-025, ORG-E-009, COL-E-008); an entry naming a property the sheet spec does not define for that node (PDP-W-049, ORG-W-012, COL-W-008); silence on an answerable property (PDP-W-050, ORG-W-013).
+
 ## Types
 
 ### pagefront:AftermarketService
@@ -398,6 +426,10 @@ Used via the `pagefront:socialAccount` property on the `Organization` data block
 
 In addition to the types above, the vocabulary defines a small number of properties used on Schema.org types.
 
+### pagefront:absent
+
+Used on a node that carries properties, to state which of that node's properties are deliberately absent and why: the `Product` or `ProductGroup` data block, a `hasVariant` entry and an `Offer` of a Product Sheet; the `Organization` data block and a `location` entry of a Commerce Organization Sheet; the `Collection` data block and a member entry of a Commerce Collection Sheet. Value is an array of entries, each with `property`, `reason` (the closed enum "Absence reasons"), an optional `note`, and `method` (the closed enum "Absence request methods") with `contact` where the reason is `onRequest`; the states, the meanings and the node scoping are under "Declared absence". Not used for the review provenance fields, whose `undisclosed` and `unclassified` values carry the distinction. Added for release 0.7.0, replacing the price-on-request term of earlier releases (its name is in the changelog): a price on request is an entry with `property` `price` and `reason` `onRequest` on the Offer.
+
 ### pagefront:appliesWhen
 
 Used on `OfferShippingDetails` to express conditions under which the shipping rate applies. Value is a `pagefront:PricingCondition`.
@@ -522,19 +554,6 @@ Used on `Product` to express decomposed material composition with optional purit
 ### pagefront:presentationValue
 
 Used on a Schema.org `PropertyValue` inside a `pagefront:FeatureGroup.feature` row to carry the merchant's display-formatted rendering of the row's value ("Up to 30 h (ANC on)") when it differs from the raw comparable `value` (`30` with `unitCode: "HUR"`). Value is a string. Omitted when the raw value renders acceptably as-is.
-
-### pagefront:priceOnRequest
-
-Used on `Offer` to explicitly declare that no price is published, for authorized-retailer routing, dealer networks, quote-based pricing, or merchants directing buyers to email or phone for pricing. An `Offer` carrying `pagefront:priceOnRequest` is exempt from the otherwise-required `price` or `priceSpecification`.
-
-Value is a `pagefront:PriceOnRequest` object:
-
-- `@type` *(required)*: const `pagefront:PriceOnRequest`.
-- `method` *(required)*: closed enum: `authorized_retailer`, `dealer_network`, `quote_form`, `email`, `phone`, `unspecified`.
-- `contactUrl` *(optional)*: URL of the inquiry channel; recommended for `authorized_retailer`, `dealer_network`, `quote_form`.
-- `contactEmail` *(optional)*: email address; recommended when `method` is `email`.
-- `contactPhone` *(optional)*: phone number; recommended when `method` is `phone`.
-- `note` *(optional)*: free-text guidance shown to consumers.
 
 ### pagefront:pricingFeed
 
@@ -743,6 +762,25 @@ The closed enum for `pagefront:aspectSource`: who assigned the aspects.
 - `author`: the author chose or rated them on a form.
 - `publisher`: the publisher tagged them by hand.
 - `inferred`: a classifier.
+
+### Absence reasons
+
+The closed enum for the `reason` of a `pagefront:absent` entry ("Declared absence"):
+
+- `none`: the thing does not exist. A consumer reads it as a fact and may aggregate on it.
+- `notApplicable`: the property makes no sense for this product. A consumer skips it without penalty.
+- `undisclosed`: the fact may exist; the publisher does not know or will not say. A consumer discounts and does not infer.
+- `onRequest`: the fact exists, is not published, and is obtainable through the route the entry's `method` and `contact` give.
+
+### Absence request methods
+
+The closed enum for the `method` of a `pagefront:absent` entry whose reason is `onRequest`; the values of the former price-on-request `method`, unchanged:
+
+- `authorized_retailer`: the merchant routes buyers to brand-authorized retailers.
+- `dealer_network`: regional dealer coverage, industrial and commercial products.
+- `quote_form`: a structured intake form that produces a quote.
+- `email`, `phone`: the merchant directs buyers to an address or a number.
+- `unspecified`: no structured inquiry channel; `contact` then gives the merchant's general channel.
 
 ## Schema.org-native patterns
 
@@ -1425,46 +1463,6 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
         }
       }
     },
-    "PriceOnRequest": {
-      "@id": "pagefront:PriceOnRequest",
-      "@context": {
-        "method": {
-          "@id": "pagefront:method"
-        },
-        "contactUrl": {
-          "@id": "pagefront:contactUrl"
-        },
-        "contactEmail": {
-          "@id": "pagefront:contactEmail"
-        },
-        "contactPhone": {
-          "@id": "pagefront:contactPhone"
-        },
-        "note": {
-          "@id": "pagefront:note"
-        }
-      }
-    },
-    "pagefront:PriceOnRequest": {
-      "@id": "pagefront:PriceOnRequest",
-      "@context": {
-        "method": {
-          "@id": "pagefront:method"
-        },
-        "contactUrl": {
-          "@id": "pagefront:contactUrl"
-        },
-        "contactEmail": {
-          "@id": "pagefront:contactEmail"
-        },
-        "contactPhone": {
-          "@id": "pagefront:contactPhone"
-        },
-        "note": {
-          "@id": "pagefront:note"
-        }
-      }
-    },
     "PricingCondition": {
       "@id": "pagefront:PricingCondition",
       "@context": {
@@ -1806,6 +1804,48 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
         },
         "handle": {
           "@id": "pagefront:handle"
+        }
+      }
+    },
+    "absent": {
+      "@id": "pagefront:absent",
+      "@container": "@set",
+      "@context": {
+        "property": {
+          "@id": "pagefront:property"
+        },
+        "reason": {
+          "@id": "pagefront:reason"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        },
+        "method": {
+          "@id": "pagefront:method"
+        },
+        "contact": {
+          "@id": "pagefront:contact"
+        }
+      }
+    },
+    "pagefront:absent": {
+      "@id": "pagefront:absent",
+      "@container": "@set",
+      "@context": {
+        "property": {
+          "@id": "pagefront:property"
+        },
+        "reason": {
+          "@id": "pagefront:reason"
+        },
+        "note": {
+          "@id": "pagefront:note"
+        },
+        "method": {
+          "@id": "pagefront:method"
+        },
+        "contact": {
+          "@id": "pagefront:contact"
         }
       }
     },
@@ -2494,46 +2534,6 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
     },
     "pagefront:presentationValue": {
       "@id": "pagefront:presentationValue"
-    },
-    "priceOnRequest": {
-      "@id": "pagefront:priceOnRequest",
-      "@context": {
-        "method": {
-          "@id": "pagefront:method"
-        },
-        "contactUrl": {
-          "@id": "pagefront:contactUrl"
-        },
-        "contactEmail": {
-          "@id": "pagefront:contactEmail"
-        },
-        "contactPhone": {
-          "@id": "pagefront:contactPhone"
-        },
-        "note": {
-          "@id": "pagefront:note"
-        }
-      }
-    },
-    "pagefront:priceOnRequest": {
-      "@id": "pagefront:priceOnRequest",
-      "@context": {
-        "method": {
-          "@id": "pagefront:method"
-        },
-        "contactUrl": {
-          "@id": "pagefront:contactUrl"
-        },
-        "contactEmail": {
-          "@id": "pagefront:contactEmail"
-        },
-        "contactPhone": {
-          "@id": "pagefront:contactPhone"
-        },
-        "note": {
-          "@id": "pagefront:note"
-        }
-      }
     },
     "pricingFeed": {
       "@id": "pagefront:pricingFeed",

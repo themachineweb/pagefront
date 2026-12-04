@@ -1,3 +1,5 @@
+import { declaresAbsent } from "./absent.js";
+
 /**
  * Shared helpers for the offer-price rules (PDP-E-004, PDP-W-028,
  * PDP-W-029). The schema admits `priceSpecification` as one object or
@@ -39,10 +41,10 @@ export function priceSpecificationEntries(
 /**
  * True when the offer states a price at all: a `price` field, or a
  * `priceSpecification` with at least one member. Offers declaring
- * `pagefront:priceOnRequest` are outside the pricing rules entirely.
+ * `price` absent in `pagefront:absent` are outside the pricing rules entirely.
  */
 export function statesPrice(offer: Record<string, unknown>): boolean {
-  if (offer["pagefront:priceOnRequest"] !== undefined) return false;
+  if (declaresAbsent(offer, "price")) return false;
   if (offer["price"] !== undefined) return true;
   const spec = offer["priceSpecification"];
   if (Array.isArray(spec)) return spec.length > 0;

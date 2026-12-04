@@ -5,12 +5,16 @@ import { colE002 } from "./rules/col-e-002.js";
 import { colE003 } from "./rules/col-e-003.js";
 import { colE004 } from "./rules/col-e-004.js";
 import { colE005 } from "./rules/col-e-005.js";
+import { colE006 } from "./rules/col-e-006.js";
+import { colE007 } from "./rules/col-e-007.js";
+import { colE008 } from "./rules/col-e-008.js";
 import { colW001 } from "./rules/col-w-001.js";
 import { colW002 } from "./rules/col-w-002.js";
 import { colW004 } from "./rules/col-w-004.js";
 import { colW005 } from "./rules/col-w-005.js";
 import { colW006 } from "./rules/col-w-006.js";
 import { colW007 } from "./rules/col-w-007.js";
+import { colW008 } from "./rules/col-w-008.js";
 
 /**
  * The Commerce Collection Sheet rule catalogue — the executable form
@@ -28,6 +32,6 @@ import { colW007 } from "./rules/col-w-007.js";
 export const collectionCatalogue: Catalogue = {
   vertical: "commerce",
   releases: KNOWN_RELEASES,
-  catalogueVersion: "0.24.0",
-  rules: [colE001, colE002, colE003, colE004, colE005, colW001, colW002, colW004, colW005, colW006, colW007],
+  catalogueVersion: "0.25.0",
+  rules: [colE001, colE002, colE003, colE004, colE005, colE006, colE007, colE008, colW001, colW002, colW004, colW005, colW006, colW007, colW008],
 };

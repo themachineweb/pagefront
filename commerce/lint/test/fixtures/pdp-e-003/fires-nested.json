@@ -1,6 +1,6 @@
 {
-  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.10.0.json",
-  "release": "0.4.0",
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json",
+  "release": "0.7.0",
   "schema_org_version": "30.0",
   "canonical_url": "https://merchant.example/products/aurora-lamp",
   "sheet_url": "https://merchant.example/products/aurora-lamp.pagefront.json",
@@ -35,9 +35,20 @@
       {
         "@type": "Offer",
         "priceCurrency": "EUR",
-        "pagefront:priceOnRequest": {
-          "@type": "pagefront:PriceOnRequest",
-          "reason": "quote"
+        "pagefront:absent": [
+          {
+            "property": "price",
+            "reason": "onRequest",
+            "method": "unspecified",
+            "contact": {
+              "url": "https://merchant.example/contact"
+            }
+          }
+        ],
+        "pagefront:estimatedDelivery": {
+          "@type": "pagefront:DeliveryEstimate",
+          "earliest": "2026-01-10",
+          "latest": "2026-01-14"
         }
       }
     ]

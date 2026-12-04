@@ -4,8 +4,52 @@
   "linter_version": "0.0.0-test",
   "release": "0.7.0",
   "sheet_spec_version": "0.7.0",
-  "catalogue_version": "0.24.0",
+  "catalogue_version": "0.25.0",
   "findings": [
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Organization",
+        "property": "hasMerchantReturnPolicy"
+      },
+      "message": "Organization at `$['data']` is silent on `hasMerchantReturnPolicy`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Organization",
+        "property": "pagefront:fulfillmentTerms"
+      },
+      "message": "Organization at `$['data']` is silent on `pagefront:fulfillmentTerms`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Organization",
+        "property": "contactPoint"
+      },
+      "message": "Organization at `$['data']` is silent on `contactPoint`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Organization",
+        "property": "address"
+      },
+      "message": "Organization at `$['data']` is silent on `address`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
     {
       "rule": "ORG-W-010",
       "severity": "warning",
@@ -21,9 +65,10 @@
   ],
   "summary": {
     "errors": 0,
-    "warnings": 1,
+    "warnings": 5,
     "info": 0,
     "rules_fired": [
+      "ORG-W-013",
       "ORG-W-010"
     ]
   }

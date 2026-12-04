@@ -1487,6 +1487,13 @@
       {
         "@type": "Place",
         "name": "Foil and Co factory (Pencran)",
+        "pagefront:absent": [
+          {
+            "property": "openingHoursSpecification",
+            "reason": "undisclosed",
+            "note": "The legal notice read for the case study names the factory and its address; it publishes no opening hours."
+          }
+        ],
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "Espace Joseph-Rolland, ZAE Gorrequer",

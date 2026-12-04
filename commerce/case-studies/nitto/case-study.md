@@ -205,6 +205,18 @@ range; the stockist feed had grown to 150, one shop in Besançon trading
 under a new name at the same address and two added in Vancouver. The
 tariff and the return terms on the shipping page were unchanged.
 
+
+## Declared absences
+
+Added 2026-12-04, under "Declared absence" in the vocabulary. The product
+sheet declares `gtin` undisclosed on the product: the Shopify product data
+read on 2026-09-30 and re-read on 2026-10-27 gave the sizes and their SKUs
+and no barcode, and the page publishes none; the sheet carries the shop's
+own identifiers. The reason is `undisclosed`, since nothing read says the
+garments have no GTIN. The organization sheet declares nothing: the
+workshop has weekday hours on the FAQ and no address on any page read, so
+`location` is a value the pages leave incomplete and no absence.
+
 ## History
 
 - **v0.1 to v0.4.1** — first worked example; drove five additions to the

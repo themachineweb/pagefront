@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.24.0
+Catalogue version: 0.25.0
 Supports: commerce releases 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -36,6 +36,7 @@ Rules that do not follow the default:
 | ORG-W-010 | release 0.7.0, whose Organization Sheet spec 0.7.0 adds "Store Q&A" | no |
 | ORG-E-005, ORG-E-006 | release 0.7.0, whose Organization Sheet spec 0.7.0 admits `pagefront:liveState` | no |
 | PDP-W-048, ORG-W-011 | release 0.7.0, from which the vocabulary's context document is the recommended `@context` entry | no |
+| PDP-E-023, PDP-E-024, PDP-E-025, PDP-W-049, PDP-W-050, ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012, ORG-W-013, COL-E-006, COL-E-007, COL-E-008, COL-W-008 | release 0.7.0, whose sheet specs admit `pagefront:absent` ("Declared absence" in `vocabulary.md`) | no |
 | REV-E-001 to REV-E-016, REV-W-001 to REV-W-010 | release 0.6.0 | no (the Review Sheet spec has no legacy draft line) |
 
 ### Definitions
@@ -497,25 +498,24 @@ One message covers both the variants-carry-`@id`s case and the no-identifiers-at
 **Introduced:** v0.6
 **Spec reference:** `product.md#per-variant-urls`
 
-#### PDP-W-015 — Price-on-request without contact channel
+#### PDP-W-015 — Price-on-request without contact channel (retired)
 
 **Severity:** warning
-**Target:** `$.data.offers[*]['pagefront:priceOnRequest']`
-**Description:** A `pagefront:priceOnRequest` block whose `method` names a specific channel (`authorized_retailer`, `dealer_network`, `quote_form`, `email`, `phone`) should also declare the channel itself via `contactUrl`, `contactEmail`, or `contactPhone`. Without a contact channel, a buyer reading the Sheet has no path forward; the declaration signals "price is on request" without saying where to request it. The `unspecified` method exists for the case where no structured channel is available and is exempt from this rule.
-**Check:** A `pagefront:priceOnRequest` block has `method` set to a value other than `unspecified` and declares none of `contactUrl`, `contactEmail`, `contactPhone`.
-**Message:** Price-on-request at `{path}` declares method `{method}` but no contact channel (`contactUrl`, `contactEmail`, or `contactPhone`).
-**Remediation:** Add the contact channel matching the declared method (e.g., `contactUrl` for `authorized_retailer` and `dealer_network`, `contactEmail` for `email`, `contactPhone` for `phone`, `contactUrl` for `quote_form`). If no such channel exists, change `method` to `unspecified`.
+**Target:** the price-on-request object an Offer carried before release 0.7.0
+**Description:** Retired in catalogue 0.25.0, superseded by PDP-E-024. The rule read the `method` of the price-on-request object release 0.7.0 removed ("Price-on-request offers" in `product.md`) and warned when a method naming a channel came with no `contactUrl`, `contactEmail` or `contactPhone`. A price on request is now a `pagefront:absent` entry on the Offer with reason `onRequest`, whose `method` and `contact` are required and checked by PDP-E-024. The number is permanent and is not reassigned; the linter no longer runs this rule.
 **Introduced:** v0.6
+**Deprecated in:** catalogue 0.25.0
+**Superseded by:** PDP-E-024
 **Spec reference:** `product.md#price-on-request-offers`
 
 #### PDP-W-016 — Possibly-missed price
 
 **Severity:** warning
 **Target:** `$.data.offers[*]`
-**Description:** An `Offer` that carries commercial structure (`availability` and `priceCurrency`) but no `price`, no `priceSpecification`, and no `pagefront:priceOnRequest` declaration is most likely the result of an extraction failure: the merchant's page probably shows a price that the production pipeline did not capture. Intentional omissions should be declared via `pagefront:priceOnRequest` so the linter can distinguish "deliberately unpriced" from "we missed it." An Offer whose `availability` is `OutOfStock`, `SoldOut` or `Discontinued` is outside the rule: an offer the page shows as unavailable, with no price shown, is published without a price ("Unavailable offers without a price"), so the missing price is no sign of a missed extraction.
-**Check:** An `Offer` has `availability` and `priceCurrency` defined, but no `price`, no `priceSpecification`, and no `pagefront:priceOnRequest`. Does not fire when `availability` matches `https?://schema.org/(OutOfStock|SoldOut|Discontinued)`.
-**Message:** Offer at `{path}` has commercial structure (availability, priceCurrency) but no price declaration (no `price`, no `priceSpecification`, no `pagefront:priceOnRequest`).
-**Remediation:** Add `price` (and confirm `priceCurrency`) if the price was missed during extraction. If the merchant intentionally publishes no price, declare `pagefront:priceOnRequest` with an appropriate `method` and contact channel.
+**Description:** An `Offer` that carries commercial structure (`availability` and `priceCurrency`) but no `price`, no `priceSpecification`, and no declaration that `price` is absent is most likely the result of an extraction failure: the merchant's page probably shows a price that the production pipeline did not capture. Intentional omissions should be declared in `pagefront:absent`, an entry with `property` `price` and a reason, `onRequest` for a price on request ("Price-on-request offers" and "Declared absence" in `product.md`), so the linter can distinguish "deliberately unpriced" from "we missed it." This rule alone reports the silence of `price`; PDP-W-050 leaves it out. An Offer whose `availability` is `OutOfStock`, `SoldOut` or `Discontinued` is outside the rule: an offer the page shows as unavailable, with no price shown, is published without a price ("Unavailable offers without a price"), so the missing price is no sign of a missed extraction.
+**Check:** An `Offer` has `availability` and `priceCurrency` defined, but no `price`, no `priceSpecification`, and no `pagefront:absent` entry whose `property` is `price`, whatever its reason. Does not fire when `availability` matches `https?://schema.org/(OutOfStock|SoldOut|Discontinued)`.
+**Message:** Offer at `{path}` has commercial structure (availability, priceCurrency) but no price declaration (no `price`, no `priceSpecification`, no `pagefront:absent` entry for `price`).
+**Remediation:** Add `price` (and confirm `priceCurrency`) if the price was missed during extraction. If the merchant intentionally publishes no price, declare it absent on the Offer: a `pagefront:absent` entry `{ "property": "price", "reason": "onRequest", "method": …, "contact": { … } }`, with `none`, `notApplicable` or `undisclosed` where the price has no route.
 **Introduced:** v0.6
 **Spec reference:** `product.md#price-on-request-offers`
 
@@ -655,7 +655,7 @@ The `{name}` placeholder renders the parent question's `name`; the defensive fal
 **Severity:** warning
 **Target:** `$.data.offers[*]`
 **Description:** An Offer carries `price` (or `priceSpecification` entries) but no entry states `valueAddedTaxIncluded`. The flag is set only from a merchant statement (see "Tax inclusion"), so its absence reports that the merchant's VAT basis was not stated, or that the producer did not carry the statement over. Consumers then read `price` as the displayed consumer price without confirmation of its basis. The rule detects missing disclosure; an Offer whose stated basis is wrong lints clean.
-**Check:** An Offer has `price` or a non-empty `priceSpecification` (an object with members, or an array with at least one entry), and no `priceSpecification` entry has a boolean `valueAddedTaxIncluded`. Offers carrying `pagefront:priceOnRequest` are exempt.
+**Check:** An Offer has `price` or a non-empty `priceSpecification` (an object with members, or an array with at least one entry), and no `priceSpecification` entry has a boolean `valueAddedTaxIncluded`. Offers that declare `price` absent in `pagefront:absent` are exempt.
 **Message:** Offer at `{path}` states a price but not whether value-added tax is included.
 **Remediation:** Add a `UnitPriceSpecification` entry mirroring `price` with `valueAddedTaxIncluded` set to `true` or `false`; on an Offer that already uses `priceSpecification`, set the flag on each entry.
 **Introduced:** v0.9
@@ -666,7 +666,7 @@ The `{name}` placeholder renders the parent question's `name`; the defensive fal
 **Severity:** warning
 **Target:** `$.data.offers[*]`
 **Description:** An Offer carries `price` but declares no `areaServed` or `eligibleRegion`. Both the tax basis and the rate that produced the amount depend on the consumer's jurisdiction, so an unregioned price cannot be confirmed as applicable to any given consumer. Multiple region-scoped Offers are the spec's only mechanism for multi-currency and multi-region pricing, so an unregioned Offer sitting among regioned siblings breaks that pattern.
-**Check:** An Offer has `price` or a non-empty `priceSpecification`, and neither `areaServed` nor `eligibleRegion` is present. `ineligibleRegion` alone does not satisfy the check: an exclusion does not state which market the price is for. Offers carrying `pagefront:priceOnRequest` are exempt.
+**Check:** An Offer has `price` or a non-empty `priceSpecification`, and neither `areaServed` nor `eligibleRegion` is present. `ineligibleRegion` alone does not satisfy the check: an exclusion does not state which market the price is for. Offers that declare `price` absent in `pagefront:absent` are exempt.
 **Message:** Offer at `{path}` states a price but no region it applies to.
 **Remediation:** Declare `areaServed` (or `eligibleRegion`) for the market whose displayed price this is. Where the market cannot be determined from the storefront, stating the tax basis via `valueAddedTaxIncluded` is the higher priority; see "Tax inclusion."
 **Introduced:** v0.9
@@ -722,7 +722,7 @@ The `{problem}` placeholder carries one of: `states no modifier for option `{opt
 **Severity:** warning
 **Target:** `$.data.offers[*]`
 **Description:** A Sheet carries a configurator and an offer with a price, and nothing links the two. Sitting on the same Product is not a statement: a consumer can only assume the offer's price is the configurator's starting point, and when it is a component price, or the price of some other configuration, the assumption quotes a wrong amount with no rule able to detect it.
-**Check:** The data block carries a `pagefront:configurator` with at least one priced dimension, no `offers` entry carries a pricing block, and at least one `offers` entry states a price (as defined in PDP-W-033). Offers carrying `pagefront:priceOnRequest` state no price. Fires once per Sheet, at the first `offers` entry that states a price. A pricing block whose reference does not resolve is PDP-E-001's finding and silences this rule.
+**Check:** The data block carries a `pagefront:configurator` with at least one priced dimension, no `offers` entry carries a pricing block, and at least one `offers` entry states a price (as defined in PDP-W-033). Offers that declare `price` absent in `pagefront:absent` state no price. Fires once per Sheet, at the first `offers` entry that states a price. A pricing block whose reference does not resolve is PDP-E-001's finding and silences this rule.
 **Message:** Offer price is not linked to the configurator; state which configuration it prices.
 **Remediation:** Add `pagefront:configuratorPricing` to the offer: give the configurator an `@id`, reference it, and name the configuration the price is the total of. When only that one total is known, declare `pricing: "partial"`.
 **Introduced:** v0.9 (2026-10-01 revision)
@@ -901,6 +901,71 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 **Fixtures:** `fires` (the inline prefix alone), `clean` (the recommended form, the inline prefix and the context document), `clean-document-only` (the context document alone), `clean-earlier-release` (the inline prefix on a sheet declaring release 0.6.0, where the rule is gated off); the 0.7.0 fixtures run against the test manifest.
 **Spec reference:** `vocabulary.md#how-to-use-this-vocabulary`
 
+#### PDP-E-023 — Property both present and declared absent
+
+**Severity:** error
+**Target:** `$.data`, `$.data.hasVariant[*]` and `$.data.offers[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** A node declares in `pagefront:absent` which of its properties are deliberately absent and why ("Declared absence" in `vocabulary.md`). An entry naming a property the same node carries with a value states two things at once, that the fact is stated and that it is absent, and a consumer cannot tell which the publisher means. The node MUST NOT both carry a property and declare it absent.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `property` the node carries with a value that is not *empty or whitespace-only* (see Definitions). One finding per such entry, at the entry's path.
+**Message:** `{property}` at `{path}` is declared absent and the node carries it.
+**Remediation:** Remove the entry, or remove the value: the node states the fact or declares its absence, never both.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, whose sheet specs admit `pagefront:absent`; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### PDP-E-024 — Absence on request without a route
+
+**Severity:** error
+**Target:** `$.data`, `$.data.hasVariant[*]` and `$.data.offers[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** An entry whose reason is `onRequest` says the fact exists, is not published and is obtainable through a route ("Declared absence" in `vocabulary.md`); the route is its `method` and its `contact`, both required by the spec and the schema. Without them a consumer is told to ask and not where, which is what the retired PDP-W-015 reported for a price on request. This rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is `onRequest` and whose `method` is absent or not a non-empty string, or whose `contact` is not an object carrying at least one of `url`, `email` and `telephone` as a non-empty string. One finding per such entry.
+**Message:** `{property}` at `{path}` is on request but the entry gives no {missing}.
+**Remediation:** Give the entry its `method` and its `contact` (`url`, `email` or `telephone`), or change the reason to the one that holds.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires-no-method`, `fires-no-contact`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### PDP-E-025 — Absence reason outside the enum
+
+**Severity:** error
+**Target:** `$.data`, `$.data.hasVariant[*]` and `$.data.offers[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason; this rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the four values. One finding per such entry.
+**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.
+**Remediation:** Use one of the four reasons.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### PDP-W-049 — Declared absence of a property the node does not define
+
+**Severity:** warning
+**Target:** `$.data`, `$.data.hasVariant[*]` and `$.data.offers[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** Declarations are node-scoped: an entry names a property of the node it sits on, as the sheet spec defines that node, never of a parent, child or sibling node ("Declared absence" in `vocabulary.md`). An entry naming a property the spec does not define for the node, `price` on a Product, a misspelt term, or a property of another node, declares nothing a consumer looks for there.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `property` is not a string or is not among the properties the sheet spec defines for that node: the `properties` of the data block, the variant entry and the Offer or AggregateOffer in the Product Sheet schema of release 0.7.0 (spec 0.13.0). One finding per such entry.
+**Message:** `{property}` at `{path}` is not a property the spec defines for {node}.
+**Remediation:** Name the property as the node uses it, and put the entry on the node the property belongs to.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### PDP-W-050 — Silence on an answerable property
+
+**Severity:** warning
+**Target:** `$.data`, `$.data.hasVariant[*]` and `$.data.offers[*]` (the finding sits at the node)
+**Description:** The answerable properties of a Product Sheet are the ones a shopper asks about, where silence costs a consumer most ("Declared absence" in `product.md`). A node that neither carries such a property nor declares it absent is silent on it: the publisher said nothing, which is conformant and is what this rule reports, so that a producer either states the fact or declares why it is missing. `price` is outside this rule: PDP-W-016 reports its silence.
+**Check:** On each `Offer`: `pagefront:estimatedDelivery`; `warranty`, unless the data block carries `pagefront:manufacturerWarranty`; `hasMerchantReturnPolicy` and `shippingDetails`, only where the Offer's `seller` carries no `pagefront:sheetUrl` (otherwise the seller sheet may answer, and the linter cannot see it). On the data block: materials (`material` or `pagefront:materialComposition`); `pagefront:careInstructions`; an identifier (`gtin`, `gtin13` or `mpn`); `countryOfOrigin`; `pagefront:madeToOrderTerms`, where an Offer's `availability` is `MadeToOrder`. On each `hasVariant` entry: an identifier (`gtin`, `gtin13` or `mpn`). A property or group is answered when the node carries one of its names with a value that is not *empty or whitespace-only*, or declares one of them absent in `pagefront:absent`, whatever the reason. One finding per node per unanswered property or group, naming it.
+**Message:** {node} at `{path}` is silent on `{property}`: no value and no declaration.
+**Remediation:** State the fact, or declare its absence in `pagefront:absent` with the reason that holds.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (a Product and an Offer silent on several), `fires-variant` (an identifier missing on a variant entry), `clean` (every property carried or declared), `clean-seller-sheet` (returns and shipping left to a seller reference carrying `pagefront:sheetUrl`).
+**Spec reference:** `product.md#declared-absence`
+
 #### PDP-I-001 — Property outside Pagefront's modeled set
 
 **Severity:** info
@@ -914,7 +979,7 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 
 ## Commerce Organization Sheet rules
 
-The organization-sheet catalogue, applying to Commerce Organization Sheets ([`organization.md`](organization.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published organization JSON Schema the sheet names (`../schemas/organization/`); these rules assume a schema-valid sheet. The warning rules implement organization.md's role-scoped-content guidance ("each declared role SHOULD have its corresponding content present … and content SHOULD NOT appear without its role declared": ORG-W-001–004, and ORG-W-006 for the brand-owner-only authorized-resellers statement), a shape check on the registration machine keys (ORG-W-005), the host rule of the catalogue entry point (ORG-W-007), the role and shape rule of the checkout hosts (ORG-W-008), and the structure-first rule of store Q&A (ORG-W-010). Per the registration-identity rules in organization.md, **no rule in this catalogue warns on absent registration identifiers** (`leiCode`, `iso6523Code`, `identifier`, `sameAs`): absence is jurisdiction-dependent and carries no quality signal. Three further error rules, ORG-E-002, ORG-E-003 and ORG-E-004, check the envelope's version fields and are the counterparts of PDP-E-016, PDP-E-002 and PDP-E-018. Two more, ORG-E-005 and ORG-E-006, check the two feed URLs of `pagefront:liveState`: on the sheet's host, and absolute `https`. ORG-W-011 is the counterpart of PDP-W-048: the inline prefix without the context document.
+The organization-sheet catalogue, applying to Commerce Organization Sheets ([`organization.md`](organization.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published organization JSON Schema the sheet names (`../schemas/organization/`); these rules assume a schema-valid sheet. The warning rules implement organization.md's role-scoped-content guidance ("each declared role SHOULD have its corresponding content present … and content SHOULD NOT appear without its role declared": ORG-W-001–004, and ORG-W-006 for the brand-owner-only authorized-resellers statement), a shape check on the registration machine keys (ORG-W-005), the host rule of the catalogue entry point (ORG-W-007), the role and shape rule of the checkout hosts (ORG-W-008), and the structure-first rule of store Q&A (ORG-W-010). Per the registration-identity rules in organization.md, **no rule in this catalogue warns on absent registration identifiers** (`leiCode`, `iso6523Code`, `identifier`, `sameAs`): absence is jurisdiction-dependent and carries no quality signal. Three further error rules, ORG-E-002, ORG-E-003 and ORG-E-004, check the envelope's version fields and are the counterparts of PDP-E-016, PDP-E-002 and PDP-E-018. Two more, ORG-E-005 and ORG-E-006, check the two feed URLs of `pagefront:liveState`: on the sheet's host, and absolute `https`. ORG-W-011 is the counterpart of PDP-W-048: the inline prefix without the context document. ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012 and ORG-W-013 are the declared-absence rules ("Declared absence" in organization.md), counterparts of PDP-E-023 to PDP-E-025, PDP-W-049 and PDP-W-050.
 
 #### ORG-E-001 — `pagefront:` term without the vocabulary prefix in `@context`
 
@@ -1124,6 +1189,71 @@ The `{problem}` placeholder renders "the sheet does not declare the `seller` rol
 **Fixtures:** `fires` (the inline prefix alone), `clean` (the recommended form, the inline prefix and the context document), `clean-document-only` (the context document alone), `clean-earlier-release` (the inline prefix on a sheet declaring release 0.6.0, where the rule is gated off); the 0.7.0 fixtures run against the test manifest.
 **Spec reference:** `vocabulary.md#how-to-use-this-vocabulary`
 
+#### ORG-E-007 — Property both present and declared absent
+
+**Severity:** error
+**Target:** `$.data` and `$.data.location[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** A node declares in `pagefront:absent` which of its properties are deliberately absent and why ("Declared absence" in `vocabulary.md`). An entry naming a property the same node carries with a value states two things at once, that the fact is stated and that it is absent, and a consumer cannot tell which the publisher means. The node MUST NOT both carry a property and declare it absent.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `property` the node carries with a value that is not *empty or whitespace-only* (see Definitions). One finding per such entry, at the entry's path.
+**Message:** `{property}` at `{path}` is declared absent and the node carries it.
+**Remediation:** Remove the entry, or remove the value: the node states the fact or declares its absence, never both.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, whose sheet specs admit `pagefront:absent`; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### ORG-E-008 — Absence on request without a route
+
+**Severity:** error
+**Target:** `$.data` and `$.data.location[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** An entry whose reason is `onRequest` says the fact exists, is not published and is obtainable through a route ("Declared absence" in `vocabulary.md`); the route is its `method` and its `contact`, both required by the spec and the schema. Without them a consumer is told to ask and not where, which is what the retired PDP-W-015 reported for a price on request. This rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is `onRequest` and whose `method` is absent or not a non-empty string, or whose `contact` is not an object carrying at least one of `url`, `email` and `telephone` as a non-empty string. One finding per such entry.
+**Message:** `{property}` at `{path}` is on request but the entry gives no {missing}.
+**Remediation:** Give the entry its `method` and its `contact` (`url`, `email` or `telephone`), or change the reason to the one that holds.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires-no-method`, `fires-no-contact`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### ORG-E-009 — Absence reason outside the enum
+
+**Severity:** error
+**Target:** `$.data` and `$.data.location[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason; this rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the four values. One finding per such entry.
+**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.
+**Remediation:** Use one of the four reasons.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### ORG-W-012 — Declared absence of a property the node does not define
+
+**Severity:** warning
+**Target:** `$.data` and `$.data.location[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** Declarations are node-scoped: an entry names a property of the node it sits on, as the sheet spec defines that node, never of a parent, child or sibling node ("Declared absence" in `vocabulary.md`). An entry naming a property the spec does not define for the node, `price` on a Product, a misspelt term, or a property of another node, declares nothing a consumer looks for there.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `property` is not a string or is not among the properties the sheet spec defines for that node: the `properties` of the data block in the Organization Sheet schema of release 0.7.0 (spec 0.7.0), and for a `location` entry the `Place` properties "Store locations" in `organization.md` names (`name`, `address`, `openingHoursSpecification`, `telephone`, `email`, `url`, `geo`, `image`). One finding per such entry.
+**Message:** `{property}` at `{path}` is not a property the spec defines for {node}.
+**Remediation:** Name the property as the node uses it, and put the entry on the node the property belongs to.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### ORG-W-013 — Silence on an answerable property
+
+**Severity:** warning
+**Target:** `$.data` and `$.data.location[*]` (the finding sits at the node)
+**Description:** The answerable properties of a Commerce Organization Sheet are the ones a shopper asks about, where silence costs a consumer most ("Declared absence" in `organization.md`). A node that neither carries such a property nor declares it absent is silent on it, which is conformant and is what this rule reports.
+**Check:** On the data block, where `pagefront:commerceRole` includes `seller`: `hasMerchantReturnPolicy`, `pagefront:fulfillmentTerms`, `paymentAccepted`. On the data block, under any role: a contact channel (`contactPoint`, `email` or `telephone`) and `address`. On each `location` entry: `openingHoursSpecification`. A property or group is answered when the node carries one of its names with a value that is not *empty or whitespace-only*, or declares one of them absent in `pagefront:absent`, whatever the reason. One finding per node per unanswered property or group, naming it. Registration identifiers and `pagefront:liveState` are outside this rule.
+**Message:** {node} at `{path}` is silent on `{property}`: no value and no declaration.
+**Remediation:** State the fact, or declare its absence in `pagefront:absent` with the reason that holds.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (a seller sheet silent on payment and hours), `fires-no-contact` (a brand-owner sheet silent on a contact channel), `clean` (every property carried or declared).
+**Spec reference:** `organization.md#declared-absence`
+
 ## Commerce Collection Sheet rules
 
 The collection-sheet catalogue, applying to Commerce Collection Sheets ([`collection.md`](collection.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published collection JSON Schema the release bundles (`../schemas/collection/`, once a release publishes one; [`collection.json`](collection.json) is its editable head); these rules assume a schema-valid sheet. The schema enforces the array form of `@context` with the `pagefront` prefix, so this catalogue has no counterpart of PDP-E-003 and ORG-E-001. The error rules check the identity of member entries (COL-E-001), the kind discriminator (COL-E-002), the envelope's version fields (COL-E-003 and COL-E-004, the counterparts of ORG-E-003 and ORG-E-004) and the host of every sheet URL the sheet carries (COL-E-005). The warning rules cover membership (COL-W-001, COL-W-002, COL-W-006), the kind rules (COL-W-004, COL-W-005) and the hierarchy (COL-W-007). COL-W-003 is reserved and awaiting implementation. The rules apply from release 0.5.0, the release that bundles Collection Sheet spec 0.1.0, and never to the legacy draft line, which has no Collection Sheet; COL-E-004 judges the declared release itself and applies to every one. Until release 0.5.0 lands, the collection fixtures declare it and run against a test manifest, [`../lint/test/manifest/releases.json`](../lint/test/manifest/releases.json): the real manifest plus the 0.5.0 row, with Collection Sheet spec 0.1.0 resolved to the editable head [`collection.json`](collection.json) at Layer 1. The release pull request adds the 0.5.0 row to `commerce/spec/releases.json` and to the release table in `releases.md`, and freezes the head as `commerce/schemas/collection/v0.1.0.json`; the fixtures and their expected reports do not change.
@@ -1291,6 +1421,58 @@ The `{name}` placeholder renders the entry's `name`; when absent, the fixed fall
 **Applies from:** release 0.5.0, the release that bundles Collection Sheet spec 0.1.0, whose hierarchy rule this enforces; not the legacy line.
 **Fixtures:** `fires` (two parent entries without the hint), `fires-whitespace` (one parent entry whose hint is whitespace-only, and no other finding), `clean` (two hinted parents), `clean-root` (a root category with no `isPartOf`).
 **Spec reference:** `collection.md#hierarchy`
+
+#### COL-E-006 — Property both present and declared absent
+
+**Severity:** error
+**Target:** `$.data`, `$.data.hasPart[*]` and `$.data.isPartOf[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** A node declares in `pagefront:absent` which of its properties are deliberately absent and why ("Declared absence" in `vocabulary.md`). An entry naming a property the same node carries with a value states two things at once, that the fact is stated and that it is absent, and a consumer cannot tell which the publisher means. The node MUST NOT both carry a property and declare it absent.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `property` the node carries with a value that is not *empty or whitespace-only* (see Definitions). One finding per such entry, at the entry's path.
+**Message:** `{property}` at `{path}` is declared absent and the node carries it.
+**Remediation:** Remove the entry, or remove the value: the node states the fact or declares its absence, never both.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0, whose sheet specs admit `pagefront:absent`; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### COL-E-007 — Absence on request without a route
+
+**Severity:** error
+**Target:** `$.data`, `$.data.hasPart[*]` and `$.data.isPartOf[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** An entry whose reason is `onRequest` says the fact exists, is not published and is obtainable through a route ("Declared absence" in `vocabulary.md`); the route is its `method` and its `contact`, both required by the spec and the schema. Without them a consumer is told to ask and not where, which is what the retired PDP-W-015 reported for a price on request. This rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is `onRequest` and whose `method` is absent or not a non-empty string, or whose `contact` is not an object carrying at least one of `url`, `email` and `telephone` as a non-empty string. One finding per such entry.
+**Message:** `{property}` at `{path}` is on request but the entry gives no {missing}.
+**Remediation:** Give the entry its `method` and its `contact` (`url`, `email` or `telephone`), or change the reason to the one that holds.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires-no-method`, `fires-no-contact`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### COL-E-008 — Absence reason outside the enum
+
+**Severity:** error
+**Target:** `$.data`, `$.data.hasPart[*]` and `$.data.isPartOf[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason; this rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the four values. One finding per such entry.
+**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.
+**Remediation:** Use one of the four reasons.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
+
+#### COL-W-008 — Declared absence of a property the node does not define
+
+**Severity:** warning
+**Target:** `$.data`, `$.data.hasPart[*]` and `$.data.isPartOf[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** Declarations are node-scoped: an entry names a property of the node it sits on, as the sheet spec defines that node, never of a parent, child or sibling node ("Declared absence" in `vocabulary.md`). An entry naming a property the spec does not define for the node, `price` on a Product, a misspelt term, or a property of another node, declares nothing a consumer looks for there.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `property` is not a string or is not among the properties the sheet spec defines for that node: the `properties` of the data block and of the member entry in the Collection Sheet schema of release 0.7.0 (spec 0.3.0). One finding per such entry.
+**Message:** `{property}` at `{path}` is not a property the spec defines for {node}.
+**Remediation:** Name the property as the node uses it, and put the entry on the node the property belongs to.
+**Introduced:** release 0.7.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires`, `clean`.
+**Spec reference:** `vocabulary.md#declared-absence`
 
 ## Commerce Review Sheet rules
 

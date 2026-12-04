@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json",
   "title": "Pagefront Commerce Organization Sheet 0.7.0",
-  "description": "Sheet spec version 0.7.0, the editable head for the next commerce release. Since 0.7.0 the sheet may carry question, store-scoped Q&A as an array of Question entries with the Product Sheet schema's Question and Answer definitions (organization.md, Store Q&A). Since 0.7.0 a seller sheet may carry pagefront:liveState, a pagefront:LiveState object with the absolute URLs (availabilityFeed, pricingFeed, at least one) of the live-state feed where the seller publishes current availability and price for its offers (live-state.md); ORG-E-005 reports a URL off the sheet's host and ORG-E-006 one that is not an absolute https URL. Since 0.6.0 the sheet may carry subjectOf, the Organization review sheet, as member entries (@type, @id and url required; pagefront:sheetUrl and name optional). Since 0.6.0 a seller sheet may carry pagefront:checkoutHosts, an array of bare host names outside the canonical host on which the seller's offers are bought or checked out; it counts only on the seller sheet reached through the linking contract, and ORG-W-008 warns on it without the seller role or on an entry that is not a bare host. Since 0.5.0 the sheet may carry hasOfferCatalog, the catalogue entry point: a flat Schema.org OfferCatalog whose itemListElement lists the storefront's root collections as Collection member entries (@type, @id and url required; pagefront:sheetUrl, name and pagefront:collectionKind optional), valid for any commerce role, referencing Commerce Collection Sheets on the sheet's own host. Since 0.5.0 sheet_url is optional: it is an address the sheet is served from as known at generation time, and the page's alternate link locates the sheet. Since 0.4.0 the envelope requires $schema. The envelope carries release in place of format_version, and $schema, which is required, names this sheet-spec version; a sheet carrying format_version belongs to the legacy draft line and validates against the legacy schema at .../organization/v0.9.json, which is otherwise identical. Formal schema for the Pagefront Commerce Organization Sheet — the sheet describing the entity behind products (brand owner, manufacturer, seller), introduced with commerce format 0.9 alongside the reference-capable legalEntity and the seller-sheet return/shipping model. The data block roots on Schema.org Organization (recognized subtypes permitted; @type is not constrained to a single value). pagefront:commerceRole is the required role discriminator, an array of one or more values from the closed enum brand_owner / manufacturer / seller. pagefront:fulfillmentTerms carries the store-wide shipping defaults as an array of Schema.org-native OfferShippingDetails objects; only the attachment shell is validated, the payload is Schema.org content. pagefront:socialAccount carries the organization's official social accounts (platform / url / handle; publisher-stated only), distinct from sameAs, which carries identity authority records only. pagefront:authorizedResellers carries the brand's authorization claim over its distribution — a pagefront:AuthorizedResellers object with an optional exhaustive flag and a reseller array whose entries name an Organization either as a reference stub (@id) or inline (name plus url and/or address), with optional Schema.org-native areaServed; valid only where commerceRole includes brand_owner (linter ORG-W-006). There is no GTIN-equivalent identifier requirement: identity is @id + name. Validates the envelope and pagefront-namespaced extensions strictly; Schema.org-typed blocks permit additional unspecified properties.",
+  "description": "Sheet spec version 0.7.0, the editable head for the next commerce release. Since 0.7.0 the sheet may carry pagefront:absent, declared absence (vocabulary.md, Declared absence), on the data block: an array of entries naming a property of that node with a reason from the closed enum none, notApplicable, undisclosed, onRequest, method and contact where the reason is onRequest; a location entry may carry it too, as a Place the schema does not constrain. Since 0.7.0 the sheet may carry question, store-scoped Q&A as an array of Question entries with the Product Sheet schema's Question and Answer definitions (organization.md, Store Q&A). Since 0.7.0 a seller sheet may carry pagefront:liveState, a pagefront:LiveState object with the absolute URLs (availabilityFeed, pricingFeed, at least one) of the live-state feed where the seller publishes current availability and price for its offers (live-state.md); ORG-E-005 reports a URL off the sheet's host and ORG-E-006 one that is not an absolute https URL. Since 0.6.0 the sheet may carry subjectOf, the Organization review sheet, as member entries (@type, @id and url required; pagefront:sheetUrl and name optional). Since 0.6.0 a seller sheet may carry pagefront:checkoutHosts, an array of bare host names outside the canonical host on which the seller's offers are bought or checked out; it counts only on the seller sheet reached through the linking contract, and ORG-W-008 warns on it without the seller role or on an entry that is not a bare host. Since 0.5.0 the sheet may carry hasOfferCatalog, the catalogue entry point: a flat Schema.org OfferCatalog whose itemListElement lists the storefront's root collections as Collection member entries (@type, @id and url required; pagefront:sheetUrl, name and pagefront:collectionKind optional), valid for any commerce role, referencing Commerce Collection Sheets on the sheet's own host. Since 0.5.0 sheet_url is optional: it is an address the sheet is served from as known at generation time, and the page's alternate link locates the sheet. Since 0.4.0 the envelope requires $schema. The envelope carries release in place of format_version, and $schema, which is required, names this sheet-spec version; a sheet carrying format_version belongs to the legacy draft line and validates against the legacy schema at .../organization/v0.9.json, which is otherwise identical. Formal schema for the Pagefront Commerce Organization Sheet — the sheet describing the entity behind products (brand owner, manufacturer, seller), introduced with commerce format 0.9 alongside the reference-capable legalEntity and the seller-sheet return/shipping model. The data block roots on Schema.org Organization (recognized subtypes permitted; @type is not constrained to a single value). pagefront:commerceRole is the required role discriminator, an array of one or more values from the closed enum brand_owner / manufacturer / seller. pagefront:fulfillmentTerms carries the store-wide shipping defaults as an array of Schema.org-native OfferShippingDetails objects; only the attachment shell is validated, the payload is Schema.org content. pagefront:socialAccount carries the organization's official social accounts (platform / url / handle; publisher-stated only), distinct from sameAs, which carries identity authority records only. pagefront:authorizedResellers carries the brand's authorization claim over its distribution — a pagefront:AuthorizedResellers object with an optional exhaustive flag and a reseller array whose entries name an Organization either as a reference stub (@id) or inline (name plus url and/or address), with optional Schema.org-native areaServed; valid only where commerceRole includes brand_owner (linter ORG-W-006). There is no GTIN-equivalent identifier requirement: identity is @id + name. Validates the envelope and pagefront-namespaced extensions strictly; Schema.org-typed blocks permit additional unspecified properties.",
   "type": "object",
   "required": [
     "$schema",
@@ -78,6 +78,30 @@
           "format": "uri"
         }
       },
+      "additionalProperties": false
+    },
+    "absentEntry": {
+      "description": "One declared absence (vocabulary.md, Declared absence): a property of the node this entry sits on, deliberately absent, with its reason; method and contact where the reason is onRequest; nothing else.",
+      "type": "object",
+      "required": ["property", "reason"],
+      "properties": {
+        "property": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "enum": ["none", "notApplicable", "undisclosed", "onRequest"]},
+        "note": {"type": "string"},
+        "method": {"type": "string", "enum": ["authorized_retailer", "dealer_network", "quote_form", "email", "phone", "unspecified"]},
+        "contact": {
+          "type": "object",
+          "properties": {
+            "url": {"type": "string", "format": "uri"},
+            "email": {"type": "string", "format": "email"},
+            "telephone": {"type": "string"}
+          },
+          "anyOf": [{"required": ["url"]}, {"required": ["email"]}, {"required": ["telephone"]}],
+          "additionalProperties": false
+        }
+      },
+      "if": {"required": ["reason"], "properties": {"reason": {"const": "onRequest"}}},
+      "then": {"required": ["method", "contact"]},
       "additionalProperties": false
     },
     "dataBlock": {
@@ -459,6 +483,7 @@
           },
           "additionalProperties": false
         },
+        "pagefront:absent": {"type": "array", "items": {"$ref": "#/$defs/absentEntry"}},
         "pagefront:availableLanguages": {
           "type": "array",
           "items": {

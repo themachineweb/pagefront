@@ -1,0 +1,40 @@
+{
+  "sheet": "https://merchant.example/products/aurora-lamp",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.13.0",
+  "catalogue_version": "0.25.0",
+  "findings": [
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']['hasVariant'][0]",
+      "values": {
+        "node": "Variant entry",
+        "property": "gtin"
+      },
+      "message": "Variant entry at `$['data']['hasVariant'][0]` is silent on `gtin`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-I-001",
+      "severity": "info",
+      "path": "$['data']['pagefront:absent']",
+      "values": {
+        "property": "pagefront:absent"
+      },
+      "message": "Property `pagefront:absent` at `$['data']['pagefront:absent']` is valid Schema.org but is not explicitly modeled by Pagefront.",
+      "remediation": "No action required. This finding is informational. If you find yourself using a Schema.org property frequently and would value formal Pagefront modeling for it, consider opening a spec proposal."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 1,
+    "rules_fired": [
+      "PDP-W-050",
+      "PDP-I-001"
+    ]
+  }
+}

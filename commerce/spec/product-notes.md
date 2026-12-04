@@ -13,7 +13,7 @@ Pagefront extends Schema.org with `pagefront:`-prefixed vocabulary only when one
 
 1. **Schema.org gap.** Schema.org lacks vocabulary for the concept being modeled. Examples in v0.7: `pagefront:Configurator` (configurator economics), `pagefront:MadeToOrderTerms` (made-to-order production), `pagefront:Material` with composition properties (typed material breakdown with `percentage`, purity, provenance, weight).
 2. **Schema.org under-specification.** Schema.org models the concept but without the closed-enum typing, mandatory structure, or precision agents need to dispatch on. Examples in v0.7: `pagefront:RelatedProduct` (Schema.org's typed relations are limited to four kinds; agents need more typed coverage), `pagefront:Document` (Schema.org has no typed-role enum for product documents like manuals, warranties, certificates), the image and video role enums (Schema.org has no opinion on image roles; Pagefront's closed enum lets consumers dispatch).
-3. **Schema.org mismatch with Pagefront's contract.** Schema.org's model conflicts with how Pagefront wants the data shaped. Example in v0.7: `pagefront:PriceOnRequest` (Schema.org has no affordance for "the merchant intentionally publishes no price"; the extension addresses the gap directly).
+3. **Schema.org mismatch with Pagefront's contract.** Schema.org's model conflicts with how Pagefront wants the data shaped. Example in v0.7: the price-on-request type (Schema.org has no affordance for "the merchant intentionally publishes no price"; the extension addressed the gap directly, and release 0.7.0 folded it into `pagefront:absent`, the declared-absence mechanism).
 
 When none of these triggers fire, Pagefront uses Schema.org-native vocabulary. Image-to-variant association uses Schema.org's `about`. Product Q&A uses Schema.org's `Question`/`Answer`. Pricing patterns use Schema.org's `PriceSpecification` and `AggregateOffer`. Product dimensions use Schema.org's `height`/`width`/`depth`/`weight` with `QuantitativeValue`. Untyped product relationships use Schema.org's `isRelatedTo` and `isSimilarTo`. Certifications use Schema.org's native `Certification` type and `hasCertification` field, with applicability `scope` carried as a `scope` PropertyValue convention; no type is minted for it. The schema permits these via the `additionalProperties: true` policy on Schema.org-typed blocks.
 
@@ -1076,11 +1076,13 @@ A reseller's Sheet describes the reseller's own page for a product whose brand p
 
 For "Price-on-request offers" in [`product.md`](product.md#price-on-request-offers).
 
-Some merchants intentionally publish no price. Authorized-retailer models (luxury watches, high-end jewelry), quote-based pricing (industrial equipment, bespoke commissions), and regional-reseller routing all share the same pattern: the merchant's product page is real, the product is real, and the price lives behind a contact channel. When a Sheet reflects such a product, the Offer declares `pagefront:priceOnRequest`. `priceCurrency` remains useful even without `price`: it signals what currency the eventual price will be quoted in.
+Some merchants intentionally publish no price. Authorized-retailer models (luxury watches, high-end jewelry), quote-based pricing (industrial equipment, bespoke commissions), and regional-reseller routing all share the same pattern: the merchant's product page is real, the product is real, and the price lives behind a contact channel. When a Sheet reflects such a product, the Offer declares the absence: an entry of `pagefront:absent` with `property` `price` and `reason` `onRequest`, the one case of declared absence where the fact exists, is withheld and has a route. `priceCurrency` remains useful even without `price`: it signals what currency the eventual price will be quoted in.
 
-The `method` values in full: `authorized_retailer`, the merchant routes buyers to a curated network of brand-authorized retailers (luxury watches, high-end audio); `dealer_network`, similar in structure to `authorized_retailer` but used for industrial and commercial products with regional dealer coverage; `quote_form`, the merchant provides a structured intake form that produces a quote (made-to-measure, custom configurations, B2B bulk); `email` and `phone`, the merchant directs buyers to an email address or a phone number for pricing; `unspecified`, the merchant has no structured inquiry channel, the product is on the page but the path to pricing is left to the buyer to discover.
+Until release 0.7.0 the declaration was a term of its own, a price-on-request object with the same `method` and its contact fields (its name is in the changelog). It said one thing about one property; the general mechanism says the same thing about any property, so the term went when the mechanism arrived, with no deprecation alias, the format being pre-1.0.
 
-The validator's linter (rule PDP-W-016) warns when an Offer has commercial structure (availability, itemCondition, or other Offer fields are present) but lacks both `price`/`priceSpecification` and `pagefront:priceOnRequest`. This catches extraction failures (cases where a price exists on the merchant's page but the pipeline didn't capture it) while letting intentional omissions through.
+The `method` values in full: `authorized_retailer`, the merchant routes buyers to a curated network of brand-authorized retailers (luxury watches, high-end audio); `dealer_network`, similar in structure to `authorized_retailer` but used for industrial and commercial products with regional dealer coverage; `quote_form`, the merchant provides a structured intake form that produces a quote (made-to-measure, custom configurations, B2B bulk); `email` and `phone`, the merchant directs buyers to an email address or a phone number for pricing; `unspecified`, no structured inquiry channel. The `contact` carries the route itself: `url`, `email` or `telephone`.
+
+The validator's linter (rule PDP-W-016) warns when an Offer has commercial structure (availability, itemCondition, or other Offer fields are present) but lacks both `price`/`priceSpecification` and a declaration that `price` is absent. This catches extraction failures (cases where a price exists on the merchant's page but the pipeline didn't capture it) while letting intentional omissions through.
 
 ```json
 {
@@ -1088,12 +1090,15 @@ The validator's linter (rule PDP-W-016) warns when an Offer has commercial struc
   "availability": "https://schema.org/InStock",
   "itemCondition": "https://schema.org/NewCondition",
   "priceCurrency": "EUR",
-  "pagefront:priceOnRequest": {
-    "@type": "pagefront:PriceOnRequest",
-    "method": "authorized_retailer",
-    "contactUrl": "https://merchant.com/store-locator",
-    "note": "Available exclusively through authorized retailers."
-  }
+  "pagefront:absent": [
+    {
+      "property": "price",
+      "reason": "onRequest",
+      "method": "authorized_retailer",
+      "contact": { "url": "https://merchant.com/store-locator" },
+      "note": "Available exclusively through authorized retailers."
+    }
+  ]
 }
 ```
 

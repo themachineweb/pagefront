@@ -7,6 +7,13 @@
   "generated_at": "2026-10-27T07:53:00Z",
   "expires_at": "2026-11-03T07:53:00Z",
   "data": {
+    "pagefront:absent": [
+      {
+        "property": "gtin",
+        "reason": "undisclosed",
+        "note": "Aucun GTIN n'est publié sur la page ni dans les données Shopify lues pour cette étude ; la fiche porte les identifiants propres à la boutique."
+      }
+    ],
     "@context": [
       "https://schema.org",
       {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"

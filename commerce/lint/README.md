@@ -54,7 +54,7 @@ section:
 - `PDP-E-004` — a `priceSpecification` entry mirroring the Offer's price
   states a different amount in the same currency
 
-The two warnings exempt offers carrying `pagefront:priceOnRequest`.
+The two warnings exempt offers that declare `price` absent in `pagefront:absent` (a price on request).
 
 Added in 0.6.0 (catalogue 0.9.0), from the product spec's
 ["Warranty"](https://themachineweb.org/pagefront/spec/commerce/product#warranty)

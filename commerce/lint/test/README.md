@@ -92,6 +92,18 @@ conformance by producing structurally identical reports for these inputs.
   `scripts/build-context.mjs` generates; `context-expansion.test.mjs`
   expands the case-study sheets under that document with a JSON-LD 1.1
   processor and checks where every member inside a pagefront object lands.
+- The declared-absence fixtures (PDP-E-023 to PDP-E-025, PDP-W-049,
+  PDP-W-050, ORG-E-007 to ORG-E-009, ORG-W-012, ORG-W-013, COL-E-006 to
+  COL-E-008, COL-W-008) declare release 0.7.0 and run against the test
+  manifest, whose 0.7.0 row resolves the product, organization and
+  collection heads (0.13.0, 0.7.0, 0.3.0); `declared-absence.test.mjs`
+  validates them at Layer 1 against those heads, the `fires` fixtures of
+  the route and enum errors failing it on purpose, and checks the node
+  property sets of `absent-nodes.ts` against the heads. The former
+  price-on-request fixtures (`clean-price-on-request` of
+  PDP-W-028 and PDP-W-029, `fires-nested` of PDP-E-003) carry the
+  `pagefront:absent` entry for `price` at release 0.7.0; PDP-W-015's
+  directory is gone with the retired rule.
 - A blank (empty or whitespace-only) `pagefront:sheetUrl` on a member
   entry is treated as absent: COL-W-002 reports it on a member, COL-W-007
   on a parent, and COL-E-005 skips a hint with no host

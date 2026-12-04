@@ -4,12 +4,59 @@
   "linter_version": "0.0.0-test",
   "release": "0.7.0",
   "sheet_spec_version": "0.13.0",
-  "catalogue_version": "0.24.0",
-  "findings": [],
+  "catalogue_version": "0.25.0",
+  "findings": [
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Product",
+        "property": "material"
+      },
+      "message": "Product at `$['data']` is silent on `material`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Product",
+        "property": "pagefront:careInstructions"
+      },
+      "message": "Product at `$['data']` is silent on `pagefront:careInstructions`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Product",
+        "property": "gtin"
+      },
+      "message": "Product at `$['data']` is silent on `gtin`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Product",
+        "property": "countryOfOrigin"
+      },
+      "message": "Product at `$['data']` is silent on `countryOfOrigin`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    }
+  ],
   "summary": {
     "errors": 0,
-    "warnings": 0,
+    "warnings": 4,
     "info": 0,
-    "rules_fired": []
+    "rules_fired": [
+      "PDP-W-050"
+    ]
   }
 }

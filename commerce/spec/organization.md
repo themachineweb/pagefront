@@ -227,6 +227,14 @@ A consumer reading a Product Sheet reaches store Q&A the way it reaches the stor
 
 - **`location`**: the seller's own physical stores, as Schema.org's native `Organization.location`: an array of `Place` (or `LocalBusiness` subtype) entries, each carrying `name` and `address` (a `PostalAddress`, required per entry), and, where the retailer publishes them, `openingHoursSpecification`, `telephone`, `url` (the store's page on the retailer's own site) and `geo`. Source: the retailer's own store-locator pages, never third-party directories. A DTC merchant with a boutique declares it here and does not list itself in `pagefront:authorizedResellers`. There is no per-store sheet: stores are inline entries, bounded by what the retailer publishes in its store locator. [why](organization-notes.md#why-store-locations-use-schemaorgs-location)
 
+### Declared absence
+
+Under "Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence), a node that carries no value for a property either declares the absence in `pagefront:absent`, with a reason, or is silent on it; silence stays conformant, and a declaration says this much and no more. The term is admitted on the `Organization` data block and on each `location` entry, each entry speaking for the node it sits on and for no other.
+
+**Answerable properties.** The properties a shopper asks about, where silence costs a consumer most. A producer SHOULD carry a value or a declaration for each, on the node named: on the data block, under the `seller` role, `hasMerchantReturnPolicy` (returns), `pagefront:fulfillmentTerms` (shipping) and `paymentAccepted`; under any role, a contact channel (`contactPoint`, `email` or `telephone`, any one answers) and `address`; on each `location` entry, `openingHoursSpecification`. Registration identifiers are outside this list: no rule warns on their absence ("Company registration identity"). `pagefront:liveState` is outside it too: a live-state pointer is optional infrastructure, and its absence is no fact a merchant declares.
+
+Checks: ORG-E-007 (a property both present on the node and declared absent on it), ORG-E-008 (`onRequest` without `method` or `contact`), ORG-E-009 (a reason outside the four values, which the schema rejects as well), ORG-W-012 (an entry naming a property this spec does not define for that node), ORG-W-013 (silence on an answerable property).
+
 ### Catalogue entry point (any role)
 
 - **`hasOfferCatalog`**: Schema.org's own property, where the storefront's catalogue begins: the roots of the collection tree the Commerce Collection Sheets ([`collection.md`](collection.md)) describe. The value is one flat `OfferCatalog`; a nested `OfferCatalog` is not permitted. [why](organization-notes.md#why-the-catalogue-entry-point-is-admitted)

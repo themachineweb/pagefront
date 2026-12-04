@@ -2,27 +2,105 @@
   "sheet": "https://merchant.example/products/aurora-lamp",
   "checked_at": "2026-01-01T00:00:00Z",
   "linter_version": "0.0.0-test",
-  "release": "0.4.0",
-  "sheet_spec_version": "0.10.0",
-  "catalogue_version": "0.24.0",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.13.0",
+  "catalogue_version": "0.25.0",
   "findings": [
     {
       "rule": "PDP-E-003",
       "severity": "error",
       "path": "$['data']",
       "values": {
-        "term": "pagefront:priceOnRequest"
+        "term": "pagefront:absent"
       },
-      "message": "The Sheet uses `pagefront:priceOnRequest` but `@context` at `$['data']` does not resolve the `pagefront` namespace, so the term does not resolve to the Pagefront vocabulary.",
+      "message": "The Sheet uses `pagefront:absent` but `@context` at `$['data']` does not resolve the `pagefront` namespace, so the term does not resolve to the Pagefront vocabulary.",
       "remediation": "Use the recommended form, `\"@context\": [\"https://schema.org\", {\"pagefront\": \"https://themachineweb.org/pagefront/vocabulary/\"}, \"https://themachineweb.org/pagefront/vocabulary/context.jsonld\"]`: the inline prefix and the context document; the inline prefix alone is the accepted minimum."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Product",
+        "property": "material"
+      },
+      "message": "Product at `$['data']` is silent on `material`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Product",
+        "property": "pagefront:careInstructions"
+      },
+      "message": "Product at `$['data']` is silent on `pagefront:careInstructions`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Product",
+        "property": "gtin"
+      },
+      "message": "Product at `$['data']` is silent on `gtin`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Product",
+        "property": "countryOfOrigin"
+      },
+      "message": "Product at `$['data']` is silent on `countryOfOrigin`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']['offers'][0]",
+      "values": {
+        "node": "Offer",
+        "property": "warranty"
+      },
+      "message": "Offer at `$['data']['offers'][0]` is silent on `warranty`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']['offers'][0]",
+      "values": {
+        "node": "Offer",
+        "property": "hasMerchantReturnPolicy"
+      },
+      "message": "Offer at `$['data']['offers'][0]` is silent on `hasMerchantReturnPolicy`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "PDP-W-050",
+      "severity": "warning",
+      "path": "$['data']['offers'][0]",
+      "values": {
+        "node": "Offer",
+        "property": "shippingDetails"
+      },
+      "message": "Offer at `$['data']['offers'][0]` is silent on `shippingDetails`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
     }
   ],
   "summary": {
     "errors": 1,
-    "warnings": 0,
+    "warnings": 7,
     "info": 0,
     "rules_fired": [
-      "PDP-E-003"
+      "PDP-E-003",
+      "PDP-W-050"
     ]
   }
 }

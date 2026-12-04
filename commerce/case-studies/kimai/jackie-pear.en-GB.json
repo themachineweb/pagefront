@@ -7,6 +7,13 @@
   "generated_at": "2026-10-01T09:58:06Z",
   "expires_at": "2026-10-08T09:58:06Z",
   "data": {
+    "pagefront:absent": [
+      {
+        "property": "gtin",
+        "reason": "undisclosed",
+        "note": "A made-to-order piece; the page and the store data read for the case study publish no GTIN, only the shop's own identifier."
+      }
+    ],
     "@context": [
       "https://schema.org",
       {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"

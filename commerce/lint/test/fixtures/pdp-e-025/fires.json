@@ -1,0 +1,81 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "canonical_url": "https://merchant.example/products/aurora-lamp",
+  "sheet_url": "https://merchant.example/pagefront/commerce/product/aurora-lamp.en.json",
+  "generated_at": "2026-11-01T00:00:00Z",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "Product",
+    "@id": "https://merchant.example/products/aurora-lamp#product",
+    "name": "Aurora Table Lamp",
+    "inLanguage": "en",
+    "url": "https://merchant.example/products/aurora-lamp",
+    "description": "A table lamp.",
+    "image": [
+      {
+        "@type": "ImageObject",
+        "contentUrl": "https://merchant.example/images/aurora.jpg",
+        "url": "https://merchant.example/images/aurora.jpg"
+      }
+    ],
+    "brand": {
+      "@type": "Brand",
+      "name": "Merchant"
+    },
+    "sku": "AUR-LAMP",
+    "gtin13": "4006381333931",
+    "material": "steel",
+    "countryOfOrigin": "FR",
+    "pagefront:careInstructions": [
+      "Wipe with a dry cloth."
+    ],
+    "offers": [
+      {
+        "@type": "Offer",
+        "@id": "https://merchant.example/products/aurora-lamp#offer",
+        "price": "129.00",
+        "priceCurrency": "EUR",
+        "availability": "https://schema.org/InStock",
+        "areaServed": "FR",
+        "priceSpecification": [
+          {
+            "@type": "UnitPriceSpecification",
+            "price": "129.00",
+            "priceCurrency": "EUR",
+            "valueAddedTaxIncluded": true
+          }
+        ],
+        "seller": {
+          "@type": "Organization",
+          "@id": "https://merchant.example/#org",
+          "name": "Merchant",
+          "url": "https://merchant.example",
+          "pagefront:sheetUrl": "https://merchant.example/pagefront/commerce/organization/merchant.en.json"
+        },
+        "warranty": {
+          "@type": "WarrantyPromise",
+          "description": "Two-year warranty."
+        },
+        "pagefront:estimatedDelivery": {
+          "@type": "pagefront:DeliveryEstimate",
+          "earliest": "2026-11-05",
+          "latest": "2026-11-08"
+        }
+      }
+    ],
+    "pagefront:absent": [
+      {
+        "property": "gtin",
+        "reason": "unknown"
+      }
+    ]
+  }
+}

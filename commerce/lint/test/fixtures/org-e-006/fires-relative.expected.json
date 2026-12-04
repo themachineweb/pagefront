@@ -4,8 +4,41 @@
   "linter_version": "0.0.0-test",
   "release": "0.7.0",
   "sheet_spec_version": "0.7.0",
-  "catalogue_version": "0.24.0",
+  "catalogue_version": "0.25.0",
   "findings": [
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Organization",
+        "property": "contactPoint"
+      },
+      "message": "Organization at `$['data']` is silent on `contactPoint`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']",
+      "values": {
+        "node": "Organization",
+        "property": "address"
+      },
+      "message": "Organization at `$['data']` is silent on `address`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
+    {
+      "rule": "ORG-W-013",
+      "severity": "warning",
+      "path": "$['data']['location'][0]",
+      "values": {
+        "node": "Location",
+        "property": "openingHoursSpecification"
+      },
+      "message": "Location at `$['data']['location'][0]` is silent on `openingHoursSpecification`: no value and no declaration.",
+      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
+    },
     {
       "rule": "ORG-E-006",
       "severity": "error",
@@ -29,9 +62,10 @@
   ],
   "summary": {
     "errors": 2,
-    "warnings": 0,
+    "warnings": 3,
     "info": 0,
     "rules_fired": [
+      "ORG-W-013",
       "ORG-E-006"
     ]
   }
