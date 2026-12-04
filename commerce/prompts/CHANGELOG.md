@@ -4,6 +4,17 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.36.0 — 2026-12-04
+
+For commerce release 0.7.0.
+
+- **Rebuilt for commerce release 0.7.0.** Every prompt targets release
+  0.7.0: the write prompts name Product Sheet spec 0.13.0, Organization
+  Sheet spec 0.7.0 and Collection Sheet spec 0.3.0 with their schema URLs
+  and write `release` `0.7.0`; the feed prompt names the Catalog Feed spec
+  and schema at their served addresses. A change of target release is a
+  minor; nothing else in what the prompts ask for changes.
+
 ## 1.35.0 — 2026-12-04
 
 For commerce release 0.6.0.

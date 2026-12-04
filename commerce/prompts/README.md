@@ -129,7 +129,8 @@ Check on an open Shopify store.
   the product sheets, and emits one Feed per market and language. It stands
   alone, outside both routes: a Feed is derived from published sheets, so
   the prompt has no platform section and no built variants, and the site
-  does not render it yet. It carries the set's version like every prompt.
+  renders it from release 0.7.0 at the Feed spec's page. It carries the
+  set's version like every prompt.
 
 ## Rebuilding
 
@@ -150,7 +151,7 @@ independent of the commerce release, stating which release they target.
 The version is the second line of every prompt's header block:
 
 ```
-- Prompt set 1.35.0, for commerce release 0.6.0.
+- Prompt set 1.36.0, for commerce release 0.7.0.
 ```
 
 The whole set shares one version. The rule:

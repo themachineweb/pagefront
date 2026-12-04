@@ -1,8 +1,8 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.35.0, for commerce release 0.6.0.
+- Prompt set 1.36.0, for commerce release 0.7.0.
 <!-- include write-core.md from="- Writes Product sheets" to="You are writing" -->
-- Linter: npm package `@pagefront/lint-commerce`, 0.15.0 or later (0.15.0 lists release 0.6.0), CLI `pagefront-lint-commerce`.
+- Linter: npm package `@pagefront/lint-commerce`, 0.18.0 or later (0.18.0 lists release 0.7.0), CLI `pagefront-lint-commerce`.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md
 - Cloudflare Workers, index for AI tools: https://developers.cloudflare.com/workers/llms.txt
 - Cloudflare R2, index for AI tools: https://developers.cloudflare.com/r2/llms.txt
