@@ -64,8 +64,9 @@
       }
     ],
     "pagefront:liveState": {
-      "availability": "/pagefront/commerce/live-state.json",
-      "pricing": 42
+      "@type": "pagefront:LiveState",
+      "availabilityFeed": "/pagefront/commerce/live-state.json",
+      "pricingFeed": 42
     }
   }
 }

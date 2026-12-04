@@ -9,15 +9,15 @@ A Pagefront sheet is a dated snapshot: an offer's `availability` and `price` are
 
 ## Where the feed is declared
 
-- **`pagefront:liveState`** on the seller's Commerce Organization Sheet ("Seller block" in [`organization.md`](organization.md#seller-block-seller)): an object carrying `availability` and `pricing`, each the absolute URL of a feed; one URL may serve both. The feed's host MUST equal the sheet's host. A producer publishes it only when the merchant states it; it MUST NOT construct one from a platform's URL pattern. Consumers read the feed with GET and never write to it. Checks: ORG-E-005 (a feed URL off the sheet's host), ORG-E-006 (a feed URL that is not an absolute `https` URL).
+- **`pagefront:liveState`** on the seller's Commerce Organization Sheet ("Seller block" in [`organization.md`](organization.md#seller-block-seller)): a `pagefront:LiveState` object carrying `availabilityFeed` and `pricingFeed`, at least one of them, each the absolute `https` URL of a feed; one URL may serve both. The feed's host MUST equal the sheet's host. A producer publishes it only when the merchant states it; it MUST NOT construct one from a platform's URL pattern. Consumers read the feed with GET and never write to it. Checks: ORG-E-005 (a feed URL off the sheet's host), ORG-E-006 (a feed URL that is not an absolute `https` URL).
 - **Reaching it from a Product Sheet.** A consumer follows `Offer.seller` to the seller's sheet, located by the reference's `pagefront:sheetUrl` and checked per the linking contract in [`organization.md`](organization.md#linking-contract-identity-only), and reads `pagefront:liveState` there. A seller reference without `pagefront:sheetUrl` leaves the feed unreachable from the product sheet. The discovery principle holds: a consumer MUST NOT construct a feed URL from any pattern ([`../../core/spec/discovery.md`](../../core/spec/discovery.md)).
-- **Two URLs, one feed or two.** `availability` is the feed a consumer reads for current availability, `pricing` the one it reads for the current price and its VAT basis. A seller that publishes one document for both gives the same URL twice; a consumer that needs both and finds the same URL requests it once.
+- **Two URLs, one feed or two.** `availabilityFeed` is the feed a consumer reads for current availability, `pricingFeed` the one it reads for the current price and its VAT basis. A seller that publishes one document for both gives the same URL twice; a consumer that needs both and finds the same URL requests it once. A seller that declares one feed alone publishes current values of that kind only.
 
 ## The feed
 
 One JSON object, served as `application/json`:
 
-- **`format_version`** *(required)*: `"0.1.0"`, the live-state feed version this document follows.
+- **`live_state_version`** *(required)*: `"0.1.0"`, the Live State feed spec version this document follows. The feed is not a sheet, so it carries neither `release` nor `$schema`; this field is its version statement.
 - **`generated_at`** *(required)*: when the feed was generated, RFC 3339. A consumer applies the feed to a sheet only when this is later than the sheet's `generated_at`.
 - **`records`** *(required)*: an array of records, one per offer the feed answers for; MAY be empty. A feed MUST NOT carry two records with the same identifier and `areaServed`.
 
@@ -43,8 +43,9 @@ A seller on `merchant.com` whose organization sheet declares one feed for both U
 
 ```json
 "pagefront:liveState": {
-  "availability": "https://merchant.com/pagefront/commerce/live-state.json",
-  "pricing": "https://merchant.com/pagefront/commerce/live-state.json"
+  "@type": "pagefront:LiveState",
+  "availabilityFeed": "https://merchant.com/pagefront/commerce/live-state.json",
+  "pricingFeed": "https://merchant.com/pagefront/commerce/live-state.json"
 }
 ```
 
@@ -52,7 +53,7 @@ The feed, with one record per offer:
 
 ```json
 {
-  "format_version": "0.1.0",
+  "live_state_version": "0.1.0",
   "generated_at": "2026-12-04T09:30:00Z",
   "records": [
     {
@@ -88,7 +89,7 @@ The feed itself has no linter rules in this version. The sheet that declares it 
 
 ## Versioning
 
-The feed has its own semver, 0.1.0, which `format_version` carries, and joins the next commerce release as a member; the scheme is in [`releases.md`](releases.md). Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch.
+The Live State feed spec has its own semver, 0.1.0, which `live_state_version` carries. It is released with the commerce bundle as a member, like a sheet spec: its head schema freezes at the release and it joins the release table ("Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md), [`releases.md`](releases.md)). Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch.
 
 ## References
 

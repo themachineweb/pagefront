@@ -64,8 +64,9 @@
       }
     ],
     "pagefront:liveState": {
-      "availability": "http://merchant.example/pagefront/commerce/live-state.json",
-      "pricing": "http://merchant.example/pagefront/commerce/live-state.json"
+      "@type": "pagefront:LiveState",
+      "availabilityFeed": "http://merchant.example/pagefront/commerce/live-state.json",
+      "pricingFeed": "http://merchant.example/pagefront/commerce/live-state.json"
     }
   }
 }

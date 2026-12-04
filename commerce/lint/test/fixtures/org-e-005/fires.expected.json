@@ -9,23 +9,23 @@
     {
       "rule": "ORG-E-005",
       "severity": "error",
-      "path": "$['data']['pagefront:liveState']['availability']",
+      "path": "$['data']['pagefront:liveState']['availabilityFeed']",
       "values": {
         "feedHost": "feeds.elsewhere.example",
         "host": "merchant.example"
       },
-      "message": "Live-state feed URL at `$['data']['pagefront:liveState']['availability']` is on host `feeds.elsewhere.example`; the canonical page is on `merchant.example`.",
+      "message": "Live-state feed URL at `$['data']['pagefront:liveState']['availabilityFeed']` is on host `feeds.elsewhere.example`; the canonical page is on `merchant.example`.",
       "remediation": "Publish the feed on the storefront host, the host of this sheet's canonical page, and declare that address."
     },
     {
       "rule": "ORG-E-005",
       "severity": "error",
-      "path": "$['data']['pagefront:liveState']['pricing']",
+      "path": "$['data']['pagefront:liveState']['pricingFeed']",
       "values": {
         "feedHost": "feeds.elsewhere.example",
         "host": "merchant.example"
       },
-      "message": "Live-state feed URL at `$['data']['pagefront:liveState']['pricing']` is on host `feeds.elsewhere.example`; the canonical page is on `merchant.example`.",
+      "message": "Live-state feed URL at `$['data']['pagefront:liveState']['pricingFeed']` is on host `feeds.elsewhere.example`; the canonical page is on `merchant.example`.",
       "remediation": "Publish the feed on the storefront host, the host of this sheet's canonical page, and declare that address."
     }
   ],

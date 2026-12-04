@@ -260,7 +260,10 @@ no changelog of their own.
 
 A commerce release is cut from `main` in one pull request, then tagged.
 
-1. **Decide each member's bump.** Read each changed member's Unreleased
+1. **Decide each member's bump.** The members are the sheet specs, the
+   Live State feed spec (`commerce/spec/live-state.md`, released with the
+   bundle like a sheet spec, from the release that first bundles it) and
+   the vocabulary. Read each changed member's Unreleased
    entries and take its semver bump: before 1.0, a breaking or an additive
    change is a minor and a fix or clarification is a patch.
 2. **Bump the spec headers** to the new versions, along with a document's
@@ -269,13 +272,16 @@ A commerce release is cut from `main` in one pull request, then tagged.
    and in each changed document's changelog file turn the Unreleased
    section into `### <version> — <date>`, leaving an empty
    `### Unreleased` above it.
-3. **Freeze the schemas.** Copy each changed head schema to
+3. **Freeze the schemas.** Copy each changed head schema, a sheet spec's
+   or the Live State feed spec's (`live-state.json`), to
    `commerce/schemas/<type>/v<version>.json`. The head's `$id` already
    names that version. Published files are never edited afterwards.
 4. **Compute the release bump:** the highest member bump, and a new sheet
    type is a minor. The vocabulary takes the release version.
 5. **Update [`commerce/spec/releases.md`](commerce/spec/releases.md)** (the
-   current-release line at the top, the table and the release notes) and
+   current-release line at the top, the table, which carries one column
+   per member, the Live State feed spec among them from the release that
+   first bundles it, and the release notes) and
    [`commerce/spec/releases.json`](commerce/spec/releases.json). The
    README's Status paragraph states the release and its members in prose;
    update it too.

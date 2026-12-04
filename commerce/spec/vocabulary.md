@@ -196,6 +196,16 @@ Schema.org's native `manufacturer` field remains valid alongside; when both are 
 
 Used via the `pagefront:legalEntity` property on `Product` (or `ProductGroup`), whose value is an array of `pagefront:LegalEntity` objects.
 
+### pagefront:LiveState
+
+Where a seller publishes current availability and price for its offers: the two feed URLs a consumer reads in place of a sheet's dated values ([`live-state.md`](live-state.md)). Schema.org has no property for a feed of current offer state.
+
+**Properties:**
+- `availabilityFeed` *(optional)*: the absolute `https` URL of the feed carrying current availability, on the sheet's host. An IRI reference (`pagefront:availabilityFeed`).
+- `pricingFeed` *(optional)*: the absolute `https` URL of the feed carrying the current price and its VAT basis, on the sheet's host. An IRI reference (`pagefront:pricingFeed`).
+
+At least one of the two is present; one URL may serve both. Used via the `pagefront:liveState` property on the `Organization` data block of a seller sheet, whose value is one `pagefront:LiveState` object.
+
 ### pagefront:MadeToOrderTerms
 
 For products with `availability: MadeToOrder`, the terms that follow from custom production. Consolidates lead time, cancellation policy, returns nuances, and aftermarket services.
@@ -401,6 +411,10 @@ Used on a `Review` entry of a Commerce Review Sheet beside `pagefront:aspect` to
 
 Used on the `Organization` data block of a Commerce Organization Sheet whose `commerceRole` includes `brand_owner`, and only there, to state which sellers the brand authorizes to sell its products. Value is a single `pagefront:AuthorizedResellers` object; the rules are on that type. Added in v0.9. Linter rule ORG-W-006 warns when the property appears on a sheet not declaring `brand_owner`; no rule warns on its absence.
 
+### pagefront:availabilityFeed
+
+Used on a `pagefront:LiveState` object to declare the absolute `https` URL of the feed carrying current availability for the seller's offers ([`live-state.md`](live-state.md)). Value is an IRI reference (`"@type": "@id"` in the context). Added with the live-state feed, for the next release.
+
 ### pagefront:availableLanguages
 
 Used on `Product` (or `ProductGroup`) to list the URLs of sibling sheets in other languages, when the publisher publishes the same resource in multiple languages. It is the language-variant mechanism: a publisher with more than one language variant of a sheet SHOULD declare it on each of them, listing every sibling. The discovery link carries no language attribute; each sibling is declared by its own page, and its `inLanguage` states its language.
@@ -482,7 +496,7 @@ Used on `Product` (or `ProductGroup`) to declare the role-typed legal entities b
 
 ### pagefront:liveState
 
-Used on the `Organization` data block of a Commerce Organization Sheet whose `commerceRole` includes `seller` (see "Seller block" in [`organization.md`](organization.md)) to declare where the seller publishes current availability and price for its offers. Value is an object carrying `availability` and `pricing`, each the absolute URL of a live-state feed ([`live-state.md`](live-state.md)) on the sheet's host; one URL may serve both. In the JSON-LD context the two URL values are IRI references (`"@type": "@id"`), through a scoped context on the term. Publisher-stated only, as `pagefront:checkoutHosts` is: a producer MUST NOT construct one from a platform's URL pattern. A consumer reads it on the seller sheet reached through the linking contract and applies the feed's records under "Live state" in [`product.md`](product.md). Not used on Product Sheets. Added with the live-state feed, for the next release.
+Used on the `Organization` data block of a Commerce Organization Sheet whose `commerceRole` includes `seller` (see "Seller block" in [`organization.md`](organization.md)) to declare where the seller publishes current availability and price for its offers. Value is one `pagefront:LiveState` object carrying `availabilityFeed` and `pricingFeed`, at least one of them, each the absolute `https` URL of a live-state feed ([`live-state.md`](live-state.md)) on the sheet's host; one URL may serve both. In the JSON-LD context the property is an embedded object, as `pagefront:gemstone` is, and the two feed terms, `pagefront:availabilityFeed` and `pagefront:pricingFeed`, are IRI references (`"@type": "@id"`). Publisher-stated only, as `pagefront:checkoutHosts` is: a producer MUST NOT construct one from a platform's URL pattern. A consumer reads it on the seller sheet reached through the linking contract and applies the feed's records under "Live state" in [`product.md`](product.md). Not used on Product Sheets. Added with the live-state feed, for the next release.
 
 ### pagefront:madeToOrderTerms
 
@@ -518,6 +532,10 @@ Value is a `pagefront:PriceOnRequest` object:
 - `contactEmail` *(optional)*: email address; recommended when `method` is `email`.
 - `contactPhone` *(optional)*: phone number; recommended when `method` is `phone`.
 - `note` *(optional)*: free-text guidance shown to consumers.
+
+### pagefront:pricingFeed
+
+Used on a `pagefront:LiveState` object to declare the absolute `https` URL of the feed carrying the current price and its VAT basis for the seller's offers ([`live-state.md`](live-state.md)). Value is an IRI reference (`"@type": "@id"` in the context). Added with the live-state feed, for the next release.
 
 ### pagefront:productHighlights
 
@@ -781,6 +799,7 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
     "FeatureGroup": "pagefront:FeatureGroup",
     "Gemstone": "pagefront:Gemstone",
     "LegalEntity": "pagefront:LegalEntity",
+    "LiveState": "pagefront:LiveState",
     "MadeToOrderTerms": "pagefront:MadeToOrderTerms",
     "ManufacturingStage": "pagefront:ManufacturingStage",
     "Material": "pagefront:Material",
@@ -811,6 +830,10 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
     },
     "authorizedResellers": {
       "@id": "pagefront:authorizedResellers"
+    },
+    "availabilityFeed": {
+      "@id": "pagefront:availabilityFeed",
+      "@type": "@id"
     },
     "availableLanguages": {
       "@id": "pagefront:availableLanguages",
@@ -875,11 +898,7 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
       "@container": "@list"
     },
     "liveState": {
-      "@id": "pagefront:liveState",
-      "@context": {
-        "availability": { "@type": "@id" },
-        "pricing": { "@type": "@id" }
-      }
+      "@id": "pagefront:liveState"
     },
     "madeToOrderTerms": {
       "@id": "pagefront:madeToOrderTerms"
@@ -900,6 +919,10 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
     },
     "priceOnRequest": {
       "@id": "pagefront:priceOnRequest"
+    },
+    "pricingFeed": {
+      "@id": "pagefront:pricingFeed",
+      "@type": "@id"
     },
     "productHighlights": {
       "@id": "pagefront:productHighlights",

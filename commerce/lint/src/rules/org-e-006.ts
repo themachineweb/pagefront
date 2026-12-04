@@ -10,9 +10,10 @@ import { LIVE_STATE_FIELDS } from "./org-e-005.js";
  * Each feed URL of `pagefront:liveState` is an address a consumer
  * requests with GET for a value it will act on (organization.md, "Seller
  * block"), so it has to be a full absolute URL with the scheme `https`.
- * One finding per field whose value is not a string or not such a URL.
- * A value that passes here and is on another host is ORG-E-005's.
- * Applies from release 0.7.0.
+ * One finding per field present whose value is not a string or not such
+ * a URL; a field the object does not carry is skipped (the schema asks for
+ * at least one of the two). A value that passes here and is on another
+ * host is ORG-E-005's. Applies from release 0.7.0.
  */
 export const orgE006: Rule = {
   id: "ORG-E-006",
@@ -25,6 +26,7 @@ export const orgE006: Rule = {
     if (liveState === null) return null;
     const hits: CheckHit[] = [];
     for (const field of LIVE_STATE_FIELDS) {
+      if (!Object.prototype.hasOwnProperty.call(liveState, field)) continue;
       const value = liveState[field];
       if (isFullAbsoluteUrl(value) && /^https:/i.test(value as string)) continue;
       hits.push({
