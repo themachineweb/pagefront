@@ -11,12 +11,13 @@ The vocabulary follows Schema.org's conventions wherever possible. Where Schema.
 
 ## How to use this vocabulary
 
-A pagefront sheet references this vocabulary through its JSON-LD `@context`. The recommended form names Schema.org and the vocabulary's context document:
+A pagefront sheet references this vocabulary through its JSON-LD `@context`. The recommended form names Schema.org, the inline `pagefront` prefix and the vocabulary's context document:
 
 ```json
 {
   "@context": [
     "https://schema.org",
+    { "pagefront": "https://themachineweb.org/pagefront/vocabulary/" },
     "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
   ],
   "@type": "Product",
@@ -25,9 +26,9 @@ A pagefront sheet references this vocabulary through its JSON-LD `@context`. The
 }
 ```
 
-The context document maps every pagefront term, the compact IRIs (`pagefront:sizeChart`, `pagefront:SizeChart`) and the properties inside pagefront objects (`colorGrade`, `purity`, `productionLeadTime`) alike, so a JSON-LD processor that loads it expands each to an IRI under `https://themachineweb.org/pagefront/vocabulary/`. It carries the `pagefront` prefix mapping itself, so a sheet referencing it needs no separate inline prefix. Consumers that don't dereference the context still parse the sheet correctly because the property names are self-describing.
+The two pagefront entries do different work and do not conflict. The inline prefix object is what every shipped tool recognises: it expands the compact IRIs (`pagefront:sizeChart`, `pagefront:SizeChart`) to IRIs under `https://themachineweb.org/pagefront/vocabulary/`. The context document maps every pagefront term, the compact IRIs and the properties inside pagefront objects (`colorGrade`, `purity`, `productionLeadTime`) alike, so a JSON-LD processor that loads it expands those properties into the same namespace; it declares the same prefix, so the two entries agree. A consumer that knows only one of them gets what it knows how to use. Consumers that don't dereference the context still parse the sheet correctly because the property names are self-describing.
 
-A sheet that declares only the inline prefix, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`, remains valid: its `pagefront:` compact IRIs expand, but the properties inside pagefront objects expand under Schema.org's vocabulary, so consumers that process JSON-LD SHOULD load the context document when expanding such a sheet. Checks: PDP-E-003 and ORG-E-001 (a `pagefront:` term with neither form in `@context`), PDP-W-048 and ORG-W-011 (the inline prefix without the context document).
+A sheet that declares the inline prefix alone, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`, remains valid: its `pagefront:` compact IRIs expand, but the properties inside pagefront objects expand under Schema.org's vocabulary, so consumers that process JSON-LD SHOULD load the context document when expanding such a sheet. A sheet that references the context document alone is valid for Product and Organization Sheets, whose schemas accept any entry in the array; the Collection and Review Sheet schemas require the prefix object in the array, so a sheet of those types carries it. Checks: PDP-E-003 and ORG-E-001 (a `pagefront:` term with neither entry in `@context`), PDP-W-048 and ORG-W-011 (the inline prefix without the context document).
 
 The context document is the block under "JSON-LD Context" below, served at the address above as `application/ld+json`. Its scoped contexts and JSON literals are JSON-LD 1.1 features (`"@version": 1.1`): a JSON-LD 1.0 processor ignores them and expands the properties inside pagefront objects under Schema.org, the behaviour before the context document existed. That is a limit of the processor and no error in the sheet.
 
@@ -783,7 +784,7 @@ The corpus illustrates each rung. Nitto (MBTJM SAS) carries `iso6523Code` on ICD
 
 ## JSON-LD Context
 
-The following is the machine-readable JSON-LD context for the pagefront vocabulary, served at `https://themachineweb.org/pagefront/vocabulary/context.jsonld` as `application/ld+json`; sheets reference it in `@context` ("How to use this vocabulary"). The block and the served document are one generated artifact: `scripts/build-context.mjs` in the repository builds both from `context-terms.json`, one definition per type and per property, and a test fails when either differs. Each type alias (`Gemstone`) carries a type-scoped context over the type's pagefront-minted members, and each property holding a pagefront object (`gemstone`) carries the same members as a property-scoped context, which applies to the value whatever `@type` string the sheet wrote; both appear under the alias spelling and under the compact IRI spelling sheets write (`pagefront:Gemstone`, `pagefront:gemstone`), since a scoped context attaches to the term a processor finds under the string as written. A member holding a pagefront object carries that type's scoped context in turn (`productionLeadTime` under `MadeToOrderTerms` carries `Duration`'s). Schema.org-native members (`name`, `url`, `description`, `material`, `sizeSystem`, `organization`, `areaServed`) are not mapped and expand under Schema.org. A member holding a map with free keys (`baseConfiguration`, `modifiers`, a measurement's `values`, an exclusion) is a JSON literal (`"@type": "@json"`), so its keys are read as data and not as terms. `sheetUrl`, `availabilityFeed` and `pricingFeed` are IRI references.
+The following is the machine-readable JSON-LD context for the pagefront vocabulary, served at `https://themachineweb.org/pagefront/vocabulary/context.jsonld` as `application/ld+json`; sheets reference it in `@context`, beside the inline prefix ("How to use this vocabulary"). The block and the served document are one generated artifact: `scripts/build-context.mjs` in the repository builds both from `context-terms.json`, one definition per type and per property, and a test fails when either differs. Each type alias (`Gemstone`) carries a type-scoped context over the type's pagefront-minted members, and each property holding a pagefront object (`gemstone`) carries the same members as a property-scoped context, which applies to the value whatever `@type` string the sheet wrote; both appear under the alias spelling and under the compact IRI spelling sheets write (`pagefront:Gemstone`, `pagefront:gemstone`), since a scoped context attaches to the term a processor finds under the string as written. A member holding a pagefront object carries that type's scoped context in turn (`productionLeadTime` under `MadeToOrderTerms` carries `Duration`'s). Schema.org-native members (`name`, `url`, `description`, `material`, `sizeSystem`, `organization`, `areaServed`) are not mapped and expand under Schema.org. A member holding a map with free keys (`baseConfiguration`, `modifiers`, a measurement's `values`, an exclusion) is a JSON literal (`"@type": "@json"`), so its keys are read as data and not as terms. `sheetUrl`, `availabilityFeed` and `pricingFeed` are IRI references.
 
 ```json
 {

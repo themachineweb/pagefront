@@ -23,7 +23,7 @@ export const pdpW048: Rule = {
   messageTemplate:
     "`@context` at `{path}` declares the `pagefront` prefix inline and does not reference the context document, so the properties inside pagefront objects expand under Schema.org unless the context document is loaded.",
   remediation:
-    'Reference the context document in `@context`: `["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`.',
+    'Add the context document beside the prefix: `"@context": ["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`.',
   introduced: "release 0.7.0",
   appliesFrom: "0.7.0",
   specReference: "vocabulary.md#how-to-use-this-vocabulary",

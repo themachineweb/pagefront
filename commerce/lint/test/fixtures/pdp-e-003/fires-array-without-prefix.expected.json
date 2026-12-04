@@ -14,7 +14,7 @@
         "term": "pagefront:document"
       },
       "message": "The Sheet uses `pagefront:document` but `@context` at `$['data']` does not resolve the `pagefront` namespace, so the term does not resolve to the Pagefront vocabulary.",
-      "remediation": "Reference the context document, `\"@context\": [\"https://schema.org\", \"https://themachineweb.org/pagefront/vocabulary/context.jsonld\"]`, or at least declare the prefix inline, `[\"https://schema.org\", {\"pagefront\": \"https://themachineweb.org/pagefront/vocabulary/\"}]`."
+      "remediation": "Use the recommended form, `\"@context\": [\"https://schema.org\", {\"pagefront\": \"https://themachineweb.org/pagefront/vocabulary/\"}, \"https://themachineweb.org/pagefront/vocabulary/context.jsonld\"]`: the inline prefix and the context document; the inline prefix alone is the accepted minimum."
     }
   ],
   "summary": {
