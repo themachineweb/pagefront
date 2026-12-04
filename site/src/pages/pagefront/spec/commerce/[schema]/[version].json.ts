@@ -19,7 +19,7 @@ const RAW = import.meta.glob('../../../../../../../commerce/schemas/*/*.json', {
   eager: true,
 }) as Record<string, string>;
 
-const STORE_PATH = /\/commerce\/schemas\/([a-z]+)\/(v\d+(?:\.\d+)*)\.json$/;
+const STORE_PATH = /\/commerce\/schemas\/([a-z-]+)\/(v\d+(?:\.\d+)*)\.json$/;
 
 export function getStaticPaths() {
   return Object.entries(RAW).map(([file, body]) => {

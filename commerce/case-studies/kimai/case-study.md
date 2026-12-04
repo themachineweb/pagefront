@@ -1,6 +1,6 @@
 # Kimaï — Case Study
 
-Commerce release 0.6.0. Sheets derived from the live site and verified against
+Commerce release 0.7.0. Sheets derived from the live site and verified against
 it on 2026-09-04; the product sheet re-derived on 2026-10-01. The offer's
 starting price is the one the page displays; the options and their price
 differences come from Kimaï's store data.
@@ -358,6 +358,9 @@ and phones), so the gap is the sheet's and no absence of the merchant's.
 
 - **2026-11-17** — sheets moved to commerce release 0.6.0 (`release` and
   `$schema` only); no other value changed.
+- **2026-12-04** — sheets moved to commerce release 0.7.0 (`release` and
+  `$schema` only); no other value changed. Every Offer already carried
+  `itemCondition`, which the release requires.
 - **2026-11-25** — organization sheet re-emitted with a `question` array
   of 25 store questions from the UK FAQ page, read that day; 52 dropped
   under the structure-first rule ("Store Q&A" above). New `generated_at`

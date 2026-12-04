@@ -91,9 +91,19 @@ export const SPEC_DOCS = {
     title: 'Live-state feed',
     status: 'normative',
     statusLine:
-      `Normative. Live-state feed 0.1.0, joining the next commerce release after ${CURRENT_RELEASE}: ${MATURITY}`,
+      `Normative. Live State feed spec ${currentSheetSpec('live-state')}, in commerce release ${CURRENT_RELEASE}: ${MATURITY}`,
     blurb:
       'Where a seller publishes current availability and price for its offers: the feed a sheet is a snapshot of, declared on the organization sheet and read by consumers in place of the sheet\'s values.',
+  },
+  'commerce/spec/feed': {
+    route: 'commerce/feed',
+    source: 'commerce/spec/feed.md',
+    title: 'Catalog feed',
+    status: 'normative',
+    statusLine:
+      `Normative. Catalog Feed spec ${currentSheetSpec('feed')}, in commerce release ${CURRENT_RELEASE}: ${MATURITY}`,
+    blurb:
+      'A bulk listing of a storefront\'s sellable offers for one market and one language, one element per variant per offer, derived from the product sheets so the platforms\' product feeds come from one file. A Feed, reached only from the organization sheet.',
   },
   'commerce/spec/vocabulary': {
     route: 'commerce/vocabulary',
@@ -138,7 +148,7 @@ export const SPEC_DOCS = {
     source: 'core/spec/discovery.md',
     title: 'Discovery',
     status: 'normative',
-    statusLine: `Normative. Discovery spec 0.1.0; ${MATURITY}`,
+    statusLine: `Normative. Discovery spec 0.3.0; ${MATURITY}`,
     blurb:
       'How a consumer locates a sheet: the page-based carriers, the entry point for an origin, the traversal-hint rule and the filename convention. Every sheet type, every vertical.',
   },

@@ -1,6 +1,6 @@
 # Nitto Knitwear — Case Study
 
-Commerce release 0.6.0. Sheets derived from the live site and verified against
+Commerce release 0.7.0. Sheets derived from the live site and verified against
 it on 2026-09-30, and again on 2026-10-27.
 
 ## The merchant and the product
@@ -245,6 +245,9 @@ workshop has weekday hours on the FAQ and no address on any page read, so
 
 - **2026-11-17** — sheets moved to commerce release 0.6.0 (`release` and
   `$schema` only); no other value changed.
+- **2026-12-04** — sheets moved to commerce release 0.7.0 (`release` and
+  `$schema` only); no other value changed. Every Offer already carried
+  `itemCondition`, which the release requires.
 - **2026-11-25** — organization sheet re-emitted with a `question` array
   of eight store questions from the FAQ page, read that day; 23 dropped
   under the structure-first rule ("Store Q&A" above). New `generated_at`
