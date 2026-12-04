@@ -950,29 +950,29 @@ The placeholders carry the same texts as in PDP-E-002, with `Organization Sheet 
 #### ORG-E-005 — Live-state feed URL off the sheet's host
 
 **Severity:** error
-**Target:** `$.data` (the finding sits at `pagefront:liveState`'s `availability` or `pricing`)
-**Description:** `pagefront:liveState` declares where the seller publishes current availability and price for its offers, as two feed URLs ("Seller block" in `organization.md`). The feed is the seller's own statement, so the spec requires each feed's host to equal the sheet's host: a consumer that follows `Offer.seller` to this sheet, on the product sheet's canonical host, reads live values from that host and nowhere else. A feed on another host is one the spec forbids a consumer to read, so the declaration leads nowhere and the sheet's values stand.
-**Check:** Fires once per field, `availability` and `pricing`, whose value is a *full absolute URL* with a *host* (see Definitions) that differs from the *canonical host*. A value with no host, or that is not a string, is ORG-E-006's and does not fire here. Silent when `pagefront:liveState` is absent.
+**Target:** `$.data` (the finding sits at `pagefront:liveState`'s `availabilityFeed` or `pricingFeed`)
+**Description:** `pagefront:liveState` declares where the seller publishes current availability and price for its offers, as the feed URLs `availabilityFeed` and `pricingFeed` of a `pagefront:LiveState` object ("Seller block" in `organization.md`). The feed is the seller's own statement, so the spec requires each feed's host to equal the sheet's host: a consumer that follows `Offer.seller` to this sheet, on the product sheet's canonical host, reads live values from that host and nowhere else. A feed on another host is one the spec forbids a consumer to read, so the declaration leads nowhere and the sheet's values stand.
+**Check:** Fires once per field present, `availabilityFeed` and `pricingFeed`, whose value is a *full absolute URL* with a *host* (see Definitions) that differs from the *canonical host*. A value with no host, or that is not a string, is ORG-E-006's and does not fire here. Silent when `pagefront:liveState` is absent, and on a field it does not carry.
 **Message:** Live-state feed URL at `{path}` is on host `{feedHost}`; the canonical page is on `{host}`.
 The `{host}` placeholder renders `(none)` when `canonical_url` has no host, which is unreachable on Layer-1-valid input.
 **Remediation:** Publish the feed on the storefront host, the host of this sheet's canonical page, and declare that address.
 **Introduced:** release 0.7.0
 **Applies from:** release 0.7.0, whose Organization Sheet spec 0.7.0 admits `pagefront:liveState`; not the legacy line.
-**Fixtures:** `fires` (both URLs on another host), `fires-one` (the `pricing` URL on another host, `availability` on the canonical host), `clean`; all declare release 0.7.0 and run against the test manifest.
+**Fixtures:** `fires` (both URLs on another host), `fires-one` (`pricingFeed` on another host, `availabilityFeed` on the canonical host), `clean`; all declare release 0.7.0 and run against the test manifest.
 **Spec reference:** `organization.md#seller-block-seller`
 
 #### ORG-E-006 — Live-state feed URL is not an absolute `https` URL
 
 **Severity:** error
-**Target:** `$.data` (the finding sits at `pagefront:liveState`'s `availability` or `pricing`)
+**Target:** `$.data` (the finding sits at `pagefront:liveState`'s `availabilityFeed` or `pricingFeed`)
 **Description:** Each feed URL of `pagefront:liveState` is an address a consumer requests with GET ("Seller block" in `organization.md`), so it has to stand on its own and be fetched over a channel the consumer can trust for a value it will act on: a relative path, a bare token or a fragment names no feed, and an `http` address exposes current prices and stock to tampering on the way. The spec asks for the absolute URL of the feed; this rule holds it to `https`.
-**Check:** Fires once per field, `availability` and `pricing`, whose value is not a string, or is not a *full absolute URL* (see Definitions) with the scheme `https`, compared case-insensitively. Silent when `pagefront:liveState` is absent. A value that passes here and is on another host is ORG-E-005's.
+**Check:** Fires once per field present, `availabilityFeed` and `pricingFeed`, whose value is not a string, or is not a *full absolute URL* (see Definitions) with the scheme `https`, compared case-insensitively. Silent when `pagefront:liveState` is absent, and on a field it does not carry (the schema asks for at least one of the two). A value that passes here and is on another host is ORG-E-005's.
 **Message:** Live-state feed URL at `{path}` is `{url}`, which is not an absolute `https` URL.
 The `{url}` placeholder renders the value as JSON.
 **Remediation:** Give each feed its absolute `https` address on the storefront host.
 **Introduced:** release 0.7.0
 **Applies from:** release 0.7.0, whose Organization Sheet spec 0.7.0 admits `pagefront:liveState`; not the legacy line.
-**Fixtures:** `fires-http` (both URLs with the scheme `http`), `fires-relative` (a relative path and a value that is not a string), `clean`; all declare release 0.7.0 and run against the test manifest.
+**Fixtures:** `fires-http` (both URLs with the scheme `http`), `fires-relative` (a relative path and a value that is not a string), `clean` (`availabilityFeed` alone, `https`); all declare release 0.7.0 and run against the test manifest.
 **Spec reference:** `organization.md#seller-block-seller`
 
 #### ORG-W-001 — brand_owner declared without a brand node

@@ -2,8 +2,8 @@ import type { CheckHit, Rule } from "@pagefront/lint-core";
 import { asRecord } from "./org-shared.js";
 import { hostOf, renderHost } from "./sheet-url-host.js";
 
-/** The two feed URLs of `pagefront:liveState`, in document order. */
-export const LIVE_STATE_FIELDS = ["availability", "pricing"] as const;
+/** The two feed URLs of a `pagefront:LiveState` object, in document order. */
+export const LIVE_STATE_FIELDS = ["availabilityFeed", "pricingFeed"] as const;
 
 /**
  * ORG-E-005 — Live-state feed URL off the sheet's host.
@@ -13,9 +13,10 @@ export const LIVE_STATE_FIELDS = ["availability", "pricing"] as const;
  * publishes current availability and price (organization.md, "Seller
  * block"); the spec requires each feed's host to equal the sheet's host,
  * the canonical host of the catalogue's Definitions. One finding per
- * field whose value is a full absolute URL with a host that differs. A
- * value with no host, or that is not a string, is ORG-E-006's and is
- * skipped here. Applies from release 0.7.0.
+ * field present whose value is a full absolute URL with a host that
+ * differs. A value with no host, or that is not a string, is ORG-E-006's
+ * and is skipped here, as is a field the object does not carry (the
+ * schema asks for at least one of the two). Applies from release 0.7.0.
  */
 export const orgE005: Rule = {
   id: "ORG-E-005",

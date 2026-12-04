@@ -64,8 +64,9 @@
       }
     ],
     "pagefront:liveState": {
-      "availability": "https://feeds.elsewhere.example/live-state.json",
-      "pricing": "https://feeds.elsewhere.example/live-state.json"
+      "@type": "pagefront:LiveState",
+      "availabilityFeed": "https://feeds.elsewhere.example/live-state.json",
+      "pricingFeed": "https://feeds.elsewhere.example/live-state.json"
     }
   }
 }

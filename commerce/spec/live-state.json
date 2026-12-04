@@ -2,16 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://themachineweb.org/pagefront/spec/commerce/live-state/v0.1.0.json",
   "title": "Pagefront Commerce live-state feed 0.1.0",
-  "description": "Live-state feed version 0.1.0, the editable head; the feed joins the next commerce release. The feed is the document a seller's Commerce Organization Sheet declares in pagefront:liveState (organization.md, Seller block): where current availability and price for the seller's offers are published, since a sheet is a dated snapshot. It is one JSON object carrying format_version, generated_at (RFC 3339) and records. Each record carries exactly one identifier (@id, sku or gtin, matched against the offer by exact string), areaServed, and any of availability (a Schema.org value in the form the Product Sheet schema accepts), price with priceCurrency, and priceSpecification carrying valueAddedTaxIncluded; a record whose availability is buyable (any value other than OutOfStock, SoldOut and Discontinued) carries a price. A feed carries nothing else about the product: the object and its records admit no other property. How a consumer applies a record to an offer is Live state in product.md.",
+  "description": "Live-state feed version 0.1.0, the editable head; the feed joins the next commerce release. The feed is the document a seller's Commerce Organization Sheet declares in pagefront:liveState (organization.md, Seller block): where current availability and price for the seller's offers are published, since a sheet is a dated snapshot. It is one JSON object carrying live_state_version, generated_at (RFC 3339) and records. Each record carries exactly one identifier (@id, sku or gtin, matched against the offer by exact string), areaServed, and any of availability (a Schema.org value in the form the Product Sheet schema accepts), price with priceCurrency, and priceSpecification carrying valueAddedTaxIncluded; a record whose availability is buyable (any value other than OutOfStock, SoldOut and Discontinued) carries a price. A feed carries nothing else about the product: the object and its records admit no other property. How a consumer applies a record to an offer is Live state in product.md.",
   "type": "object",
   "required": [
-    "format_version",
+    "live_state_version",
     "generated_at",
     "records"
   ],
   "properties": {
-    "format_version": {
-      "description": "The live-state feed version this document follows.",
+    "live_state_version": {
+      "description": "The Live State feed spec version this document follows; the feed is not a sheet and carries neither release nor $schema.",
       "type": "string",
       "const": "0.1.0"
     },
