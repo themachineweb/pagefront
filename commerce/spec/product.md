@@ -70,7 +70,7 @@ The principle this section applies is stated once under "Provenance is declared,
 
 Required:
 
-- **`@context`**: `"https://schema.org"` when the data block uses no `pagefront:` term. A data block that uses any `pagefront:` term MUST resolve the `pagefront` namespace, in the array form `["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, the vocabulary's context document, which maps every pagefront term, the properties inside pagefront objects included; see [vocabulary.md, "How to use this vocabulary"](vocabulary.md#how-to-use-this-vocabulary). The inline prefix, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`, is the accepted minimal form: it resolves the compact IRIs alone, and the vocabulary says why the context document is preferred. Under the bare string a `pagefront:` key is an opaque IRI with scheme `pagefront`, unresolved to the vocabulary and outside its `@container` declarations. Checks: PDP-E-003 (neither form), PDP-W-048 (the inline prefix without the context document).
+- **`@context`**: `"https://schema.org"` when the data block uses no `pagefront:` term. A data block that uses any `pagefront:` term MUST resolve the `pagefront` namespace, in the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`: the inline prefix, which expands the compact IRIs and which every shipped tool recognises, and the vocabulary's context document, which maps the properties inside pagefront objects as well; see [vocabulary.md, "How to use this vocabulary"](vocabulary.md#how-to-use-this-vocabulary). The inline prefix alone is the accepted minimal form: it resolves the compact IRIs, and the vocabulary says what the context document adds. Under the bare string a `pagefront:` key is an opaque IRI with scheme `pagefront`, unresolved to the vocabulary and outside its `@container` declarations. Checks: PDP-E-003 (neither form), PDP-W-048 (the inline prefix without the context document).
 - **`@type`**: `"Product"` (or `"ProductGroup"`, or a recognized subtype).
 - **`@id`**: a stable URL-shaped identifier. It is the identity key, matched as an exact string (see "Product identity and deduplication").
 - **`name`**: the product name as displayed to humans.
@@ -230,6 +230,7 @@ A desk with three priced dimensions (top size, top material, frame), one unprice
 {
   "@context": [
     "https://schema.org",
+    { "pagefront": "https://themachineweb.org/pagefront/vocabulary/" },
     "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
   ],
   "@type": "Product",
@@ -911,7 +912,8 @@ Discovery is specified in Pagefront Discovery ([`../../core/spec/discovery.md`](
 
 Breaking changes follow semver: each of the changes below would make a conforming sheet non-conforming, and ships in a future minor of this spec under the 0.x rules, with the release bumping accordingly ([`releases.md`](releases.md)). None ships in Product Sheet spec 0.10.0. Planned as of 2026-10-02:
 
-- **`@context` must declare the `pagefront` prefix wherever a `pagefront:` term is used.** Stated as prose in "Required and recommended core fields" and enforced by the linter (PDP-E-003, ORG-E-001); the JSON Schemas still accept the bare `"https://schema.org"` string beside `pagefront:` terms. A future schema version adds the constraint: when any data-block property name begins with `pagefront:`, `@context` is an array containing an object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/`. The top-level form does not see terms nested inside other objects, such as `pagefront:priceOnRequest` in an offer; the linter rules do.
+- **`@context` must declare the `pagefront` prefix wherever a `pagefront:` term is used.** Stated as prose in "Required and recommended core fields" and enforced by the linter (PDP-E-003, ORG-E-001); the JSON Schemas still accept the bare `"https://schema.org"` string beside `pagefront:` terms. A future schema version adds the constraint: when any data-block property name begins with `pagefront:`, `@context` is an array containing the object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/` or the string `https://themachineweb.org/pagefront/vocabulary/context.jsonld`, the vocabulary's context document. The top-level form does not see terms nested inside other objects, such as `pagefront:priceOnRequest` in an offer; the linter rules do.
+- **The Collection and Review Sheet schemas accept the context document in place of the prefix object.** Their frozen schemas require the array to contain the prefix object, so a sheet of those types carrying the context document alone fails them today; the recommended form carries both, so nothing is blocked. The next revision of each schema relaxes the constraint to "an array containing the prefix object or the context document URL", the same constraint the item above adds to the Product and Organization schemas. Logged 2026-12-04.
 
 ## Status
 

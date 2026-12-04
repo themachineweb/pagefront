@@ -68,8 +68,7 @@ const SHEETS = [
 for (const [path, expectedTypes] of SHEETS) {
   test(`${path}: every pagefront-minted member inside a pagefront object expands into the Pagefront namespace`, async () => {
     const sheet = read(...path.split("/"));
-    // The case-study sheets keep the inline prefix beside the context document while
-    // the published linter the hosted Check runs knows the prefix object alone.
+    // The recommended form: the inline prefix beside the context document.
     assert.ok(Array.isArray(sheet.data["@context"]) && sheet.data["@context"].includes(CONTEXT_URL), "the sheet references the context document");
     const expanded = await expand(sheet.data);
     const nodes = pagefrontNodes(expanded);

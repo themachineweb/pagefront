@@ -8,7 +8,7 @@
   "data": {
     "@context": [
       "https://schema.org",
-      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+      {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "Product",
     "@id": "https://merchant.example/products/aurora-dive-watch#product",

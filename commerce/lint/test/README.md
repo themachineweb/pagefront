@@ -74,17 +74,17 @@ conformance by producing structurally identical reports for these inputs.
   `live-state.test.mjs` validates them at Layer 1 against that head and the
   feed example of `commerce/spec/live-state.md` against the feed's editable
   schema head, `commerce/spec/live-state.json`.
-- Every fixture that uses `pagefront:` terms references the served context
-  document in `@context`, `["https://schema.org",
-  "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`; the
-  fixtures of PDP-E-003 and ORG-E-001 keep the forms they test (the bare
-  string, the inline prefix, the context document). Three groups keep the
-  inline prefix object beside the context document: the collection and
-  review fixtures, whose frozen schemas require the object in the array;
-  ORG-W-001's, which the site's tests lint with the published
-  `@pagefront/lint-commerce`, whose ORG-E-001 knows the object alone; and
-  the case-study sheets, for the same reason, until that package ships
-  catalogue 0.24.0 and the site's pin moves. The fixtures of PDP-W-048 and ORG-W-011, the inline prefix
+- Every fixture that uses `pagefront:` terms carries the recommended
+  `@context`, `["https://schema.org", {"pagefront":
+  "https://themachineweb.org/pagefront/vocabulary/"},
+  "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, as the
+  case-study sheets do; the fixtures of PDP-E-003 and ORG-E-001 keep the
+  forms they test (the bare string, the inline prefix alone, the context
+  document alone), and PDP-W-048 and ORG-W-011 carry `fires` (the inline
+  prefix alone) beside `clean` (the recommended form) and
+  `clean-document-only`. The recommended form is also what the published
+  `@pagefront/lint-commerce`, which the site's tests run, accepts: its
+  PDP-E-003 and ORG-E-001 know the prefix object alone. The fixtures of PDP-W-048 and ORG-W-011, the inline prefix
   without the context document, declare release 0.7.0 and run against the
   test manifest, with a `clean-earlier-release` fixture at 0.6.0 where the
   rule is gated off. `context.test.mjs` checks that

@@ -15,7 +15,7 @@ export const orgE001: Rule = {
   messageTemplate:
     "The Sheet uses `{term}` but `@context` at `{path}` does not resolve the `pagefront` namespace, so the term does not resolve to the Pagefront vocabulary.",
   remediation:
-    'Reference the context document, `"@context": ["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, or at least declare the prefix inline, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`.',
+    'Use the recommended form, `"@context": ["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`: the inline prefix and the context document; the inline prefix alone is the accepted minimum.',
   introduced: "v0.9",
   appliesFrom: "0.3.0",
   appliesToLegacy: true,

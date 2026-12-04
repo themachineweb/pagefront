@@ -128,7 +128,8 @@ const documentLoader = async (url) => {
 
 test("an organization sheet carrying pagefront:liveState expands its feed terms into the Pagefront namespace, under the served context", async () => {
   const data = fixture("org-e-005", "clean.json").data;
-  assert.deepEqual(data["@context"], ["https://schema.org", CONTEXT_URL]);
+  // The recommended form: the inline prefix beside the context document.
+  assert.ok(data["@context"].includes(CONTEXT_URL));
   const [org] = await jsonld.expand(data, { documentLoader });
   const [liveState] = org[`${PAGEFRONT}liveState`];
   assert.deepEqual(liveState["@type"], [`${PAGEFRONT}LiveState`]);
