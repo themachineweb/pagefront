@@ -9,7 +9,7 @@
   "data": {
     "@context": [
       "https://schema.org",
-      { "pagefront": "https://themachineweb.org/pagefront/vocabulary/" }
+      {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "OnlineStore",
     "@id": "https://www.zalando.de/#org",

@@ -11,7 +11,7 @@
       "https://schema.org",
       {
         "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
-      }
+      }, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "Collection",
     "@id": "https://merchant.example/collections/women#collection",

@@ -1,0 +1,26 @@
+{
+  "sheet": "https://merchant.example/pages/about",
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.7.0",
+  "catalogue_version": "0.24.0",
+  "findings": [
+    {
+      "rule": "ORG-W-011",
+      "severity": "warning",
+      "path": "$['data']['@context']",
+      "values": {},
+      "message": "`@context` at `$['data']['@context']` declares the `pagefront` prefix inline and does not reference the context document, so the properties inside pagefront objects expand under Schema.org unless the context document is loaded.",
+      "remediation": "Reference the context document in `@context`: `[\"https://schema.org\", \"https://themachineweb.org/pagefront/vocabulary/context.jsonld\"]`."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 0,
+    "rules_fired": [
+      "ORG-W-011"
+    ]
+  }
+}

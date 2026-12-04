@@ -8,9 +8,7 @@
   "data": {
     "@context": [
       "https://schema.org",
-      {
-        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
-      }
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "Product",
     "@id": "https://merchant.example/products/harbour-desk.pagefront.json",

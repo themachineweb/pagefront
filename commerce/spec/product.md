@@ -70,7 +70,7 @@ The principle this section applies is stated once under "Provenance is declared,
 
 Required:
 
-- **`@context`**: `"https://schema.org"` when the data block uses no `pagefront:` term. A data block that uses any `pagefront:` term MUST declare the prefix, in the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`; see [vocabulary.md, "How to use this vocabulary"](vocabulary.md#how-to-use-this-vocabulary). Under the bare string a `pagefront:` key is an opaque IRI with scheme `pagefront`, unresolved to the vocabulary and outside its `@container` declarations. Check: PDP-E-003.
+- **`@context`**: `"https://schema.org"` when the data block uses no `pagefront:` term. A data block that uses any `pagefront:` term MUST resolve the `pagefront` namespace, in the array form `["https://schema.org", "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, the vocabulary's context document, which maps every pagefront term, the properties inside pagefront objects included; see [vocabulary.md, "How to use this vocabulary"](vocabulary.md#how-to-use-this-vocabulary). The inline prefix, `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`, is the accepted minimal form: it resolves the compact IRIs alone, and the vocabulary says why the context document is preferred. Under the bare string a `pagefront:` key is an opaque IRI with scheme `pagefront`, unresolved to the vocabulary and outside its `@container` declarations. Checks: PDP-E-003 (neither form), PDP-W-048 (the inline prefix without the context document).
 - **`@type`**: `"Product"` (or `"ProductGroup"`, or a recognized subtype).
 - **`@id`**: a stable URL-shaped identifier. It is the identity key, matched as an exact string (see "Product identity and deduplication").
 - **`name`**: the product name as displayed to humans.
@@ -230,7 +230,7 @@ A desk with three priced dimensions (top size, top material, frame), one unprice
 {
   "@context": [
     "https://schema.org",
-    { "pagefront": "https://themachineweb.org/pagefront/vocabulary/" }
+    "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
   ],
   "@type": "Product",
   "@id": "https://merchant.com/pagefront/commerce/product/harbour-desk.en.json",

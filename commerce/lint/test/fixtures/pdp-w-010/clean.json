@@ -8,9 +8,7 @@
   "data": {
     "@context": [
       "https://schema.org",
-      {
-        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
-      }
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
     ],
     "@type": "ProductGroup",
     "@id": "#aurora-lamp",

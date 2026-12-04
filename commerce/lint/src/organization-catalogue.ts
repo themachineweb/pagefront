@@ -15,6 +15,7 @@ import { orgW006 } from "./rules/org-w-006.js";
 import { orgW007 } from "./rules/org-w-007.js";
 import { orgW008 } from "./rules/org-w-008.js";
 import { orgW010 } from "./rules/org-w-010.js";
+import { orgW011 } from "./rules/org-w-011.js";
 
 /**
  * The Commerce Organization Sheet rule catalogue — the executable form
@@ -28,6 +29,6 @@ import { orgW010 } from "./rules/org-w-010.js";
 export const organizationCatalogue: Catalogue = {
   vertical: "commerce",
   releases: KNOWN_RELEASES,
-  catalogueVersion: "0.23.0",
-  rules: [orgE001, orgE002, orgE003, orgE004, orgE005, orgE006, orgW001, orgW002, orgW003, orgW004, orgW005, orgW006, orgW007, orgW008, orgW010],
+  catalogueVersion: "0.24.0",
+  rules: [orgE001, orgE002, orgE003, orgE004, orgE005, orgE006, orgW001, orgW002, orgW003, orgW004, orgW005, orgW006, orgW007, orgW008, orgW010, orgW011],
 };
