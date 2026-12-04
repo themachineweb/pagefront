@@ -1287,6 +1287,12 @@ For "Documents" and "Variant dimensions" in [`product.md`](product.md#documents)
 27. **Structured repairability score.** v0.8 links the repairability *document* (`pagefront:document` `role: "repairability_index"`) but does not model the score itself. A structured field (numeric value, scale, jurisdiction/scheme) would be the repairability analogue of `hasEnergyConsumptionDetails` for energy class. Schemes are still multiplying (the French index, the EU labels in progress) and their scales differ; premature to close a shape around them. Revisit when the regulatory landscape settles or consumer demand surfaces.
 28. **Canonical domain for all Pagefront IRIs.** Resolved: all identifiers, machine and human, live on `themachineweb.org`, with machine paths mirroring the repository's vertical-first architecture: schemas at `https://themachineweb.org/pagefront/spec/commerce/product/v0.9.json` (since release 0.3.0 the last segment carries the sheet-spec semver, `v0.9.0.json`, and the `v0.9.json` URL is the legacy schema), the vocabulary namespace at `https://themachineweb.org/pagefront/vocabulary/`, and the Property Registry at `https://themachineweb.org/pagefront/commerce/registry/properties.json`.
 
+## Open design questions surfaced in Product Sheet spec 0.13.0
+
+For "Brand description precedence" in [`product.md`](product.md#brand-description-precedence).
+
+29. **Divergence from the brand's description under a shared GTIN.** A reseller whose item shares the brand's GTIN but legitimately differs (regional packaging, a bundle, a condition the GTIN does not change) has no way to keep its own value against the brand's. A divergence declaration is a candidate term, deferred until a case study shows the situation. A different GTIN already prevents the match; a condition is an Offer value and stays the reseller's.
+
 ## What v0.8 deliberately does *not* address
 
 For the spec as a whole, [`product.md`](product.md).
