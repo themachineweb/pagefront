@@ -1,7 +1,7 @@
 # Pagefront — link your shop's sheets
 
-- Prompt set 1.35.0, for commerce release 0.6.0.
-- Links the sheets the serve phase put online (commerce release 0.6.0) from the shop's own pages.
+- Prompt set 1.36.0, for commerce release 0.7.0.
+- Links the sheets the serve phase put online (commerce release 0.7.0) from the shop's own pages.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md (page: https://themachineweb.org/pagefront/spec/core/discovery)
 
 **Before anything else:** you need two things, asked for one at a time:

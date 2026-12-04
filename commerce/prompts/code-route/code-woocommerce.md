@@ -1,17 +1,17 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.35.0, for commerce release 0.6.0.
-- Writes Product sheets (spec 0.12.0), Collection sheets (spec 0.2.0) and the Organization sheet (spec 0.6.0), commerce release 0.6.0.
+- Prompt set 1.36.0, for commerce release 0.7.0.
+- Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0) and the Organization sheet (spec 0.7.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
-- Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.12.0.json
+- Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
 - Organization spec: https://themachineweb.org/pagefront/spec/commerce/organization.md (page: https://themachineweb.org/pagefront/spec/commerce/organization)
-- Organization schema: https://themachineweb.org/pagefront/spec/commerce/organization/v0.6.0.json
+- Organization schema: https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json
 - Collection spec: https://themachineweb.org/pagefront/spec/commerce/collection.md (page: https://themachineweb.org/pagefront/spec/commerce/collection)
-- Collection schema: https://themachineweb.org/pagefront/spec/commerce/collection/v0.2.0.json
+- Collection schema: https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json
 - Check: https://themachineweb.org/pagefront/commerce/validate
 - The spec links are plain text, the form a reader opens. The product spec is a field reference: for each field, what it means, its shape, where its value comes from and what checks it; read the entries for the fields your sheet uses. Its design notes are not needed to write a sheet. The schema links are JSON files, to download.
 
-- Linter: npm package `@pagefront/lint-commerce`, 0.15.0 or later (0.15.0 lists release 0.6.0), CLI `pagefront-lint-commerce`.
+- Linter: npm package `@pagefront/lint-commerce`, 0.18.0 or later (0.18.0 lists release 0.7.0), CLI `pagefront-lint-commerce`.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md
 - Cloudflare Workers, index for AI tools: https://developers.cloudflare.com/workers/llms.txt
 - Cloudflare R2, index for AI tools: https://developers.cloudflare.com/r2/llms.txt
@@ -626,8 +626,8 @@ the same for a whole product sold out and for one variant sold out.
 ## ORGANIZATION SHEET
 
 Written to the Organization spec, from the organization page, the homepage
-and the shop's public data, under rule 3: release `0.6.0`, `$schema`
-`https://themachineweb.org/pagefront/spec/commerce/organization/v0.6.0.json`,
+and the shop's public data, under rule 3: release `0.7.0`, `$schema`
+`https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json`,
 `canonical_url` and `url` the organization page, read as
 for a product page, `sheet_url` its address. Its `@id` is the one each product
 sheet's `seller` names (IDENTITIES). Its `hasOfferCatalog` lists the

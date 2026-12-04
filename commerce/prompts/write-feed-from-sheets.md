@@ -1,9 +1,9 @@
 # Pagefront — write your shop's catalog feeds from its sheets
 
-- Prompt set 1.35.0, for commerce release 0.6.0.
-- Writes Commerce Catalog Feeds (Catalog Feed spec 0.1.0, unreleased; a Feed declares the release that bundles it) from a shop's published Organization, Collection and Product sheets.
-- Feed spec: https://github.com/themachineweb/pagefront/blob/main/commerce/spec/feed.md
-- Feed schema: https://github.com/themachineweb/pagefront/blob/main/commerce/spec/feed.json
+- Prompt set 1.36.0, for commerce release 0.7.0.
+- Writes Commerce Catalog Feeds (Catalog Feed spec 0.1.0, commerce release 0.7.0) from a shop's published Organization, Collection and Product sheets.
+- Feed spec: https://themachineweb.org/pagefront/spec/commerce/feed.md (page: https://themachineweb.org/pagefront/spec/commerce/feed)
+- Feed schema: https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json
 - Organization spec: https://themachineweb.org/pagefront/spec/commerce/organization.md (page: https://themachineweb.org/pagefront/spec/commerce/organization)
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - The spec links are plain text, the form a reader opens. The feed spec is a field reference: read "Data block", "Element", "Serving" and "Linking contract", and the mapping tables only if you are asked for a platform file. The schema link is a JSON file, to download.
