@@ -126,7 +126,9 @@ Check on an open Shopify store.
 - `write-feed-from-sheets.md`: the producer prompt for Commerce Catalog
   Feeds ([`../spec/feed.md`](../spec/feed.md)): given a shop's
   Organization sheet, it walks `hasOfferCatalog`, the collection sheets and
-  the product sheets, and emits one Feed per market and language. It stands
+  the product sheets, emits one Feed per market and language, and writes
+  the Organization sheet again with the Feeds' `pagefront:catalogFeed`
+  entries. It stands
   alone, outside both routes: a Feed is derived from published sheets, so
   the prompt has no platform section and no built variants, and the site
   renders it from release 0.7.0 at the Feed spec's page. It carries the
@@ -151,7 +153,7 @@ independent of the commerce release, stating which release they target.
 The version is the second line of every prompt's header block:
 
 ```
-- Prompt set 1.37.0, for commerce release 0.7.0.
+- Prompt set 1.38.0, for commerce release 0.7.0.
 ```
 
 The whole set shares one version. The rule:

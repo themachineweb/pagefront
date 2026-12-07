@@ -1,6 +1,6 @@
 # Pagefront — write your shop's catalog feeds from its sheets
 
-- Prompt set 1.37.0, for commerce release 0.7.0.
+- Prompt set 1.38.0, for commerce release 0.7.0.
 - Writes Commerce Catalog Feeds (Catalog Feed spec 0.1.0, commerce release 0.7.0) from a shop's published Organization, Collection and Product sheets.
 - Feed spec: https://themachineweb.org/pagefront/spec/commerce/feed.md (page: https://themachineweb.org/pagefront/spec/commerce/feed)
 - Feed schema: https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json
@@ -87,7 +87,13 @@ authoritative; the Feed restates them.
    element count, address), the products left out and why (no region,
    an `AggregateOffer` with no listed offers, a sheet that failed to
    load), and the `pagefront:catalogFeed` entries the Organization sheet
-   needs for the Feeds, as JSON the merchant pastes into it.
+   needs for the Feeds. Write the Organization sheet again with those
+   entries, one feed entry per Feed (`@type` `DataFeed`, `url`,
+   `inLanguage`, `pagefront:market`), under `pagefront:catalogFeed` on its
+   data block, every other value as read, `generated_at` the time of
+   writing and `expires_at` moved by the same span: the one change to a
+   sheet this prompt makes, since the entry is the only pointer a Feed has.
+   The merchant serves it over the one online.
 
 ## Steps
 
@@ -114,5 +120,6 @@ authoritative; the Feed restates them.
 
 ## Output
 
-The Feed files, in full, each as one JSON document; then the report as
-`feed-report.md`. Nothing else.
+The Feed files, in full, each as one JSON document; the Organization sheet
+with its `pagefront:catalogFeed` entries (rule 8), named as its address
+names it; then the report as `feed-report.md`. Nothing else.

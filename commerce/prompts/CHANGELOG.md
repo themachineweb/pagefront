@@ -4,6 +4,36 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.38.0 — 2026-12-07
+
+For commerce release 0.7.0.
+
+- **Write phase: declared absence.** Rule 3 gains the producer's side of
+  "Declared absence" in the specs: for the properties each spec lists as
+  answerable, a shop that states nothing gets a `pagefront:absent` entry
+  on the node the spec names, with the reason the shop's words support
+  (`none`, `notApplicable`, `onRequest` with the contact, `undisclosed`),
+  never for a price; the report names each declaration. Until now the
+  Check warned (PDP-W-050) on silences the prompt gave no way to avoid.
+  The code route carries the passage through its rule-3 include.
+- **Write phase: the recommended `@context`.** The product, collection
+  and organization sheets name the spec's recommended array form, Schema.org,
+  the inline `pagefront` prefix and the vocabulary's context document, on
+  which the Check warns when the document is missing (PDP-W-048).
+- **Write phase: `release` `0.7.0` on every sheet.** The collection and
+  product sections still said `0.6.0`, left behind by the 1.36.0 rebuild,
+  which moved the header, the schema URLs and the organization section;
+  a sheet written to them declared a release whose schema it did not
+  follow. Both read `0.7.0`.
+- **Write phase: the Catalog Feed hand-off.** Step 7's closing lines name
+  the feed prompt, what it produces and that it comes after serving.
+- **Feed prompt: the Organization sheet gains the entries.** Rule 8 writes
+  the Organization sheet again with the `pagefront:catalogFeed` entries
+  for the Feeds written, the one change to a sheet the prompt makes, in
+  place of JSON for the merchant to paste; the Output lists it.
+
+Minor: the write prompts and the feed prompt produce different sheets.
+
 ## 1.37.0 — 2026-12-07
 
 For commerce release 0.7.0.

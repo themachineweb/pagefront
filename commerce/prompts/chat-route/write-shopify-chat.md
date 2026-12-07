@@ -1,6 +1,6 @@
 # Pagefront — write your shop's sheets
 
-- Prompt set 1.37.0, for commerce release 0.7.0.
+- Prompt set 1.38.0, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0) and the Organization sheet (spec 0.7.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
@@ -72,6 +72,21 @@ platform with no section there is outside this version.
    without that sentence, whether it comes from the platform's data or from
    the page: the sentence declares the sheet and says nothing of the
    product, the set or the business.
+   A property the shop does not state is left out, and a sheet silent on
+   it stays valid. For the properties each spec lists as answerable under
+   its "Declared absence" section (returns, shipping, delivery time and
+   warranty on an Offer; materials, care instructions, an identifier and
+   the country of origin on a product and its variants; the ones the
+   Organization and Collection specs name), the Check warns on silence, so
+   write a declaration instead where the shop's words support one: an
+   entry in `pagefront:absent` on the node the spec names, with the reason
+   those words give. `none` only where the shop states the thing does not
+   exist, `notApplicable` where it states it does not apply, `onRequest`
+   where it says to ask, with the contact it gives, and `undisclosed` where
+   you read the shop's data and pages for it and found nothing. A
+   declaration is not a value: it says only that the shop said this much,
+   and the report names each one and what it rests on. Never declare a
+   price; its silence has its own rule in the spec.
 4. **The platform's data comes first, except for the price and the
    availability.** Where the platform's data states a value, use it; take a
    value from the page only where the data does not hold it. The price is
@@ -252,7 +267,11 @@ checks as code blocks with their filenames above them.
 With the files, a few lines on what comes next: the sheets are a draft to
 check against the pages, the report says where each value came from, and
 the serve step, with its own prompt, puts them on the shop's domain, at
-the address the platform's section gives.
+the address the platform's section gives. Once the sheets are served, a
+further prompt, https://github.com/themachineweb/pagefront/blob/main/commerce/prompts/write-feed-from-sheets.md,
+writes the shop's Commerce Catalog Feeds from them, the bulk listings the
+advertising platforms ingest, and adds their addresses to the organization
+sheet; it is optional, and it comes after serving.
 
 ## ADDRESSES
 
@@ -322,12 +341,14 @@ Which sets:
   none, since the spec requires the complete list; say so, and say which.
 
 What to write: the envelope the spec defines, with the collection schema URL
-as `$schema`, `release` `0.6.0`, `canonical_url` the listing page (read as
+as `$schema`, `release` `0.7.0`, `canonical_url` the listing page (read as
 for a product page), `sheet_url` its address, `generated_at` now, and
 `expires_at` within a day of `generated_at` for a category the platform's
 section says is filled by a rule, none otherwise. The data block:
 
-- `@context` in the spec's array form, `@type` `Collection`, `@id` per
+- `@context` in the spec's recommended array form, Schema.org, the inline
+  `pagefront` prefix and the vocabulary's context document (the Check
+  warns on the prefix alone), `@type` `Collection`, `@id` per
   IDENTITIES, `name` as the page displays it, `inLanguage`, `url` the listing
   page;
 - `pagefront:collectionKind`: `category` for a node of the shop's
@@ -367,7 +388,7 @@ prompt that hides the page is not answered: say so and leave out what it
 hides.
 
 What to write: the envelope the spec defines, with the product schema URL as
-`$schema`, `release` `0.6.0`, `sheet_url` its address, `generated_at` now,
+`$schema`, `release` `0.7.0`, `sheet_url` its address, `generated_at` now,
 no `expires_at`. The data block follows the spec and the schema in full.
 The spec is a field reference: for each field it states what the field
 means, its shape, where its value comes from and what checks it. Follow it
@@ -376,6 +397,9 @@ value in the spec's sense, and leave out every field it does not; name each
 value's source in the report. The rules below are this prompt's own, where
 the spec leaves the choice to the producer or the platform settles it:
 
+- `@context` in the spec's recommended array form: Schema.org, the inline
+  `pagefront` prefix and the vocabulary's context document. The Check
+  warns on the prefix alone.
 - @id per IDENTITIES.
 - canonical_url and url per the spec's source rule, the platform's
   permalink being the page's address where the page declares no canonical
@@ -427,7 +451,8 @@ Written to the Organization spec, from the organization page, the homepage
 and the shop's public data, under rule 3: release `0.7.0`, `$schema`
 `https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json`,
 `canonical_url` and `url` the organization page, read as
-for a product page, `sheet_url` its address. Its `@id` is the one each product
+for a product page, `sheet_url` its address, `@context` in the spec's
+recommended array form as on a product sheet. Its `@id` is the one each product
 sheet's `seller` names (IDENTITIES). Its `hasOfferCatalog` lists the
 top-level sets of the shop's tree (categories with no parent; a category the
 shop does not show is not listed), and the top-level collections the
