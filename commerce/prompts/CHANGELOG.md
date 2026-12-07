@@ -4,6 +4,17 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.37.0 — 2026-12-07
+
+For commerce release 0.7.0.
+
+- **The feed prompt omits `pagefront:isBundle` on an element that is no
+  bundle.** Rule 5 wrote `false` on every such element; the Catalog Feed
+  spec reads an absent flag as no bundle ("Element" in
+  [`../spec/feed.md`](../spec/feed.md)), so the prompt writes the field
+  only where it is `true`. Minor: the prompt produces a different
+  element.
+
 ## 1.36.0 — 2026-12-04
 
 For commerce release 0.7.0.

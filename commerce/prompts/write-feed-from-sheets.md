@@ -1,6 +1,6 @@
 # Pagefront — write your shop's catalog feeds from its sheets
 
-- Prompt set 1.36.0, for commerce release 0.7.0.
+- Prompt set 1.37.0, for commerce release 0.7.0.
 - Writes Commerce Catalog Feeds (Catalog Feed spec 0.1.0, commerce release 0.7.0) from a shop's published Organization, Collection and Product sheets.
 - Feed spec: https://themachineweb.org/pagefront/spec/commerce/feed.md (page: https://themachineweb.org/pagefront/spec/commerce/feed)
 - Feed schema: https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json
@@ -61,8 +61,9 @@ authoritative; the Feed restates them.
    `checkoutPageURLTemplate` and `pagefront:absent` it carries.
 5. **Derive `pagefront:isBundle`, and nothing else.** `true` when the
    sheet carries a `pagefront:relatedProduct` whose `relationship` is
-   `bundle_component`; `false` otherwise. It is the one derived field,
-   and it goes on the element alone, never on a sheet.
+   `bundle_component`; otherwise leave the field out, since an absent
+   flag means no bundle. It is the one derived field, and it goes on the
+   element alone, never on a sheet.
 6. **The Feed's own block.** `@type` `DataFeed`; `@id` minted on the
    shop's host, one per market and language, in the path convention the
    spec gives under "Serving" (`/pagefront/commerce/feed/{country}-{currency}.{lang}.json`,
