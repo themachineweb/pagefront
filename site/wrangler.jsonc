@@ -9,8 +9,11 @@
   // key the setting follows workers_dev and a deploy can switch it off, as
   // it did on 2026-10-27; with it, every deploy asserts it.
   "preview_urls": true,
-  // The Worker serves one route, the Check endpoint, at its path and its
-  // two former paths; every other request goes straight to the assets
+  // The Worker serves the Check endpoint, at its path and its two former
+  // paths, and the vocabulary's term IRIs under /pagefront/vocabulary/,
+  // which it negotiates (JSON-LD or a redirect to the page) from the
+  // .jsonld assets; the assets themselves, context.jsonld and every
+  // <term>.jsonld, stay asset-first, as does every other request
   // (see worker/index.ts).
   "main": "./worker/index.ts",
   // json-p3 (lint-core's JSONPath engine) publishes a `browser` field
@@ -21,7 +24,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/pagefront/commerce/validate.json", "/pagefront/validate.json", "/pagefront/commerce/product/validate.json"]
+    "run_worker_first": ["/pagefront/commerce/validate.json", "/pagefront/validate.json", "/pagefront/commerce/product/validate.json", "/pagefront/vocabulary", "/pagefront/vocabulary/*", "!/pagefront/vocabulary/*.jsonld"]
   },
   // Rate limits for the validator endpoint, per target host and in
   // total. Provisional values, to be confirmed against real traffic;

@@ -6,6 +6,8 @@ The history of [`vocabulary.md`](vocabulary.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Served: every term IRI resolves.** `https://themachineweb.org/pagefront/vocabulary/<term>` answers a JSON-LD description of the term to a client asking for `application/ld+json` or `application/json`, and redirects any other client to the term's entry on the published page; the namespace IRI answers the whole vocabulary as one graph the same way. "How to use this vocabulary" says so. The descriptions are built from this document's entries and `context-terms.json`; nothing in the vocabulary changes.
+
 - **"How to use this vocabulary": the context document alone is valid for every sheet type.** The paragraph said the Collection and Review Sheet schemas required the prefix object; the editable schema heads of the five sheet types now require the array form carrying the prefix object or the context document wherever the data block uses a `pagefront:` term at its top level.
 - **Editorial: the `pagefront:catalogFeed` entry links the organization spec's section.** The pointer to "Catalog feeds" in [`organization.md`](organization.md) named an anchor the heading does not produce; it names the heading's own. The stray placeholder line under 0.5.0 below is removed.
 

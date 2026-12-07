@@ -32,6 +32,8 @@ A sheet that declares the inline prefix alone, `["https://schema.org", {"pagefro
 
 The context document is the block under "JSON-LD Context" below, served at the address above as `application/ld+json`. Its scoped contexts and JSON literals are JSON-LD 1.1 features (`"@version": 1.1`): a JSON-LD 1.0 processor ignores them and expands the properties inside pagefront objects under Schema.org, the behaviour before the context document existed. That is a limit of the processor and no error in the sheet.
 
+Every term IRI resolves. `https://themachineweb.org/pagefront/vocabulary/<term>` answers a JSON-LD description of the term (its kind, its label, the first paragraph of its entry below as `rdfs:comment`, the objects that hold it and the type of its value where this document gives one) to a client whose `Accept` header names `application/ld+json` or `application/json`, and redirects any other client to the term's entry on the published page of this document. The namespace IRI, `https://themachineweb.org/pagefront/vocabulary/`, answers the whole vocabulary as one graph the same way. The descriptions are built from this document and the context's source, so they say what the entries say.
+
 ## Design principles
 
 - **Schema.org first.** Every concept that has a Schema.org type or property is expressed using Schema.org. The pagefront vocabulary covers only what Schema.org doesn't.
