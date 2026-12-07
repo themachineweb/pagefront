@@ -139,8 +139,9 @@ abroad, two yarn-scoped certifications and product highlights, and legal
 entities as reference stubs to the organization sheet. The organization
 sheet exercises all three commerce roles, the registration identifier
 ladder at the SIREN rung, store-wide fulfilment terms with conditional
-pricing, and an authorized-reseller list of physical shops with addresses
-and no websites.
+pricing, an authorized-reseller list of physical shops with addresses
+and no websites, and a catalog feed entry pointing at the storefront's
+Commerce Catalog Feed for France, in euros, in French.
 
 ## Store Q&A
 
@@ -253,3 +254,7 @@ workshop has weekday hours on the FAQ and no address on any page read, so
   under the structure-first rule ("Store Q&A" above). New `generated_at`
   and `expires_at`; no other value changed, and the other fields were not
   re-verified.
+- **2026-12-07** — organization sheet carries `pagefront:catalogFeed`, one
+  entry for the Catalog Feed published with the case on 2026-12-04 (France,
+  euros, French), at the feed's own URL on nittoknitwear.com. No other
+  value changed; the envelope is unchanged, as for a release move.

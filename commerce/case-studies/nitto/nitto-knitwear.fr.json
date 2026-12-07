@@ -2018,6 +2018,14 @@
         }
       ]
     },
+    "pagefront:catalogFeed": [
+      {
+        "@type": "DataFeed",
+        "url": "https://www.nittoknitwear.com/pagefront/commerce/feed/fr-eur.fr.json",
+        "inLanguage": "fr",
+        "pagefront:market": { "addressCountry": "FR", "priceCurrency": "EUR" }
+      }
+    ],
     "hasMerchantReturnPolicy": {
       "@type": "MerchantReturnPolicy",
       "applicableCountry": "FR",
