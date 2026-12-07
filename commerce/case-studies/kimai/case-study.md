@@ -233,10 +233,9 @@ return extension (online orders from 25 November 2026 returnable until 15
 January 2027) is a temporary term the 14-day policy in
 `hasMerchantReturnPolicy` does not carry.
 
-The sheet validates at release 0.6.0 with no warning, and moved to 0.7.0
-under the test manifest ORG-W-010 stays silent (`store-qa.test.mjs`). Only
-the FAQ page was read on 2026-11-25; the other fields were not re-verified
-that day.
+The sheet validates at release 0.7.0 with no warning, and ORG-W-010 stays
+silent on it (`store-qa.test.mjs`). Only the FAQ page was read on
+2026-11-25; the other fields were not re-verified that day.
 
 ## What publishing would take
 

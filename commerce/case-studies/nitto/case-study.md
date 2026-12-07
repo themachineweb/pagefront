@@ -281,14 +281,14 @@ workshop has weekday hours on the FAQ and no address on any page read, so
 
 - **2026-11-17** — sheets moved to commerce release 0.6.0 (`release` and
   `$schema` only); no other value changed.
-- **2026-12-04** — sheets moved to commerce release 0.7.0 (`release` and
-  `$schema` only); no other value changed. Every Offer already carried
-  `itemCondition`, which the release requires.
 - **2026-11-25** — organization sheet re-emitted with a `question` array
   of eight store questions from the FAQ page, read that day; 23 dropped
   under the structure-first rule ("Store Q&A" above). New `generated_at`
   and `expires_at`; no other value changed, and the other fields were not
   re-verified.
+- **2026-12-04** — sheets moved to commerce release 0.7.0 (`release` and
+  `$schema` only); no other value changed. Every Offer already carried
+  `itemCondition`, which the release requires.
 - **2026-12-07** — organization sheet carries `pagefront:catalogFeed`, one
   entry for the Catalog Feed published with the case on 2026-12-04 (France,
   euros, French), at the feed's own URL on nittoknitwear.com. No other
