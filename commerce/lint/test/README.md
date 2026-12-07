@@ -128,6 +128,17 @@ conformance by producing structurally identical reports for these inputs.
   (`fixtures/col-w-002/fires-whitespace.json`,
   `fixtures/col-w-007/fires-whitespace.json`).
 
+- The `@context` constraint of the editable schema heads (`context-prefix.test.mjs`):
+  the test manifest's 0.8.0 row, dated `unreleased`, resolves each type to
+  its head (Product Sheet 0.14.0, Organization Sheet 0.8.0, Collection
+  Sheet 0.4.0, Review Sheet 0.2.0, Catalog Feed 0.2.0, Live State 0.1.0
+  unchanged), and the test validates the clean fixtures of PDP-E-003,
+  ORG-E-001, COL-E-001, REV-E-001 and FEED-E-001 at Layer 1 under that row
+  with every form of `@context`, and under the 0.7.0 row for the frozen
+  schemas' judgement. The row also lengthens the known-release list in the
+  unknown-release fixtures that run under the test manifest (COL-E-004,
+  REV-E-017). No fixture declares 0.8.0.
+
 ## Regenerating expected reports
 
 Expected reports are regenerated **deliberately, never auto-blessed**.

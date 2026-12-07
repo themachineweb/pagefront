@@ -6,6 +6,7 @@ The history of [`product.md`](product.md). Changes land under "Unreleased" and a
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Breaking (minor): the schema requires the `pagefront` entries in `@context`.** When a top-level key of the data block begins with `pagefront:`, `@context` MUST be the array form carrying the object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/` or the string `https://themachineweb.org/pagefront/vocabulary/context.jsonld`; the bare `"https://schema.org"` string stays accepted beside no `pagefront:` term. The head `product.json` is 0.14.0. PDP-E-003 carried the requirement since release 0.3.0 and keeps it for the earlier schemas and for terms nested below the top level, which a schema does not see. The "Planned breaking changes" section, which announced the constraint on 2026-10-02, now says none is planned.
 - **Editorial: the Versioning paragraph names the current version.** The opening "Versioning" paragraph said spec 0.11.0 and release 0.5.0, left behind by two releases that moved the header and the Status section alone; it now reads 0.13.0 and 0.7.0, and "Releasing" in `CONTRIBUTING.md` lists it among the places a release moves.
 
 ### 0.13.0 — 2026-12-04

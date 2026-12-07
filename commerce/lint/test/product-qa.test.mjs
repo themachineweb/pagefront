@@ -48,10 +48,10 @@ test("the Layer 1 check covered the ten fixtures of the three rules", () => {
   assert.equal(checked, 10);
 });
 
-test("the head is Product Sheet spec 0.13.0, which the 0.7.0 row of the test manifest resolves to", () => {
-  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json");
-  const row = TEST_MANIFEST.releases.find((r) => r.release === "0.7.0");
-  assert.equal(row.sheets.product, "0.13.0");
+test("the head is Product Sheet spec 0.14.0, unreleased, which the 0.8.0 row of the test manifest resolves to", () => {
+  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/product/v0.14.0.json");
+  const row = TEST_MANIFEST.releases.find((r) => r.release === "0.8.0");
+  assert.equal(row.sheets.product, "0.14.0");
 });
 
 const questionErrors = (question) => {

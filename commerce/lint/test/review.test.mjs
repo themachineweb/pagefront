@@ -62,8 +62,8 @@ addFormats(ajv);
 const validateHead = ajv.compile(HEAD);
 const errorsFor = (sheet) => (validateHead(sheet) ? [] : validateHead.errors.map((e) => [e.instancePath, e.keyword]));
 
-test("the schema head names Review Sheet spec 0.1.0 and validates the worked example of review.md", () => {
-  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/review/v0.1.1.json");
+test("the schema head names Review Sheet spec 0.2.0, unreleased, and validates the worked example of review.md", () => {
+  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/review/v0.2.0.json");
   assert.deepEqual(errorsFor(loadWorkedExample()), []);
   assert.deepEqual(errorsFor(loadExample()), []);
 });
