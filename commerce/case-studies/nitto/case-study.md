@@ -176,9 +176,44 @@ workshop pick-up answer gives weekday hours and no address; a `location`
 entry would need the workshop's address from another page, so the hours
 stay in the question for now.
 
-The sheet validates at release 0.6.0, and moved to 0.7.0 under the test
-manifest ORG-W-010 stays silent (`store-qa.test.mjs`). Only the FAQ page
-was read on 2026-11-25; the other fields were not re-verified that day.
+The sheet validates at release 0.7.0, and ORG-W-010 stays silent on it
+(`store-qa.test.mjs`). Only the FAQ page was read on 2026-11-25; the other
+fields were not re-verified that day.
+
+## Catalog feed
+
+The third file, `nitto-feed-fr-eur.fr.json`, is a Commerce Catalog Feed:
+the bulk listing of the storefront's sellable offers for one market that
+the Commerce Catalog Feed spec defines. It is one Feed for France, in
+euros, in French (`pagefront:market` FR and EUR, `inLanguage` fr), with
+five elements, one per size of the Youri turtleneck from S to XXL. It was
+derived on 2026-12-04 from the two sheets as they stood, and no source was
+read for it: the product values date from the 2026-10-27 reading, and each
+element's `dateModified` says so.
+
+Each element is a `Product` carrying the variant's own `@id` from the
+product sheet (`#size-s` to `#size-xxl`), the join key back to the sheet,
+and `pagefront:sheetUrl` pointing at that sheet. It carries the name with
+the size, the description as plain text, the five images with their
+roles, the brand, the variant's SKU, `isVariantOf` naming the product
+group, the size, the colour, the material, the category and the weight
+in size L. Its one `Offer` is the sheet's offer for that size: 195.00 EUR
+with VAT included, new condition, `areaServed` FR, the seller as a
+reference stub to the organization sheet, the payment methods, and the
+availability per size, limited for S to XL and out of stock for XXL, with
+the delivery range on the four sizes the page gives one for. Everything
+else in the product sheet stays there: the size chart and the size
+recommendation, the construction and the material composition, the
+manufacturing chain, the certifications, the highlights, the care
+instructions, the legal entities and the declared absence of a GTIN. A
+consumer that wants them follows `pagefront:sheetUrl`.
+
+The Feed is reached one way. Its `@id` is its own URL on
+nittoknitwear.com, where a publishing Nitto would serve it, and the
+organization sheet points at it through `pagefront:catalogFeed`, the only
+pointer a Feed has: no page declares it and no link element announces
+it. The Feed's `provider` names the organization sheet back. This case
+serves a copy of the file beside the two sheets.
 
 ## Method
 
