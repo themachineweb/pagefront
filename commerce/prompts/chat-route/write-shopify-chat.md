@@ -1,6 +1,6 @@
 # Pagefront — write your shop's sheets
 
-- Prompt set 1.38.0, for commerce release 0.7.0.
+- Prompt set 1.39.0, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json

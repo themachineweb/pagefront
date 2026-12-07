@@ -4,6 +4,32 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.39.0 — 2026-12-07
+
+For commerce release 0.7.0.
+
+- **Serve phase: the Feeds are served with the sheets.** Step 1 took as
+  sheets the files with `$schema` and `sheet_url`, so the Feeds the write
+  phase writes since 1.38.0, which carry `feed_url` and no `sheet_url`,
+  were left out of the upload and reported as stray files. A file with
+  `$schema` and either `sheet_url` or `feed_url` is served; the origin is
+  the host both share; a split Feed's extra folder is allowed; the CHECKS
+  and the report cover the Feeds as they cover the sheets; a Feed's
+  `feed_url` counts as a given address. The code route carries the address
+  rule through its include.
+- **Check phase: the Feeds are reached and checked.** Step 3 gains an
+  eighth walk item, the entries of the root's `pagefront:catalogFeed`, and
+  CHECKS 8 says what to check on each: the entry's shape and host, the
+  Check on the Feed's address (kind `feed`, errors as failures), the
+  `provider` naming the organization sheet, every element leading to a
+  product sheet the walk reached and every reached product sheet with an
+  offer in the market present as an element, and the Feeds a Feed lists in
+  `pagefront:availableFeeds` being entries too. A root with no Feed is one
+  line in the report. The report names each Feed reached. The code route
+  carries the walk and the checks through its includes.
+
+Minor: the serve and check prompts act on files they left out before.
+
 ## 1.38.0 — 2026-12-07
 
 For commerce release 0.7.0.

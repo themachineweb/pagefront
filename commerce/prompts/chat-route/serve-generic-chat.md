@@ -1,6 +1,6 @@
 # Pagefront — serve your shop's sheets
 
-- Prompt set 1.38.0, for commerce release 0.7.0.
+- Prompt set 1.39.0, for commerce release 0.7.0.
 - Serves the sheets the write phase produced (commerce release 0.7.0) on the shop's own domain.
 - Cloudflare Workers, index for AI tools: https://developers.cloudflare.com/workers/llms.txt
 - Cloudflare R2, index for AI tools: https://developers.cloudflare.com/r2/llms.txt
@@ -57,7 +57,7 @@ the sheets from the shop's pages is a later phase.
    file on its own.
 
 Your fetch tool may refuse an address it was not given; each sheet's
-`sheet_url` counts as given. If it refuses one and you can run code,
+`sheet_url` and each Feed's `feed_url` count as given. If it refuses one and you can run code,
 request it directly from your code. Refused both ways: note it for the
 report and give the merchant the check where CHECKS allows it.
 
@@ -83,12 +83,14 @@ only once the shop is open.
 ### Step 1 — What to serve
 From `commerce.zip`, without asking:
 
-- **Sheets**: every file that parses as JSON and has `$schema` and
-  `sheet_url`. Skip without a word the files a computer adds to a zip
+- **Sheets and Feeds**: every file that parses as JSON and has `$schema`
+  and either `sheet_url` (a sheet) or `feed_url` (a Commerce Catalog Feed,
+  written with the sheets in the write phase and served exactly like
+  them). Skip without a word the files a computer adds to a zip
   (`__MACOSX`, `.DS_Store`, names starting `._`); any other file is left
   out and reported.
-- **Origin**: the scheme and host every `sheet_url` shares. More than one:
-  say so and stop.
+- **Origin**: the scheme and host every `sheet_url` and `feed_url` shares.
+  More than one: say so and stop.
 - **Sheet path**: what the addresses carry between the origin and
   `/commerce/`. It must be the platform's (PLATFORMS); if not, say so and
   stop.
@@ -99,9 +101,10 @@ From `commerce.zip`, without asking:
   closed ("A closed shop"): go on.
 - A sheet is served if its address is
   `<origin><sheet path>/commerce/<kind>/<file>`, `<kind>` being `product`,
-  `collection`, `organization` or `feed` and `<file>` ending in `.json`. Its
-  storage key is `commerce/<kind>/<file>`, exactly as in the address, not
-  decoded.
+  `collection`, `organization` or `feed` and `<file>` ending in `.json`; a
+  Feed split into parts has one folder more, `feed/<feed>/<part>.json`.
+  Its storage key is `commerce/<kind>/<file>`, exactly as in the address,
+  not decoded. What holds for a sheet below holds for a Feed.
 
 ### Step 2 — Read
 Each Cloudflare index lists pages by links ending in `index.md`. Open each
@@ -277,7 +280,7 @@ before going on; never skip a step, never send two at once.
 The homepage, unless Step 1 checked it: it answers on the origin without
 redirecting to another host and shows the platform's signs.
 
-For every sheet served, at its address:
+For every sheet and every Feed served, at its address:
 
 1. `GET`: `200`, `content-type: application/json`,
    `access-control-allow-origin: *`, the body exactly the file's.
@@ -298,7 +301,7 @@ The first message: what Step 1 found, in a few lines, then how many steps
 follow and what they lead to, then the first step (Step 3), the kit with
 it on a first setup, the upload step alone on an addition. Then one
 message per step. After the merchant says the last is done:
-only what they must act on (every sheet answers, or each failed check
+only what they must act on (every sheet and Feed answers, or each failed check
 with what to do), a new `serve-report.md`, and a few lines on what
 comes next: the sheets answer at their addresses and no page points at
 them yet; to let a reader find each sheet from its page, the link phase,
@@ -309,8 +312,8 @@ addition, never shown in the message, named exactly
 `serve-report.md` in any language, for its phase, so the reports of the
 four phases stay apart. In plain words:
 
-- the sheets served, and every file left out, with why;
-- each check's result, sheet by sheet; the checks given to the merchant,
+- the sheets and the Feeds served, and every file left out, with why;
+- each check's result, file by file; the checks given to the merchant,
   each with its address and what to see; the checks not run, each with
   what it waits for; and whether the shop was closed and the checks ran in
   the merchant's session;
