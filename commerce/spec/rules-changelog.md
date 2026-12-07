@@ -6,6 +6,8 @@ The history of [`rules.md`](rules.md). Changes land under "Unreleased" and are v
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Editorial: the introductions count five catalogues.** The opening paragraph names the Commerce Catalog Feed catalogue as the fifth rule set and adds the Feed to the sheet-type dispatch (`/spec/commerce/feed/`, `DataFeed` with `pagefront:market`); `catalog` leaves the list of future page types. The collection, review and Catalog Feed introductions drop "once a release publishes one" and the pre-0.5.0 account of the test manifest, since every schema is frozen; the review introduction names no spec version and records that release 0.7.0 bundles 0.1.1. No check changes.
+
 ### 0.27.0 — 2026-12-04
 
 Minor. Released with commerce release 0.7.0; the catalogue supports releases 0.7.0, 0.6.0, 0.5.0, 0.4.0 and 0.3.0 and the legacy draft line. The entries below landed between 0.21.0 and this release; catalogues 0.22.0 to 0.26.0 were never published on their own.
