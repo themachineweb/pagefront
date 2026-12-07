@@ -42,9 +42,10 @@ What this repository contains today:
   the rule engine, the commerce catalogue, and the `pagefront-lint-commerce`
   CLI.
 - [`commerce/case-studies/`](commerce/case-studies/) — worked examples
-  against real merchants, all with release 0.5.0 sheets. Nitto (apparel) and
+  against real merchants, all with release 0.7.0 sheets. Nitto (apparel) and
   AFS Blackbird V3 (sports equipment, multi-SKU) are published on the site,
-  each with a product sheet and an organization sheet. Kimaï (jewelry,
+  each with a product sheet and an organization sheet, Nitto with a Catalog
+  Feed as well. Kimaï (jewelry,
   made-to-order, product and organization sheets) and Zalando / Friboo
   (multi-brand retailer, organization sheets only) are corpus examples kept
   in the repository.
