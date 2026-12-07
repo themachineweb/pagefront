@@ -89,12 +89,11 @@ test("findings-bearing sheet (Blackbird) → report with PDP-W-014", () => {
   sheet.$schema = schemaUrlFor("product", sheetSpecVersionFor(CURRENT_RELEASE, "product"));
   const model = buildResult(JSON.stringify(sheet), "paste");
   assert.equal(model.kind, "report");
-  // At release 0.7.0 the sheet also earns PDP-W-050, the silence warning on
-  // answerable properties it neither carries nor declares absent (the
-  // case study records them); the content finding, PDP-W-014, is the one
-  // other warning, and nothing is an error.
+  // Since 2026-12-07 the sheet declares every answerable property it does
+  // not carry, so PDP-W-050 stays silent; the content finding, PDP-W-014,
+  // is the one warning, and nothing is an error.
   assert.ok(model.report.summary.rules_fired.includes("PDP-W-014"), model.report.summary.rules_fired.join(","));
-  assert.deepEqual(model.report.summary.rules_fired.filter((id) => id.includes("-W-")).sort(), ["PDP-W-014", "PDP-W-050"]);
+  assert.deepEqual(model.report.summary.rules_fired.filter((id) => id.includes("-W-")).sort(), ["PDP-W-014"]);
   assert.equal(model.report.summary.errors, 0);
 });
 
