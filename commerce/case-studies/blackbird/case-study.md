@@ -3,7 +3,7 @@
 Commerce release 0.7.0. Sheets derived from the live site and verified against
 it on 2026-09-04; the product sheet re-verified on 2026-09-30, and its
 prices read again from the rendered page on 2026-10-02 and on 2026-10-26;
-both sheets re-verified on 2026-10-27.
+both sheets re-verified on 2026-10-27 and again on 2026-12-07.
 
 ## The merchant and the product
 
@@ -18,24 +18,28 @@ https://afs-foiling.com/product/blackbird-v3
 
 ## What the page says today, and what the sheet adds
 
-The page has no product structured data. The price shows "Loading…" until
-the browser fetches it, and the per-size stock is a dropdown state. Yet the
-storefront ships the shop's full product record inside the page, and the
-shop's public API returns each size's price and stock. The spec table and
-the rider-weight guide are plain text. The return and warranty terms are a
+The page's structured data, added since the first reading, is one
+`Product` with an aggregate offer: the lowest and highest price, a count of
+ten, one availability for all sizes, a flat shipping rate to France and two
+return policies, France and the United States. It names no size, no
+per-size price and no per-size stock. The price shows "Loading…" until the
+browser fetches it, and the per-size stock is a dropdown state. Yet the
+storefront ships the shop's full product record inside the page, with each
+size's price, stock and backorder state. The spec table and the
+rider-weight guide are plain text. The return and warranty terms are a
 strip in the buy drawer and a separate terms page.
 
 The sheet makes all of that answerable in one read:
 
 | Question an agent might be asked | From the page | From the sheet |
 |---|---|---|
-| Is the 8'0 × 19½ in stock? | Selects it and waits for a script | One unit left; nine other sizes on back order |
+| Is the 8'0 × 19½ in stock? | Selects it and waits for a script | On back order, as seven other sizes; two sizes out of stock |
 | What does it cost? | Waits for the price to load | 1 637,30 € to 2 349 € including VAT, per size; one size on sale with its regular price |
 | Which size for an 85 kg rider? | Reads the size guide | Four sizes carry that limit, as a value on each |
 | How long, how wide, how heavy? | Reads a ten-row table | Numbers with units on every size, display strings kept |
 | What is the warranty, can I return it? | Reads the strip and the terms | Two years and fourteen days on the offer; the legal terms, with the return costs, on the seller |
 | What goes with it? | Scrolls "Recommended products" | Five merchant-chosen upsells |
-| Where can I buy it in person? | Opens a map | 95 dealers with addresses and phones |
+| Where can I buy it in person? | Opens a map | 97 dealers with addresses and phones |
 
 ## Where it came from
 
@@ -43,7 +47,8 @@ The sheet makes all of that answerable in one read:
   ten sizes, the images, the gallery video, the categories, the rating and
   the upsell products.
 - **The shop's public API** gave each size's price, stock and backorder
-  state.
+  state until 2026-10-27; since then the product record the page ships
+  gives them, the API answering a challenge page to a plain client.
 - **The product page** gave the description, the spec table and the rider
   weights, quoted as written.
 - **The legal notice, the terms of sale and the team page** gave the
@@ -176,6 +181,33 @@ for each size, which the sheet does not carry: it is the date the board
 leaves the workshop, and the sheet's delivery estimate names the date the
 customer receives it.
 
+Sources read again on 2026-12-07, with a plain HTTP client and no browser:
+the product page, its structured data and the product record it ships; the
+legal notice, the terms of sale, the team page, the factory page and the
+dealer map with its records. The shop's public API now answers a challenge
+page, so the record is the shop-data check. The ten prices are unchanged in
+the record, tax-inclusive, and the structured data's lowest and highest
+prices, 1 637,30 € and 2 349 €, agree with them. The stock states moved:
+the 8'0 × 19½ no longer has its single unit and is on back order like
+seven other sizes; the 7'6 × 20" and the 8'4 × 19", the one on sale, show
+no stock and no back order, and their offers say out of stock, the sale
+price kept since the structured data still names it as the lowest price.
+The structured data states a flat shipping rate of 55 € to France, which
+the offers now carry, and two return policies, fourteen days for France and
+thirty for the United States; the buy strip still reads "Returns within 14
+days", and the offers keep it. The record carries, for each size, a
+scheduled departure date (1 January 2027 on the day read) and no delivery
+date, so the offers declare the delivery estimate undisclosed. The legal
+notice, the terms of sale and the team page were unchanged in every
+statement the organization sheet quotes; the factory page offers visits by
+appointment and publishes no hours; the dealer map held 135 records, 97 of
+them in the carried categories, the same shops as before, one of which,
+Culture foil, listed twice as the map lists it, now carries a telephone
+number. The site now also addresses the United States, with its own terms
+of sale, a Texas warehouse and dollar prices; the page read as a French
+visitor shows euro prices, and the sheets carry that market alone. The
+page weights were not re-measured.
+
 
 ## Declared absences
 
@@ -189,6 +221,14 @@ The organization sheet declares `openingHoursSpecification` undisclosed on
 the factory's `location` entry: the legal notice names the factory and its
 address and publishes no hours. None of the three is established as a
 fact that does not exist, so none takes the reason `none`.
+
+Added 2026-12-07: each of the ten size entries declares `gtin` undisclosed,
+since the product record carries no barcode and no SKU for any size, and
+each of the ten offers declares `pagefront:estimatedDelivery` undisclosed,
+since the page states a scheduled departure date from the workshop and no
+date of delivery, and the terms of sale say delivery is within the time
+frame indicated when the order is placed. The declarations on the product
+group and on the factory stand.
 
 ## History
 
@@ -236,4 +276,17 @@ fact that does not exist, so none takes the reason `none`.
 - **2026-12-04** — sheets moved to commerce release 0.7.0 (`release` and
   `$schema` only); no other value changed. Every Offer already carried
   `itemCondition`, which the release requires.
+- **2026-12-07** — product sheet re-verified against the product record the
+  page ships and the page's structured data: prices unchanged; the
+  8'0 × 19½ moves from one unit to back order, the 7'6 × 20" and the
+  8'4 × 19" to out of stock; every offer carries the flat 55 € shipping
+  rate to France the structured data states; the ten size entries declare
+  `gtin` undisclosed and the ten offers declare the delivery estimate
+  undisclosed. The envelope carries the day's `generated_at` and a new
+  `expires_at`. No browser was used; the rendered page was not read.
+- **2026-12-07** — organization sheet re-verified against the legal notice,
+  the terms of sale, the team page, the factory page and the dealer map:
+  every quoted statement unchanged; 97 resellers as before; Culture foil
+  gains its telephone number. The envelope carries the day's
+  `generated_at` and a new `expires_at`.
 

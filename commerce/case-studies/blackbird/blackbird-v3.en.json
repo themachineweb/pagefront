@@ -4,8 +4,8 @@
   "schema_org_version": "30.0",
   "canonical_url": "https://afs-foiling.com/product/blackbird-v3",
   "sheet_url": "https://afs-foiling.com/pagefront/commerce/product/blackbird-v3.en.json",
-  "generated_at": "2026-10-27T11:13:00Z",
-  "expires_at": "2026-11-03T11:13:00Z",
+  "generated_at": "2026-12-07T16:57:00Z",
+  "expires_at": "2026-12-14T16:57:00Z",
   "data": {
     "pagefront:absent": [
       {
@@ -40,61 +40,131 @@
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-7ft6-18in",
         "name": "Blackbird V3 7'6 - 18\"",
-        "size": "7'6 - 18\""
+        "size": "7'6 - 18\"",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-7ft6-20in",
         "name": "Blackbird V3 7'6 - 20\"",
-        "size": "7'6 - 20\""
+        "size": "7'6 - 20\"",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft0-17in-1-2",
         "name": "Blackbird V3 8'0 - 17\" 1/2",
-        "size": "8'0 - 17\" 1/2"
+        "size": "8'0 - 17\" 1/2",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft0-19in-1-2",
         "name": "Blackbird V3 8'0 - 19\" 1/2",
-        "size": "8'0 - 19\" 1/2"
+        "size": "8'0 - 19\" 1/2",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft4-17in",
         "name": "Blackbird V3 8'4 - 17\"",
-        "size": "8'4 - 17\""
+        "size": "8'4 - 17\"",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft4-19in",
         "name": "Blackbird V3 8'4 - 19\"",
-        "size": "8'4 - 19\""
+        "size": "8'4 - 19\"",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft4-21in",
         "name": "Blackbird V3 8'4 - 21\"",
-        "size": "8'4 - 21\""
+        "size": "8'4 - 21\"",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft8-16in-1-2",
         "name": "Blackbird V3 8'8 - 16\" 1/2",
-        "size": "8'8 - 16\" 1/2"
+        "size": "8'8 - 16\" 1/2",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft8-18in-1-2",
         "name": "Blackbird V3 8'8 - 18\" 1/2",
-        "size": "8'8 - 18\" 1/2"
+        "size": "8'8 - 18\" 1/2",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       },
       {
         "@type": "Product",
         "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft8-20in-1-2",
         "name": "Blackbird V3 8'8 - 20\" 1/2",
-        "size": "8'8 - 20\" 1/2"
+        "size": "8'8 - 20\" 1/2",
+        "pagefront:absent": [
+          {
+            "property": "gtin",
+            "reason": "undisclosed",
+            "note": "The product record the page ships carries no barcode for this size and no SKU; the page publishes none."
+          }
+        ]
       }
     ],
     "brand": {
@@ -962,7 +1032,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -981,7 +1070,7 @@
             "valueAddedTaxIncluded": true
           }
         ],
-        "availability": "https://schema.org/BackOrder",
+        "availability": "https://schema.org/OutOfStock",
         "itemCondition": "https://schema.org/NewCondition",
         "seller": {
           "@type": "Organization",
@@ -1005,7 +1094,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -1048,7 +1156,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -1067,7 +1194,7 @@
             "valueAddedTaxIncluded": true
           }
         ],
-        "availability": "https://schema.org/LimitedAvailability",
+        "availability": "https://schema.org/BackOrder",
         "itemCondition": "https://schema.org/NewCondition",
         "seller": {
           "@type": "Organization",
@@ -1091,7 +1218,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -1134,7 +1280,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -1161,7 +1326,7 @@
             "valueAddedTaxIncluded": true
           }
         ],
-        "availability": "https://schema.org/BackOrder",
+        "availability": "https://schema.org/OutOfStock",
         "itemCondition": "https://schema.org/NewCondition",
         "seller": {
           "@type": "Organization",
@@ -1185,7 +1350,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -1228,7 +1412,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -1271,7 +1474,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -1314,7 +1536,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       },
       {
         "@type": "Offer",
@@ -1357,7 +1598,26 @@
           "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
           "merchantReturnDays": 14,
           "description": "Returns within 14 days"
-        }
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "FR"
+          },
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "55.00",
+            "currency": "EUR"
+          }
+        },
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "The page states, for each size, a scheduled departure date from the workshop and no date of delivery to the customer; the terms of sale say delivery is within the time frame indicated when the order is placed."
+          }
+        ]
       }
     ]
   }
