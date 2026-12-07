@@ -267,10 +267,13 @@ A commerce release is cut from `main` in one pull request, then tagged.
    vocabulary. Read each changed member's Unreleased
    entries and take its semver bump: before 1.0, a breaking or an additive
    change is a minor and a fix or clarification is a patch.
-2. **Bump the spec headers** to the new versions, along with a document's
-   Status section where it repeats them (the Product Sheet spec has one)
-   and its design notes' version line where it has notes (`product-notes.md`),
-   and in each changed document's changelog file turn the Unreleased
+2. **Bump the spec headers** to the new versions, along with every
+   place in the document that repeats them: a Status section (the Product
+   Sheet spec has one), a Versioning paragraph or section (the Product
+   and Organization Sheet specs), the References entry for the frozen
+   schema, which gains a line for the new version, and the design notes'
+   version line where the document has notes (`product-notes.md`). Then
+   in each changed document's changelog file turn the Unreleased
    section into `### <version> — <date>`, leaving an empty
    `### Unreleased` above it.
 3. **Freeze the schemas.** Copy each changed head schema, a sheet spec's,

@@ -402,6 +402,8 @@ The types `pagefront:ReviewPolicy`, `pagefront:ReviewSource` and `pagefront:Revi
 
 ## References
 
+- Review schema, spec version 0.1.1: `https://themachineweb.org/pagefront/spec/commerce/review/v0.1.1.json` (published file: [`../schemas/review/v0.1.1.json`](../schemas/review/v0.1.1.json); the editable head for the next version is [`review.json`](review.json))
+- Review schema, spec version 0.1.0, for sheets declaring release 0.6.0: `https://themachineweb.org/pagefront/spec/commerce/review/v0.1.0.json`
 - Pagefront Discovery: [`../../core/spec/discovery.md`](../../core/spec/discovery.md), "Several Sheets for one page"
 - Pagefront Spec (Product Sheet): [`product.md`](product.md), open question #18
 - Commerce Organization Sheet: [`organization.md`](organization.md), `aggregateRating` as seller reputation

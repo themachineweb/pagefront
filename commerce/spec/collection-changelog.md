@@ -6,6 +6,8 @@ The history of [`collection.md`](collection.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Editorial: "References" lists every frozen schema.** The section named the 0.1.0 schema alone; it now names 0.3.0 as the current schema, with the head, and 0.2.0 and 0.1.0 with the release whose sheets declare them. "Releasing" in `CONTRIBUTING.md` lists the entry among the places a release moves.
+
 ### 0.3.0 — 2026-12-04
 
 Minor. Released in commerce release 0.7.0; the schema head gains `pagefront:absent` and is frozen as `collection/v0.3.0.json`.

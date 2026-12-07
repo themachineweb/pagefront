@@ -356,15 +356,17 @@ Three case-study sheets show the shapes: DTC with all three roles, seller-only, 
 
 ## Versioning
 
-This sheet spec has its own semver, 0.5.0, and is a member of commerce release 0.5.0. A sheet declares the release in its envelope (`release`) and names this spec version in `$schema`. Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch; the release bumps with its members. The scheme, the release table and the legacy draft line are in [`releases.md`](releases.md); the stability policy that applies from release 1.0.0 is in "Versioning and stability" in [`vocabulary.md`](vocabulary.md). The rule catalogue keeps its own semver.
+This sheet spec has its own semver, 0.7.0, and is a member of commerce release 0.7.0. A sheet declares the release in its envelope (`release`) and names this spec version in `$schema`. Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch; the release bumps with its members. The scheme, the release table and the legacy draft line are in [`releases.md`](releases.md); the stability policy that applies from release 1.0.0 is in "Versioning and stability" in [`vocabulary.md`](vocabulary.md). The rule catalogue keeps its own semver.
 
 This spec plans no breaking change of its own. The `@context` prefix constraint listed under "Planned breaking changes" in the Pagefront Spec will apply to the organization schema as well.
 
-The versions this spec grew through are in the design notes. [notes](organization-notes.md#how-this-spec-reached-050)
+The versions this spec grew through up to 0.5.0 are in the design notes; the later ones are in the changelog. [notes](organization-notes.md#how-this-spec-reached-050)
 
 ## References
 
-- Organization schema, spec version 0.5.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.5.0.json` (published file: [`../schemas/organization/v0.5.0.json`](../schemas/organization/v0.5.0.json); the editable head for the next version is [`organization.json`](organization.json))
+- Organization schema, spec version 0.7.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json` (published file: [`../schemas/organization/v0.7.0.json`](../schemas/organization/v0.7.0.json); the editable head for the next version is [`organization.json`](organization.json))
+- Organization schema, spec version 0.6.0, for sheets declaring release 0.6.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.6.0.json` (published file: [`../schemas/organization/v0.6.0.json`](../schemas/organization/v0.6.0.json))
+- Organization schema, spec version 0.5.0, for sheets declaring release 0.5.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.5.0.json` (published file: [`../schemas/organization/v0.5.0.json`](../schemas/organization/v0.5.0.json))
 - Organization schema, spec version 0.4.0, for sheets declaring release 0.4.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.4.0.json` (published file: [`../schemas/organization/v0.4.0.json`](../schemas/organization/v0.4.0.json))
 - Organization schema, spec version 0.3.0, for sheets declaring release 0.3.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.3.0.json` (published file: [`../schemas/organization/v0.3.0.json`](../schemas/organization/v0.3.0.json))
 - Legacy organization schema, format 0.9: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.9.json` (published file: [`../schemas/organization/v0.9.json`](../schemas/organization/v0.9.json))
