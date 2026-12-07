@@ -187,7 +187,7 @@ apply it and show the plan again. A value the person states about a product
 is not a source (rule 3).
 
 ### WRITE
-Per WRITING A CATALOGUE, then every sheet through the linter: `npx
+Per WRITING A CATALOGUE, then every sheet and every Feed through the linter: `npx
 pagefront-lint-commerce <file> --format json`, which checks the schema first
 (a failing sheet gets its schema errors and no report), then the rules.
 Correct every schema error and every finding of severity `error` using only
@@ -282,7 +282,8 @@ a source states, and you read their output before anything is served.
   sections and PLATFORM name, one page per product and never a variant's
   page (rule 4), saving each response in `sources/` with its address and
   time (one request at a time, rule 10). On an addition, as STATE says.
-- **Build**: from the saved sources alone, write every sheet: the platform's
+- **Build**: from the saved sources alone, write every sheet, then the Feeds
+  from the sheets (FEEDS): the platform's
   data, and from the page the displayed price and availability that check it
   (rule 4), its structured data, breadcrumb and `<html lang>`, as PRODUCT
   SHEETS says; then the text facts
@@ -421,6 +422,9 @@ the same for a whole product sold out and for one variant sold out.
 ## ORGANIZATION SHEET
 
 <!-- include write-core.md section="ORGANIZATION SHEET" -->
+## FEEDS
+
+<!-- include write-core.md section="FEEDS" -->
 ## SERVE
 
 The sheets are stored in an R2 bucket, a Worker answers requests for them by

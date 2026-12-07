@@ -25,14 +25,26 @@ For commerce release 0.7.0.
   which moved the header, the schema URLs and the organization section;
   a sheet written to them declared a release whose schema it did not
   follow. Both read `0.7.0`.
-- **Write phase: the Catalog Feed hand-off.** Step 7's closing lines name
-  the feed prompt, what it produces and that it comes after serving.
-- **Feed prompt: the Organization sheet gains the entries.** Rule 8 writes
-  the Organization sheet again with the `pagefront:catalogFeed` entries
-  for the Feeds written, the one change to a sheet the prompt makes, in
-  place of JSON for the merchant to paste; the Output lists it.
+- **Write phase: the Catalog Feeds are written with the sheets.** A new
+  Step 6, "Write the Feeds", and a FEEDS section carrying the rules the
+  standalone feed prompt stated (one Feed per market and language, every
+  offer an element, the element restates the sheet, `pagefront:isBundle`
+  the one derived field, the Feed's own block, the split above 10,000
+  elements), from the product sheets of the run and, on an addition, the
+  ones online the catalogue names. The organization sheet lists the Feeds
+  in `pagefront:catalogFeed` as it is written; the archive gains
+  `feed/<country>-<currency>.<lang>.json`; the Check covers the Feeds;
+  the report names each Feed and the products in no Feed. The Check and
+  hand-over steps become Steps 7 and 8. The code route includes FEEDS and
+  lints the Feeds; the serve prompt's kinds gain `feed`, so the serve
+  phase puts the Feeds online with the sheets.
+- **The standalone feed prompt is retired.** `write-feed-from-sheets.md`
+  (1.35.0 to 1.37.0) leaves the set: a Feed is written where the sheets
+  are, and nothing stands outside the two routes. The hand-off a draft of
+  this version added to Step 7 is not needed.
 
-Minor: the write prompts and the feed prompt produce different sheets.
+Minor: the write prompts produce the Feeds and a different organization
+sheet.
 
 ## 1.37.0 — 2026-12-07
 

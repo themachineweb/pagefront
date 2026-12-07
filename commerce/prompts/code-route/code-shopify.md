@@ -1,13 +1,15 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
 - Prompt set 1.38.0, for commerce release 0.7.0.
-- Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0) and the Organization sheet (spec 0.7.0), commerce release 0.7.0.
+- Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
 - Organization spec: https://themachineweb.org/pagefront/spec/commerce/organization.md (page: https://themachineweb.org/pagefront/spec/commerce/organization)
 - Organization schema: https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json
 - Collection spec: https://themachineweb.org/pagefront/spec/commerce/collection.md (page: https://themachineweb.org/pagefront/spec/commerce/collection)
 - Collection schema: https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json
+- Feed spec: https://themachineweb.org/pagefront/spec/commerce/feed.md (page: https://themachineweb.org/pagefront/spec/commerce/feed)
+- Feed schema: https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json
 - Check: https://themachineweb.org/pagefront/commerce/validate
 - The spec links are plain text, the form a reader opens. The product spec is a field reference: for each field, what it means, its shape, where its value comes from and what checks it; read the entries for the fields your sheet uses. Its design notes are not needed to write a sheet. The schema links are JSON files, to download.
 
@@ -252,7 +254,7 @@ apply it and show the plan again. A value the person states about a product
 is not a source (rule 3).
 
 ### WRITE
-Per WRITING A CATALOGUE, then every sheet through the linter: `npx
+Per WRITING A CATALOGUE, then every sheet and every Feed through the linter: `npx
 pagefront-lint-commerce <file> --format json`, which checks the schema first
 (a failing sheet gets its schema errors and no report), then the rules.
 Correct every schema error and every finding of severity `error` using only
@@ -347,7 +349,8 @@ a source states, and you read their output before anything is served.
   sections and PLATFORM name, one page per product and never a variant's
   page (rule 4), saving each response in `sources/` with its address and
   time (one request at a time, rule 10). On an addition, as STATE says.
-- **Build**: from the saved sources alone, write every sheet: the platform's
+- **Build**: from the saved sources alone, write every sheet, then the Feeds
+  from the sheets (FEEDS): the platform's
   data, and from the page the displayed price and availability that check it
   (rule 4), its structured data, breadcrumb and `<html lang>`, as PRODUCT
   SHEETS says; then the text facts
@@ -472,7 +475,7 @@ Every sheet's address is `<origin><sheet path>/commerce/<kind>/<id>.<lang>.json`
 
 - `<sheet path>` is the path the platform forwards to the sheet server; its
   section under PLATFORMS gives it;
-- `<kind>` is `product`, `organization` or `collection`;
+- `<kind>` is `product`, `organization`, `collection` or `feed`;
 - `<id>` is the platform's own handle for the thing the sheet describes, as
   the platform's data states it (never cut from a URL); the homepage has no
   handle, so an organization sheet whose page is the homepage takes the
@@ -484,7 +487,7 @@ Every sheet's address is `<origin><sheet path>/commerce/<kind>/<id>.<lang>.json`
 - `<lang>` is the sheet's `inLanguage`.
 
 The part after `<sheet path>`, `commerce/<kind>/<id>.<lang>.json`, is the
-sheet's path in the folder you hand over (Step 7): the folder mirrors the
+sheet's path in the folder you hand over (Step 8): the folder mirrors the
 addresses, so the two cannot differ.
 
 A sheet's own `sheet_url` is its address. The same scheme gives the
@@ -657,7 +660,72 @@ shop does not show is not listed), and the top-level collections the
 platform's section names, as the spec's catalogue entry point gives them:
 each in the member entry shape, with `@id` per IDENTITIES, its name, url and
 `pagefront:collectionKind`, and `pagefront:sheetUrl` per ADDRESSES (only for
-the sets whose sheet exists).
+the sets whose sheet exists). Its `pagefront:catalogFeed` lists the Feeds
+Step 6 writes, one entry per Feed in the spec's feed entry shape (`@type`
+`DataFeed`, `url` the Feed's address per ADDRESSES, `inLanguage`,
+`pagefront:market`); their addresses are known before they are written. A
+run that writes no Feed lists none.
+
+## FEEDS
+
+A Commerce Catalog Feed is the bulk listing of the shop's sellable offers
+for one market and one language, written to the Feed spec from the product
+sheets: one `Product` element per variant per offer, for the advertising
+platforms to ingest from one file. Every value in an element comes from a
+product sheet, copied as the sheet states it; you read no page for a Feed,
+infer nothing, and leave out a fact the sheet does not carry.
+
+- **One Feed per market and language.** The markets are the distinct pairs
+  of region (`areaServed` or `eligibleRegion`) and `priceCurrency` of the
+  offers you wrote; the languages are the distinct `inLanguage` values of
+  the product sheets. A Feed's `pagefront:market` is one country and one
+  currency, and every element in it carries the offer for that market, in
+  that currency, from the sheet in that language. An offer with no region
+  stated goes in no Feed; the report says so. A run whose offers state no
+  region writes no Feed.
+- **Every offer is an element.** A price-on-request offer (its
+  `pagefront:absent` entry for `price` comes along), a configurator offer
+  (its base `price` through `pagefront:configuratorPricing`) and a
+  priceless unavailable offer (its `availability`) are elements like any
+  other. An `AggregateOffer` is never an element: list the offers behind it
+  where the sheet lists them, otherwise leave the product out and say so. A
+  `ProductGroup` is never an element: each variant in `hasVariant` with an
+  offer in the market is one element, carrying `isVariantOf` with the
+  group's `@id` and `productGroupID`.
+- **The element restates the sheet.** `@id` is the variant's `@id`,
+  unchanged, the join key. `pagefront:sheetUrl` is the sheet's address.
+  `name`, `url`, `image`, `brand`, the identifiers, the variant axes,
+  `category`, `audience`, the dimensions, `aggregateRating`, `isPartOf`,
+  `sameAs`, `pagefront:packQuantity` and `pagefront:adultContent` are
+  copied as the sheet carries them, the variant entry's value where it has
+  one and the group's otherwise. `description` is the sheet's description
+  as plain text. `dateModified` is the sheet's `generated_at`. The one
+  `Offer` is the sheet's offer for the market, with its `price`,
+  `priceCurrency`, `availability`, `itemCondition`, `seller`, and whatever
+  of `priceSpecification`, `shippingDetails`, `hasMerchantReturnPolicy`,
+  `inventoryLevel`, `pagefront:promotions`, `checkoutPageURLTemplate` and
+  `pagefront:absent` it carries.
+- **Derive `pagefront:isBundle`, and nothing else.** `true` when the sheet
+  carries a `pagefront:relatedProduct` whose `relationship` is
+  `bundle_component`; otherwise leave the field out, since an absent flag
+  means no bundle. It is the one derived field, and it goes on the element
+  alone, never on a sheet.
+- **The Feed's own block.** `@type` `DataFeed`; `@id` the Feed's address
+  per ADDRESSES, which is its identity; `name` and `description` in the
+  Feed's language; `inLanguage`; `provider` as the organization sheet's
+  `@type`, `@id`, `name`, `url` and the organization sheet's address as
+  `pagefront:sheetUrl`; `dateModified` the time of writing;
+  `pagefront:market`; `@context` in the spec's recommended array form, as
+  on a sheet; `pagefront:availableFeeds` listing every other Feed of this
+  run as a feed entry (`@type` `DataFeed`, `url`, `inLanguage`,
+  `pagefront:market`). The envelope carries `$schema` the feed schema URL,
+  `release` `0.7.0`, `schema_org_version`, `generated_at` now, `expires_at`
+  no later than the earliest `expires_at` of the sheets read where any
+  states one, `feed_url` the Feed's address, and `data`; no
+  `canonical_url` and no `sheet_url`, since a Feed describes no page.
+- **Above 10,000 elements**, one Feed per root collection of
+  `hasOfferCatalog`, each a full Feed, each listed in the others'
+  `pagefront:availableFeeds`. Never paginate.
 
 ## SERVE
 
@@ -675,7 +743,7 @@ object upload.
 
 - A sheet is served if its address is
   `<origin><sheet path>/commerce/<kind>/<file>`, `<kind>` being `product`,
-  `collection` or `organization` and `<file>` ending in `.json`. Its
+  `collection`, `organization` or `feed` and `<file>` ending in `.json`. Its
   storage key is `commerce/<kind>/<file>`, exactly as in the address, not
   decoded.
 
