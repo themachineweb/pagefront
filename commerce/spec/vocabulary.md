@@ -539,7 +539,7 @@ Used on `Product` to express typed gemstone grading. Value is a `pagefront:Gemst
 
 ### pagefront:isBundle
 
-Used on a Commerce Catalog Feed element only, never on a Product Sheet. Value is a boolean: `true` when the element is a set sold as one item. The Feed producer derives it from the Product Sheet, `true` where the sheet carries a `pagefront:relatedProduct` whose `relationship` is `bundle_component`, or where the page states the product is a set and the producer could not extract the components; a platform mapping reads the flag and infers nothing. Schema.org has no bundle flag on `Product`, and the Product Sheet states bundling as a relationship, which a feed row cannot carry ("Element" in [`feed.md`](feed.md#element)).
+Used on a Commerce Catalog Feed element only, never on a Product Sheet. Value is a boolean: `true` when the element is a set sold as one item. The Feed producer derives it from the Product Sheet, `true` where the sheet carries a `pagefront:relatedProduct` whose `relationship` is `bundle_component`, or where the page states the product is a set and the producer could not extract the components, and omits it otherwise: an absent flag means the element is no bundle. A platform mapping reads the flag, present or absent, and infers nothing from the sheet. Schema.org has no bundle flag on `Product`, and the Product Sheet states bundling as a relationship, which a feed row cannot carry ("Element" in [`feed.md`](feed.md#element)).
 
 ### pagefront:legalEntity
 

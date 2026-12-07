@@ -6,6 +6,8 @@ The history of [`vocabulary.md`](vocabulary.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **`pagefront:isBundle`: an absent flag means no bundle.** The entry says the Feed producer omits the flag on an element that is no bundle and a platform mapping reads it present or absent, matching "Element" in [`feed.md`](feed.md).
+
 ### 0.7.0 — 2026-12-04
 
 Released as the vocabulary of commerce release 0.7.0.

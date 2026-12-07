@@ -95,7 +95,7 @@ Every offer in the market is an element: a price-on-request offer (its `pagefron
 
 Recommended on every element, where the sheet has them: `isVariantOf` (the `@id` of the `ProductGroup`, with `productGroupID`), the variant axes `color`, `size`, `material` and `pattern` as the sheet carries them, `category`, `audience` (`suggestedGender`, `suggestedMinAge`, `suggestedMaxAge`), `weight`, `height`, `width`, `depth`, `aggregateRating`, `hasEnergyConsumptionDetails`, `hasCertification`, `isPartOf` (collection membership, for a product type path), `sameAs`, `pagefront:packQuantity`, `pagefront:adultContent`, `dateModified` (the sheet's `generated_at`). An element MAY repeat the Feed's `inLanguage`.
 
-Derived on every element: **`pagefront:isBundle`**, a boolean. The Feed producer sets it `true` when the sheet carries a `pagefront:relatedProduct` whose `relationship` is `bundle_component`, or when the page states the product is a set and the producer could not extract the components. The Feed is the derived artifact, so the derivation happens here, once; a platform mapping reads the flag and infers nothing. The term is never on a Product Sheet.
+Derived where it is `true`: **`pagefront:isBundle`**, a boolean. The Feed producer sets it `true` when the sheet carries a `pagefront:relatedProduct` whose `relationship` is `bundle_component`, or when the page states the product is a set and the producer could not extract the components, and omits it otherwise: an absent flag means the element is no bundle. The Feed is the derived artifact, so the derivation happens here, once; a platform mapping reads the flag, present or absent, and infers nothing from the sheet. The term is never on a Product Sheet.
 
 Everything else in the Product Sheet (media beyond images, documents, Q&A, reviews, materials, configurators, size charts, highlights) stays in the sheet. The element is thin by design: a Feed of 50,000 elements has to stay a few tens of megabytes. A consumer that wants the rest follows `pagefront:sheetUrl`.
 
@@ -212,7 +212,7 @@ Platform column from Feed element path. "—" means the platform has no equivale
 | `certification` | `hasCertification[]` | `authority:name:code` |
 | `energy_efficiency_class` | `hasEnergyConsumptionDetails.hasEnergyEfficiencyCategory` | the enum suffix |
 | `multipack` | `pagefront:packQuantity` | integer; absent → omit |
-| `is_bundle` | `pagefront:isBundle` | `yes` / `no` |
+| `is_bundle` | `pagefront:isBundle` | `yes` when `true`; absent → `no` |
 | `adult` | `pagefront:adultContent` | `yes` / `no`; never derived from `audience` |
 
 ### Meta Catalog
@@ -295,7 +295,7 @@ Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `inventoryLe
 - **One Feed per market and language.** Every platform partitions by country, currency and language, and a row is the offer for one variant in one market. A Feed that mixed markets would need per-element market fields that no platform row takes.
 - **Every offer is an element, `AggregateOffer` never.** The Feed is complete and the mapping drops what a platform cannot take; a range is not a row, and the offers behind a range are rows.
 - **`itemCondition`, `pagefront:packQuantity`, `pagefront:adultContent` on the Product Sheet.** The platforms require condition on every row and have multipack and adult flags; the facts belong to the product, so they landed on the sheet and the Feed restates them.
-- **`pagefront:isBundle` derived, on the Feed only.** The sheet already states bundling as relationships; a row needs a flag; the derivation happens once, in the Feed, where the mapping reads it.
+- **`pagefront:isBundle` derived, on the Feed only, and carried only where `true`.** The sheet already states bundling as relationships; a row needs a flag; the derivation happens once, in the Feed, where the mapping reads it. An absent flag means no bundle, so an element that is no bundle carries nothing for it.
 - **No delta feeds, no JSON Lines.** Platforms ingest full feeds, and a second serialization for one file type buys nothing while the platforms take neither Pagefront form directly. Splits through `pagefront:availableFeeds` replace pagination, since a Feed is ingested whole.
 - **The platform id is `@id`, `sku` the fallback.** `@id` is the join key the sheets already carry; where a platform caps the length, the fallback is decided once per merchant and said once, in the mapping tables.
 
