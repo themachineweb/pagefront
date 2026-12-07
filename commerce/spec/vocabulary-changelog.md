@@ -6,6 +6,8 @@ The history of [`vocabulary.md`](vocabulary.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Editorial: the `pagefront:catalogFeed` entry links the organization spec's section.** The pointer to "Catalog feeds" in [`organization.md`](organization.md) named an anchor the heading does not produce; it names the heading's own. The stray placeholder line under 0.5.0 below is removed.
+
 - **`pagefront:isBundle`: an absent flag means no bundle.** The entry says the Feed producer omits the flag on an element that is no bundle and a platform mapping reads it present or absent, matching "Element" in [`feed.md`](feed.md).
 
 ### 0.7.0 — 2026-12-04
@@ -44,7 +46,6 @@ The vocabulary of commerce release 0.6.0. Eleven terms are added, `pagefront:che
 The vocabulary of commerce release 0.5.0. One term is added, `pagefront:collectionKind`, with the Commerce Collection Sheet; nothing is renamed or removed.
 
 - **Editorial: traversal-hint pointers.** The notes on `pagefront:sheetUrl` and `pagefront:availableLanguages` point at "Traversal hints" in Pagefront Discovery ([`../../core/spec/discovery.md`](../../core/spec/discovery.md)), where the rule now lives.
-Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
 - **Addition (release 0.5.0): `pagefront:collectionKind`.** Minted with the Commerce Collection Sheet ([`collection.md`](collection.md)): the kind discriminator on that sheet's `Collection` data block and on `Collection` member entries, with the closed Collection kinds enum `category`, `collection`, `brand` (see "Enumerated values"). `pagefront:sheetUrl` extends to collection references: the member entries of `hasPart`, `isPartOf` and `hasOfferCatalog`, checked against the referencing sheet's canonical host, and the `brand` reference of a brand collection, checked under the brand edge. No other term changes; the JSON-LD context block gains its `collectionKind` mapping at the release.
 - **Clarification: `pagefront:availableLanguages` is the language-variant mechanism.** `hreflang` is removed from the discovery link in the Pagefront Spec, and the property's entry says a publisher with more than one language variant of a sheet SHOULD declare it. The fallback path for a stale entry is the sibling's own page and the sheet it declares with `alternate`. Shape and values are unchanged.

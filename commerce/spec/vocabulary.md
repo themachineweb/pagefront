@@ -481,7 +481,7 @@ Used on `Product` to express care instructions. Value is an array of strings, ea
 
 ### pagefront:catalogFeed
 
-Used on the `Organization` data block of a Commerce Organization Sheet to reference the storefront's Commerce Catalog Feeds ([`feed.md`](feed.md); "Catalog feeds" in [`organization.md`](organization.md#catalog-feeds)). Value is an array of feed entries (`@type` `DataFeed`, `url`, `inLanguage`, `pagefront:market`, all four required), one per market and language, each on the sheet's host. It is the sheet's admitted outbound edge to its Feeds, beside `hasOfferCatalog`, and the only pointer a Feed has: no page declares a Feed. Schema.org's `Organization` has no property pointing at a `DataFeed`; `includedInDataCatalog` runs the other way.
+Used on the `Organization` data block of a Commerce Organization Sheet to reference the storefront's Commerce Catalog Feeds ([`feed.md`](feed.md); "Catalog feeds" in [`organization.md`](organization.md#catalog-feeds-any-role)). Value is an array of feed entries (`@type` `DataFeed`, `url`, `inLanguage`, `pagefront:market`, all four required), one per market and language, each on the sheet's host. It is the sheet's admitted outbound edge to its Feeds, beside `hasOfferCatalog`, and the only pointer a Feed has: no page declares a Feed. Schema.org's `Organization` has no property pointing at a `DataFeed`; `includedInDataCatalog` runs the other way.
 
 ### pagefront:checkoutHosts
 
