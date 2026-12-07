@@ -6,6 +6,8 @@ The history of [`review.md`](review.md). Changes land under "Unreleased" and are
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Editorial: "References" names the frozen schemas.** The section named no schema; it now names 0.1.1 as the current schema, with the head, and 0.1.0 with the release whose sheets declare it.
+
 ### 0.1.1 — 2026-12-04
 
 Patch. Released in commerce release 0.7.0: three clarifications, no requirement changes; the schema is unchanged in content and frozen again as `review/v0.1.1.json`.

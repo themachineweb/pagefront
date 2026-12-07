@@ -6,6 +6,8 @@ The history of [`product.md`](product.md). Changes land under "Unreleased" and a
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Editorial: the Versioning paragraph names the current version.** The opening "Versioning" paragraph said spec 0.11.0 and release 0.5.0, left behind by two releases that moved the header and the Status section alone; it now reads 0.13.0 and 0.7.0, and "Releasing" in `CONTRIBUTING.md` lists it among the places a release moves.
+
 ### 0.13.0 — 2026-12-04
 
 Minor. Released in commerce release 0.7.0. The entries below landed between 0.12.0 and this release; the one breaking change, the removal of `pagefront:priceOnRequest`, is a minor before 1.0.

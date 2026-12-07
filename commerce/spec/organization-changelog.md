@@ -8,6 +8,8 @@ _Entries dated before 2026-10-01 were written under the legacy scheme, in which 
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Editorial: "Versioning" and "References" name the current version.** The "Versioning" section said spec 0.5.0 and release 0.5.0, and "References" listed the frozen schemas up to 0.5.0, left behind by two releases that moved the header alone; they now read 0.7.0 and list the 0.6.0 and 0.7.0 schemas, each earlier one with the release whose sheets declare it. "Versioning" says the design notes cover the versions up to 0.5.0 and the changelog the later ones. "Releasing" in `CONTRIBUTING.md` lists both sections among the places a release moves.
+
 ### 0.7.0 — 2026-12-04
 
 Minor. Released in commerce release 0.7.0.

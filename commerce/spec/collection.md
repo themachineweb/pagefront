@@ -297,7 +297,9 @@ The exclusion of collections filled by a rule ("Listing pages without a Sheet") 
 
 ## References
 
-- Collection schema, spec version 0.1.0: `https://themachineweb.org/pagefront/spec/commerce/collection/v0.1.0.json`
+- Collection schema, spec version 0.3.0: `https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json` (published file: [`../schemas/collection/v0.3.0.json`](../schemas/collection/v0.3.0.json); the editable head for the next version is [`collection.json`](collection.json))
+- Collection schema, spec version 0.2.0, for sheets declaring release 0.6.0: `https://themachineweb.org/pagefront/spec/commerce/collection/v0.2.0.json`
+- Collection schema, spec version 0.1.0, for sheets declaring release 0.5.0: `https://themachineweb.org/pagefront/spec/commerce/collection/v0.1.0.json`
 - Pagefront Spec (Product Sheet): [`product.md`](product.md)
 - Commerce Organization Sheet: [`organization.md`](organization.md)
 - Pagefront Vocabulary: [`vocabulary.md`](vocabulary.md)

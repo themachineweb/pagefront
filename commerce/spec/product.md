@@ -5,7 +5,7 @@ Product Sheet spec version: 0.13.0
 Commerce release: 0.7.0
 Schema.org version targeted: 30.0 (2026-03-19)
 
-**Versioning.** This sheet spec has its own semver, 0.11.0, and is a member of commerce release 0.5.0. A sheet declares the release in its envelope (`release`) and names this spec version in `$schema`. Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch; the release bumps with its members. The scheme, the release table and the legacy draft line (sheets carrying `format_version`) are in [`releases.md`](releases.md). The "v0.7", "v0.9" and similar version names throughout this document are legacy format versions, kept as history.
+**Versioning.** This sheet spec has its own semver, 0.13.0, and is a member of commerce release 0.7.0. A sheet declares the release in its envelope (`release`) and names this spec version in `$schema`. Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch; the release bumps with its members. The scheme, the release table and the legacy draft line (sheets carrying `format_version`) are in [`releases.md`](releases.md). The "v0.7", "v0.9" and similar version names throughout this document are legacy format versions, kept as history.
 
 ## Design principles
 
