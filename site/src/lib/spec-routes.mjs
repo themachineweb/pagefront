@@ -7,9 +7,24 @@
  * in the repository. Plain .mjs so astro.config.mjs can import it too (the
  * relative-link rewriter needs the source→route map).
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { CURRENT_RELEASE, currentSheetSpec } from './releases.mjs';
 
 export const SPEC_BASE = '/pagefront/spec';
+
+/**
+ * The Discovery spec's version, read from its header line at build time
+ * ("Discovery spec version: x.y.z"), so no version is written here by hand.
+ * The path is resolved from the site folder, where the build runs, as the
+ * content loaders resolve the repository's documents (`base: '..'`).
+ */
+const DISCOVERY_VERSION = (() => {
+  const text = fs.readFileSync(path.resolve(process.cwd(), '..', 'core/spec/discovery.md'), 'utf8');
+  const m = text.match(/^Discovery spec version: (\d+\.\d+\.\d+)$/m);
+  if (!m) throw new Error('core/spec/discovery.md has no "Discovery spec version:" line');
+  return m[1];
+})();
 
 /** The line every versioned document's status ends with. */
 const MATURITY = 'suitable for experimentation and feedback; the stability policy applies from release 1.0.0.';
@@ -148,7 +163,7 @@ export const SPEC_DOCS = {
     source: 'core/spec/discovery.md',
     title: 'Discovery',
     status: 'normative',
-    statusLine: `Normative. Discovery spec 0.3.0; ${MATURITY}`,
+    statusLine: `Normative. Discovery spec ${DISCOVERY_VERSION}; ${MATURITY}`,
     blurb:
       'How a consumer locates a sheet: the page-based carriers, the entry point for an origin, the traversal-hint rule and the filename convention. Every sheet type, every vertical.',
   },
