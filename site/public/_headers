@@ -70,9 +70,11 @@
 	Access-Control-Allow-Origin: *
 
 # The pagefront JSON-LD context (commerce/spec/context.jsonld), the document
-# every sheet's @context references: served as JSON-LD, with open CORS so
-# any processor loads it.
-/pagefront/vocabulary/context.jsonld
+# every sheet's @context references, and the vocabulary's term documents
+# (<term>.jsonld, terms.jsonld; src/lib/vocabulary-terms.mjs): served as
+# JSON-LD, with open CORS so any processor loads them. The term IRIs
+# themselves, without .jsonld, are the Worker's, which sets its own headers.
+/pagefront/vocabulary/*
 	Content-Type: application/ld+json; charset=utf-8
 	Access-Control-Allow-Origin: *
 
