@@ -1060,16 +1060,6 @@
         "itemOffered": {
           "@id": "https://afs-foiling.com/product/blackbird-v3#size-7ft6-20in"
         },
-        "price": "2299.00",
-        "priceCurrency": "EUR",
-        "priceSpecification": [
-          {
-            "@type": "UnitPriceSpecification",
-            "price": "2299.00",
-            "priceCurrency": "EUR",
-            "valueAddedTaxIncluded": true
-          }
-        ],
         "availability": "https://schema.org/OutOfStock",
         "itemCondition": "https://schema.org/NewCondition",
         "seller": {
@@ -1308,24 +1298,6 @@
         "itemOffered": {
           "@id": "https://afs-foiling.com/product/blackbird-v3#size-8ft4-19in"
         },
-        "price": "1637.30",
-        "priceCurrency": "EUR",
-        "priceSpecification": [
-          {
-            "@type": "UnitPriceSpecification",
-            "priceType": "https://schema.org/ListPrice",
-            "price": "2339.00",
-            "priceCurrency": "EUR",
-            "valueAddedTaxIncluded": true
-          },
-          {
-            "@type": "UnitPriceSpecification",
-            "priceType": "https://schema.org/SalePrice",
-            "price": "1637.30",
-            "priceCurrency": "EUR",
-            "valueAddedTaxIncluded": true
-          }
-        ],
         "availability": "https://schema.org/OutOfStock",
         "itemCondition": "https://schema.org/NewCondition",
         "seller": {
