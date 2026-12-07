@@ -1,6 +1,6 @@
 # Pagefront — check your shop's sheets
 
-- Prompt set 1.38.0, for commerce release 0.7.0.
+- Prompt set 1.39.0, for commerce release 0.7.0.
 - Checks, end to end, the sheets the write, serve and link phases put online (commerce release 0.7.0), as an agent finds them.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md (page: https://themachineweb.org/pagefront/spec/core/discovery)
 - Commerce Organization Sheet, "Entry point (commerce binding)": https://themachineweb.org/pagefront/spec/commerce/organization.md
@@ -112,6 +112,8 @@ As an agent would:
 5. **Every product reached from the root**: CHECKS 5.
 6. **A page without a sheet**: CHECKS 6.
 7. **Every product sheet, by sheets alone**: CHECKS 7.
+8. **The Feeds**: each entry of the root's `pagefront:catalogFeed`:
+   CHECKS 8.
 
 ## PLATFORMS
 
@@ -283,6 +285,30 @@ see.
    through its page; the write phase points every sheet at every sheet
    that exists, so that an agent can go from the organization to a product
    and back without opening a page.
+8. **The Feeds**, for each entry of the organization sheet's
+   `pagefront:catalogFeed`, the only pointer a Commerce Catalog Feed has
+   (no page declares it, so there is nothing to link and the entry point
+   says nothing of it):
+   - the entry has `url`, `inLanguage` and `pagefront:market`, and its
+     `url` is on the origin's host; another host is a failure (write);
+   - the Check on the entry's `url`, which answers for a document as it
+     does for a sheet's address: `kind` `report` with `sheet_type` `feed`,
+     every finding of severity `error` a failure (write), the warnings
+     counted with the others; `kind` `no-sheet` (the Feed did not fetch) a
+     failure (serve); any other `kind` (the document is not a Feed) a
+     failure (write);
+   - the Feed's `provider` has the organization sheet's `@id`; another
+     `@id` is a failure (write);
+   - every element's `pagefront:sheetUrl` is the address of a product
+     sheet the walk reached, and every product sheet reached whose offers
+     state the Feed's market and currency, in the Feed's language, has an
+     element in it; an element with no such sheet, or a sheet with no
+     element, is a warning (write): name it;
+   - the Feeds the entry's Feed names in `pagefront:availableFeeds` are
+     each an entry of `pagefront:catalogFeed` too; one that is not is a
+     warning (write).
+   A root with no `pagefront:catalogFeed` publishes no Feed, which is
+   conformant: one line in the report, no warning.
 
 ## OUTPUT
 
@@ -320,6 +346,8 @@ left out, heading and all. In plain words:
   the entry point, from the homepage, from another sheet, or only from
   its page), and, for a product, whether an agent goes from the shop's
   main sheet to it and back using the sheets alone;
+- the Feeds: each one reached, with its market, language and element
+  count, or that the shop publishes none;
 - the catalogue entries with no sheet, neither failures nor warnings: the
   shop's other sets and products, not written; their number, then each
   one's name and page, nothing more (no rule identifier, no count of the

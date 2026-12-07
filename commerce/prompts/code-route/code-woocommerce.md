@@ -1,6 +1,6 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.38.0, for commerce release 0.7.0.
+- Prompt set 1.39.0, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
@@ -743,9 +743,10 @@ object upload.
 
 - A sheet is served if its address is
   `<origin><sheet path>/commerce/<kind>/<file>`, `<kind>` being `product`,
-  `collection`, `organization` or `feed` and `<file>` ending in `.json`. Its
-  storage key is `commerce/<kind>/<file>`, exactly as in the address, not
-  decoded.
+  `collection`, `organization` or `feed` and `<file>` ending in `.json`; a
+  Feed split into parts has one folder more, `feed/<feed>/<part>.json`.
+  Its storage key is `commerce/<kind>/<file>`, exactly as in the address,
+  not decoded. What holds for a sheet below holds for a Feed.
 
    Upload through R2's REST API, `PUT
    https://api.cloudflare.com/client/v4/accounts/<account id>/r2/buckets/<bucket>/objects/<key>`,
@@ -789,7 +790,7 @@ forwarding, at its address, in full:
 The homepage, unless Step 1 checked it: it answers on the origin without
 redirecting to another host and shows the platform's signs.
 
-For every sheet served, at its address:
+For every sheet and every Feed served, at its address:
 
 1. `GET`: `200`, `content-type: application/json`,
    `access-control-allow-origin: *`, the body exactly the file's.
@@ -908,6 +909,8 @@ As an agent would:
 5. **Every product reached from the root**: CHECKS 5.
 6. **A page without a sheet**: CHECKS 6.
 7. **Every product sheet, by sheets alone**: CHECKS 7.
+8. **The Feeds**: each entry of the root's `pagefront:catalogFeed`:
+   CHECKS 8.
 
 The checks:
 
@@ -1015,6 +1018,30 @@ see.
    through its page; the write phase points every sheet at every sheet
    that exists, so that an agent can go from the organization to a product
    and back without opening a page.
+8. **The Feeds**, for each entry of the organization sheet's
+   `pagefront:catalogFeed`, the only pointer a Commerce Catalog Feed has
+   (no page declares it, so there is nothing to link and the entry point
+   says nothing of it):
+   - the entry has `url`, `inLanguage` and `pagefront:market`, and its
+     `url` is on the origin's host; another host is a failure (write);
+   - the Check on the entry's `url`, which answers for a document as it
+     does for a sheet's address: `kind` `report` with `sheet_type` `feed`,
+     every finding of severity `error` a failure (write), the warnings
+     counted with the others; `kind` `no-sheet` (the Feed did not fetch) a
+     failure (serve); any other `kind` (the document is not a Feed) a
+     failure (write);
+   - the Feed's `provider` has the organization sheet's `@id`; another
+     `@id` is a failure (write);
+   - every element's `pagefront:sheetUrl` is the address of a product
+     sheet the walk reached, and every product sheet reached whose offers
+     state the Feed's market and currency, in the Feed's language, has an
+     element in it; an element with no such sheet, or a sheet with no
+     element, is a warning (write): name it;
+   - the Feeds the entry's Feed names in `pagefront:availableFeeds` are
+     each an entry of `pagefront:catalogFeed` too; one that is not is a
+     warning (write).
+   A root with no `pagefront:catalogFeed` publishes no Feed, which is
+   conformant: one line in the report, no warning.
 
 A check the text above gives to the merchant is yours, except on a closed
 shop, where PLATFORM says what runs.
