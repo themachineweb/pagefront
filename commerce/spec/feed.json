@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json",
+  "$id": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.2.0.json",
   "title": "Pagefront Commerce Catalog Feed 0.1.0",
   "description": "Formal schema for the Pagefront Commerce Catalog Feed, spec version 0.1.0, the editable head for the next commerce release. A Feed is a DataFeed-rooted bulk listing of a storefront's sellable offers for one market and one language, one Product element per variant per offer, derived from the storefront's Product Sheets and reached only through pagefront:catalogFeed on its Commerce Organization Sheet (feed.md). It is a Feed and no Sheet: the envelope carries no canonical_url and no sheet_url, and format_version is rejected. The envelope and the pagefront-namespaced shapes validate strictly; Schema.org-typed blocks permit additional unspecified properties. The Offer, image, amount, identifier and member-entry definitions are copies of the Product Sheet schema's, since a published schema is self-contained.",
   "type": "object",
@@ -142,15 +142,22 @@
             ]
           },
           "contains": {
-            "type": "object",
-            "required": [
-              "pagefront"
-            ],
-            "properties": {
-              "pagefront": {
-                "const": "https://themachineweb.org/pagefront/vocabulary/"
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "pagefront"
+                ],
+                "properties": {
+                  "pagefront": {
+                    "const": "https://themachineweb.org/pagefront/vocabulary/"
+                  }
+                }
+              },
+              {
+                "const": "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
               }
-            }
+            ]
           }
         },
         "@type": {

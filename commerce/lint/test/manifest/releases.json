@@ -54,6 +54,19 @@
         "live-state": "0.1.0",
         "feed": "0.1.0"
       }
+    },
+    {
+      "release": "0.8.0",
+      "date": "unreleased",
+      "vocabulary": "0.8.0",
+      "sheets": {
+        "product": "0.14.0",
+        "organization": "0.8.0",
+        "collection": "0.4.0",
+        "review": "0.2.0",
+        "live-state": "0.1.0",
+        "feed": "0.2.0"
+      }
     }
   ],
   "legacy": {

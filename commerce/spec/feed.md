@@ -55,7 +55,7 @@ The keys of a Sheet's envelope where they apply, so that Layer 1 reuses its chec
 
 Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateModified`, `pagefront:market`, `dataFeedElement`. Optional: `description`, `pagefront:availableFeeds`.
 
-- **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, as every Feed uses `pagefront:market`; the schema requires the inline prefix object in the array. See "How to use this vocabulary" in [`vocabulary.md`](vocabulary.md#how-to-use-this-vocabulary).
+- **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, as every Feed uses `pagefront:market`; the schema requires the array form carrying the inline prefix object or the context document. See "How to use this vocabulary" in [`vocabulary.md`](vocabulary.md#how-to-use-this-vocabulary).
 - **`@type`**: `"DataFeed"`.
 - **`@id`**: the Feed's own URL on the storefront origin, the address it is served from: a Feed has no page, so its address is its identity ("Identity and host rules"). An exact string, one per host, market and language. Its host is the Feed's host.
 - **`name`**: the Feed's name, in `inLanguage`.

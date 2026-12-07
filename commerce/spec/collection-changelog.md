@@ -6,6 +6,7 @@ The history of [`collection.md`](collection.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Addition (minor): the schema accepts the context document in place of the prefix object.** `@context` MUST be an array carrying the object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/` or the string `https://themachineweb.org/pagefront/vocabulary/context.jsonld`; the frozen schemas up to 0.3.0 required the object. The head `collection.json` is 0.4.0. "Required core fields" says so.
 - **Editorial: "References" lists every frozen schema.** The section named the 0.1.0 schema alone; it now names 0.3.0 as the current schema, with the head, and 0.2.0 and 0.1.0 with the release whose sheets declare them. "Releasing" in `CONTRIBUTING.md` lists the entry among the places a release moves.
 
 ### 0.3.0 — 2026-12-04

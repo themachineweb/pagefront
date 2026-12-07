@@ -51,10 +51,10 @@ test("the Layer 1 check covered the five fixtures of ORG-W-010", () => {
   assert.equal(checked, 5);
 });
 
-test("the organization head is spec 0.7.0, which the 0.7.0 row of the test manifest resolves to, and types question", () => {
-  assert.equal(ORGANIZATION_HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json");
-  const row = TEST_MANIFEST.releases.find((r) => r.release === "0.7.0");
-  assert.equal(row.sheets.organization, "0.7.0");
+test("the organization head is spec 0.8.0, unreleased, which the 0.8.0 row of the test manifest resolves to, and types question", () => {
+  assert.equal(ORGANIZATION_HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/organization/v0.8.0.json");
+  const row = TEST_MANIFEST.releases.find((r) => r.release === "0.8.0");
+  assert.equal(row.sheets.organization, "0.8.0");
   assert.deepEqual(ORGANIZATION_HEAD.$defs.dataBlock.properties.question.items, { $ref: "#/$defs/questionObject" });
   assert.deepEqual(ORGANIZATION_HEAD.$defs.questionObject.required, PRODUCT_HEAD.$defs.questionObject.required);
   assert.deepEqual(ORGANIZATION_HEAD.$defs.answerObject.properties, PRODUCT_HEAD.$defs.answerObject.properties);

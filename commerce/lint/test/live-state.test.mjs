@@ -77,8 +77,8 @@ test("the Layer 1 check covered the six fixtures of ORG-E-005 and ORG-E-006", ()
   assert.equal(checked, 6);
 });
 
-test("the organization head is spec 0.7.0 and types pagefront:liveState as a pagefront:LiveState object with at least one feed URL and nothing else", () => {
-  assert.equal(ORGANIZATION_HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json");
+test("the organization head is spec 0.8.0, unreleased, and types pagefront:liveState as a pagefront:LiveState object with at least one feed URL and nothing else", () => {
+  assert.equal(ORGANIZATION_HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/organization/v0.8.0.json");
   assert.deepEqual(ORGANIZATION_HEAD.$defs.dataBlock.properties["pagefront:liveState"], { $ref: "#/$defs/liveState" });
   const def = ORGANIZATION_HEAD.$defs.liveState;
   assert.deepEqual(def.required, ["@type"]);

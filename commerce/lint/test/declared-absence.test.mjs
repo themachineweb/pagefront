@@ -83,8 +83,8 @@ test("the heads type pagefront:absent on the nodes the specs admit, with the ent
   for (const node of ["dataBlock", "variantEntry", "offer", "aggregateOffer"]) assert.deepEqual(PRODUCT_HEAD.$defs[node].properties["pagefront:absent"], ref, node);
   assert.deepEqual(ORGANIZATION_HEAD.$defs.dataBlock.properties["pagefront:absent"], ref);
   for (const node of ["dataBlock", "memberEntry"]) assert.deepEqual(COLLECTION_HEAD.$defs[node].properties["pagefront:absent"], ref, node);
-  assert.equal(COLLECTION_HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json");
-  assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.7.0").sheets.collection, "0.3.0");
+  assert.equal(COLLECTION_HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/collection/v0.4.0.json");
+  assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.8.0").sheets.collection, "0.4.0");
 });
 
 test("the property sets the unknown-property warnings read are the heads' node properties", () => {

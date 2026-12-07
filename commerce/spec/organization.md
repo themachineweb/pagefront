@@ -65,7 +65,7 @@ The sheet URL is the publisher's choice: any URL on the publisher's domain that 
 
 ### Required core fields
 
-- **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`: the inline prefix, which expands the compact IRIs and which every shipped tool recognises, and the vocabulary's context document, which maps the properties inside pagefront objects as well. Every organization sheet uses `pagefront:` terms, since `pagefront:commerceRole` is required, so the bare `"https://schema.org"` string is never sufficient here. The inline prefix alone is the accepted minimal form; see [vocabulary.md, "How to use this vocabulary"](vocabulary.md#how-to-use-this-vocabulary) for what the context document adds. Checks: ORG-E-001 (neither form), ORG-W-011 (the inline prefix without the context document).
+- **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`: the inline prefix, which expands the compact IRIs and which every shipped tool recognises, and the vocabulary's context document, which maps the properties inside pagefront objects as well. Every organization sheet uses `pagefront:` terms, since `pagefront:commerceRole` is required, so the bare `"https://schema.org"` string is never sufficient here, and the schema requires the array form carrying the prefix object or the context document. The inline prefix alone is the accepted minimal form; see [vocabulary.md, "How to use this vocabulary"](vocabulary.md#how-to-use-this-vocabulary) for what the context document adds. Checks: ORG-E-001 (neither form), ORG-W-011 (the inline prefix without the context document).
 - **`@type`**: `"Organization"` (or a recognized subtype).
 - **`@id`**: a stable URL-shaped identifier for the organization.
 - **`name`**: the organization's name as displayed to humans.
@@ -358,7 +358,7 @@ Three case-study sheets show the shapes: DTC with all three roles, seller-only, 
 
 This sheet spec has its own semver, 0.7.0, and is a member of commerce release 0.7.0. A sheet declares the release in its envelope (`release`) and names this spec version in `$schema`. Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch; the release bumps with its members. The scheme, the release table and the legacy draft line are in [`releases.md`](releases.md); the stability policy that applies from release 1.0.0 is in "Versioning and stability" in [`vocabulary.md`](vocabulary.md). The rule catalogue keeps its own semver.
 
-This spec plans no breaking change of its own. The `@context` prefix constraint listed under "Planned breaking changes" in the Pagefront Spec will apply to the organization schema as well.
+This spec plans no breaking change of its own. The `@context` constraint planned in the Pagefront Spec, the schema requiring the prefix object or the context document in the array form, is in the editable schema head and ships with the next minor; the changelog records it.
 
 The versions this spec grew through up to 0.5.0 are in the design notes; the later ones are in the changelog. [notes](organization-notes.md#how-this-spec-reached-050)
 

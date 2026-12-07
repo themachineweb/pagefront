@@ -6,6 +6,7 @@ The history of [`vocabulary.md`](vocabulary.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **"How to use this vocabulary": the context document alone is valid for every sheet type.** The paragraph said the Collection and Review Sheet schemas required the prefix object; the editable schema heads of the five sheet types now require the array form carrying the prefix object or the context document wherever the data block uses a `pagefront:` term at its top level.
 - **Editorial: the `pagefront:catalogFeed` entry links the organization spec's section.** The pointer to "Catalog feeds" in [`organization.md`](organization.md) named an anchor the heading does not produce; it names the heading's own. The stray placeholder line under 0.5.0 below is removed.
 
 - **`pagefront:isBundle`: an absent flag means no bundle.** The entry says the Feed producer omits the flag on an element that is no bundle and a platform mapping reads it present or absent, matching "Element" in [`feed.md`](feed.md).

@@ -6,6 +6,7 @@ The history of [`feed.md`](feed.md). Changes land under "Unreleased" and are ver
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Addition (minor): the schema accepts the context document in place of the prefix object.** `@context` MUST be an array carrying the object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/` or the string `https://themachineweb.org/pagefront/vocabulary/context.jsonld`; the frozen schema 0.1.0 required the object. The head `feed.json` is 0.2.0. The `@context` entry under "Data block" says so.
 - **Clarification: `pagefront:isBundle` is carried only where `true`.** "Element" said the flag is derived on every element, while the schema leaves it optional and the Nitto worked example carries none; the text now says the producer omits it otherwise and an absent flag means the element is no bundle. The Google mapping row for `is_bundle` maps an absent flag to `no`; "Decisions and their grounds" records the ground. No schema change.
 
 ### 0.1.0 — 2026-12-04

@@ -6,6 +6,7 @@ The history of [`rules.md`](rules.md). Changes land under "Unreleased" and are v
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Editorial: PDP-E-003 and ORG-E-001 name the schema constraint.** The descriptions said the schema accepts every form of `@context` and the rule carries the requirement until a schema revision enforces it; the editable heads (Product Sheet 0.14.0, Organization Sheet 0.8.0) enforce it for a top-level `pagefront:` key, and the rules keep it for the earlier schemas and for nested terms. No check changes.
 - **Editorial: the introductions count five catalogues.** The opening paragraph names the Commerce Catalog Feed catalogue as the fifth rule set and adds the Feed to the sheet-type dispatch (`/spec/commerce/feed/`, `DataFeed` with `pagefront:market`); `catalog` leaves the list of future page types. The collection, review and Catalog Feed introductions drop "once a release publishes one" and the pre-0.5.0 account of the test manifest, since every schema is frozen; the review introduction names no spec version and records that release 0.7.0 bundles 0.1.1. No check changes.
 
 ### 0.27.0 — 2026-12-04

@@ -39,7 +39,7 @@ The `data` block roots on Schema.org **`ItemList`** whose `itemListElement` entr
 
 ### Required core fields
 
-- `@context`: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}]`. Every review sheet uses `pagefront:` terms.
+- `@context`: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`: the inline prefix and the vocabulary's context document, as the other sheet types carry them ("How to use this vocabulary" in [`vocabulary.md`](vocabulary.md#how-to-use-this-vocabulary)). Every review sheet uses `pagefront:` terms; the schema requires the array form carrying the prefix object or the context document.
 - `@type`: `"ItemList"`
 - `@id`: stable URL-shaped identifier for the review set. By convention the page URL with `#reviews`, as the other sheet types use `#product`, `#collection` and `#organization`.
 - `inLanguage`: BCP 47 tag for the sheet's own prose (the list's `name`, policy text). Individual reviews carry their own `inLanguage`; see "Language".
@@ -311,7 +311,7 @@ Codes are reserved here and defined under "Commerce Review Sheet rules" in [`rul
 
 ```json
 {
-  "@context": ["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}],
+  "@context": ["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"],
   "@type": "ItemList",
   "@id": "https://merchant.com/products/aurora-jumper#reviews",
   "name": "Customer reviews",

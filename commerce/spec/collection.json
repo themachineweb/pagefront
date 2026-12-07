@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json",
+  "$id": "https://themachineweb.org/pagefront/spec/commerce/collection/v0.4.0.json",
   "title": "Pagefront Commerce Collection Sheet 0.3.0",
   "description": "Sheet spec version 0.3.0, the editable head for the next commerce release; the spec joined the release line with 0.5.0 as spec 0.1.0 and has no legacy draft line. Since 0.3.0 the data block and each member entry may carry pagefront:absent, declared absence (vocabulary.md, Declared absence): an array of entries naming a property of that node with a reason from the closed enum none, notApplicable, undisclosed, onRequest, method and contact where the reason is onRequest; no valid sheet becomes invalid. The 0.2.0 text says a collection filled by a rule has no sheet; the schema was unchanged in content from 0.1.0. Formal schema for the Pagefront Commerce Collection Sheet, the sheet describing a listing page: a category page, a curated collection page, a brand page on a multi-brand store or a filtered listing with a URL of its own. The envelope is the one every Pagefront Sheet carries: $schema, release, schema_org_version, canonical_url, generated_at and data are required, sheet_url and expires_at are optional, and format_version is not accepted beside release. The data block roots on Schema.org Collection and declares the pagefront prefix in the array form of @context, since every collection sheet uses pagefront:collectionKind, the required kind discriminator (category, collection or brand). hasPart lists the set's direct members as thin entries (@type, @id and url required; pagefront:sheetUrl, name and, on a Collection entry, pagefront:collectionKind optional) and may be empty; isPartOf lists the parent sets in the same entry shape; brand is the Brand reference a brand collection is keyed on. Validates the envelope and pagefront-namespaced extensions strictly; Schema.org-typed blocks permit additional unspecified properties.",
   "type": "object",
@@ -75,15 +75,22 @@
             ]
           },
           "contains": {
-            "type": "object",
-            "required": [
-              "pagefront"
-            ],
-            "properties": {
-              "pagefront": {
-                "const": "https://themachineweb.org/pagefront/vocabulary/"
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "pagefront"
+                ],
+                "properties": {
+                  "pagefront": {
+                    "const": "https://themachineweb.org/pagefront/vocabulary/"
+                  }
+                }
+              },
+              {
+                "const": "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
               }
-            }
+            ]
           }
         },
         "@type": {
