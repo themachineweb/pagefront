@@ -121,19 +121,6 @@ and the text read in batches; the changes made after the WooCommerce walk
 the combined-listing parent); `undo.md`, written and never run; the hosted
 Check on an open Shopify store.
 
-## What the folder root holds
-
-- `write-feed-from-sheets.md`: the producer prompt for Commerce Catalog
-  Feeds ([`../spec/feed.md`](../spec/feed.md)): given a shop's
-  Organization sheet, it walks `hasOfferCatalog`, the collection sheets and
-  the product sheets, emits one Feed per market and language, and writes
-  the Organization sheet again with the Feeds' `pagefront:catalogFeed`
-  entries. It stands
-  alone, outside both routes: a Feed is derived from published sheets, so
-  the prompt has no platform section and no built variants, and the site
-  renders it from release 0.7.0 at the Feed spec's page. It carries the
-  set's version like every prompt.
-
 ## Rebuilding
 
 After editing a core or a platform section of either route:

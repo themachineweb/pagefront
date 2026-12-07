@@ -99,7 +99,7 @@ From `commerce.zip`, without asking:
   closed ("A closed shop"): go on.
 - A sheet is served if its address is
   `<origin><sheet path>/commerce/<kind>/<file>`, `<kind>` being `product`,
-  `collection` or `organization` and `<file>` ending in `.json`. Its
+  `collection`, `organization` or `feed` and `<file>` ending in `.json`. Its
   storage key is `commerce/<kind>/<file>`, exactly as in the address, not
   decoded.
 
