@@ -133,7 +133,6 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   /* Nested levels: a narrower label column, then the label above its value. */
   .sheet-view dd dl { grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr); gap: 0 .75rem; }
   .sheet-view dd dd dl { grid-template-columns: minmax(0, 1fr); }
-  .sheet-view dd dd dl > dt { border-bottom: none; padding-bottom: 0; }
   .sheet-view dt, .sheet-view dd { padding: .35rem 0; border-bottom: 1px solid var(--rule); margin: 0; min-width: 0; }
   .sheet-view dt.full, .sheet-view dd.full { grid-column: 1 / -1; }
   .sheet-view dt.full { border-bottom: none; padding-bottom: 0; }
@@ -141,6 +140,12 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view p.common { margin: 1rem 0 .25rem; font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
   .sheet-view dd { overflow-wrap: anywhere; }
   .sheet-view dd > dl { border-left: 2px solid var(--rule); padding-left: .75rem; }
+  /* Rules separate the rows of a group, and nothing else: a nested block is marked by its bar alone,
+     and a table's last row leaves the line to the row that holds it. */
+  .sheet-view dd dl > dt, .sheet-view dd dl > dd { border-bottom: none; padding: .2rem 0; }
+  .sheet-view dd dl > dd > dl { margin: .15rem 0 .35rem; }
+  .sheet-view tbody tr:last-child > th, .sheet-view tbody tr:last-child > td { border-bottom: none; }
+  .sheet-view dd > .table-wrap + p.common { margin-top: .75rem; }
   .sheet-view dd img { display: block; max-width: 10rem; max-height: 10rem; margin: 0 0 .25rem;
           border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
   .sheet-view .read-link { display: inline-block; margin-left: .6rem; font-weight: 600; }
