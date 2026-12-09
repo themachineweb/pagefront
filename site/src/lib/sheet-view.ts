@@ -74,6 +74,7 @@ const SPECIAL_LABELS: Record<string, string> = {
   '@value': 'Value',
   '@language': 'Language',
   $schema: 'Schema',
+  schema_org_version: 'Schema.org version',
 };
 
 /** "pagefront:materialComposition" → "Material composition"; "canonical_url" → "Canonical URL". */
