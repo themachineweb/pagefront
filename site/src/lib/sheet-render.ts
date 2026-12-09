@@ -222,7 +222,7 @@ export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: S
 
   const grid = el('div', 'groups');
   for (const group of grouped.groups) {
-    const section = el('section', group.wide ? 'group wide' : 'group');
+    const section = el('section', group.wide ? 'group span' : 'group');
     section.id = `group-${group.id}`;
     section.append(el('h3', null, group.title), fields(group.items));
     grid.append(section);
