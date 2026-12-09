@@ -47,12 +47,13 @@ view of your own data you have never had. The format is still being written,
 so what you find shapes it. And when readers arrive, you are already ahead
 of the pack.
 
-## Is Pagefront GEO? Will it get me cited by ChatGPT?
+## Is Pagefront GEO or AIEO? Will it get me cited by ChatGPT?
 
-Generative engine optimization (GEO) works on how a page reads to AI answer
-engines, to raise the odds that an answer cites it. Pagefront works on what
-those engines read: the product's facts, stated by the merchant in a form a
-machine reads without guessing. The two go together.
+Generative engine optimization (GEO), also called AI engine optimization
+(AIEO), works on how a page reads to AI answer engines, to raise the odds
+that an answer cites it. Pagefront works on what those engines read: the
+product's facts, stated by the merchant in a form a machine reads without
+guessing. The two go together.
 
 No one can promise that, and we do not. What a sheet does is remove the two
 reasons a machine has for not using your data: it was too expensive to
