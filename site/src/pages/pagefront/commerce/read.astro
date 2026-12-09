@@ -1,22 +1,19 @@
 ---
 /**
  * Read: a Pagefront sheet laid out as a page, at /pagefront/commerce/read.
- * One field takes a sheet URL, the URL of a page that declares a sheet, or
- * the sheet itself; a file can be uploaded instead. The sheet reads as a
+ * It reads a sheet and nothing else (decided with the user, 2026-12-09):
+ * a sheet URL, the sheet pasted, or the file uploaded. The sheet reads as a
  * merchant skims it: its facts in groups (src/lib/sheet-view.ts), put in
  * words with nothing technical (merchant-view.ts), drawn by
  * sheet-render.ts; every sheet it links to opens here. The Check's
  * results are not shown: they are technical, and the Check has its own
  * page (decided with the user, 2026-12-09).
  *
- * A URL goes to the Check endpoint only to find the sheet (a page URL
- * names its sheet in the endpoint's sheet_url), and the visitor's
- * browser fetches the sheet to lay it out: the endpoint returns reports
- * only, never fetched bytes (the standing rules in validate.astro hold
- * here too). A sheet served without open CORS cannot be laid out from its
- * URL; the page says so and suggests pasting it. A URL read goes into the
- * address (?url=), so a sheet can be linked to and Back returns to the
- * previous one.
+ * The visitor's browser fetches a sheet URL itself; no server is involved,
+ * and nothing that is not a sheet is processed. A sheet served without
+ * open CORS cannot be read from its URL; the page says so and suggests
+ * pasting it. A URL read goes into the address (?url=), so a sheet can be
+ * linked to and Back returns to the previous one.
  *
  * Product, organization and collection sheets are laid out; any other
  * type gets a note.
@@ -32,7 +29,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 
 <Base
   title="Read — Pagefront"
-  description="Read a Pagefront sheet as a product page: what it says, in plain words, and the sheets it links to. Paste a sheet URL or the sheet, or upload the file."
+  description="Read a Pagefront sheet as a product page: what it says, in plain words, and the sheets it links to. Paste the sheet's URL or the sheet, or upload the file."
   canonical="https://themachineweb.org/pagefront/commerce/read"
   section="Pagefront"
   sectionHref={LINKS.landing}
@@ -41,8 +38,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 >
   <h1>Read</h1>
   <p class="lede">
-    Paste a sheet URL, the address of a page that declares one, or the sheet
-    itself, or upload the file. The sheet reads as a page: what it says about
+    Paste the address of a sheet or the sheet itself, or upload the file. The sheet reads as a page: what it says about
     the product or the business, and the sheets it links to.
   </p>
 
@@ -175,20 +171,13 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 
 <script>
   import { detectDeclaredType, SHEET_LABEL } from '../../../lib/validate-model';
-  import type { DeclaredType, RenderModel } from '../../../lib/validate-model';
+  import type { DeclaredType } from '../../../lib/validate-model';
   import { el } from '../../../lib/report-view';
   import { buildView, groupView, sheetLinks } from '../../../lib/sheet-view';
   import type { LaidOutType } from '../../../lib/sheet-view';
   import { READER_PATH, renderSheetView } from '../../../lib/sheet-render';
 
-  // The Check endpoint finds the sheet: a sheet URL is its own, a page URL names its sheet.
-  const ENDPOINT = '/pagefront/commerce/validate.json';
   const LAID_OUT: DeclaredType[] = ['product', 'organization', 'collection'];
-
-  type Outcome = (RenderModel
-    | { kind: 'page-check'; conformance: RenderModel | null; sheet_url?: string; final_url: string }
-    | { kind: 'bad-request'; detail: string }
-    | { kind: 'rate-limited' }) & { sheet_url?: string };
 
   const root = document.getElementById('reader') as HTMLDivElement;
   const terms = new Set<string>(JSON.parse(root.dataset.terms ?? '[]'));
@@ -238,42 +227,36 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
     layOut(sheet);
   }
 
-  /** A URL: the endpoint finds the sheet, the browser fetches it to lay it out. */
+  /** A sheet URL: the browser fetches it; anything that is not a sheet stops here. */
   async function readUrl(url: string): Promise<void> {
     clear();
     say('Reading…');
-    let outcome: Outcome;
+    let text: string;
     try {
-      const response = await fetch(`${ENDPOINT}?url=${encodeURIComponent(url)}`, { headers: { accept: 'application/json' } });
-      outcome = await response.json() as Outcome;
-    } catch (error) {
-      outcome = { kind: 'fetch-error', detail: (error as Error).message };
+      const response = await fetch(url, { headers: { accept: 'application/pagefront+json, application/json;q=0.9' } });
+      // A sheet is served as JSON (application/json, or the legacy
+      // application/pagefront+json); anything else is not read at all.
+      if (!response.ok || !/json/i.test(response.headers.get('content-type') ?? '')) {
+        void response.body?.cancel();
+        clear();
+        say('There is no Pagefront sheet at this address.', true);
+        return;
+      }
+      text = await response.text();
+    } catch {
+      clear();
+      say('Your browser could not read this address. If it is a sheet, its server does not let browsers read it: paste the sheet or upload the file instead.', true);
+      return;
     }
     clear();
-
-    if (outcome.kind === 'rate-limited') {
-      say('Too many sheets read right now. Try again in a minute.', true);
-      return;
-    }
-    if (outcome.kind === 'bad-request') {
-      say('This address cannot be read. Paste a sheet URL, a page URL, or the sheet itself.', true);
-      return;
-    }
-
-    const found = outcome.kind === 'page-check' ? outcome.conformance : outcome;
-    const sheetUrl = outcome.sheet_url ?? (outcome.kind === 'page-check' ? undefined : url);
-    const isSheet = found && ['report', 'layer1', 'unknown-type', 'unsupported-type', 'scope-error'].includes(found.kind);
-    if (!sheetUrl || !isSheet) {
-      say(outcome.kind === 'page-check' ? 'This page does not point to a Pagefront sheet.' : 'There is no Pagefront sheet at this address.', true);
-      return;
-    }
+    let sheet: unknown;
     try {
-      const response = await fetch(sheetUrl, { headers: { accept: 'application/pagefront+json, application/json;q=0.9' } });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      layOut(JSON.parse(await response.text()));
+      sheet = JSON.parse(text);
     } catch {
-      say('The sheet exists, but its server does not let browsers read it. Paste the sheet or upload the file instead.', true);
+      say('There is no Pagefront sheet at this address.', true);
+      return;
     }
+    layOut(sheet);
   }
 
   function urlOf(value: string): string | null {
@@ -296,7 +279,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
     const url = urlOf(value);
     if (!url) {
       clear();
-      view.append(el('p', 'note problem', 'Paste a sheet URL, a page URL, or the sheet JSON itself.'));
+      say('Paste the address of a sheet or the sheet itself.', true);
       return;
     }
     history.pushState(null, '', `${READER_PATH}?url=${encodeURIComponent(url)}`);
