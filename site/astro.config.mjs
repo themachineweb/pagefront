@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SPEC_DOCS, SPEC_BASE } from './src/lib/spec-routes.mjs';
 import { CASE_STUDIES, CASE_STUDIES_BASE } from './src/lib/case-study-routes.mjs';
+import { lastmodOf } from './src/lib/sitemap-lastmod.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const REPO = 'https://github.com/themachineweb/pagefront';
@@ -227,6 +228,31 @@ const UNLISTED = new Set(
 );
 
 /**
+ * A rendered document's own H1 repeats the title its page already shows in
+ * the page's H1, so it is dropped from the output: one H1 per page. Scoped
+ * to the markdown rendered inside a titled page (the spec documents and
+ * their design notes, the root documents, the case studies and the site's
+ * own content pages); the manifesto's H1 is its page title and stays.
+ * Only an H1 that opens the document is dropped.
+ */
+function dropRepeatedTitle() {
+  return (tree, file) => {
+    const norm = (file && file.path ? file.path : '').split(path.sep).join('/');
+    const titled =
+      /\/(commerce|core)\/spec\/[^/]+\.md$/.test(norm) ||
+      /\/commerce\/case-studies\/[^/]+\/case-study\.md$/.test(norm) ||
+      norm.endsWith('/GOVERNANCE.md') ||
+      norm.endsWith('/CONTRIBUTING.md') ||
+      norm.includes('/site/src/content/');
+    if (!titled) return;
+    const first = tree.children.findIndex((n) => n.type === 'element' || (n.type === 'text' ? n.value.trim() !== '' : n.type !== 'comment'));
+    if (first !== -1 && tree.children[first].type === 'element' && tree.children[first].tagName === 'h1') {
+      tree.children.splice(first, 1);
+    }
+  };
+}
+
+/**
  * Inline diagrams in site copy. A markdown file puts `<!-- diagram: <name> -->`
  * inside its own <figure>; the marker becomes the SVG at src/assets/<name>.svg,
  * inlined so its var(--token) colours resolve against the page's stylesheet,
@@ -264,6 +290,12 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !UNLISTED.has(new URL(page).pathname),
+      // <lastmod> from the git history of each page's sources
+      // (src/lib/sitemap-lastmod.mjs); none in a shallow clone.
+      serialize: (item) => {
+        const lastmod = lastmodOf(new URL(item.url).pathname);
+        return lastmod ? { ...item, lastmod } : item;
+      },
     }),
   ],
   trailingSlash: 'never',
@@ -276,7 +308,7 @@ export default defineConfig({
       // as black slabs in the spec documents.
       theme: 'github-light',
     },
-    rehypePlugins: [rehypeHeadingIds, renderDesignNotes, rewriteSpecRelativeLinks, inlineDiagrams],
+    rehypePlugins: [dropRepeatedTitle, rehypeHeadingIds, renderDesignNotes, rewriteSpecRelativeLinks, inlineDiagrams],
   },
   vite: {
     resolve: {

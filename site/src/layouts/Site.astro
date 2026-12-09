@@ -10,6 +10,8 @@
  * .frame h1, .doors) lives in /styles.css; the masthead's own styles
  * are scoped here, the one place its markup exists.
  */
+import { structuredData, scriptJson } from '../lib/structured-data.mjs';
+
 interface NavItem {
   label: string;
   href: string;
@@ -61,6 +63,10 @@ const sectionIsCurrent =
 // in the Cloudflare dashboard. Snippet per
 // https://developers.cloudflare.com/web-analytics/faq/ — type="module"
 // is required for the manually placed tag.
+// Schema.org JSON-LD for search engines, derived from the canonical URL
+// and the title (src/lib/structured-data.mjs).
+const jsonLd = structuredData(canonical, title);
+
 const CF_BEACON_TOKEN = 'e585e452a5ba4db9a6568e60e3e3d8eb';
 ---
 
@@ -86,6 +92,7 @@ const CF_BEACON_TOKEN = 'e585e452a5ba4db9a6568e60e3e3d8eb';
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231A1A18'/%3E%3Ctext x='16' y='16' font-family='DejaVu Sans Mono,Menlo,Consolas,monospace' font-weight='bold' font-size='16.64' fill='%23FAF9F5' text-anchor='middle' dominant-baseline='central'%3E%7Bw%7D%3C/text%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
+  {jsonLd.map((node) => <script is:inline type="application/ld+json" set:html={scriptJson(node)} />)}
 </head>
 <body>
 
