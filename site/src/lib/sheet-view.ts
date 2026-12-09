@@ -243,10 +243,10 @@ interface GroupDef {
 
 const GROUPS: Record<LaidOutType, GroupDef[]> = {
   product: [
-    { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'url', 'sku', 'gtin', 'gtin8', 'gtin12', 'gtin13', 'gtin14', 'mpn', 'productID', 'productGroupID', 'inLanguage', 'pagefront:availableLanguages', 'isVariantOf'] },
+    { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'url', 'sku', 'gtin', 'gtin8', 'gtin12', 'gtin13', 'gtin14', 'mpn', 'productID', 'productGroupID', 'inLanguage', 'pagefront:availableLanguages'] },
     { id: 'description', title: 'Description and media', wide: true, keys: ['description', 'pagefront:productHighlights', 'pagefront:featureGroup', 'image', 'video', 'pagefront:document'] },
     { id: 'characteristics', title: 'Characteristics', keys: ['category', 'color', 'material', 'pagefront:materialComposition', 'pagefront:fabricComposition', 'weight', 'width', 'height', 'depth', 'pagefront:sizeChart', 'pagefront:sizeRecommendation', 'additionalProperty', 'pagefront:construction', 'pagefront:gemstone', 'pagefront:careInstructions', 'countryOfOrigin', 'pagefront:packQuantity', 'pagefront:adultContent'] },
-    { id: 'variants', title: 'Variants', wide: true, keys: ['variesBy', 'hasVariant'] },
+    { id: 'variants', title: 'Variants', wide: true, keys: ['variesBy', 'hasVariant', 'isVariantOf'] },
     { id: 'offers', title: 'Offers', wide: true, keys: ['offers', 'pagefront:configurator', 'pagefront:madeToOrderTerms', 'pagefront:manufacturerWarranty'] },
     { id: 'makers', title: 'Brand and makers', keys: ['brand', 'manufacturer', 'pagefront:legalEntity', 'pagefront:manufacturingChain'] },
     { id: 'compliance', title: 'Compliance', keys: ['hasCertification', 'pagefront:safetyWarning', 'pagefront:safetyNotice', 'hasEnergyConsumptionDetails'] },
@@ -271,6 +271,17 @@ const GROUPS: Record<LaidOutType, GroupDef[]> = {
 
 /** Lists shown as a table, one row per entry: variants and collection members. */
 export const TABLE_KEYS = new Set(['hasVariant', 'hasPart']);
+
+/**
+ * A list shown as a table: variants, collection members, and any list
+ * whose entries are all objects of plain values (measurements, opening
+ * hours, language siblings).
+ */
+export function isTable(list: ListView): boolean {
+  if (list.items.length === 0) return false;
+  if (TABLE_KEYS.has(list.key)) return true;
+  return list.items.every((e) => e.kind === 'node' && e.children.every((c) => c.kind === 'field'));
+}
 
 /** A declared absence of the data block, shown in the group of the property it names. */
 export interface AbsenceView {
