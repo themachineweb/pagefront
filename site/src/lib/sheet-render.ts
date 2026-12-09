@@ -10,8 +10,11 @@
  * of read.astro.
  */
 import { el } from './report-view';
-import { isTable, tableOf, webUrl } from './sheet-view';
-import type { AbsenceView, FieldView, GroupItem, GroupedSheet, ItemView, ListView, SheetLink, SheetView } from './sheet-view';
+import { isTable, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, tableOf, typeName, webUrl } from './sheet-view';
+import type { AbsenceView, FieldView, GroupItem, GroupedSheet, ItemView, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
+
+/** UN/CEFACT unit codes a size chart uses, as a shopper reads them. */
+const UNITS: Record<string, string> = { CMT: 'cm', MMT: 'mm', INH: 'in' };
 
 export const READER_PATH = '/pagefront/commerce/read';
 
@@ -26,6 +29,66 @@ function link(href: string, text: string): HTMLAnchorElement {
   return a;
 }
 
+function badge(type: string): HTMLElement {
+  const span = el('span', 'type', typeName(type));
+  span.title = type;
+  return span;
+}
+
+/** A node's members without the ones its heading already shows: its type, and its name when the heading is the name. */
+function shown(node: NodeView, nameShown = false): ItemView[] {
+  return node.children.filter((c) => c.key !== '@type' && !(nameShown && c.key === 'name' && c.kind === 'field' && c.value === node.label));
+}
+
+/** A thumbnail linked to the picture or the video, with its roles under it. */
+function mediaFigure(media: MediaView): HTMLElement {
+  const figure = el('figure', 'media');
+  const a = link(media.href, '');
+  const img = el('img', null) as HTMLImageElement;
+  img.src = media.thumb;
+  img.alt = media.caption ?? '';
+  img.loading = 'lazy';
+  img.referrerPolicy = 'no-referrer';
+  if (media.caption) a.title = media.caption;
+  a.append(img);
+  figure.append(a);
+  if (media.roles.length > 0) {
+    const roles = el('figcaption', null);
+    for (const role of media.roles) roles.append(el('span', 'role', role));
+    figure.append(roles);
+  }
+  return figure;
+}
+
+/** A size chart's measurements: a row per measurement, a column per size. */
+function sizeTable(chart: SizeTable): HTMLElement {
+  const wrap = el('div', 'table-wrap');
+  const t = el('table', 'sizes');
+  const head = el('tr', null);
+  const corner = el('th', null, chart.unit ? `In ${UNITS[chart.unit] ?? chart.unit}` : '');
+  corner.scope = 'col';
+  head.append(corner);
+  for (const size of chart.sizes) {
+    const th = el('th', null, size);
+    th.scope = 'col';
+    head.append(th);
+  }
+  const thead = el('thead', null);
+  thead.append(head);
+  const tbody = el('tbody', null);
+  for (const row of chart.rows) {
+    const tr = el('tr', null);
+    const th = el('th', null, row.name);
+    th.scope = 'row';
+    tr.append(th);
+    for (const value of row.values) tr.append(el('td', null, value));
+    tbody.append(tr);
+  }
+  t.append(thead, tbody);
+  wrap.append(t);
+  return wrap;
+}
+
 function labelCell(item: ItemView | AbsenceView): HTMLElement {
   const dt = el('dt', null);
   if (item.termHref) {
@@ -36,7 +99,7 @@ function labelCell(item: ItemView | AbsenceView): HTMLElement {
   } else {
     dt.append(el('span', 'term', item.label));
   }
-  if (item.kind === 'node' && item.type) dt.append(el('span', 'type', item.type));
+  if (item.kind === 'node' && item.type) dt.append(badge(item.type));
   if (item.kind === 'absence') dt.title = `${item.property}, declared in pagefront:absent`;
   return dt;
 }
@@ -45,12 +108,7 @@ function valueCell(item: ItemView): HTMLElement {
   const dd = el('dd', null);
   if (item.kind === 'field') {
     if (item.valueKind === 'image') {
-      const img = el('img', null) as HTMLImageElement;
-      img.src = item.value;
-      img.alt = '';
-      img.loading = 'lazy';
-      img.referrerPolicy = 'no-referrer';
-      dd.append(img, link(item.value, item.value));
+      dd.append(mediaFigure(mediaOf(item)!));
     } else if (item.valueKind === 'url') {
       dd.append(link(item.value, item.value));
       if (item.key === 'pagefront:sheetUrl') {
@@ -62,7 +120,18 @@ function valueCell(item: ItemView): HTMLElement {
       dd.append(el('span', 'value', item.value));
     }
   } else if (item.kind === 'node') {
-    dd.append(fields(item.children));
+    const media = mediaOf(item);
+    const chart = media ? null : sizeTableOf(item);
+    if (media) dd.append(mediaFigure(media));
+    else if (chart) {
+      const rest = shown(item).filter((c) => !SIZE_TABLE_KEYS.has(c.key));
+      if (rest.length > 0) dd.append(fields(rest));
+      dd.append(sizeTable(chart));
+    } else dd.append(fields(shown(item)));
+  } else if (item.items.length > 0 && item.items.every((e) => mediaOf(e))) {
+    const gallery = el('div', 'gallery');
+    for (const entry of item.items) gallery.append(mediaFigure(mediaOf(entry)!));
+    dd.append(gallery);
   } else {
     const list = el('ol', item.items.every((e) => e.kind !== 'field') ? 'items cards' : 'items');
     for (const entry of item.items) {
@@ -73,8 +142,10 @@ function valueCell(item: ItemView): HTMLElement {
         const box = el('details', null) as HTMLDetailsElement;
         box.open = true;
         const summary = el('summary', null, entry.label);
-        if (entry.kind === 'node' && entry.type && entry.type !== entry.label) summary.append(el('span', 'type', entry.type));
-        box.append(summary, entry.kind === 'node' ? fields(entry.children) : valueCell(entry));
+        // Titled by its name: the badge gives the type. Titled by its type ("Offer 1"): no badge.
+        const named = entry.kind === 'node' && entry.children.some((c) => c.key === 'name' && c.kind === 'field' && c.value === entry.label);
+        if (entry.kind === 'node' && entry.type && named) summary.append(badge(entry.type));
+        box.append(summary, entry.kind === 'node' ? valueOf(entry, named) : valueCell(entry));
         li.append(box);
       }
       list.append(li);
@@ -91,12 +162,32 @@ function fields(items: GroupItem[]): HTMLElement {
     else if (item.kind === 'list' && isTable(item)) {
       const dt = labelCell(item);
       dt.classList.add('full');
+      const type = commonType(item);
+      if (type) dt.append(badge(type));
       const dd = el('dd', 'full');
-      dd.append(table(item));
+      dd.append(table(item, type !== undefined));
       dl.append(dt, dd);
     } else dl.append(labelCell(item), valueCell(item));
   }
   return dl;
+}
+
+/** A list entry's body: its media, its size table, or its members. */
+function valueOf(node: NodeView, nameShown: boolean): HTMLElement {
+  if (mediaOf(node) || sizeTableOf(node)) {
+    const holder = valueCell(node);
+    const div = el('div', null);
+    div.append(...Array.from(holder.childNodes));
+    return div;
+  }
+  return fields(shown(node, nameShown));
+}
+
+/** The one @type every entry of a list carries, if they all carry the same. */
+function commonType(list: ListView): string | undefined {
+  const types = new Set(list.items.map((e) => (e.kind === 'node' ? e.type : undefined)));
+  const [only] = types;
+  return types.size === 1 && only ? only : undefined;
 }
 
 /** A declared absence: the reason the publisher gives, then the entry's other members. */
@@ -131,8 +222,9 @@ function cellValue(item: FieldView): HTMLElement {
 }
 
 /** A list as a table: a row per entry, a column per plain field, nested members under the row. */
-function table(list: ListView): HTMLElement {
-  const { columns, rest } = tableOf(list);
+function table(list: ListView, typeShown: boolean): HTMLElement {
+  const { columns: all, rest } = tableOf(list);
+  const columns = typeShown ? all.filter((c) => c.key !== '@type') : all;
   const wrap = el('div', 'table-wrap');
   const t = el('table', null);
   const head = el('tr', null);

@@ -174,7 +174,7 @@ function elementLabel(element: unknown, i: number): string {
   if (element !== null && typeof element === 'object' && !Array.isArray(element)) {
     const r = element as Record<string, unknown>;
     if (typeof r.name === 'string' && r.name) return r.name;
-    if (typeof r['@type'] === 'string') return `${r['@type']} ${i + 1}`;
+    if (typeof r['@type'] === 'string') return `${typeName(r['@type'])} ${i + 1}`;
   }
   return `${i + 1}`;
 }
@@ -435,3 +435,86 @@ export function tableOf(list: ListView): { columns: TableColumn[]; rest: boolean
   }
   return { columns, rest };
 }
+
+/* ---- Presentation helpers ------------------------------------------------ */
+
+/** A type as the reader shows it: "pagefront:SizeChart" → "SizeChart". */
+export function typeName(type: string): string {
+  return type.startsWith(PREFIX) ? type.slice(PREFIX.length) : type;
+}
+
+/** A picture or a video, shown as a thumbnail linked to the media, with its roles. */
+export interface MediaView {
+  thumb: string;
+  href: string;
+  roles: string[];
+  caption?: string;
+}
+
+function fieldValue(node: NodeView, key: string): string | undefined {
+  const child = node.children.find((c) => c.key === key);
+  return child?.kind === 'field' ? child.value : undefined;
+}
+
+function https(value: string | undefined): string | undefined {
+  return value !== undefined && webUrl(value)?.protocol === 'https:' ? value : undefined;
+}
+
+/**
+ * The thumbnail of an image field, an ImageObject or a VideoObject, or
+ * null when it has no https picture to show. Roles are the
+ * `additionalProperty` entries named "role" ("Image roles" in product.md).
+ */
+export function mediaOf(item: ItemView): MediaView | null {
+  if (item.kind === 'field') return item.valueKind === 'image' ? { thumb: item.value, href: item.value, roles: [] } : null;
+  if (item.kind !== 'node' || (item.type !== 'ImageObject' && item.type !== 'VideoObject')) return null;
+  const source = item.type === 'ImageObject'
+    ? https(fieldValue(item, 'contentUrl')) ?? https(fieldValue(item, 'url'))
+    : undefined;
+  const thumb = https(fieldValue(item, 'thumbnailUrl')) ?? source;
+  if (!thumb) return null;
+  const target = source ?? [fieldValue(item, 'url'), fieldValue(item, 'embedUrl'), fieldValue(item, 'contentUrl')].find((v) => v !== undefined && webUrl(v));
+  const roles: string[] = [];
+  const properties = item.children.find((c) => c.key === 'additionalProperty');
+  const entries = properties?.kind === 'list' ? properties.items : properties ? [properties] : [];
+  for (const entry of entries) {
+    if (entry.kind === 'node' && fieldValue(entry, 'name') === 'role') {
+      const value = fieldValue(entry, 'value');
+      if (value) roles.push(value);
+    }
+  }
+  return { thumb, href: target ?? thumb, roles, caption: fieldValue(item, 'caption') };
+}
+
+/** A size chart's measurements as a table: a row per measurement, a column per size. */
+export interface SizeTable {
+  unit?: string;
+  sizes: string[];
+  rows: { name: string; values: string[] }[];
+}
+
+/** The size table of a node carrying `measurements` with per-size `values`, or null when the shape differs. */
+export function sizeTableOf(node: NodeView): SizeTable | null {
+  const measurements = node.children.find((c) => c.key === 'measurements');
+  if (measurements?.kind !== 'list' || measurements.items.length === 0) return null;
+  const sizes: string[] = [];
+  const declared = node.children.find((c) => c.key === 'sizes');
+  if (declared?.kind === 'list') for (const s of declared.items) if (s.kind === 'field') sizes.push(s.value);
+  const rows: SizeTable['rows'] = [];
+  for (const entry of measurements.items) {
+    if (entry.kind !== 'node') return null;
+    const values = entry.children.find((c) => c.key === 'values');
+    if (values?.kind !== 'node' || values.children.some((c) => c.kind !== 'field')) return null;
+    if (entry.children.some((c) => !['@type', 'name', 'values'].includes(c.key))) return null;
+    for (const v of values.children) if (!sizes.includes(v.key)) sizes.push(v.key);
+    rows.push({ name: fieldValue(entry, 'name') ?? entry.label, values: [] });
+  }
+  measurements.items.forEach((entry, i) => {
+    const values = (entry as NodeView).children.find((c) => c.key === 'values') as NodeView;
+    rows[i].values = sizes.map((size) => fieldValue(values, size) ?? '');
+  });
+  return { unit: fieldValue(node, 'unitCode'), sizes, rows };
+}
+
+/** The keys a size table shows, so the rest of the chart is drawn beside it. */
+export const SIZE_TABLE_KEYS = new Set(['sizes', 'measurements', 'unitCode']);
