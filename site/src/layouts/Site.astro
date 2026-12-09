@@ -11,6 +11,7 @@
  * are scoped here, the one place its markup exists.
  */
 import { structuredData, scriptJson } from '../lib/structured-data.mjs';
+import { UNLISTED_PATHS } from '../lib/case-study-routes.mjs';
 
 interface NavItem {
   label: string;
@@ -66,6 +67,8 @@ const sectionIsCurrent =
 // Schema.org JSON-LD for search engines, derived from the canonical URL
 // and the title (src/lib/structured-data.mjs).
 const jsonLd = structuredData(canonical, title);
+// An unlinked case study stays out of search (src/lib/case-study-routes.mjs).
+const noindex = canonicalPath !== undefined && UNLISTED_PATHS.has(canonicalPath);
 
 const CF_BEACON_TOKEN = 'e585e452a5ba4db9a6568e60e3e3d8eb';
 ---
@@ -78,6 +81,7 @@ const CF_BEACON_TOKEN = 'e585e452a5ba4db9a6568e60e3e3d8eb';
   <title>{title}</title>
   <meta name="description" content={description}>
   {canonical && <link rel="canonical" href={canonical}>}
+  {noindex && <meta name="robots" content="noindex">}
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:type" content={ogType}>
