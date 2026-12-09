@@ -9,10 +9,11 @@
  * Layouts, styles and scripts are left out on purpose: a change to the
  * chrome is not an update to the page.
  *
- * A page this module has no sources for gets no <lastmod>, and so does
- * every page when the build runs in a shallow clone or without git: a
- * shallow history dates every file to the clone, which is the inaccurate
- * value Google ignores. Plain .mjs so astro.config.mjs can import it.
+ * A page this module has no sources for gets no <lastmod>. A shallow clone
+ * is deepened first (hasFullHistory); when the full history cannot be had,
+ * or the build runs without git, no page gets one: a shallow history dates
+ * every file to the clone, which is the inaccurate value Google ignores.
+ * Plain .mjs so astro.config.mjs can import it.
  */
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -69,22 +70,44 @@ let sources;
 let historyUsable;
 
 function git(args) {
-  return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  return execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
-/** True when the repository has its full history; false when shallow or git is missing. */
+/** git's stderr, first line, for a warning. */
+function reason(err) {
+  return String(err?.stderr || err?.message || err).trim().split('\n')[0];
+}
+
+/**
+ * True when the repository has its full history. A shallow clone (Workers
+ * Builds clones one, its docs do not say at what depth) is deepened once
+ * with `git fetch --unshallow`; when that fails, or git or the repository
+ * is missing, the result is false and the build warns with the cause.
+ */
 export function hasFullHistory() {
-  if (historyUsable === undefined) {
-    try {
-      historyUsable = git(['rev-parse', '--is-shallow-repository']) === 'false';
-    } catch {
-      historyUsable = false;
-    }
-    if (!historyUsable) {
-      console.warn('[sitemap-lastmod] no full git history (shallow clone or no git): the sitemap carries no <lastmod>');
-    }
+  if (historyUsable !== undefined) return historyUsable;
+  const skip = (why) => {
+    console.warn(`[sitemap-lastmod] ${why}: the sitemap carries no <lastmod>`);
+    return (historyUsable = false);
+  };
+  let shallow;
+  try {
+    shallow = git(['rev-parse', '--is-shallow-repository']);
+  } catch (err) {
+    return skip(`no git repository (${reason(err)})`);
   }
-  return historyUsable;
+  if (shallow === 'true') {
+    console.log('[sitemap-lastmod] shallow clone: fetching the full history');
+    try {
+      git(['fetch', '--unshallow', '--quiet']);
+      shallow = git(['rev-parse', '--is-shallow-repository']);
+    } catch (err) {
+      return skip(`shallow clone, and git fetch --unshallow failed (${reason(err)})`);
+    }
+    if (shallow === 'true') return skip('shallow clone, still shallow after git fetch --unshallow');
+    console.log('[sitemap-lastmod] full history fetched');
+  }
+  return (historyUsable = true);
 }
 
 /** The repository-relative source files of a page path, or undefined when none are known. */
