@@ -133,7 +133,9 @@ function valueCell(item: ItemView): HTMLElement {
     for (const entry of item.items) gallery.append(mediaFigure(mediaOf(entry)!));
     dd.append(gallery);
   } else {
-    const list = el('ol', item.items.every((e) => e.kind !== 'field') ? 'items cards' : 'items');
+    // Entries side by side as cards; one per row when an entry holds a table, so its columns fit.
+    const holdsTable = item.items.some((e) => e.kind === 'node' && e.children.some((c) => (c.kind === 'list' && isTable(c)) || (c.kind === 'node' && sizeTableOf(c))));
+    const list = el('ol', item.items.every((e) => e.kind !== 'field') && !holdsTable ? 'items cards' : 'items');
     for (const entry of item.items) {
       const li = el('li', null);
       if (entry.kind === 'field') {
@@ -166,6 +168,13 @@ function fields(items: GroupItem[]): HTMLElement {
       if (type) dt.append(badge(type));
       const dd = el('dd', 'full');
       dd.append(table(item, type !== undefined));
+      dl.append(dt, dd);
+    } else if (item.kind === 'node' && sizeTableOf(item)) {
+      // A size chart takes the width of its group, so every size fits.
+      const dt = labelCell(item);
+      dt.classList.add('full');
+      const dd = valueCell(item);
+      dd.classList.add('full');
       dl.append(dt, dd);
     } else dl.append(labelCell(item), valueCell(item));
   }
