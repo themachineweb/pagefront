@@ -49,6 +49,33 @@ export const UNITS: Record<string, string> = {
   GRM: 'g', KGM: 'kg', CMT: 'cm', MMT: 'mm', MTR: 'm', LTR: 'L', MLT: 'ml', INH: 'in', LBR: 'lb', ONZ: 'oz',
 };
 
+/** UN/CEFACT time units, singular and plural: "1 year", "2 years". */
+const TIME_UNITS: Record<string, [string, string]> = {
+  ANN: ['year', 'years'], MON: ['month', 'months'], WEE: ['week', 'weeks'], DAY: ['day', 'days'], HUR: ['hour', 'hours'],
+};
+
+/** A unit code in words for an amount: "kg", "years". */
+export function unitWords(code: string, amount?: string): string {
+  const time = TIME_UNITS[code];
+  if (time) return Number(amount) === 1 ? time[0] : time[1];
+  return UNITS[code] ?? code;
+}
+
+/** Schema.org return-policy terms, in the words a shopper reads. */
+const TERMS_IN_WORDS: Record<string, string> = {
+  MerchantReturnFiniteReturnWindow: 'Returns accepted within a set period',
+  MerchantReturnUnlimitedWindow: 'Returns accepted at any time',
+  MerchantReturnNotPermitted: 'No returns',
+  MerchantReturnUnspecified: 'Not stated',
+  FreeReturn: 'Free returns',
+  ReturnShippingFees: 'The shopper pays the return shipping',
+  ReturnFeesCustomerResponsibility: 'The shopper pays the return costs',
+  RestockingFees: 'A restocking fee applies',
+  ReturnByMail: 'By mail',
+  ReturnInStore: 'In store',
+  ReturnAtKiosk: 'At a kiosk',
+};
+
 /** The four reasons of a declared absence, in words. */
 const REASONS: Record<string, string> = {
   none: 'None',
@@ -77,6 +104,7 @@ function displayName(kind: 'region' | 'language', code: string): string {
 /** A value as words: enumerations, codes, dates and booleans. */
 export function valueText(key: string, value: string): string {
   const term = /^https?:\/\/schema\.org\/([A-Za-z]+)$/.exec(value);
+  if (term && TERMS_IN_WORDS[term[1]]) return TERMS_IN_WORDS[term[1]];
   if (term) return labelOf(key === 'itemCondition' ? term[1].replace(/Condition$/, '') : term[1]);
   if (COUNTRY_KEYS.has(key) && /^[A-Z]{2}$/.test(value)) return displayName('region', value);
   if (LANGUAGE_KEYS.has(key) && /^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(value)) return displayName('language', value);
@@ -149,7 +177,7 @@ function quantityText(node: NodeView): string | undefined {
   const currency = text(node, 'currency');
   if (currency && value !== undefined) return priceText(value, currency);
   const code = text(node, 'unitCode');
-  const unit = text(node, 'unitText') ?? (code ? UNITS[code] ?? code : undefined);
+  const unit = text(node, 'unitText') ?? (code ? unitWords(code, value ?? max ?? min) : undefined);
   const amount = value ?? (min !== undefined && max !== undefined ? `${min}–${max}` : min !== undefined ? `from ${min}` : `up to ${max}`);
   const description = text(node, 'description');
   return `${amount}${unit ? ` ${unit}` : ''}${description ? ` (${description})` : ''}`;
@@ -197,7 +225,7 @@ function propertyOf(node: NodeView): { label: string; value: string } | null {
   const raw = text(node, 'pagefront:presentationValue') ?? text(node, 'presentationValue') ?? text(node, 'value');
   if (!name || raw === undefined) return null;
   const code = text(node, 'unitCode');
-  const unit = text(node, 'unitText') ?? (code ? UNITS[code] ?? code : undefined);
+  const unit = text(node, 'unitText') ?? (code ? unitWords(code, raw) : undefined);
   const presented = text(node, 'pagefront:presentationValue') ?? text(node, 'presentationValue');
   return { label: labelOf(name), value: presented ? raw : `${valueText('value', raw)}${unit ? ` ${unit}` : ''}` };
 }
