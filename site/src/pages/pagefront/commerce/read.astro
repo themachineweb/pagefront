@@ -2,11 +2,11 @@
 /**
  * Read: a Pagefront sheet laid out as a page, at /pagefront/commerce/read.
  * One field takes a sheet URL, the URL of a page that declares a sheet, or
- * the sheet itself; a file can be uploaded instead. Every field the sheet
- * states is shown, in its own order and nesting (src/lib/sheet-view.ts,
- * sheet-render.ts), each label linked to its definition; every
- * `pagefront:sheetUrl` opens the linked sheet here; the Check's results
- * close the page (src/lib/report-view.ts, shared with the Check).
+ * the sheet itself; a file can be uploaded instead. The sheet reads as a
+ * merchant skims it: its facts in groups (src/lib/sheet-view.ts), put in
+ * words with nothing technical (merchant-view.ts), drawn by
+ * sheet-render.ts; every sheet it links to opens here; the Check's
+ * results close the page (src/lib/report-view.ts, shared with the Check).
  *
  * A URL goes to the Check endpoint for the report and the provenance, as
  * on the Check, and the visitor's browser fetches the sheet to lay it out:
@@ -31,7 +31,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 
 <Base
   title="Read — Pagefront"
-  description="Read a Pagefront sheet as a page: every field it states, the sheets it links to, and the Check's results. Paste a sheet URL or the sheet, or upload the file."
+  description="Read a Pagefront sheet as a product page: what it says, in plain words, the sheets it links to, and the Check's results. Paste a sheet URL or the sheet, or upload the file."
   canonical="https://themachineweb.org/pagefront/commerce/read"
   section="Pagefront"
   sectionHref={LINKS.landing}
@@ -41,8 +41,9 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   <h1>Read</h1>
   <p class="lede">
     Paste a sheet URL, the address of a page that declares one, or the sheet
-    itself, or upload the file. The sheet is laid out as a page: every field
-    it states, the sheets it links to, and the Check's results at the bottom.
+    itself, or upload the file. The sheet reads as a page: what it says about
+    the product or the business, the sheets it links to, and the Check's
+    results at the bottom.
   </p>
 
   <div class="reader" id="reader" data-terms={JSON.stringify(terms)}>
@@ -119,10 +120,8 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view dt, .sheet-view dd { padding: .35rem 0; border-bottom: 1px solid var(--rule); margin: 0; min-width: 0; }
   .sheet-view dt.full, .sheet-view dd.full { grid-column: 1 / -1; }
   .sheet-view dt.full { border-bottom: none; padding-bottom: 0; }
-  .sheet-view dt .term { color: var(--ink-soft); text-decoration: none; }
-  .sheet-view a.term:hover { color: var(--ink); text-decoration: underline; }
-  .sheet-view .type { display: inline-block; margin-left: .4rem; font-size: .75rem; color: var(--ink-soft);
-          border: 1px solid var(--rule); border-radius: 4px; padding: 0 .3rem; }
+  .sheet-view dt, .sheet-view th { color: var(--ink-soft); }
+  .sheet-view p.common { margin: 1rem 0 .25rem; font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
   .sheet-view dd { overflow-wrap: anywhere; }
   .sheet-view dd > dl { border-left: 2px solid var(--rule); padding-left: .75rem; }
   .sheet-view dd img { display: block; max-width: 10rem; max-height: 10rem; margin: 0 0 .25rem;

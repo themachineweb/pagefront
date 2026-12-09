@@ -5,16 +5,16 @@
  * as an absolute http(s) URL; a picture only from an https one under an
  * image key, loaded lazily and without a referrer. A `pagefront:sheetUrl`
  * value gets a "Read this sheet" link that opens it in the reader. The
- * fields come in the groups of sheet-view.ts's groupView; variants and
- * collection members are tables. The styles are the `.sheet-view` rules
+ * fields come in the groups of sheet-view.ts's groupView, put in words
+ * for a merchant by merchant-view.ts; variants, members and offers are
+ * tables. The styles are the `.sheet-view` rules
  * of read.astro.
  */
 import { el } from './report-view';
-import { isTable, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, tableOf, typeName, webUrl } from './sheet-view';
+import { isTable, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, tableOf, webUrl } from './sheet-view';
+import { linkPlaces, merchantGroups, UNITS } from './merchant-view';
 import type { AbsenceView, FieldView, GroupItem, GroupedSheet, ItemView, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
 
-/** UN/CEFACT unit codes a size chart uses, as a shopper reads them. */
-const UNITS: Record<string, string> = { CMT: 'cm', MMT: 'mm', INH: 'in' };
 
 export const READER_PATH = '/pagefront/commerce/read';
 
@@ -29,15 +29,10 @@ function link(href: string, text: string): HTMLAnchorElement {
   return a;
 }
 
-function badge(type: string): HTMLElement {
-  const span = el('span', 'type', typeName(type));
-  span.title = type;
-  return span;
-}
 
-/** A node's members without the ones its heading already shows: its type, and its name when the heading is the name. */
-function shown(node: NodeView, nameShown = false): ItemView[] {
-  return node.children.filter((c) => c.key !== '@type' && !(nameShown && c.key === 'name' && c.kind === 'field' && c.value === node.label));
+/** A card's members without the one its title already says. */
+function shown(node: NodeView, titled = false): ItemView[] {
+  return node.children.filter((c) => c.key !== '@type' && !(titled && c.kind === 'field' && (c.text ?? c.value) === node.label));
 }
 
 /** A thumbnail linked to the picture or the video, with its roles under it. */
@@ -90,18 +85,7 @@ function sizeTable(chart: SizeTable): HTMLElement {
 }
 
 function labelCell(item: ItemView | AbsenceView): HTMLElement {
-  const dt = el('dt', null);
-  if (item.termHref) {
-    const a = link(item.termHref, item.label);
-    a.className = 'term';
-    a.title = item.key;
-    dt.append(a);
-  } else {
-    dt.append(el('span', 'term', item.label));
-  }
-  if (item.kind === 'node' && item.type) dt.append(badge(item.type));
-  if (item.kind === 'absence') dt.title = `${item.property}, declared in pagefront:absent`;
-  return dt;
+  return el('dt', null, item.label);
 }
 
 function valueCell(item: ItemView): HTMLElement {
@@ -110,12 +94,9 @@ function valueCell(item: ItemView): HTMLElement {
     if (item.valueKind === 'image') {
       dd.append(mediaFigure(mediaOf(item)!));
     } else if (item.valueKind === 'url') {
-      dd.append(link(item.value, item.value));
-      if (item.key === 'pagefront:sheetUrl') {
-        const read = link(readerHref(item.value), 'Read this sheet');
-        read.className = 'read-link';
-        dd.append(read);
-      }
+      // A language sibling is a sheet: it opens in the reader.
+      const href = item.key === 'pagefront:availableLanguages' ? readerHref(item.value) : item.value;
+      dd.append(link(href, item.text ?? shortUrl(item.value)));
     } else {
       dd.append(el('span', 'value', item.value));
     }
@@ -144,9 +125,7 @@ function valueCell(item: ItemView): HTMLElement {
         const box = el('details', null) as HTMLDetailsElement;
         box.open = true;
         const summary = el('summary', null, entry.label);
-        // Titled by its name: the badge gives the type. Titled by its type ("Offer 1"): no badge.
-        const named = entry.kind === 'node' && entry.children.some((c) => c.key === 'name' && c.kind === 'field' && c.value === entry.label);
-        if (entry.kind === 'node' && entry.type && named) summary.append(badge(entry.type));
+        const named = entry.kind === 'node';
         box.append(summary, entry.kind === 'node' ? valueOf(entry, named) : valueCell(entry));
         li.append(box);
       }
@@ -164,10 +143,11 @@ function fields(items: GroupItem[]): HTMLElement {
     else if (item.kind === 'list' && isTable(item)) {
       const dt = labelCell(item);
       dt.classList.add('full');
-      const type = commonType(item);
-      if (type) dt.append(badge(type));
       const dd = el('dd', 'full');
-      dd.append(table(item, type !== undefined));
+      dd.append(table(item));
+      if (item.common && item.common.length > 0) {
+        dd.append(el('p', 'common', 'Same for every offer'), fields(item.common));
+      }
       dl.append(dt, dd);
     } else if (item.kind === 'node' && sizeTableOf(item)) {
       // A size chart takes the width of its group, so every size fits.
@@ -192,12 +172,6 @@ function valueOf(node: NodeView, nameShown: boolean): HTMLElement {
   return fields(shown(node, nameShown));
 }
 
-/** The one @type every entry of a list carries, if they all carry the same. */
-function commonType(list: ListView): string | undefined {
-  const types = new Set(list.items.map((e) => (e.kind === 'node' ? e.type : undefined)));
-  const [only] = types;
-  return types.size === 1 && only ? only : undefined;
-}
 
 /** A declared absence: the reason the publisher gives, then the entry's other members. */
 function absenceCell(item: AbsenceView): HTMLElement {
@@ -208,44 +182,36 @@ function absenceCell(item: AbsenceView): HTMLElement {
   return dd;
 }
 
-/** The sheet's own host: a URL on it shows as its path in a table cell. */
-let home: string | undefined;
 
 function cellValue(item: FieldView): HTMLElement {
   const td = el('td', null);
   if (item.valueKind === 'url' || item.valueKind === 'image') {
-    const url = webUrl(item.value)!;
-    const text = url.host === home ? `${url.pathname}${url.search}${url.hash}` : item.value;
-    const a = link(item.value, text);
+    // In a table a page is "View"; a named link keeps its name.
+    const href = item.key === 'pagefront:availableLanguages' ? readerHref(item.value) : item.value;
+    const a = link(href, item.text ?? 'View');
     a.title = item.value;
     td.append(a);
-    if (item.key === 'pagefront:sheetUrl') {
-      const read = link(readerHref(item.value), 'Read');
-      read.className = 'read-link';
-      td.append(read);
-    }
   } else {
     td.textContent = item.value;
   }
   return td;
 }
 
+/** A URL without its scheme and trailing slash: www.merchant.com/products/anorak. */
+function shortUrl(value: string): string {
+  return value.replace(/^https?:\/\//, '').replace(/\/$/, '');
+}
+
 /** A list as a table: a row per entry, a column per plain field, nested members under the row. */
-function table(list: ListView, typeShown: boolean): HTMLElement {
-  const { columns: all, rest } = tableOf(list);
-  const columns = typeShown ? all.filter((c) => c.key !== '@type') : all;
+function table(list: ListView): HTMLElement {
+  const { columns, rest } = tableOf(list);
   const wrap = el('div', 'table-wrap');
   const t = el('table', null);
   const head = el('tr', null);
   for (const column of columns) {
     const th = el('th', null);
     th.scope = 'col';
-    if (column.termHref) {
-      const a = link(column.termHref, column.label);
-      a.className = 'term';
-      a.title = column.key;
-      th.append(a);
-    } else th.append(el('span', 'term', column.label));
+    th.textContent = column.label;
     head.append(th);
   }
   const thead = el('thead', null);
@@ -285,10 +251,8 @@ function table(list: ListView, typeShown: boolean): HTMLElement {
 
 /** The rendered sheet: its name, picture and description, its links to other sheets, then its fields in groups. */
 export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: SheetLink[], typeLabel: string | undefined, into: HTMLElement): void {
-  const canonical = [...view.envelope, ...(view.data?.children ?? [])].find((i) => (i.key === 'canonical_url' || i.key === 'url') && i.kind === 'field');
-  home = canonical?.kind === 'field' ? webUrl(canonical.value)?.host : undefined;
-
   const { hero } = grouped;
+  const merchant = merchantGroups(grouped);
   const head = el('header', hero.image ? 'sheet-hero with-image' : 'sheet-hero');
   if (hero.image) {
     const img = el('img', null) as HTMLImageElement;
@@ -307,14 +271,12 @@ export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: S
   if (links.length > 0) {
     const section = el('section', 'linked');
     section.append(el('h3', null, 'Linked sheets'));
-    // One entry per sheet, with every place in this sheet that links to it.
-    const bySheet = new Map<string, SheetLink[]>();
-    for (const l of links) bySheet.set(l.url, [...(bySheet.get(l.url) ?? []), l]);
+    // One entry per sheet, with the places in this sheet that link to it.
     const list = el('ul', null);
-    for (const [url, all] of bySheet) {
+    for (const l of linkPlaces(links)) {
       const li = el('li', null);
-      li.append(link(readerHref(url), all.find((l) => l.name)?.name ?? url));
-      li.append(el('span', 'where', all.map((l) => l.path).join(' · ')));
+      li.append(link(readerHref(l.url), l.name ?? shortUrl(l.url)));
+      li.append(el('span', 'where', l.places));
       list.append(li);
     }
     section.append(list);
@@ -322,7 +284,7 @@ export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: S
   }
 
   const grid = el('div', 'groups');
-  for (const group of grouped.groups) {
+  for (const group of merchant.groups) {
     const section = el('section', group.wide ? 'group span' : 'group');
     section.id = `group-${group.id}`;
     section.append(el('h3', null, group.title), fields(group.items));

@@ -3,7 +3,9 @@
  * the envelope and of the data block, in the sheet's own order and
  * nesting, with a label, a link to the term's definition and a kind for
  * each value. DOM-free, so it is unit-tested against the case-study
- * sheets (test/sheet-view.test.mjs); sheet-render.ts draws it.
+ * sheets (test/sheet-view.test.mjs). The page draws the merchant view
+ * built from it (merchant-view.ts), which drops the technical members and
+ * the definition links.
  *
  * A label links to its definition: a `pagefront:` key to its term IRI
  * under /pagefront/vocabulary/ (which sends a browser to the vocabulary
@@ -30,6 +32,8 @@ export interface FieldView {
   label: string;
   termHref?: string;
   value: string;
+  /** What to show instead of the value, when the value is a link target. */
+  text?: string;
   valueKind: ValueKind;
 }
 export interface NodeView {
@@ -47,6 +51,8 @@ export interface ListView {
   label: string;
   termHref?: string;
   items: ItemView[];
+  /** What every entry states alike, said once (the merchant view's offers). */
+  common?: ItemView[];
 }
 export type ItemView = FieldView | NodeView | ListView;
 
@@ -225,8 +231,8 @@ export function sheetLinks(sheet: Record<string, unknown>): SheetLink[] {
  * The reader shows a sheet's top-level fields in groups a merchant reads
  * by: identity, description, characteristics, variants, offers and so on
  * (decided with the user, 2026-12-09). Each group lists the keys it takes,
- * in the order shown; a key no group names goes to "Other fields", so
- * every field still shows. A declared absence on the data block shows in
+ * in the order shown; a key no group names goes to "Other fields". The
+ * merchant view (merchant-view.ts) then drops what is technical. A declared absence on the data block shows in
  * the group of the property it names; nested declarations (on a variant,
  * on an offer) stay where they sit. The envelope and `@context` make the
  * "Sheet" group. A wide group spans the page; the others sit two abreast.
@@ -270,7 +276,7 @@ const GROUPS: Record<LaidOutType, GroupDef[]> = {
 };
 
 /** Lists shown as a table, one row per entry: variants and collection members. */
-export const TABLE_KEYS = new Set(['hasVariant', 'hasPart']);
+export const TABLE_KEYS = new Set(['hasVariant', 'hasPart', 'offers']);
 
 /**
  * A list shown as a table: variants, collection members, and any list
