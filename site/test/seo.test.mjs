@@ -12,7 +12,6 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { breadcrumbs, crumbName, SECTION_CRUMBS, ORIGIN } from "../src/lib/structured-data.mjs";
 import { sourcesOf, hasFullHistory } from "../src/lib/sitemap-lastmod.mjs";
-import { CASE_STUDIES, CASE_STUDIES_BASE, UNLISTED_PATHS } from "../src/lib/case-study-routes.mjs";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
@@ -107,22 +106,5 @@ test("every sitemap page has sources that exist, and a lastmod with full history
     assert.ok(files, `${loc}: sources known to sitemap-lastmod.mjs`);
     for (const f of files) assert.ok(existsSync(join(REPO, f)), `${loc}: source ${f} exists`);
     if (hasFullHistory()) assert.ok(lastmod && !Number.isNaN(Date.parse(lastmod)), `${loc}: lastmod`);
-  }
-});
-
-test("an unlinked case study is noindex, its page by meta and its sheets by header; every other page is indexable", { skip }, () => {
-  assert.ok(UNLISTED_PATHS.size > 0, "an unlinked case exists");
-  for (const file of walk(DIST).filter((f) => f.endsWith(".html"))) {
-    const page = pathOf(file);
-    const noindex = /<meta name="robots" content="noindex">/.test(readFileSync(file, "utf8"));
-    assert.equal(noindex, UNLISTED_PATHS.has(page), `${page}: noindex only when unlinked`);
-  }
-  const rules = headerRules();
-  for (const c of Object.values(CASE_STUDIES)) {
-    for (const s of c.sheets) {
-      const url = `${CASE_STUDIES_BASE}/${c.route}/${s.file}`;
-      const robots = rules.filter(([rx]) => rx.test(url)).flatMap(([, lines]) => lines).filter((l) => l.startsWith("X-Robots-Tag:"));
-      assert.deepEqual(robots, c.unlinked ? ["X-Robots-Tag: noindex"] : [], `${url}: X-Robots-Tag`);
-    }
   }
 });

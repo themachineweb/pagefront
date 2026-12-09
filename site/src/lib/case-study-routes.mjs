@@ -9,10 +9,7 @@
  * names the JSON files in the case folder that the site serves alongside
  * the writeup, each with a Check link. `unlinked`
  * keeps a case on the index without a link, greyed: the page still
- * renders at its route, the index just does not point at it, the sitemap
- * leaves it out and search engines are asked not to index it (a robots
- * meta on the page; an X-Robots-Tag rule in public/_headers for its
- * served sheets).
+ * renders at its route, the index just does not point at it.
  */
 export const CASE_STUDIES_BASE = '/pagefront/commerce/case-studies';
 
@@ -65,8 +62,3 @@ export const CASE_STUDIES = {
       'Pagefront case study: Kimaï’s Jackie Pear Ring as a configurator sheet and an organization sheet — what the page says today, what the sheet adds, and what the merchant would decide.',
   },
 };
-
-/** Paths of the unlinked cases' pages: out of the sitemap, noindex. */
-export const UNLISTED_PATHS = new Set(
-  Object.values(CASE_STUDIES).filter((c) => c.unlinked).map((c) => `${CASE_STUDIES_BASE}/${c.route}`)
-);
