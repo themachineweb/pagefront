@@ -156,6 +156,8 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view ol.items { list-style: none; margin: 0; padding: 0; }
   .sheet-view ol.items > li { margin: 0 0 .5rem; min-width: 0; }
   .sheet-view ol.items > li > dd { border-bottom: none; padding: .1rem 0; }
+  /* Values alone (a return policy, a warranty): lines read as one short text. */
+  .sheet-view ol.items.lines > li { margin: 0 0 .2rem; }
   /* In a wide group, a list of entries (offers, images...) sits as cards side by side. */
   .sheet-view .group.span ol.items.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .75rem; }
   .sheet-view .group.span ol.items.cards > li { margin: 0; }

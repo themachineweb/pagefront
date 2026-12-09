@@ -127,11 +127,16 @@ test("feature groups listing properties read as one table, what all share said o
 test("durations and return policies read in words", () => {
   assert.equal(valueText("returnPolicyCategory", "https://schema.org/MerchantReturnFiniteReturnWindow"), "Returns accepted within a set period");
   assert.equal(valueText("returnFees", "https://schema.org/FreeReturn"), "Free returns");
-  assert.equal(valueText("returnMethod", "https://schema.org/ReturnByMail"), "By mail");
+  assert.equal(valueText("returnMethod", "https://schema.org/ReturnByMail"), "Returned by mail");
   const { sheet } = SHEETS.find((s) => s.file.endsWith("blackbird-v3.en.json"));
   const offers = merchantGroups(groupView(buildView(sheet, TERMS), "product", TERMS)).groups.flatMap((g) => g.items).find((i) => i.key === "offers");
-  const flat = (items) => items.flatMap((i) => (i.kind === "field" ? [[i.label, i.value]] : i.kind === "node" ? flat(i.children) : []));
+  const flat = (items) => items.flatMap((i) => (i.kind === "field" ? [[i.label, i.value]] : i.kind === "node" ? flat(i.children) : i.kind === "list" ? flat(i.items) : []));
   const said = flat(offers.common);
   assert.ok(said.some(([, v]) => v === "2 years"), JSON.stringify(said));
   assert.ok(said.some(([, v]) => v === "Returns accepted within a set period"));
+  const terms = offers.common.filter((c) => c.key === "warranty" || c.key === "hasMerchantReturnPolicy");
+  assert.deepEqual(terms.map((t) => [t.label, t.items.map((e) => [e.label, e.value])]), [
+    ["Warranty", [["", "2 years"], ["", "All our products come with a 2-year warranty."]]],
+    ["Returns", [["", "Returns accepted within a set period"], ["", "Within 14 days"], ["", "Returns within 14 days"]]],
+  ], "values alone, no keys");
 });

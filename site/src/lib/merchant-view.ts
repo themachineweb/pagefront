@@ -71,9 +71,12 @@ const TERMS_IN_WORDS: Record<string, string> = {
   ReturnShippingFees: 'The shopper pays the return shipping',
   ReturnFeesCustomerResponsibility: 'The shopper pays the return costs',
   RestockingFees: 'A restocking fee applies',
-  ReturnByMail: 'By mail',
-  ReturnInStore: 'In store',
-  ReturnAtKiosk: 'At a kiosk',
+  ReturnByMail: 'Returned by mail',
+  ReturnInStore: 'Returned in store',
+  ReturnAtKiosk: 'Returned at a kiosk',
+  ReturnLabelDownloadAndPrint: 'Return label to download and print',
+  ReturnLabelInBox: 'Return label in the box',
+  ReturnLabelCustomerResponsibility: 'The shopper provides the return label',
 };
 
 /** The four reasons of a declared absence, in words. */
@@ -274,6 +277,35 @@ function featureTable(list: ListView, ctx: Ctx): ListView | null {
   return shareCommon({ kind: 'list', key: list.key, label: title || labelFor(list.key), items });
 }
 
+/** Terms that read as a few statements, their values alone: a return policy, a warranty. */
+const STATEMENT_TYPES = new Set(['MerchantReturnPolicy', 'WarrantyPromise']);
+
+/**
+ * A return policy or a warranty as its values, one line each, with no
+ * keys: "Returns accepted within a set period", "Within 14 days". A value
+ * that needs its key to be understood carries it in its words.
+ */
+function statementValues(node: NodeView, ctx: Ctx): FieldView[] | null {
+  const type = text(node, '@type');
+  if (!type || !STATEMENT_TYPES.has(type)) return null;
+  const lines: FieldView[] = [];
+  for (const c of visible(node)) {
+    if (c.kind === 'field') {
+      const v = c.value;
+      if (c.key === 'merchantReturnDays') lines.push(field(c.key, '', `Within ${v} ${Number(v) === 1 ? 'day' : 'days'}`));
+      else if (c.key === 'applicableCountry') lines.push(field(c.key, '', `Applies in ${valueText(c.key, v)}`));
+      else if (c.valueKind === 'url' && valueText(c.key, v) === v) lines.push({ ...c, label: '' });
+      else lines.push(field(c.key, '', valueText(c.key, v)));
+      continue;
+    }
+    const h = humanize(c, ctx);
+    if (!h) continue;
+    if (h.kind === 'field') lines.push({ ...h, label: '' });
+    else if (h.kind === 'list') for (const e of h.items) if (e.kind === 'field') lines.push({ ...e, label: '' });
+  }
+  return lines.length > 0 ? lines : null;
+}
+
 /** One item as the merchant reads it, or null when nothing of it is for a merchant. */
 function humanize(item: ItemView, ctx: Ctx): ItemView | null {
   if (HIDDEN.has(item.key)) return null;
@@ -301,6 +333,8 @@ function humanize(item: ItemView, ctx: Ctx): ItemView | null {
   }
 
   // A node.
+  const values = statementValues(item, ctx);
+  if (values) return { kind: 'list', key: item.key, label, items: values };
   if (mediaOf(item)) return { ...item, label };
   if (sizeTableOf(item)) {
     const rest = visible(item).filter((c) => !SIZE_TABLE_KEYS.has(c.key)).map((c) => humanize(c, ctx)).filter((c): c is ItemView => c !== null);
