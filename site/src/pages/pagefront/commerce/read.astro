@@ -141,7 +141,23 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view details { border: 1px solid var(--rule); border-radius: 6px; padding: .3rem .6rem; }
   .sheet-view summary { cursor: pointer; font-weight: 600; }
 
+  /* Pictures and videos: a thumbnail linked to the media, its roles under it. */
+  .sheet-view .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .9rem; }
+  .sheet-view figure.media { margin: 0; max-width: 10rem; }
+  .sheet-view figure.media a { display: block; }
+  .sheet-view figure.media img { display: block; width: 100%; aspect-ratio: 1; max-width: none; max-height: none;
+          object-fit: contain; margin: 0; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+  .sheet-view figure.media a:hover img { border-color: var(--ink-soft); }
+  .sheet-view figcaption { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
+  .sheet-view .role { font-size: .75rem; color: var(--ink-soft); border: 1px solid var(--rule);
+          border-radius: 999px; padding: 0 .45rem; }
+
   .sheet-view .table-wrap { overflow-x: auto; }
+  .sheet-view table.sizes { width: auto; margin-top: .25rem; }
+  .sheet-view table.sizes th[scope=col] { text-align: right; padding-left: .9rem; }
+  .sheet-view table.sizes th[scope=col]:first-child { text-align: left; padding-left: 0; color: var(--ink-soft); }
+  .sheet-view table.sizes th[scope=row] { font-weight: 400; padding-right: 1.25rem; }
+  .sheet-view table.sizes td { text-align: right; padding-left: .9rem; font-variant-numeric: tabular-nums; }
   .sheet-view table { border-collapse: collapse; width: 100%; font-size: .9rem; }
   .sheet-view th, .sheet-view td { text-align: left; vertical-align: top; padding: .35rem .75rem .35rem 0;
           border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }

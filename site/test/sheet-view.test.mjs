@@ -9,7 +9,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { buildView, groupView, isTable, labelOf, sheetLinks, tableOf, termHref, valueKind, VOCABULARY } from "../src/lib/sheet-view.ts";
+import { buildView, groupView, isTable, labelOf, mediaOf, sheetLinks, sizeTableOf, tableOf, termHref, typeName, valueKind, VOCABULARY } from "../src/lib/sheet-view.ts";
 import { collectTerms } from "../src/lib/vocabulary-terms.mjs";
 import { CASE_STUDIES } from "../src/lib/case-study-routes.mjs";
 
@@ -166,3 +166,36 @@ test("a list is a table for variants and members, or when every entry holds plai
   assert.equal(isTable({ kind: "list", key: "hasVariant", items: [] }), false);
 });
 
+
+const nitto = () => buildView(JSON.parse(SHEETS.find((s) => s.file.endsWith("pull-col-roule-youri-orange.fr.json")).text), TERMS).data;
+
+test("an ImageObject is a thumbnail with its roles; a VideoObject its thumbnail linked to the video", () => {
+  const images = nitto().children.find((c) => c.key === "image");
+  assert.deepEqual(mediaOf(images.items[0]), {
+    thumb: "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_2.webp",
+    href: "https://cdn.shopify.com/s/files/1/0620/7661/6884/files/PULL_COL_ROULE_ORANGE_YOURI_LAINE_MERINOS_2.webp",
+    roles: ["hero", "lifestyle"],
+    caption: undefined,
+  });
+  const blackbird = buildView(JSON.parse(SHEETS.find((s) => s.file.endsWith("blackbird-v3.en.json")).text), TERMS).data;
+  const video = mediaOf(blackbird.children.find((c) => c.key === "video").items[0]);
+  assert.equal(video.href, "https://youtu.be/VHU4U-NdHTE");
+  assert.equal(video.thumb, "https://api.afs-foiling.com/wp-content/uploads/2024/10/bbv3-downwind.png");
+  assert.deepEqual(video.roles, ["lifestyle"]);
+  const plain = { kind: "node", key: "image", label: "x", type: "ImageObject", children: [{ kind: "field", key: "url", label: "URL", value: "http://merchant.example/a.jpg", valueKind: "url" }] };
+  assert.equal(mediaOf(plain), null, "no https picture, no thumbnail");
+});
+
+test("a size chart is a table: a row per measurement, a column per size", () => {
+  const chart = nitto().children.find((c) => c.key === "pagefront:sizeChart");
+  const table = sizeTableOf(chart);
+  assert.equal(table.unit, "CMT");
+  assert.deepEqual(table.sizes, ["S", "M", "L", "XL", "XXL"]);
+  assert.deepEqual(table.rows[0], { name: "A) Hauteur pointe/épaule", values: ["66", "68", "70", "72", "74"] });
+  assert.equal(table.rows.length, 3);
+});
+
+test("a compact pagefront type drops its prefix", () => {
+  assert.equal(typeName("pagefront:SizeChart"), "SizeChart");
+  assert.equal(typeName("ImageObject"), "ImageObject");
+});
