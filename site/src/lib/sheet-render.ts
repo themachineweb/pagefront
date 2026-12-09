@@ -10,7 +10,7 @@
  * of read.astro.
  */
 import { el } from './report-view';
-import { TABLE_KEYS, tableOf, webUrl } from './sheet-view';
+import { isTable, tableOf, webUrl } from './sheet-view';
 import type { AbsenceView, FieldView, GroupItem, GroupedSheet, ItemView, ListView, SheetLink, SheetView } from './sheet-view';
 
 export const READER_PATH = '/pagefront/commerce/read';
@@ -88,7 +88,7 @@ function fields(items: GroupItem[]): HTMLElement {
   const dl = el('dl', null);
   for (const item of items) {
     if (item.kind === 'absence') dl.append(labelCell(item), absenceCell(item));
-    else if (item.kind === 'list' && TABLE_KEYS.has(item.key) && item.items.length > 0) {
+    else if (item.kind === 'list' && isTable(item)) {
       const dt = labelCell(item);
       dt.classList.add('full');
       const dd = el('dd', 'full');

@@ -143,8 +143,9 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 
   .sheet-view .table-wrap { overflow-x: auto; }
   .sheet-view table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-  .sheet-view th, .sheet-view td { text-align: left; vertical-align: top; padding: .35rem .6rem .35rem 0;
-          border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .sheet-view th, .sheet-view td { text-align: left; vertical-align: top; padding: .35rem .75rem .35rem 0;
+          border-bottom: 1px solid var(--rule); overflow-wrap: break-word; }
+  .sheet-view td a { overflow-wrap: anywhere; }
   .sheet-view th { font-weight: 400; white-space: nowrap; }
   .sheet-view tr.more td { padding-top: 0; }
   .sheet-view tr.more summary { font-weight: 400; color: var(--ink-soft); font-size: .85rem; }
