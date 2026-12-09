@@ -136,8 +136,8 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view ol.items > li { margin: 0 0 .5rem; min-width: 0; }
   .sheet-view ol.items > li > dd { border-bottom: none; padding: .1rem 0; }
   /* In a wide group, a list of entries (offers, images...) sits as cards side by side. */
-  .sheet-view .group.span ol.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .75rem; }
-  .sheet-view .group.span ol.items > li { margin: 0; }
+  .sheet-view .group.span ol.items.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .75rem; }
+  .sheet-view .group.span ol.items.cards > li { margin: 0; }
   .sheet-view details { border: 1px solid var(--rule); border-radius: 6px; padding: .3rem .6rem; }
   .sheet-view summary { cursor: pointer; font-weight: 600; }
 

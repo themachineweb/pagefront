@@ -64,7 +64,7 @@ function valueCell(item: ItemView): HTMLElement {
   } else if (item.kind === 'node') {
     dd.append(fields(item.children));
   } else {
-    const list = el('ol', 'items');
+    const list = el('ol', item.items.every((e) => e.kind !== 'field') ? 'items cards' : 'items');
     for (const entry of item.items) {
       const li = el('li', null);
       if (entry.kind === 'field') {
