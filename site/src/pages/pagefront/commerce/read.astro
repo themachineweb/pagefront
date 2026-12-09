@@ -108,10 +108,10 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 
   .sheet-view .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
           grid-auto-flow: row dense; gap: 2rem 2.5rem; align-items: start; margin-top: 2rem; }
-  .sheet-view .group.wide { grid-column: 1 / -1; }
+  .sheet-view .group.span { grid-column: 1 / -1; }
 
   .sheet-view dl { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr); gap: 0 1rem; margin: 0; }
-  .sheet-view .group.wide > dl { grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr); }
+  .sheet-view .group.span > dl { grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr); }
   /* Nested levels: a narrower label column, then the label above its value. */
   .sheet-view dd dl { grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr); gap: 0 .75rem; }
   .sheet-view dd dd dl { grid-template-columns: minmax(0, 1fr); }
@@ -136,8 +136,8 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view ol.items > li { margin: 0 0 .5rem; min-width: 0; }
   .sheet-view ol.items > li > dd { border-bottom: none; padding: .1rem 0; }
   /* In a wide group, a list of entries (offers, images...) sits as cards side by side. */
-  .sheet-view .group.wide ol.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .75rem; }
-  .sheet-view .group.wide ol.items > li { margin: 0; }
+  .sheet-view .group.span ol.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: .75rem; }
+  .sheet-view .group.span ol.items > li { margin: 0; }
   .sheet-view details { border: 1px solid var(--rule); border-radius: 6px; padding: .3rem .6rem; }
   .sheet-view summary { cursor: pointer; font-weight: 600; }
 
@@ -156,7 +156,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   }
   @media (max-width: 640px) {
     .sheet-view .sheet-hero.with-image { grid-template-columns: 1fr; }
-    .sheet-view dl, .sheet-view .group.wide > dl { grid-template-columns: minmax(0, 1fr); }
+    .sheet-view dl, .sheet-view .group.span > dl { grid-template-columns: minmax(0, 1fr); }
     .sheet-view dt { border-bottom: none; padding-bottom: 0; }
   }
 </style>
