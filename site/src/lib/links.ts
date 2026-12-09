@@ -12,6 +12,7 @@ export const LINKS = {
   // Live on this domain today.
   landing: '/pagefront',
   validator: '/pagefront/commerce/validate',
+  reader: '/pagefront/commerce/read',
 
   spec: '/pagefront/spec',
   publish: '/pagefront/publish',
@@ -29,9 +30,10 @@ export const LINKS = {
 } as const;
 
 /** The Pagefront section nav; `current` marks the page rendering it. */
-export const pagefrontNav = (current?: 'spec' | 'validator' | 'caseStudies' | 'faq') => [
+export const pagefrontNav = (current?: 'spec' | 'validator' | 'reader' | 'caseStudies' | 'faq') => [
   { label: 'Spec', href: LINKS.spec, current: current === 'spec' },
   { label: 'Check', href: LINKS.validator, current: current === 'validator' },
+  { label: 'Read', href: LINKS.reader, current: current === 'reader' },
   { label: 'Case studies', href: LINKS.caseStudies, current: current === 'caseStudies' },
   { label: 'FAQ', href: LINKS.faq, current: current === 'faq' },
 ];

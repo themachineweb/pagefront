@@ -1,0 +1,115 @@
+/**
+ * The reader's view of a sheet (src/lib/sheet-view.ts), against the
+ * case-study sheets the site serves: every key of a sheet appears in the
+ * view, every pagefront:sheetUrl is found, every vocabulary link names a
+ * term the vocabulary defines, and nothing but an absolute http(s) URL
+ * becomes a link.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { buildView, labelOf, sheetLinks, termHref, valueKind, VOCABULARY } from "../src/lib/sheet-view.ts";
+import { collectTerms } from "../src/lib/vocabulary-terms.mjs";
+import { CASE_STUDIES } from "../src/lib/case-study-routes.mjs";
+
+const REPO = fileURLToPath(new URL("../..", import.meta.url));
+const TERMS = new Set([...collectTerms().values()].filter((t) => t.kind === "property").map((t) => t.name));
+const ALL_TERMS = new Set(collectTerms().keys());
+
+const SHEETS = Object.values(CASE_STUDIES).flatMap((c) =>
+  c.sheets.filter((s) => ["product", "organization", "collection"].includes(s.kind)).map((s) => ({
+    file: `${c.folder}/${s.file}`,
+    text: readFileSync(`${REPO}/${c.folder}/${s.file}`, "utf8"),
+  })),
+);
+
+test("labels read as words", () => {
+  assert.equal(labelOf("pagefront:materialComposition"), "Material composition");
+  assert.equal(labelOf("canonical_url"), "Canonical URL");
+  assert.equal(labelOf("productGroupID"), "Product group ID");
+  assert.equal(labelOf("vatID"), "VAT ID");
+  assert.equal(labelOf("gtin13"), "GTIN13");
+  assert.equal(labelOf("@type"), "Type");
+  assert.equal(labelOf("$schema"), "Schema");
+});
+
+test("a key links to its definition", () => {
+  assert.equal(termHref("pagefront:materialComposition", false, TERMS), `${VOCABULARY}materialComposition`);
+  assert.equal(termHref("percentage", true, TERMS), `${VOCABULARY}percentage`);
+  assert.equal(termHref("name", true, TERMS), "https://schema.org/name");
+  assert.equal(termHref("material", false, TERMS), "https://schema.org/material");
+  assert.equal(termHref("@type", false, TERMS), undefined);
+});
+
+test("only an absolute http(s) URL is a link, and only an https one under an image key a picture", () => {
+  assert.equal(valueKind("url", "javascript:alert(1)"), "text");
+  assert.equal(valueKind("url", "data:text/html,<b>x</b>"), "text");
+  assert.equal(valueKind("url", "/relative/path"), "text");
+  assert.equal(valueKind("url", "merchant.example/page"), "text");
+  assert.equal(valueKind("url", "https://merchant.example/page"), "url");
+  assert.equal(valueKind("image", "https://merchant.example/a.jpg"), "image");
+  assert.equal(valueKind("image", "http://merchant.example/a.jpg"), "url");
+  assert.equal(valueKind("name", 42), "text");
+});
+
+/** Every key path of a JSON value, with list positions dropped. */
+function keyPaths(value, path = "", out = []) {
+  if (Array.isArray(value)) value.forEach((v) => keyPaths(v, path, out));
+  else if (value !== null && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) {
+      out.push(`${path}/${k}`);
+      keyPaths(v, `${path}/${k}`, out);
+    }
+  }
+  return out;
+}
+
+/** The same paths, read back from a view. */
+function viewPaths(items, path = "", out = []) {
+  for (const item of items) {
+    const here = `${path}/${item.key}`;
+    out.push(here);
+    walkItem(item, here, out);
+  }
+  return out;
+}
+function walkItem(item, here, out) {
+  if (item.kind === "node") viewPaths(item.children, here, out);
+  if (item.kind === "list") for (const entry of item.items) walkItem(entry, here, out);
+}
+
+/** Every termHref in a view. */
+function hrefs(items, out = []) {
+  for (const item of items) {
+    if (item.termHref) out.push(item.termHref);
+    if (item.kind === "node") hrefs(item.children, out);
+    if (item.kind === "list") hrefs(item.items.filter((e) => e.kind !== "field" || e.termHref), out);
+  }
+  return out;
+}
+
+for (const { file, text } of SHEETS) {
+  const sheet = JSON.parse(text);
+
+  test(`${file}: every key of the sheet is in the view, in order`, () => {
+    const view = buildView(sheet, TERMS);
+    const { data, ...envelope } = sheet;
+    const fromView = [...viewPaths(view.envelope), ...viewPaths(view.data ? [view.data] : [])];
+    const fromSheet = [...keyPaths(envelope), ...keyPaths({ data })];
+    assert.deepEqual(fromView, fromSheet);
+    assert.equal(view.name, typeof data.name === "string" ? data.name : undefined);
+  });
+
+  test(`${file}: every vocabulary link names a term the vocabulary defines`, () => {
+    const view = buildView(sheet, TERMS);
+    for (const href of hrefs(view.data.children).filter((h) => h.startsWith(VOCABULARY))) {
+      assert.ok(ALL_TERMS.has(href.slice(VOCABULARY.length)), `${href} is a vocabulary term`);
+    }
+  });
+
+  test(`${file}: every https pagefront:sheetUrl is a linked sheet`, () => {
+    const expected = [...text.matchAll(/"pagefront:sheetUrl"\s*:\s*"(https:[^"]+)"/g)].map((m) => new URL(m[1]).href);
+    assert.deepEqual(sheetLinks(sheet).map((l) => l.url), expected);
+  });
+}
