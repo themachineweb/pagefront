@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildView, groupView } from "../src/lib/sheet-view.ts";
-import { linkPlaces, merchantGroups, priceText, productSummary, valueText } from "../src/lib/merchant-view.ts";
+import { collectionSummary, linkPlaces, merchantGroups, priceText, productSummary, valueText } from "../src/lib/merchant-view.ts";
 import { collectTerms } from "../src/lib/vocabulary-terms.mjs";
 import { CASE_STUDIES } from "../src/lib/case-study-routes.mjs";
 
@@ -139,4 +139,29 @@ test("durations and return policies read in words", () => {
     ["Warranty", [["", "2 years"], ["", "All our products come with a 2-year warranty."]]],
     ["Returns", [["", "Returns accepted within a set period"], ["", "Within 14 days"], ["", "Returns within 14 days"]]],
   ], "values alone, no keys");
+});
+
+test("a listing at a glance: kind, parents, subsets and products in order", () => {
+  const fixture = JSON.parse(readFileSync(fileURLToPath(new URL("../../commerce/lint/test/fixtures/col-w-005/clean-collection.json", import.meta.url)), "utf8"));
+  const summary = collectionSummary(fixture.data);
+  assert.equal(summary.kind, "A collection");
+  assert.deepEqual(summary.parents.map((p) => p.name), ["Seasonal"]);
+  assert.deepEqual(summary.sets.map((s) => s.name), ["Cardigans"]);
+  assert.equal(summary.setsLabel, "Collections inside");
+  assert.deepEqual(summary.products.map((p) => p.name), ["Aurora Jumper", "Harbor Vest"]);
+  assert.equal(summary.count, "1 collection and 2 products");
+  assert.equal(summary.products[0].sheetUrl, "https://merchant.example/pagefront/commerce/product/aurora-jumper.en.json");
+
+  const category = collectionSummary({
+    "pagefront:collectionKind": "category",
+    hasPart: [
+      { "@type": "Collection", "@id": "https://merchant.example/c/a#collection", url: "https://merchant.example/c/a", name: "A" },
+      { "@type": "Product", "@id": "https://merchant.example/p/x#product", url: "https://merchant.example/p/x", name: "X", "pagefront:sheetUrl": "  " },
+    ],
+  });
+  assert.equal(category.kind, "A category of the shop");
+  assert.equal(category.setsLabel, "Subcategories");
+  assert.equal(category.count, "1 subcategory and 1 product");
+  assert.equal(category.products[0].sheetUrl, undefined, "a blank sheetUrl is no sheet");
+  assert.equal(collectionSummary({ hasPart: [] }).count, "0 products");
 });
