@@ -47,7 +47,12 @@ view of your own data you have never had. The format is still being written,
 so what you find shapes it. And when readers arrive, you are already ahead
 of the pack.
 
-## Will this get me cited by ChatGPT?
+## Is Pagefront GEO? Will it get me cited by ChatGPT?
+
+Generative engine optimization (GEO) works on how a page reads to AI answer
+engines, to raise the odds that an answer cites it. Pagefront works on what
+those engines read: the product's facts, stated by the merchant in a form a
+machine reads without guessing. The two go together.
 
 No one can promise that, and we do not. What a sheet does is remove the two
 reasons a machine has for not using your data: it was too expensive to
@@ -61,6 +66,23 @@ side by side and you keep them in step: when a price or the stock changes,
 the sheet changes too, by hand at first, from your shop's own data once it
 is wired in. Longer term the sheet can become the foundation, the one
 description your site, your partners and the machines all read from.
+
+## Do I need a PIM?
+
+No. Where you run one, a PIM (product information management system) is a
+natural source for your sheets: it holds the master record of each product,
+composed or approved by you, and keeps the sheets in step with the
+catalogue. The price and the stock still come from what your page shows.
+
+A PIM is private: it sits inside your company, keeps each product in its
+vendor's own schema, and sends each channel its record in that channel's
+format. Sheets are public: written to an open specification, each one served
+on your own domain, linked from the page it describes and from the other
+sheets, and readable by any machine on the web.
+
+Without a PIM, your sheets can stand in for one: every fact about each
+product, stated once, and the source the Catalog Feed derives the platforms'
+product feeds from.
 
 ## Can I do this on Shopify or WooCommerce without a developer?
 
@@ -87,6 +109,14 @@ of its own. Your feeds keep working exactly as before. A sheet is for a
 broader audience: every machine that reads the web, not the one destination
 a feed was built for.
 
+## Where does Pagefront fit in agentic commerce?
+
+Agentic commerce is shopping an AI agent carries out for a person: it finds
+products, compares them and buys. The protocols built for it, UCP among
+them, define how the sale runs. Before an agent buys, it decides what to
+buy, from what it can read about each product. Pagefront is what it reads:
+the product, stated by the merchant, at the merchant's own address.
+
 ## How is Pagefront different from UCP?
 
 [UCP](https://ucp.dev/) is a protocol for carrying out a sale. An agent
@@ -103,6 +133,17 @@ text, for a machine to extract. A sheet states those as fields.
 The two meet rather than compete. A sheet is what an agent reads to decide;
 UCP is how it buys. You can publish a sheet today without running UCP, and
 running UCP is no reason not to.
+
+## How does Pagefront relate to Shopify's Agentic Storefronts?
+
+Agentic Storefronts is a Shopify sales channel. It places a merchant's
+catalogue, through Shopify Catalog, in AI chat platforms such as ChatGPT and
+Microsoft Copilot, where shoppers can buy without leaving the chat. The data
+travels in the shape the channel needs, to the platforms Shopify works with.
+A sheet is the merchant's own description of the product, on the merchant's
+own domain. Any agent can read it, including those on platforms Shopify does
+not work with. A Shopify merchant can run both: the channel to sell inside
+the chats, the sheets so every machine reads the same description.
 
 ## What does it cost, and who do I sign up with?
 
