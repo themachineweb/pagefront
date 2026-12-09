@@ -116,7 +116,8 @@ function valueCell(item: ItemView): HTMLElement {
   } else {
     // Entries side by side as cards; one per row when an entry holds a table, so its columns fit.
     const holdsTable = item.items.some((e) => e.kind === 'node' && e.children.some((c) => (c.kind === 'list' && isTable(c)) || (c.kind === 'node' && sizeTableOf(c))));
-    const list = el('ol', item.items.every((e) => e.kind !== 'field') && !holdsTable ? 'items cards' : 'items');
+    const lines = item.items.every((e) => e.kind === 'field');
+    const list = el('ol', lines ? 'items lines' : item.items.every((e) => e.kind !== 'field') && !holdsTable ? 'items cards' : 'items');
     for (const entry of item.items) {
       const li = el('li', null);
       if (entry.kind === 'field') {
