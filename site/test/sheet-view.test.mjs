@@ -32,6 +32,7 @@ test("labels read as words", () => {
   assert.equal(labelOf("gtin13"), "GTIN13");
   assert.equal(labelOf("@type"), "Type");
   assert.equal(labelOf("$schema"), "Schema");
+  assert.equal(labelOf("schema_org_version"), "Schema.org version");
 });
 
 test("a key links to its definition", () => {

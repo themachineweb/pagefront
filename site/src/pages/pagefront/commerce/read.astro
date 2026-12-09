@@ -90,7 +90,12 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view .linked ul { list-style: none; margin: 0; padding: 0; }
   .sheet-view .linked li { padding: .3rem 0; border-bottom: 1px solid var(--rule); }
   .sheet-view .linked .where { display: block; color: var(--ink-soft); font-size: .85rem; }
-  .sheet-view dl { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 0 1rem; margin: 0; }
+  .sheet-view dl { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 0 1rem; margin: 0; }
+  /* Nested levels: a narrower label column, then the label above its value,
+     so a value deep in the sheet keeps the width to be read. */
+  .sheet-view dd dl { grid-template-columns: minmax(5rem, 8rem) 1fr; gap: 0 .75rem; }
+  .sheet-view dd dd dl { grid-template-columns: 1fr; }
+  .sheet-view dd dd dl > dt { border-bottom: none; padding-bottom: 0; }
   .sheet-view dt, .sheet-view dd { padding: .35rem 0; border-bottom: 1px solid var(--rule); margin: 0; min-width: 0; }
   .sheet-view dt .term { color: var(--ink-soft); text-decoration: none; }
   .sheet-view dt a.term:hover { color: var(--ink); text-decoration: underline; }
