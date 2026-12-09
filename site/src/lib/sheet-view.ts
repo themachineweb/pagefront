@@ -220,3 +220,207 @@ export function sheetLinks(sheet: Record<string, unknown>): SheetLink[] {
   walk(sheet.data, []);
   return links;
 }
+
+/* ---- Groups ------------------------------------------------------------
+ * The reader shows a sheet's top-level fields in groups a merchant reads
+ * by: identity, description, characteristics, variants, offers and so on
+ * (decided with the user, 2026-12-09). Each group lists the keys it takes,
+ * in the order shown; a key no group names goes to "Other fields", so
+ * every field still shows. A declared absence on the data block shows in
+ * the group of the property it names; nested declarations (on a variant,
+ * on an offer) stay where they sit. The envelope and `@context` make the
+ * "Sheet" group. A wide group spans the page; the others sit two abreast.
+ */
+
+export type LaidOutType = 'product' | 'organization' | 'collection';
+
+interface GroupDef {
+  id: string;
+  title: string;
+  wide?: boolean;
+  keys: string[];
+}
+
+const GROUPS: Record<LaidOutType, GroupDef[]> = {
+  product: [
+    { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'url', 'sku', 'gtin', 'gtin8', 'gtin12', 'gtin13', 'gtin14', 'mpn', 'productID', 'productGroupID', 'inLanguage', 'pagefront:availableLanguages', 'isVariantOf'] },
+    { id: 'description', title: 'Description and media', wide: true, keys: ['description', 'pagefront:productHighlights', 'pagefront:featureGroup', 'image', 'video', 'pagefront:document'] },
+    { id: 'characteristics', title: 'Characteristics', keys: ['category', 'color', 'material', 'pagefront:materialComposition', 'pagefront:fabricComposition', 'weight', 'width', 'height', 'depth', 'pagefront:sizeChart', 'pagefront:sizeRecommendation', 'additionalProperty', 'pagefront:construction', 'pagefront:gemstone', 'pagefront:careInstructions', 'countryOfOrigin', 'pagefront:packQuantity', 'pagefront:adultContent'] },
+    { id: 'variants', title: 'Variants', wide: true, keys: ['variesBy', 'hasVariant'] },
+    { id: 'offers', title: 'Offers', wide: true, keys: ['offers', 'pagefront:configurator', 'pagefront:madeToOrderTerms', 'pagefront:manufacturerWarranty'] },
+    { id: 'makers', title: 'Brand and makers', keys: ['brand', 'manufacturer', 'pagefront:legalEntity', 'pagefront:manufacturingChain'] },
+    { id: 'compliance', title: 'Compliance', keys: ['hasCertification', 'pagefront:safetyWarning', 'pagefront:safetyNotice', 'hasEnergyConsumptionDetails'] },
+    { id: 'related', title: 'Q&A and related', keys: ['question', 'aggregateRating', 'review', 'subjectOf', 'pagefront:relatedProduct', 'isRelatedTo', 'isSimilarTo', 'isPartOf', 'hasPart'] },
+  ],
+  organization: [
+    { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'legalName', 'url', 'pagefront:commerceRole', 'slogan', 'description', 'logo', 'foundingDate', 'numberOfEmployees', 'parentOrganization', 'subOrganization', 'inLanguage', 'pagefront:availableLanguages'] },
+    { id: 'legal', title: 'Legal identifiers', keys: ['iso6523Code', 'identifier', 'vatID', 'taxID', 'leiCode', 'duns', 'globalLocationNumber', 'hasCertification'] },
+    { id: 'contact', title: 'Contact', keys: ['address', 'telephone', 'email', 'contactPoint', 'sameAs', 'pagefront:socialAccount', 'location'] },
+    { id: 'brands', title: 'Brands and resellers', wide: true, keys: ['brand', 'pagefront:authorizedResellers'] },
+    { id: 'terms', title: 'Selling terms', wide: true, keys: ['hasMerchantReturnPolicy', 'pagefront:fulfillmentTerms', 'paymentAccepted', 'pagefront:checkoutHosts', 'pagefront:liveState'] },
+    { id: 'catalogue', title: 'Catalogue', keys: ['pagefront:catalogFeed', 'hasOfferCatalog'] },
+    { id: 'qa', title: 'Q&A', keys: ['question', 'aggregateRating', 'subjectOf'] },
+  ],
+  collection: [
+    { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'url', 'pagefront:collectionKind', 'inLanguage', 'pagefront:availableLanguages'] },
+    { id: 'description', title: 'Description and media', keys: ['description', 'image'] },
+    { id: 'members', title: 'Members', wide: true, keys: ['hasPart'] },
+    { id: 'hierarchy', title: 'Hierarchy and brand', keys: ['isPartOf', 'brand'] },
+  ],
+};
+
+/** Lists shown as a table, one row per entry: variants and collection members. */
+export const TABLE_KEYS = new Set(['hasVariant', 'hasPart']);
+
+/** A declared absence of the data block, shown in the group of the property it names. */
+export interface AbsenceView {
+  kind: 'absence';
+  key: 'pagefront:absent';
+  /** The property declared absent, as the entry names it. */
+  property: string;
+  label: string;
+  termHref?: string;
+  reason?: string;
+  /** The entry's other members (note, method, contact...). */
+  details: ItemView[];
+}
+
+export type GroupItem = ItemView | AbsenceView;
+
+export interface GroupView {
+  id: string;
+  title: string;
+  wide: boolean;
+  items: GroupItem[];
+}
+
+export interface Hero {
+  name?: string;
+  /** The first https picture of `image` (or `logo`). */
+  image?: string;
+  /** The data block's `description`, when it is a plain string; it then shows here alone. */
+  description?: string;
+}
+
+export interface GroupedSheet {
+  hero: Hero;
+  groups: GroupView[];
+}
+
+function firstImage(item: ItemView | undefined): string | undefined {
+  if (!item) return undefined;
+  if (item.kind === 'field') return item.valueKind === 'image' ? item.value : undefined;
+  if (item.kind === 'list') {
+    for (const entry of item.items) {
+      const found = firstImage(entry);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  for (const key of ['contentUrl', 'url', 'thumbnailUrl']) {
+    const child = item.children.find((c) => c.key === key);
+    if (child?.kind === 'field' && webUrl(child.value)?.protocol === 'https:') return child.value;
+  }
+  return undefined;
+}
+
+function absenceOf(entry: ItemView, terms: ReadonlySet<string>): AbsenceView | null {
+  if (entry.kind !== 'node') return null;
+  const property = entry.children.find((c) => c.key === 'property');
+  if (property?.kind !== 'field') return null;
+  const reason = entry.children.find((c) => c.key === 'reason');
+  return {
+    kind: 'absence',
+    key: 'pagefront:absent',
+    property: property.value,
+    label: labelOf(property.value),
+    termHref: termHref(property.value, false, terms),
+    reason: reason?.kind === 'field' ? reason.value : undefined,
+    details: entry.children.filter((c) => c !== property && c !== reason),
+  };
+}
+
+/** The view's fields sorted into the groups of its type, with the hero above them. */
+export function groupView(view: SheetView, type: LaidOutType, terms: ReadonlySet<string>): GroupedSheet {
+  const children = view.data?.children ?? [];
+  const byKey = new Map(children.map((c) => [c.key, c]));
+  const hero: Hero = { name: view.name };
+  const imageKey = type === 'organization' ? 'logo' : 'image';
+  hero.image = firstImage(byKey.get(imageKey));
+  const description = byKey.get('description');
+  if (description?.kind === 'field' && description.valueKind === 'text') hero.description = description.value;
+
+  const placed = new Set<string>(['@context', 'pagefront:absent']);
+  if (hero.description !== undefined) placed.add('description');
+  const groups: GroupView[] = GROUPS[type].map((def) => {
+    const items: GroupItem[] = [];
+    for (const key of def.keys) {
+      const item = byKey.get(key);
+      if (item && !placed.has(key)) {
+        items.push(item);
+        placed.add(key);
+      }
+    }
+    return { id: def.id, title: def.title, wide: def.wide ?? false, items };
+  });
+
+  // Each declaration of the data block joins the group of its property,
+  // after that group's fields; one naming a property no group takes, or
+  // malformed, stays in the Sheet group.
+  const sheetItems: GroupItem[] = [...view.envelope];
+  const context = byKey.get('@context');
+  if (context) sheetItems.push(context);
+  const absent = byKey.get('pagefront:absent');
+  if (absent) {
+    const entries = absent.kind === 'list' ? absent.items : [absent];
+    const leftover: ItemView[] = [];
+    for (const entry of entries) {
+      const absence = absenceOf(entry, terms);
+      const home = absence && groups.find((g, i) => GROUPS[type][i].keys.includes(absence.property));
+      if (absence && home) home.items.push(absence);
+      else leftover.push(entry);
+    }
+    if (absent.kind !== 'list') sheetItems.push(absent);
+    else if (leftover.length > 0) sheetItems.push({ ...absent, items: leftover });
+  }
+  groups.push({ id: 'sheet', title: 'Sheet', wide: false, items: sheetItems });
+
+  const other = children.filter((c) => !placed.has(c.key));
+  if (other.length > 0) groups.push({ id: 'other', title: 'Other fields', wide: false, items: other });
+
+  return { hero, groups: groups.filter((g) => g.items.length > 0) };
+}
+
+export interface TableColumn {
+  key: string;
+  label: string;
+  termHref?: string;
+}
+
+/**
+ * A table of a list's entries: one column per plain field any entry
+ * carries, in first-seen order; `rest` is true when some entry carries a
+ * nested object or list, which the row then shows below its cells.
+ */
+export function tableOf(list: ListView): { columns: TableColumn[]; rest: boolean } {
+  const columns: TableColumn[] = [];
+  const seen = new Set<string>();
+  let rest = false;
+  for (const entry of list.items) {
+    if (entry.kind !== 'node') {
+      rest = true;
+      continue;
+    }
+    for (const child of entry.children) {
+      if (child.kind !== 'field') {
+        rest = true;
+        continue;
+      }
+      if (!seen.has(child.key)) {
+        seen.add(child.key);
+        columns.push({ key: child.key, label: child.label, termHref: child.termHref });
+      }
+    }
+  }
+  return { columns, rest };
+}

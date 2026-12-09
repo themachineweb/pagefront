@@ -9,7 +9,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { buildView, labelOf, sheetLinks, termHref, valueKind, VOCABULARY } from "../src/lib/sheet-view.ts";
+import { buildView, groupView, labelOf, sheetLinks, tableOf, termHref, valueKind, VOCABULARY } from "../src/lib/sheet-view.ts";
 import { collectTerms } from "../src/lib/vocabulary-terms.mjs";
 import { CASE_STUDIES } from "../src/lib/case-study-routes.mjs";
 
@@ -20,6 +20,7 @@ const ALL_TERMS = new Set(collectTerms().keys());
 const SHEETS = Object.values(CASE_STUDIES).flatMap((c) =>
   c.sheets.filter((s) => ["product", "organization", "collection"].includes(s.kind)).map((s) => ({
     file: `${c.folder}/${s.file}`,
+    kind: s.kind,
     text: readFileSync(`${REPO}/${c.folder}/${s.file}`, "utf8"),
   })),
 );
@@ -90,7 +91,7 @@ function hrefs(items, out = []) {
   return out;
 }
 
-for (const { file, text } of SHEETS) {
+for (const { file, kind, text } of SHEETS) {
   const sheet = JSON.parse(text);
 
   test(`${file}: every key of the sheet is in the view, in order`, () => {
@@ -113,4 +114,44 @@ for (const { file, text } of SHEETS) {
     const expected = [...text.matchAll(/"pagefront:sheetUrl"\s*:\s*"(https:[^"]+)"/g)].map((m) => new URL(m[1]).href);
     assert.deepEqual(sheetLinks(sheet).map((l) => l.url), expected);
   });
+
+  test(`${file}: every top-level field shows once, in a group or the hero`, () => {
+    const view = buildView(sheet, TERMS);
+    const { hero, groups } = groupView(view, kind, TERMS);
+    const { data, ...envelope } = sheet;
+    const absent = data["pagefront:absent"] ?? [];
+    const expected = [
+      ...Object.keys(envelope),
+      ...Object.keys(data).filter((k) => k !== "pagefront:absent"),
+      ...absent.map(() => "pagefront:absent"),
+    ].sort();
+    const shown = groups.flatMap((g) => g.items.flatMap((i) => (i.kind === "list" && i.key === "pagefront:absent" ? i.items.map(() => i.key) : [i.key])));
+    if (hero.description !== undefined) shown.push("description");
+    assert.deepEqual(shown.sort(), expected);
+    assert.ok(groups.every((g) => g.items.length > 0), "no empty group");
+  });
+
+  test(`${file}: a declared absence sits with the property it names`, () => {
+    const { groups } = groupView(buildView(sheet, TERMS), kind, TERMS);
+    for (const entry of sheet.data["pagefront:absent"] ?? []) {
+      const group = groups.find((g) => g.items.some((i) => i.kind === "absence" && i.property === entry.property));
+      assert.ok(group, `${entry.property} declared absent is placed`);
+      assert.notEqual(group.id, "sheet");
+    }
+  });
 }
+
+test("a variant table has a column per plain field and flags nested members", () => {
+  const sheet = JSON.parse(SHEETS.find((s) => s.file.endsWith("pull-col-roule-youri-orange.fr.json")).text);
+  const variants = buildView(sheet, TERMS).data.children.find((c) => c.key === "hasVariant");
+  const { columns } = tableOf(variants);
+  assert.deepEqual(columns.map((c) => c.key), Object.keys(sheet.data.hasVariant[0]).filter((k) => typeof sheet.data.hasVariant[0][k] !== "object"));
+});
+
+test("the Nitto product groups in the decided order", () => {
+  const sheet = JSON.parse(SHEETS.find((s) => s.file.endsWith("pull-col-roule-youri-orange.fr.json")).text);
+  const { groups } = groupView(buildView(sheet, TERMS), "product", TERMS);
+  assert.deepEqual(groups.map((g) => g.id), ["identity", "description", "characteristics", "variants", "offers", "makers", "compliance", "sheet"]);
+  assert.ok(groups[0].items.some((i) => i.kind === "absence" && i.property === "gtin"));
+});
+
