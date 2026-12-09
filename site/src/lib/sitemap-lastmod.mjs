@@ -38,6 +38,7 @@ function buildSources() {
     ['/pagefront/publish', [`${CONTENT}/publish.md`]],
     ['/pagefront/consume', [`${CONTENT}/consume.md`]],
     ['/pagefront/commerce/validate', [`${PAGES}/pagefront/commerce/validate.astro`]],
+    ['/pagefront/commerce/read', [`${PAGES}/pagefront/commerce/read.astro`]],
     [CASE_STUDIES_BASE, [`${PAGES}/pagefront/commerce/case-studies/index.astro`, 'site/src/lib/case-study-routes.mjs']],
     ['/pagefront/publish/code-assistant', [`${PAGES}/pagefront/publish/code-assistant.astro`]],
   ]);

@@ -462,3 +462,53 @@ a.fn-ref:target sup{ color:var(--ink); text-decoration:underline; text-underline
 }
 a.fn-back{ margin-left:.4em; font-size:.85em; color:var(--ink-soft); text-decoration:none; }
 a.fn-back:hover{ color:var(--ink); }
+
+/* ---- conformance report: the Check and the reader (src/lib/report-view.ts) ----
+   Global because the report is built by script: a page's scoped styles
+   carry a data-astro-cid attribute the script-built elements lack. */
+.report h2 { font-family: var(--sans); font-size: 1rem; font-weight: 700; letter-spacing: -0.01em;
+        margin: 1.75rem 0 .5rem; }
+.report h2:first-child { margin-top: 0; }
+.report .judged { color: var(--ink-soft); font-size: .85rem; text-transform: uppercase;
+        letter-spacing: .04em; margin: 0 0 .5rem; }
+.report .status { font-weight: 600; margin: 0 0 .75rem; }
+.report .clean { color: #15803d; }
+.report .problem { color: #b91c1c; }
+.report .note { color: var(--ink-soft); margin: .5rem 0; }
+.report .provenance { font-weight: 600; margin: 0 0 1rem; padding: .5rem .75rem;
+        border: 1px solid var(--rule); border-left: 4px solid var(--ink-soft); border-radius: 6px; overflow-wrap: anywhere; }
+.report .provenance.yes { border-left-color: #15803d; color: #15803d; }
+.report .provenance.no { border-left-color: #b91c1c; color: #b91c1c; background: #fbf1ef; }
+.report .provenance.unchecked { border-left-color: #b45309; color: #b45309; background: #fbf5ea; }
+.report ol, .report ul { list-style: none; margin: 1rem 0; padding: 0; }
+.report ul.lines { margin: .5rem 0; }
+.report ul.lines li { display: grid; grid-template-columns: 1.5rem 1fr; gap: 0 .5rem; padding: .3rem 0;
+        border-bottom: 1px solid var(--rule); }
+.report ul.lines .mark { font-weight: 700; }
+.report ul.lines .detail { grid-column: 2; color: var(--ink-soft); font-size: .88rem; overflow-wrap: anywhere; }
+.report ul.lines .remediation { grid-column: 2; font-size: .88rem; overflow-wrap: anywhere; }
+.report ul.lines li.pass .mark { color: #15803d; }
+.report ul.lines li.warning .mark { color: #b45309; }
+.report ul.lines li.fail .mark { color: #b91c1c; }
+.report ul.lines li.info .mark { color: #0369a1; }
+.report ol li { border: 1px solid var(--rule); border-left: 4px solid var(--ink-soft);
+        border-radius: 6px; padding: .6rem .9rem; margin: 0 0 .75rem; }
+.report ol li.sev-error { border-left-color: #b91c1c; }
+.report ol li.sev-warning { border-left-color: #b45309; }
+.report ol li.sev-info { border-left-color: #0369a1; }
+.report .sev { font-weight: 700; margin-right: .5rem; }
+.report li.sev-error .sev { color: #b91c1c; }
+.report li.sev-warning .sev { color: #b45309; }
+.report li.sev-info .sev { color: #0369a1; }
+.report .rule-id { font-weight: 600; margin-right: .5rem; }
+.report code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em;
+        background: #efe9db; padding: .1em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+.report .msg { margin: .4rem 0 0; }
+.report .fix { margin: .35rem 0 0; color: var(--ink-soft); }
+.report details { margin: 1.25rem 0; }
+.report summary { cursor: pointer; color: var(--ink-soft); }
+.report pre { overflow-x: auto; background: #efe9db; padding: .75rem; border-radius: 6px;
+        font-size: .8rem; line-height: 1.45; }
+.report .copy { font: inherit; font-size: .85rem; padding: .25rem .75rem; margin-left: .75rem;
+        border: 1px solid var(--rule); border-radius: 6px; background: none; cursor: pointer; }
+.report .versions { color: var(--ink-soft); font-size: .85rem; margin-top: 1rem; }

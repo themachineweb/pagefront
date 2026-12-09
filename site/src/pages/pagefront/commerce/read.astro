@@ -1,0 +1,295 @@
+---
+/**
+ * Read: a Pagefront sheet laid out as a page, at /pagefront/commerce/read.
+ * One field takes a sheet URL, the URL of a page that declares a sheet, or
+ * the sheet itself; a file can be uploaded instead. Every field the sheet
+ * states is shown, in its own order and nesting (src/lib/sheet-view.ts,
+ * sheet-render.ts), each label linked to its definition; every
+ * `pagefront:sheetUrl` opens the linked sheet here; the Check's results
+ * close the page (src/lib/report-view.ts, shared with the Check).
+ *
+ * A URL goes to the Check endpoint for the report and the provenance, as
+ * on the Check, and the visitor's browser fetches the sheet to lay it out:
+ * the endpoint returns reports only, never fetched bytes (the standing
+ * rules in validate.astro hold here too). A sheet served without open
+ * CORS cannot be laid out from its URL; the page says so and the report
+ * still shows. A URL read goes into the address (?url=), so a sheet can
+ * be linked to and Back returns to the previous one.
+ *
+ * Product, organization and collection sheets are laid out; any other
+ * type gets its report and a note. No score; a URL that yields no sheet
+ * ends at the report's pointer to the specs.
+ */
+import Base from '../../../layouts/Base.astro';
+import { LINKS, pagefrontNav } from '../../../lib/links';
+import { collectTerms } from '../../../lib/vocabulary-terms.mjs';
+
+// The vocabulary's property and member names, for the label links:
+// a bare key inside a pagefront object is a pagefront term when listed.
+const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').map((t) => t.name);
+---
+
+<Base
+  title="Read — Pagefront"
+  description="Read a Pagefront sheet as a page: every field it states, the sheets it links to, and the Check's results. Paste a sheet URL or the sheet, or upload the file."
+  canonical="https://themachineweb.org/pagefront/commerce/read"
+  section="Pagefront"
+  sectionHref={LINKS.landing}
+  navLabel="Pagefront"
+  nav={pagefrontNav('reader')}
+>
+  <h1>Read</h1>
+  <p class="lede">
+    Paste a sheet URL, the address of a page that declares one, or the sheet
+    itself, or upload the file. The sheet is laid out as a page: every field
+    it states, the sheets it links to, and the Check's results at the bottom.
+  </p>
+
+  <div class="reader" id="reader" data-terms={JSON.stringify(terms)}>
+    <form id="form" class="panel">
+      <textarea id="input" rows="4" placeholder="https://merchant.example/pagefront/commerce/product/anorak.json"
+                spellcheck="false"></textarea>
+      <div class="actions">
+        <button type="submit">Read</button>
+        <label class="upload">or upload a sheet <input id="file" type="file" accept=".json,application/json"></label>
+      </div>
+    </form>
+
+    <div id="view" class="sheet-view" aria-live="polite"></div>
+    <section id="checked" class="report" aria-live="polite"></section>
+  </div>
+</Base>
+
+<style>
+  .lede { font-family: var(--sans); font-size: .95rem; color: var(--ink-soft); margin: -1rem 0 1.5rem; }
+  .reader { font-family: var(--sans); font-size: .95rem; }
+  .panel { display: flex; flex-direction: column; gap: .75rem; }
+  .panel textarea { font: inherit; padding: .6rem .75rem; border: 1px solid var(--rule);
+          border-radius: 6px; background: #fffdf8; color: var(--ink); width: 100%;
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+  .panel button { font: inherit; font-weight: 600; padding: .5rem 1.25rem;
+          border: 1px solid var(--ink); border-radius: 6px; background: var(--ink);
+          color: var(--paper); cursor: pointer; }
+  .upload { color: var(--ink-soft); font-size: .9rem; }
+  .upload input { font: inherit; font-size: .85rem; margin-left: .4rem; }
+  #view { margin-top: 1.75rem; }
+  #checked { margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+  #checked:empty { display: none; }
+</style>
+
+<style is:global>
+  /* Built by script (src/lib/sheet-render.ts), so global: scoped styles
+     would carry an attribute the script-built elements lack. */
+  .sheet-view .note { color: var(--ink-soft); margin: .5rem 0; }
+  .sheet-view .problem { color: #b91c1c; font-weight: 600; }
+  .sheet-view .sheet-head .kicker { color: var(--ink-soft); font-size: .85rem; text-transform: uppercase;
+          letter-spacing: .04em; margin: 0 0 .25rem; }
+  .sheet-view .sheet-head h2 { font-family: var(--sans); font-size: 1.4rem; margin: 0 0 1rem; }
+  .sheet-view h3 { font-family: var(--sans); font-size: 1rem; font-weight: 700; margin: 1.75rem 0 .5rem; }
+  .sheet-view .linked ul { list-style: none; margin: 0; padding: 0; }
+  .sheet-view .linked li { padding: .3rem 0; border-bottom: 1px solid var(--rule); }
+  .sheet-view .linked .where { display: block; color: var(--ink-soft); font-size: .85rem; }
+  .sheet-view dl { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 0 1rem; margin: 0; }
+  .sheet-view dt, .sheet-view dd { padding: .35rem 0; border-bottom: 1px solid var(--rule); margin: 0; min-width: 0; }
+  .sheet-view dt .term { color: var(--ink-soft); text-decoration: none; }
+  .sheet-view dt a.term:hover { color: var(--ink); text-decoration: underline; }
+  .sheet-view .type { display: inline-block; margin-left: .4rem; font-size: .75rem; color: var(--ink-soft);
+          border: 1px solid var(--rule); border-radius: 4px; padding: 0 .3rem; }
+  .sheet-view dd { overflow-wrap: anywhere; }
+  .sheet-view dd > dl { border-left: 2px solid var(--rule); padding-left: .75rem; }
+  .sheet-view dd img { display: block; max-width: 12rem; max-height: 12rem; margin: 0 0 .25rem;
+          border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  .sheet-view .read-link { display: inline-block; margin-left: .6rem; font-weight: 600; }
+  .sheet-view ol.items { list-style: none; margin: 0; padding: 0; }
+  .sheet-view ol.items > li { margin: 0 0 .4rem; }
+  .sheet-view ol.items > li > dd { border-bottom: none; padding: .1rem 0; }
+  .sheet-view details { border: 1px solid var(--rule); border-radius: 6px; padding: .3rem .6rem; }
+  .sheet-view summary { cursor: pointer; font-weight: 600; }
+  @media (max-width: 640px) {
+    .sheet-view dl { grid-template-columns: 1fr; }
+    .sheet-view dt { border-bottom: none; padding-bottom: 0; }
+  }
+</style>
+
+<script>
+  import { buildResult, detectDeclaredType, notCheckedProvenance, SHEET_LABEL } from '../../../lib/validate-model';
+  import type { DeclaredType, Provenance, RenderModel } from '../../../lib/validate-model';
+  import { el, renderProvenance, renderSheet } from '../../../lib/report-view';
+  import { buildView, sheetLinks } from '../../../lib/sheet-view';
+  import { READER_PATH, renderSheetView } from '../../../lib/sheet-render';
+
+  const ENDPOINT = '/pagefront/commerce/validate.json';
+  const CHECK = '/pagefront/commerce/validate';
+  const LAID_OUT: DeclaredType[] = ['product', 'organization', 'collection'];
+
+  type Outcome = (RenderModel
+    | { kind: 'page-check'; conformance: RenderModel | null; provenance?: Provenance; sheet_url?: string; final_url: string }
+    | { kind: 'bad-request'; detail: string }
+    | { kind: 'rate-limited' }) & { sheet_url?: string };
+
+  const root = document.getElementById('reader') as HTMLDivElement;
+  const terms = new Set<string>(JSON.parse(root.dataset.terms ?? '[]'));
+  const form = document.getElementById('form') as HTMLFormElement;
+  const input = document.getElementById('input') as HTMLTextAreaElement;
+  const file = document.getElementById('file') as HTMLInputElement;
+  const view = document.getElementById('view') as HTMLDivElement;
+  const checked = document.getElementById('checked') as HTMLElement;
+
+  const UNCHECKED = 'Publisher not checked: a pasted or uploaded sheet has no address. Serve it and read it by URL.';
+
+  function clear(): void {
+    view.replaceChildren();
+    checked.replaceChildren();
+  }
+
+  /** Lays out a parsed sheet, or says why it is not laid out. */
+  function layOut(sheet: unknown): void {
+    if (sheet === null || typeof sheet !== 'object' || Array.isArray(sheet)) {
+      view.append(el('p', 'note problem', 'This is JSON, but no sheet: a sheet is a JSON object with a data block.'));
+      return;
+    }
+    const type = detectDeclaredType(sheet);
+    if (type && !LAID_OUT.includes(type)) {
+      view.append(el('p', 'note', `The reader lays out product, organization and collection sheets. This is a ${SHEET_LABEL[type].toLowerCase()}; its check results are below.`));
+      return;
+    }
+    if (!type) {
+      view.append(el('p', 'note', 'This document does not say which sheet type it is, so it is not laid out. The check results below say what is missing.'));
+      return;
+    }
+    const record = sheet as Record<string, unknown>;
+    renderSheetView(buildView(record, terms), sheetLinks(record), SHEET_LABEL[type], view);
+  }
+
+  function checkedHeading(): void {
+    checked.append(el('h2', null, 'Check results'));
+  }
+
+  function checkLink(url: string): void {
+    const p = el('p', 'note');
+    const a = el('a', null, 'Open this sheet in the Check') as HTMLAnchorElement;
+    a.href = `${CHECK}?url=${encodeURIComponent(url)}`;
+    p.append(a);
+    checked.append(p);
+  }
+
+  /** A pasted or uploaded sheet: laid out and judged here, its publisher not checked. */
+  function readText(text: string): void {
+    clear();
+    let sheet: unknown;
+    try {
+      sheet = JSON.parse(text);
+    } catch (error) {
+      view.append(el('p', 'note problem', `Not valid JSON: ${(error as Error).message}`));
+      return;
+    }
+    layOut(sheet);
+    const model = buildResult(text, 'paste');
+    if (model.kind === 'report' || model.kind === 'layer1') model.provenance = notCheckedProvenance(text);
+    checkedHeading();
+    if (model.kind === 'report' || model.kind === 'layer1') renderProvenance(model.provenance, checked, UNCHECKED);
+    renderSheet(model, checked);
+  }
+
+  /** A URL: the Check endpoint judges it, the browser fetches the sheet to lay it out. */
+  async function readUrl(url: string): Promise<void> {
+    clear();
+    view.append(el('p', 'note', 'Reading…'));
+    let outcome: Outcome;
+    try {
+      const response = await fetch(`${ENDPOINT}?url=${encodeURIComponent(url)}`, { headers: { accept: 'application/json' } });
+      outcome = await response.json() as Outcome;
+    } catch (error) {
+      outcome = { kind: 'fetch-error', detail: (error as Error).message };
+    }
+    view.replaceChildren();
+
+    if (outcome.kind === 'bad-request' || outcome.kind === 'rate-limited') {
+      view.append(el('p', 'note problem', outcome.kind === 'rate-limited'
+        ? 'Too many checks right now. The endpoint is rate-limited per publisher and in total. Try again in a minute.'
+        : outcome.detail));
+      return;
+    }
+
+    const conformance = outcome.kind === 'page-check' ? outcome.conformance : outcome;
+    const provenance = outcome.kind === 'page-check' ? outcome.provenance
+      : (outcome.kind === 'report' || outcome.kind === 'layer1') ? outcome.provenance : undefined;
+    const sheetUrl = outcome.sheet_url ?? (outcome.kind === 'page-check' ? undefined : url);
+
+    if (outcome.kind === 'page-check') {
+      view.append(el('p', 'note', sheetUrl ? `The page declares the sheet ${sheetUrl}.` : 'The page declares no sheet the Check could reach.'));
+    }
+
+    if (sheetUrl && conformance && (conformance.kind === 'report' || conformance.kind === 'layer1' || conformance.kind === 'unknown-type' || conformance.kind === 'unsupported-type' || conformance.kind === 'scope-error')) {
+      try {
+        const response = await fetch(sheetUrl, { headers: { accept: 'application/pagefront+json, application/json;q=0.9' } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        layOut(JSON.parse(await response.text()));
+      } catch (error) {
+        view.append(el('p', 'note problem', `Your browser could not read the sheet at ${sheetUrl} (${(error as Error).message}). ` +
+          'Its server may not allow browsers to read it (the spec recommends Access-Control-Allow-Origin: *). Paste the sheet or upload the file instead; the check results below come from the server.'));
+      }
+    }
+
+    checkedHeading();
+    if (conformance) {
+      renderProvenance(provenance, checked);
+      renderSheet(conformance, checked);
+    } else {
+      checked.append(el('p', 'note', 'No sheet was reached, so nothing was judged. The Check shows the page\'s discovery step by step.'));
+    }
+    checkLink(url);
+  }
+
+  function urlOf(value: string): string | null {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = input.value.trim();
+    if (value.startsWith('{') || value.startsWith('[')) {
+      history.pushState(null, '', READER_PATH);
+      readText(value);
+      return;
+    }
+    const url = urlOf(value);
+    if (!url) {
+      clear();
+      view.append(el('p', 'note problem', 'Paste a sheet URL, a page URL, or the sheet JSON itself.'));
+      return;
+    }
+    history.pushState(null, '', `${READER_PATH}?url=${encodeURIComponent(url)}`);
+    void readUrl(url);
+  });
+
+  file.addEventListener('change', async () => {
+    const chosen = file.files?.[0];
+    if (!chosen) return;
+    const text = await chosen.text();
+    input.value = text;
+    history.pushState(null, '', READER_PATH);
+    readText(text.trim());
+  });
+
+  // The address carries the sheet read by URL: a link into the reader
+  // (from the Check, a case study, or a sheet's own links) opens it, and
+  // Back and Forward return to the sheet read before.
+  function fromAddress(): void {
+    const url = urlOf(new URLSearchParams(location.search).get('url') ?? '');
+    if (url) {
+      input.value = url;
+      void readUrl(url);
+    } else {
+      clear();
+    }
+  }
+  window.addEventListener('popstate', fromAddress);
+  fromAddress();
+</script>
