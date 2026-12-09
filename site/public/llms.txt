@@ -18,7 +18,7 @@ Commerce release 0.7.0 is the current release. It bundles the Product Sheet spec
 - [Collection sheet design notes](https://themachineweb.org/pagefront/spec/commerce/collection-notes.md): the reasoning behind the collection sheet's fields, note by note. Non-normative.
 - [Review sheet](https://themachineweb.org/pagefront/spec/commerce/review.md): the consumer reviews a publisher shows for one subject, a product, a variant family or the seller, each review declaring its subject, source, purchase verification and incentive. For each field, what it means and where its value comes from.
 - [Review sheet design notes](https://themachineweb.org/pagefront/spec/commerce/review-notes.md): the reasoning behind the review sheet's fields, note by note. Non-normative.
-- [Live-state feed](https://themachineweb.org/pagefront/spec/commerce/live-state.md): where a seller publishes current availability and price for its offers, declared on the organization sheet and read by consumers in place of the sheet's values. Joins the next release.
+- [Live-state feed](https://themachineweb.org/pagefront/spec/commerce/live-state.md): where a seller publishes current availability and price for its offers, declared on the organization sheet and read by consumers in place of the sheet's values.
 - [Catalog feed](https://themachineweb.org/pagefront/spec/commerce/feed.md): a bulk listing of a storefront's sellable offers for one market and one language, one element per variant per offer, derived from the product sheets so the platforms' product feeds (Google Merchant Center, Meta Catalog, the OpenAI product feed) come from one file by a mapping table. A Feed and no Sheet: reached only through `pagefront:catalogFeed` on the organization sheet.
 - [Pagefront vocabulary](https://themachineweb.org/pagefront/spec/commerce/vocabulary.md): every term Pagefront adds on top of Schema.org, what it means, and why Schema.org could not carry it. Includes the JSON-LD context.
 - Every term IRI under https://themachineweb.org/pagefront/vocabulary/ resolves: JSON-LD describing the term to a client asking for application/ld+json, a redirect to the term's entry on the vocabulary page otherwise; the namespace IRI answers the whole vocabulary as one graph.
@@ -52,6 +52,9 @@ Commerce release 0.7.0 is the current release. It bundles the Product Sheet spec
 - [Link prompt, Shopify](https://themachineweb.org/pagefront/publish/link/shopify.md): makes the served sheets findable from the shop's pages, through a metafield per page and one block in the theme.
 - [Link prompt, WooCommerce](https://themachineweb.org/pagefront/publish/link/woocommerce.md): the same, through a custom field per page and a Code Snippets snippet, which also serves the entry point.
 - [Link prompt, any other platform](https://themachineweb.org/pagefront/publish/link/generic.md): the same, the field and the code handed to whoever runs the site as a brief, or the body sentence pasted by the merchant.
+- [Check prompt, Shopify](https://themachineweb.org/pagefront/publish/check/shopify.md): checks that the shop's sheets are found the way an agent finds them, from the entry point through the sheets and the links between them, runs the Check on each page, and reports what to fix and in which phase.
+- [Check prompt, WooCommerce](https://themachineweb.org/pagefront/publish/check/woocommerce.md): the same for a WooCommerce shop.
+- [Check prompt, any other platform](https://themachineweb.org/pagefront/publish/check/generic.md): the same for a shop on any other platform.
 - [Publish with a code assistant](https://themachineweb.org/pagefront/publish/code-assistant): the developer version, one prompt per platform for a code assistant with a terminal, which takes a whole catalogue through the four phases in one run.
 - [Code prompt, Shopify](https://themachineweb.org/pagefront/publish/code-assistant/shopify.md): the prompt for a Shopify shop; its page is the same address without `.md`.
 - [Code prompt, WooCommerce](https://themachineweb.org/pagefront/publish/code-assistant/woocommerce.md): the same for a WooCommerce shop.
@@ -64,6 +67,7 @@ Derived from a public product page by the project, checked field by field; not p
 
 - [Nitto Knitwear, Youri turtleneck: product sheet](https://themachineweb.org/pagefront/commerce/case-studies/nitto/pull-col-roule-youri-orange.fr.json): a ProductGroup with per-size variants, provenance, delivery and the stockists.
 - [Nitto Knitwear: organization sheet](https://themachineweb.org/pagefront/commerce/case-studies/nitto/nitto-knitwear.fr.json)
+- [Nitto Knitwear: catalog feed](https://themachineweb.org/pagefront/commerce/case-studies/nitto/nitto-feed-fr-eur.fr.json): the storefront's offers for France, in euros, in French, one element per variant, reached from the organization sheet.
 - [Case study writeup](https://themachineweb.org/pagefront/commerce/case-studies/nitto): what the page says today, what the sheet adds, where the data came from.
 - [AFS Blackbird V3: product sheet](https://themachineweb.org/pagefront/commerce/case-studies/blackbird/blackbird-v3.en.json): a ten-size foil board with per-size price and stock, a spec table with units and the rider-weight guide.
 - [Foil And Co (AFS): organization sheet](https://themachineweb.org/pagefront/commerce/case-studies/blackbird/afs.en.json): the manufacturer and its dealer network.

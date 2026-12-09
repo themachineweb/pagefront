@@ -354,7 +354,6 @@ a.doc-schema:hover{ color:var(--ink); border-color:var(--ink); text-decoration:n
 
 /* rendered repository markdown */
 .doc-body{ margin-top: clamp(2rem,5vw,3rem); }
-.doc-body > h1:first-child{ display:none; } /* the markdown repeats the page title */
 .doc-body h2{
   font-family:var(--sans);
   font-weight:700;

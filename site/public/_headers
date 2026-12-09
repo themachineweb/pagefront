@@ -1,44 +1,72 @@
 # Workers static-assets header rules (developers.cloudflare.com/workers/static-assets/headers/).
 # The prompt is served as a markdown file; without a charset, browsers guess a
-# legacy encoding and mangle the em dashes and the euro sign.
+# legacy encoding and mangle the em dashes and the euro sign. Each markdown
+# file names its rendered page as canonical, so search engines index the page
+# and the file stays served for the models that read it
+# (developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
+# A design-notes file names the page of its document, where the notes render.
 /pagefront/publish/write/*.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/publish/write/:splat>; rel="canonical"
 /pagefront/publish/serve/*.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/publish/serve/:splat>; rel="canonical"
 /pagefront/publish/link/*.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/publish/link/:splat>; rel="canonical"
 /pagefront/publish/check/*.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/publish/check/:splat>; rel="canonical"
 /pagefront/publish/code-assistant/*.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/publish/code-assistant/:splat>; rel="canonical"
 
 # The spec documents' markdown twins, and the model-facing index.
 /pagefront/spec/commerce/product.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/product>; rel="canonical"
 /pagefront/spec/commerce/product-notes.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/product>; rel="canonical"
 /pagefront/spec/commerce/organization.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/organization>; rel="canonical"
 /pagefront/spec/commerce/organization-notes.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/organization>; rel="canonical"
 /pagefront/spec/commerce/collection.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/collection>; rel="canonical"
 /pagefront/spec/commerce/collection-notes.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/collection>; rel="canonical"
 /pagefront/spec/commerce/review.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/review>; rel="canonical"
 /pagefront/spec/commerce/review-notes.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/review>; rel="canonical"
+/pagefront/spec/commerce/live-state.md
+	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/live-state>; rel="canonical"
+/pagefront/spec/commerce/feed.md
+	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/feed>; rel="canonical"
 /pagefront/spec/commerce/vocabulary.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/vocabulary>; rel="canonical"
 /pagefront/spec/commerce/rules.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/rules>; rel="canonical"
 /pagefront/spec/commerce/scoring.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/scoring>; rel="canonical"
 /pagefront/spec/core/discovery.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/core/discovery>; rel="canonical"
 /pagefront/spec/core/linter.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/core/linter>; rel="canonical"
 /llms.txt
 	Content-Type: text/plain; charset=utf-8
 
@@ -87,6 +115,7 @@
 
 /pagefront/spec/commerce/releases.md
 	Content-Type: text/markdown; charset=utf-8
+	Link: <https://themachineweb.org/pagefront/spec/commerce/releases>; rel="canonical"
 
 # The case studies' sheets are Pagefront sheets served from this domain:
 # application/json, as "Serving" in core/spec/discovery.md recommends (the
