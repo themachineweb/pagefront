@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SPEC_DOCS, SPEC_BASE } from './src/lib/spec-routes.mjs';
-import { CASE_STUDIES, CASE_STUDIES_BASE } from './src/lib/case-study-routes.mjs';
+import { CASE_STUDIES, CASE_STUDIES_BASE, UNLISTED_PATHS as UNLISTED } from './src/lib/case-study-routes.mjs';
 import { lastmodOf } from './src/lib/sitemap-lastmod.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -221,12 +221,6 @@ function renderDesignNotes() {
   };
 }
 
-// Cases the index lists without a link stay out of the sitemap too; their
-// pages still build at their routes.
-const UNLISTED = new Set(
-  Object.values(CASE_STUDIES).filter((c) => c.unlinked).map((c) => `${CASE_STUDIES_BASE}/${c.route}`)
-);
-
 /**
  * A rendered document's own H1 repeats the title its page already shows in
  * the page's H1, so it is dropped from the output: one H1 per page. Scoped
@@ -289,6 +283,8 @@ export default defineConfig({
   site: 'https://themachineweb.org',
   integrations: [
     sitemap({
+      // Cases the index lists without a link stay out of the sitemap too;
+      // their pages still build at their routes, marked noindex.
       filter: (page) => !UNLISTED.has(new URL(page).pathname),
       // <lastmod> from the git history of each page's sources
       // (src/lib/sitemap-lastmod.mjs); none in a shallow clone.
