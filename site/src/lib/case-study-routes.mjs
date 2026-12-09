@@ -41,9 +41,11 @@ export const CASE_STUDIES = {
     sheets: [
       { file: 'blackbird-v3.en.json', label: 'Product sheet — Blackbird V3', kind: 'product' },
       { file: 'afs.en.json', label: 'Organization sheet — Foil And Co (AFS)', kind: 'organization' },
+      { file: 'end-of-line.en.json', label: 'Collection sheet — End of line', kind: 'collection' },
+      { file: 'good-deals.en.json', label: 'Collection sheet — Good deals', kind: 'collection' },
     ],
     description:
-      'Pagefront case study: the AFS Blackbird V3 as a ten-size product sheet and Foil And Co’s organization sheet — what the page says today, what the sheet adds, and what publishing would take.',
+      'Pagefront case study: the AFS Blackbird V3 as a ten-size product sheet, Foil And Co’s organization sheet and the two listings the board sits in — what the page says today, what the sheet adds, and what publishing would take.',
   },
   'commerce/case-studies/kimai/case-study': {
     route: '_kimai',

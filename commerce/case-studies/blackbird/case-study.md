@@ -3,7 +3,8 @@
 Commerce release 0.7.0. Sheets derived from the live site and verified against
 it on 2026-09-04; the product sheet re-verified on 2026-09-30, and its
 prices read again from the rendered page on 2026-10-02 and on 2026-10-26;
-both sheets re-verified on 2026-10-27 and again on 2026-12-07.
+both sheets re-verified on 2026-10-27 and again on 2026-12-07. Two
+collection sheets derived from the live listing pages on 2026-12-09.
 
 ## The merchant and the product
 
@@ -80,6 +81,12 @@ treat statements that disagree. The prices follow the specification's
   merchant would likely prefer "downwind boards".
 - **Store-wide terms live once.** The legal withdrawal terms and delivery
   clauses sit on the organization sheet.
+- **An identifier for each size.** The shop publishes no SKU, barcode or
+  part number: the product record's `sku` and its barcode field are empty
+  on every size, and the structured data names none. A Commerce Catalog
+  Feed needs one identifier per element, so this case has no Feed (see
+  "Catalog feed"). AFS would choose the identifier it publishes, a SKU or
+  the boards' barcodes, before a Feed can be built.
 
 Where the site contradicts itself:
 
@@ -139,6 +146,72 @@ organization identified on the company's own domain so a future AHD sheet
 can share it. The organization sheet exercises all three roles, the SIREN
 rung of the registration ladder, and a 97-entry reseller list with typed
 dealer categories.
+
+## Collection sheets
+
+Two Commerce Collection Sheets describe the listing the board sits in and
+the listing above it. The board's breadcrumb, in the product record the
+page ships, is Good deals, then End of line, and both are categories of the
+shop's WooCommerce tree, so both sheets are of kind `category`.
+
+- `end-of-line.en.json` describes
+  https://afs-foiling.com/product-category/good-deals/end-of-line, which
+  shows "19 results" on one page. Its `hasPart` lists the 19 products in
+  the page's order, the Blackbird V3 sixteenth, and its `isPartOf` names
+  Good deals.
+- `good-deals.en.json` describes
+  https://afs-foiling.com/product-category/good-deals, which shows "33
+  results". The page data names two subcategories, End of line and Second
+  choice, and every product of either is also on the Good deals page. A
+  sheet lists a set's direct members only, so Good deals lists its two
+  subcategories, in the place the page gives them above the products, and
+  the three products that sit in neither: Flyer Front Wing, Flyer Full
+  Set and Pure Fuselink Foil. It has no parent, and the organization sheet
+  names it in `hasOfferCatalog`, the entry point to the shop's catalogue.
+
+The product sheet names End of line in `isPartOf`, beside its `category`
+string, which says the same thing in words.
+
+Each member entry carries the product's page, its name as the tile shows
+it, and an `@id` on the pattern of the Blackbird's own. Only the Blackbird
+V3 has a sheet, so only its entry carries `pagefront:sheetUrl`; the other
+entries, and Second choice, carry none, and the Check warns on each with
+COL-W-002, which is accurate. A tile that shows "From" before its price is
+a product with options and is declared a `ProductGroup`; a tile without it
+is declared a `Product`. That reading of the tile is the editor's.
+
+Two other listings were read and are left out. The product record also
+assigns the board to All boards and to Downwind foil, and neither page
+shows it: All boards renders 12 boards and Downwind foil 23 products, the
+Blackbird V3 in neither. The record marks the board as a whole out of
+stock, every size at zero units with back orders allowed, which may be why
+those listings leave it out; nothing read states the rule. A sheet
+describes its page, so the product sheet names End of line alone. The
+Wing Foil page links the Blackbird range from its buying guide and does
+not list the V3 among its 38 products.
+
+The End of line tile shows the board at "From 2299,00 €" struck through to
+"1637,30 €", the figure the page's structured data also gives and the
+product page did not render on 2026-12-07. A collection sheet carries no
+price, so the figure stays out of both collection sheets, and the
+product's offers keep the prices the product page renders.
+
+Both sheets carry an `expires_at` one day after reading, as a listing
+whose members change with stock should.
+
+## Catalog feed
+
+This case has no Commerce Catalog Feed. A Feed lists one element per size
+for a market, and every element carries one identifier among `sku`,
+`gtin`, `gtin13`, `mpn` and `productID`, which the platforms the Feed
+serves use as the item's id. The product sheet's ten sizes carry none,
+since the shop publishes none. On 2026-12-09 the product records of the
+Blackbird V3 and of the Blackbird Skinny were read: both have an empty
+`sku` and an empty barcode field on every size, and the structured data of
+both pages names no identifier. The records do number each size with the
+shop's internal variation ID, 293945 to 293954 for the V3; the sheet does
+not publish an internal ID as the product's identifier, and the choice of
+one is AFS's.
 
 ## Method
 
@@ -214,6 +287,17 @@ of sale, a Texas warehouse and dollar prices; the page read as a French
 visitor shows euro prices, and the sheets carry that market alone. The
 page weights were not re-measured.
 
+
+Sources read on 2026-12-09, each once and spaced, with English as the
+browser language: the product page rendered in a headless
+browser at 18:34 UTC, for the product record and its categories; the
+listings Wing Foil at 18:41, All boards at 18:45, Downwind foil at 18:47,
+End of line at 18:48, Good deals at 18:49 and Second choice at 18:51, each
+rendered in a headless browser and scrolled to its end. The tiles, their
+order and the result counts are read from the rendered pages, the
+subcategories of Good deals from the page's own data. The Blackbird
+Skinny's product page was rendered once at 19:05, for its identifiers
+alone; no other product page was opened.
 
 ## Declared absences
 
@@ -297,4 +381,10 @@ group and on the factory stand.
   every quoted statement unchanged; 97 resellers as before; Culture foil
   gains its telephone number. The envelope carries the day's
   `generated_at` and a new `expires_at`.
-
+- **2026-12-09** — collection sheets added for End of line and Good deals,
+  from the two listing pages, the Second choice listing and the product
+  page, each rendered once in a headless browser; the product sheet names
+  End of line in `isPartOf` and the organization sheet names Good deals in
+  `hasOfferCatalog`. No other value changed.
+  No Catalog Feed: the shop publishes no identifier for a size, which a
+  Feed element requires.
