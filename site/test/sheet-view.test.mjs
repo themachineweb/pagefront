@@ -160,7 +160,7 @@ test("a list is a table for variants and members, or when every entry holds plai
   const field = (key, value) => ({ kind: "field", key, label: key, value, valueKind: "text" });
   const node = (...children) => ({ kind: "node", key: "x", label: "x", children });
   assert.equal(isTable({ kind: "list", key: "values", items: [node(field("size", "S"), field("value", "66"))] }), true);
-  assert.equal(isTable({ kind: "list", key: "offers", items: [node(field("price", "1"), node())] }), false);
+  assert.equal(isTable({ kind: "list", key: "pagefront:featureGroup", items: [node(field("name", "1"), node())] }), false);
   assert.equal(isTable({ kind: "list", key: "hasVariant", items: [node(node())] }), true);
   assert.equal(isTable({ kind: "list", key: "image", items: [field("image", "https://merchant.example/a.jpg")] }), false);
   assert.equal(isTable({ kind: "list", key: "hasVariant", items: [] }), false);
