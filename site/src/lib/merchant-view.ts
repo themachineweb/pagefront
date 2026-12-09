@@ -211,6 +211,41 @@ function propertyFields(list: ListView): FieldView[] | null {
   return [...merged].map(([label, values]) => field(`property:${label}`, label, values.join(', ')));
 }
 
+/** The shared start of the names up to a separator: "Dimensions — " in "Dimensions — 7’6 x 18″". */
+function sharedHead(names: string[]): string {
+  if (names.length < 2) return '';
+  let head = names[0];
+  for (const n of names) while (!n.startsWith(head)) head = head.slice(0, -1);
+  const cut = Math.max(...[' — ', ' – ', ' - ', ': '].map((sep) => (head.includes(sep) ? head.lastIndexOf(sep) + sep.length : -1)));
+  return cut > 0 ? head.slice(0, cut) : '';
+}
+
+/**
+ * Feature groups that each list properties (a size's dimensions, say) as
+ * one table: a row per group, a column per property, what every group
+ * states alike said once under it.
+ */
+function featureTable(list: ListView, ctx: Ctx): ListView | null {
+  if (list.items.length < 2) return null;
+  const rows: NodeView[] = [];
+  for (const entry of list.items) {
+    if (entry.kind !== 'node') return null;
+    const feature = child(entry, 'feature');
+    const props = feature?.kind === 'list' ? propertyFields(feature) : null;
+    if (!props) return null;
+    rows.push({ kind: 'node', key: entry.key, label: text(entry, 'name') ?? entry.label, children: props });
+    const others = visible(entry).filter((c) => !['name', 'feature', 'sortOrder'].includes(c.key));
+    rows[rows.length - 1].children.push(...others.map((c) => humanize(c, ctx)).filter((c): c is ItemView => c !== null));
+  }
+  const head = sharedHead(rows.map((r) => r.label));
+  const items = rows.map((r) => {
+    const name = r.label.slice(head.length);
+    return { ...r, label: name, children: [field('name', '', name), ...r.children] };
+  });
+  const title = head.replace(/[\s—–:-]+$/, '');
+  return shareCommon({ kind: 'list', key: list.key, label: title || labelFor(list.key), items });
+}
+
 /** One item as the merchant reads it, or null when nothing of it is for a merchant. */
 function humanize(item: ItemView, ctx: Ctx): ItemView | null {
   if (HIDDEN.has(item.key)) return null;
@@ -227,6 +262,8 @@ function humanize(item: ItemView, ctx: Ctx): ItemView | null {
 
   if (item.kind === 'list') {
     if (item.items.length > 0 && item.items.every((e) => mediaOf(e))) return { ...item, label };
+    const features = featureTable(item, ctx);
+    if (features) return features;
     const props = propertyFields(item);
     if (props) return props.length === 1 ? { ...props[0], key: item.key } : { kind: 'node', key: item.key, label, children: props };
     const items = item.items.map((e) => humanizeEntry(e, ctx)).filter((e): e is ItemView => e !== null);
@@ -321,7 +358,7 @@ function humanizeChildren(children: ItemView[], ctx: Ctx): ItemView[] {
   return out;
 }
 
-/** What every offer states alike, said once after the table. */
+/** What every entry states alike (every offer, every size), said once after the table. */
 function shareCommon(list: ListView): ListView {
   const nodes = list.items.filter((e): e is NodeView => e.kind === 'node');
   if (nodes.length < 2 || nodes.length !== list.items.length) return list;

@@ -146,7 +146,7 @@ function fields(items: GroupItem[]): HTMLElement {
       const dd = el('dd', 'full');
       dd.append(table(item));
       if (item.common && item.common.length > 0) {
-        dd.append(el('p', 'common', 'Same for every offer'), fields(item.common));
+        dd.append(el('p', 'common', item.key === 'offers' ? 'Same for every offer' : 'Same for all'), fields(item.common));
       }
       dl.append(dt, dd);
     } else if (item.kind === 'node' && sizeTableOf(item)) {
