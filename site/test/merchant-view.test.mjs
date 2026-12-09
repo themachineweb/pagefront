@@ -1,0 +1,88 @@
+/**
+ * The reader's merchant view (src/lib/merchant-view.ts): the sheet as a
+ * merchant skims it, against the case-study sheets the site serves. No
+ * JSON-LD machinery reaches the page, values read as words, prices as
+ * prices, and what every offer shares is said once.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { buildView, groupView } from "../src/lib/sheet-view.ts";
+import { merchantGroups, priceText, valueText } from "../src/lib/merchant-view.ts";
+import { collectTerms } from "../src/lib/vocabulary-terms.mjs";
+import { CASE_STUDIES } from "../src/lib/case-study-routes.mjs";
+
+const REPO = fileURLToPath(new URL("../..", import.meta.url));
+const TERMS = new Set([...collectTerms().values()].filter((t) => t.kind === "property").map((t) => t.name));
+const SHEETS = Object.values(CASE_STUDIES).flatMap((c) =>
+  c.sheets.filter((s) => ["product", "organization", "collection"].includes(s.kind)).map((s) => ({
+    file: `${c.folder}/${s.file}`,
+    kind: s.kind,
+    sheet: JSON.parse(readFileSync(`${REPO}/${c.folder}/${s.file}`, "utf8")),
+  })),
+);
+const merchant = ({ sheet, kind }) => merchantGroups(groupView(buildView(sheet, TERMS), kind, TERMS));
+
+/** Every item the merchant view draws, media and size-chart internals aside (the renderer draws those). */
+function walk(items, out = []) {
+  for (const item of items) {
+    out.push(item);
+    if (item.kind === "node" && !["image", "logo", "video", "pagefront:sizeChart"].includes(item.key)) walk(item.children, out);
+    if (item.kind === "list" && !["image", "video"].includes(item.key)) walk([...item.items, ...(item.common ?? [])], out);
+    if (item.kind === "absence") walk(item.details, out);
+  }
+  return out;
+}
+
+test("values read as words", () => {
+  assert.equal(valueText("availability", "https://schema.org/InStock"), "In stock");
+  assert.equal(valueText("itemCondition", "https://schema.org/NewCondition"), "New");
+  assert.equal(valueText("variesBy", "https://schema.org/size"), "Size");
+  assert.equal(valueText("countryOfOrigin", "FR"), "France");
+  assert.equal(valueText("inLanguage", "fr"), "French");
+  assert.equal(valueText("valueAddedTaxIncluded", "true"), "Yes");
+  assert.equal(valueText("earliest", "2026-10-30"), "30 Oct 2026");
+  assert.equal(valueText("role", "brand_owner"), "Brand owner");
+  assert.equal(valueText("stage", "knitting"), "Knitting");
+  assert.equal(valueText("handle", "nittoknitwear"), "nittoknitwear", "a handle keeps its case");
+  assert.equal(valueText("sku", "SHP_YOURI_S"), "SHP_YOURI_S");
+  assert.equal(priceText("195.00", "EUR"), "€195.00");
+});
+
+for (const entry of SHEETS) {
+  test(`${entry.file}: nothing technical reaches the page`, () => {
+    const { groups } = merchant(entry);
+    assert.ok(!groups.some((g) => g.id === "sheet"), "no Sheet group");
+    for (const item of walk(groups.flatMap((g) => g.items))) {
+      assert.ok(!["@type", "@id", "@context", "$schema", "pagefront:sheetUrl"].includes(item.key), `${item.key} is hidden`);
+      if (item.kind === "field") assert.ok(!/^https?:\/\/schema\.org\//.test(item.value) || item.valueKind === "url" && item.text, `${item.label}: ${item.value} is put in words`);
+    }
+  });
+}
+
+test("the Nitto product, as a merchant reads it", () => {
+  const { groups } = merchant(SHEETS.find((s) => s.file.endsWith("pull-col-roule-youri-orange.fr.json")));
+  const group = (id) => groups.find((g) => g.id === id).items;
+  const valueOf = (items, label) => items.find((i) => i.label === label);
+
+  assert.equal(valueOf(group("characteristics"), "Weight").value, "850 g (En taille L)");
+  assert.equal(valueOf(group("characteristics"), "Fit").value, "droite");
+  assert.equal(valueOf(group("characteristics"), "Country of origin").value, "France");
+  assert.equal(valueOf(group("characteristics"), "Composition").items[0].value, "100% laine mérinos extra-fine");
+  assert.equal(valueOf(group("identity"), "GTIN").reason, "Not disclosed");
+
+  const offers = valueOf(group("offers"), "Offers");
+  assert.equal(valueOf(offers.common, "Price").value, "€195.00 incl. VAT");
+  assert.equal(valueOf(offers.common, "Item condition").value, "New");
+  assert.equal(valueOf(offers.common, "Seller").text, "Nitto Knitwear");
+  assert.equal(valueOf(offers.items[0].children, "Item").value, "Pull Col Roulé Youri - Orange — S");
+  assert.equal(valueOf(offers.items[0].children, "Availability").value, "Limited availability");
+});
+
+test("the Nitto organization, as a merchant reads it", () => {
+  const { groups } = merchant(SHEETS.find((s) => s.file.endsWith("nitto-knitwear.fr.json")));
+  const items = groups.flatMap((g) => g.items);
+  assert.equal(items.find((i) => i.label === "RCS").value, "808 641 435 R.C.S. Nanterre");
+  assert.equal(items.find((i) => i.label === "Address").value, "45-47 rue de la Porte de Trivaux, 92140 Clamart, France");
+});

@@ -1,0 +1,377 @@
+/**
+ * The reader's merchant view (decided with the user, 2026-12-09): the
+ * sheet as a merchant skims it, with nothing technical. groupView
+ * (sheet-view.ts) sorts the fields; this module turns each group into
+ * what a person reads:
+ *
+ * - JSON-LD and envelope machinery goes: types, identifiers, contexts,
+ *   the envelope, sheet links (listed apart, under "Linked sheets").
+ * - Values read as words: "In stock" for https://schema.org/InStock,
+ *   "France" for FR, "French" for fr, "850 g" for a quantity, "€195.00
+ *   incl. VAT" for a price, "Brand owner" for brand_owner, "Yes" for true.
+ * - A reference to another node by @id reads as that node's name; a
+ *   reference to a variant as the variant's name.
+ * - Name/value properties (additionalProperty and the like) become fields
+ *   of their own: "Fit: droite".
+ * - What every offer shares is said once, under the offers.
+ *
+ * Pictures and size charts keep their shape: sheet-render.ts draws them.
+ * DOM-free and unit-tested (test/merchant-view.test.mjs).
+ */
+import { labelOf, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, webUrl } from './sheet-view.ts';
+import type { AbsenceView, FieldView, GroupedSheet, GroupItem, GroupView, ItemView, ListView, NodeView, SheetLink } from './sheet-view.ts';
+
+/** Keys a merchant has no use for. */
+const HIDDEN = new Set(['@type', '@id', '@context', '$schema', 'pagefront:sheetUrl']);
+
+/** Labels that read better to a merchant than the property's own name. */
+const LABELS: Record<string, string> = {
+  url: 'Page',
+  inLanguage: 'Language',
+  'pagefront:availableLanguages': 'Languages',
+  hasVariant: 'Variants',
+  isVariantOf: 'Family',
+  itemOffered: 'Item',
+  acceptedPaymentMethod: 'Payment methods',
+  paymentAccepted: 'Payment methods',
+  hasMerchantReturnPolicy: 'Returns',
+  'pagefront:estimatedDelivery': 'Estimated delivery',
+  'pagefront:commerceRole': 'Role',
+  'pagefront:materialComposition': 'Composition',
+  'pagefront:legalEntity': 'Legal entities',
+  'pagefront:manufacturingChain': 'Made in',
+  hasCertification: 'Certifications',
+  iso6523Code: 'ISO 6523 code',
+};
+
+/** UN/CEFACT unit codes, as people write them. */
+export const UNITS: Record<string, string> = {
+  GRM: 'g', KGM: 'kg', CMT: 'cm', MMT: 'mm', MTR: 'm', LTR: 'L', MLT: 'ml', INH: 'in', LBR: 'lb', ONZ: 'oz',
+};
+
+/** The four reasons of a declared absence, in words. */
+const REASONS: Record<string, string> = {
+  none: 'None',
+  notApplicable: 'Not applicable',
+  undisclosed: 'Not disclosed',
+  onRequest: 'On request',
+};
+
+const COUNTRY_KEYS = new Set(['countryOfOrigin', 'addressCountry', 'country', 'areaServed', 'applicableCountry', 'eligibleRegion']);
+/** Fields whose values are words from a closed list, written in lower case: role, stage, platform. */
+const ENUM_KEYS = new Set(['role', 'stage', 'platform', 'pagefront:commerceRole', 'variesBy', 'fitProfile', 'scope', 'pagefront:collectionKind', 'reason', 'method']);
+const LANGUAGE_KEYS = new Set(['inLanguage', 'lang']);
+
+export function labelFor(key: string): string {
+  return LABELS[key] ?? labelOf(key);
+}
+
+function displayName(kind: 'region' | 'language', code: string): string {
+  try {
+    return new Intl.DisplayNames(['en'], { type: kind }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** A value as words: enumerations, codes, dates and booleans. */
+export function valueText(key: string, value: string): string {
+  const term = /^https?:\/\/schema\.org\/([A-Za-z]+)$/.exec(value);
+  if (term) return labelOf(key === 'itemCondition' ? term[1].replace(/Condition$/, '') : term[1]);
+  if (COUNTRY_KEYS.has(key) && /^[A-Z]{2}$/.test(value)) return displayName('region', value);
+  if (LANGUAGE_KEYS.has(key) && /^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(value)) return displayName('language', value);
+  if (value === 'true') return 'Yes';
+  if (value === 'false') return 'No';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const date = new Date(`${value}T00:00:00Z`);
+    if (!Number.isNaN(date.getTime())) return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+  // An enumerated word: brand_owner, true_to_size anywhere; knitting where the field is an enumeration.
+  if (/^[a-z]+(_[a-z0-9]+)+$/.test(value) || (ENUM_KEYS.has(key) && /^[a-z]+$/.test(value))) return labelOf(value);
+  return value;
+}
+
+export function priceText(price: string, currency: string | undefined): string {
+  const amount = Number(price);
+  if (!currency || Number.isNaN(amount)) return currency ? `${price} ${currency}` : price;
+  try {
+    return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(amount);
+  } catch {
+    return `${price} ${currency}`;
+  }
+}
+
+function field(key: string, label: string, value: string, href?: string): FieldView {
+  return href
+    ? { kind: 'field', key, label, value: href, text: value, valueKind: 'url' }
+    : { kind: 'field', key, label, value, valueKind: 'text' };
+}
+
+function child(node: NodeView, key: string): ItemView | undefined {
+  return node.children.find((c) => c.key === key);
+}
+
+function text(node: NodeView, key: string): string | undefined {
+  const c = child(node, key);
+  return c?.kind === 'field' ? c.value : undefined;
+}
+
+function visible(node: NodeView): ItemView[] {
+  return node.children.filter((c) => !HIDDEN.has(c.key));
+}
+
+interface Ctx {
+  /** The name of every node the sheet names, by @id. */
+  names: Map<string, string>;
+}
+
+/** Every @id in the sheet that comes with a name. */
+function collectNames(items: ItemView[], names: Map<string, string>): void {
+  for (const item of items) {
+    if (item.kind === 'node') {
+      const id = text(item, '@id');
+      const name = text(item, 'name');
+      if (id && name && !names.has(id)) names.set(id, name);
+      collectNames(item.children, names);
+    } else if (item.kind === 'list') collectNames(item.items, names);
+  }
+}
+
+/** A quantity as one line: "850 g (En taille L)", "75–95 kg". */
+function quantityText(node: NodeView): string | undefined {
+  const keys = visible(node).map((c) => c.key);
+  const allowed = new Set(['value', 'unitCode', 'unitText', 'description', 'minValue', 'maxValue', 'currency']);
+  if (keys.length === 0 || keys.some((k) => !allowed.has(k))) return undefined;
+  const value = text(node, 'value');
+  const min = text(node, 'minValue');
+  const max = text(node, 'maxValue');
+  if (value === undefined && min === undefined && max === undefined) return undefined;
+  const currency = text(node, 'currency');
+  if (currency && value !== undefined) return priceText(value, currency);
+  const code = text(node, 'unitCode');
+  const unit = text(node, 'unitText') ?? (code ? UNITS[code] ?? code : undefined);
+  const amount = value ?? (min !== undefined && max !== undefined ? `${min}–${max}` : min !== undefined ? `from ${min}` : `up to ${max}`);
+  const description = text(node, 'description');
+  return `${amount}${unit ? ` ${unit}` : ''}${description ? ` (${description})` : ''}`;
+}
+
+/** A composition entry as one line: "100% laine mérinos extra-fine". */
+function shareText(node: NodeView): string | undefined {
+  const keys = visible(node).map((c) => c.key);
+  const material = text(node, 'material');
+  const percentage = text(node, 'percentage');
+  if (!material || keys.some((k) => k !== 'material' && k !== 'percentage')) return undefined;
+  return percentage ? `${percentage}% ${material}` : material;
+}
+
+/** A delivery estimate as one line: the merchant's own sentence, else the dates. */
+function deliveryText(node: NodeView): string | undefined {
+  const keys = visible(node).map((c) => c.key);
+  if (keys.length === 0 || keys.some((k) => !['earliest', 'latest', 'description'].includes(k))) return undefined;
+  const description = text(node, 'description');
+  if (description) return description;
+  const earliest = text(node, 'earliest');
+  const latest = text(node, 'latest');
+  const day = (v: string | undefined) => (v ? valueText('date', v) : undefined);
+  return [day(earliest), day(latest)].filter(Boolean).join(' – ') || undefined;
+}
+
+/** A postal address as one line. */
+function addressText(node: NodeView): string | undefined {
+  if (text(node, '@type') !== 'PostalAddress') return undefined;
+  const country = text(node, 'addressCountry');
+  const parts = [
+    text(node, 'streetAddress'),
+    [text(node, 'postalCode'), text(node, 'addressLocality')].filter(Boolean).join(' '),
+    text(node, 'addressRegion'),
+    country ? valueText('addressCountry', country) : undefined,
+  ].filter((p): p is string => Boolean(p));
+  return parts.length > 0 ? parts.join(', ') : undefined;
+}
+
+/** A name/value property: the label and the value as written. */
+function propertyOf(node: NodeView): { label: string; value: string } | null {
+  const type = text(node, '@type');
+  if (type !== 'PropertyValue') return null;
+  const name = text(node, 'name') ?? text(node, 'propertyID');
+  const raw = text(node, 'pagefront:presentationValue') ?? text(node, 'presentationValue') ?? text(node, 'value');
+  if (!name || raw === undefined) return null;
+  const code = text(node, 'unitCode');
+  const unit = text(node, 'unitText') ?? (code ? UNITS[code] ?? code : undefined);
+  const presented = text(node, 'pagefront:presentationValue') ?? text(node, 'presentationValue');
+  return { label: labelOf(name), value: presented ? raw : `${valueText('value', raw)}${unit ? ` ${unit}` : ''}` };
+}
+
+/** Properties as fields, one per name: "Discipline: downwind, light wind wingfoiling". */
+function propertyFields(list: ListView): FieldView[] | null {
+  const props = list.items.map((e) => (e.kind === 'node' ? propertyOf(e) : null));
+  if (props.length === 0 || props.some((p) => p === null)) return null;
+  const merged = new Map<string, string[]>();
+  for (const p of props as { label: string; value: string }[]) merged.set(p.label, [...(merged.get(p.label) ?? []), p.value]);
+  return [...merged].map(([label, values]) => field(`property:${label}`, label, values.join(', ')));
+}
+
+/** One item as the merchant reads it, or null when nothing of it is for a merchant. */
+function humanize(item: ItemView, ctx: Ctx): ItemView | null {
+  if (HIDDEN.has(item.key)) return null;
+  const label = labelFor(item.key);
+
+  if (item.kind === 'field') {
+    if (item.valueKind === 'image') return { ...item, label };
+    if (item.valueKind === 'url') {
+      const words = valueText(item.key, item.value);
+      return words !== item.value ? field(item.key, label, words) : { ...item, label };
+    }
+    return field(item.key, label, valueText(item.key, item.value));
+  }
+
+  if (item.kind === 'list') {
+    if (item.items.length > 0 && item.items.every((e) => mediaOf(e))) return { ...item, label };
+    const props = propertyFields(item);
+    if (props) return props.length === 1 ? { ...props[0], key: item.key } : { kind: 'node', key: item.key, label, children: props };
+    const items = item.items.map((e) => humanizeEntry(e, ctx)).filter((e): e is ItemView => e !== null);
+    if (items.length === 0) return null;
+    const list: ListView = { kind: 'list', key: item.key, label, items };
+    return item.key === 'offers' ? shareCommon(list) : list;
+  }
+
+  // A node.
+  if (mediaOf(item)) return { ...item, label };
+  if (sizeTableOf(item)) {
+    const rest = visible(item).filter((c) => !SIZE_TABLE_KEYS.has(c.key)).map((c) => humanize(c, ctx)).filter((c): c is ItemView => c !== null);
+    return { ...item, label, type: undefined, children: [...rest, ...item.children.filter((c) => SIZE_TABLE_KEYS.has(c.key))] };
+  }
+  const line = quantityText(item) ?? addressText(item) ?? shareText(item) ?? deliveryText(item);
+  if (line) return field(item.key, label, line);
+  const property = propertyOf(item);
+  if (property) return field(item.key, property.label, property.value);
+  const id = text(item, '@id');
+  const shown = visible(item);
+  if (shown.length === 0) {
+    const name = id ? ctx.names.get(id) : undefined;
+    return name ? field(item.key, label, name) : null;
+  }
+  // A party or a page: its name, linked to its page when it has one.
+  const name = text(item, 'name');
+  const page = text(item, 'url');
+  if (name && shown.every((c) => c.key === 'name' || c.key === 'url')) return field(item.key, label, name, page && webUrl(page) ? page : undefined);
+  const lang = text(item, 'lang');
+  if (lang && page && shown.every((c) => c.key === 'lang' || c.key === 'url')) return field(item.key, label, valueText('lang', lang), page);
+
+  // A wrapper around one object reads as that object.
+  if (shown.length === 1 && shown[0].kind === 'node') {
+    const inner = humanize(shown[0], ctx);
+    return inner ? { ...inner, key: item.key, label } : null;
+  }
+  const children = humanizeChildren(shown, ctx);
+  return children.length > 0 ? { kind: 'node', key: item.key, label, children } : null;
+}
+
+/** A list entry: as an item, keeping its own title. */
+function humanizeEntry(entry: ItemView, ctx: Ctx): ItemView | null {
+  const out = humanize(entry, ctx);
+  if (!out) return null;
+  return out.kind === 'node' ? { ...out, label: entryTitle(entry, out) } : out;
+}
+
+/** An entry's title: its name, else the item it offers, else its first plain value ("Yarn spinning"). */
+function entryTitle(entry: ItemView, out: NodeView): string {
+  const name = entry.kind === 'node' ? text(entry, 'name') : undefined;
+  if (name) return name;
+  const item = out.children.find((c) => c.key === 'itemOffered');
+  if (item?.kind === 'field') return item.text ?? item.value;
+  const first = out.children.find((c): c is FieldView => c.kind === 'field' && c.valueKind === 'text');
+  return first?.value ?? entry.label;
+}
+
+/** A node's members as the merchant reads them: properties spread out, prices in one line. */
+function humanizeChildren(children: ItemView[], ctx: Ctx): ItemView[] {
+  const out: ItemView[] = [];
+  const byKey = new Map(children.map((c) => [c.key, c]));
+  const price = byKey.get('price');
+  const currency = byKey.get('priceCurrency');
+  let vat: string | undefined;
+  const spec = byKey.get('priceSpecification');
+  const specs = spec?.kind === 'list' ? spec.items : spec ? [spec] : [];
+  // A price specification that restates the price adds only its tax statement.
+  const restates = price?.kind === 'field' && specs.length > 0 && specs.every((s) => s.kind === 'node' && text(s, 'price') === price.value && visible(s).every((c) => ['price', 'priceCurrency', 'valueAddedTaxIncluded'].includes(c.key)));
+  if (restates) {
+    const flags = new Set(specs.map((s) => text(s as NodeView, 'valueAddedTaxIncluded')));
+    if (flags.size === 1) vat = flags.has('true') ? 'incl. VAT' : flags.has('false') ? 'excl. VAT' : undefined;
+  }
+  for (const c of children) {
+    if (c.key === 'priceCurrency' && price?.kind === 'field') continue;
+    if (c.key === 'priceSpecification' && restates) continue;
+    if (c.key === 'price' && c.kind === 'field') {
+      const amount = priceText(c.value, currency?.kind === 'field' ? currency.value : undefined);
+      out.push(field('price', 'Price', vat ? `${amount} ${vat}` : amount));
+      continue;
+    }
+    if (c.kind === 'list') {
+      const props = propertyFields(c);
+      // additionalProperty spreads into its parent: "Fit", "Season" beside "Color".
+      if (props && c.key === 'additionalProperty') {
+        out.push(...props);
+        continue;
+      }
+    }
+    const h = humanize(c, ctx);
+    if (h) out.push(h);
+  }
+  return out;
+}
+
+/** What every offer states alike, said once after the table. */
+function shareCommon(list: ListView): ListView {
+  const nodes = list.items.filter((e): e is NodeView => e.kind === 'node');
+  if (nodes.length < 2 || nodes.length !== list.items.length) return list;
+  const sig = (i: ItemView): string => JSON.stringify(i, (k, v) => (k === 'label' && typeof v === 'string' ? undefined : v));
+  const first = nodes[0];
+  const common = first.children.filter((c) => nodes.every((n) => n.children.some((d) => d.key === c.key && sig(d) === sig(c))));
+  if (common.length === 0) return list;
+  const keys = new Set(common.map((c) => c.key));
+  return {
+    ...list,
+    items: nodes.map((n) => ({ ...n, children: n.children.filter((c) => !keys.has(c.key)) })),
+    common,
+  };
+}
+
+/** The groups as the merchant reads them: the Sheet group goes, every other one is put in words. */
+export function merchantGroups(grouped: GroupedSheet): GroupedSheet {
+  // Every named node by @id: a seller, an organization, a variant offered.
+  const names = new Map<string, string>();
+  for (const g of grouped.groups) collectNames(g.items.filter((i): i is ItemView => i.kind !== 'absence'), names);
+  const ctx: Ctx = { names };
+  const groups: GroupView[] = [];
+  for (const g of grouped.groups) {
+    if (g.id === 'sheet') continue;
+    const items: GroupItem[] = [];
+    const plain = humanizeChildren(g.items.filter((i): i is ItemView => i.kind !== 'absence'), ctx);
+    items.push(...plain);
+    for (const i of g.items) if (i.kind === 'absence') items.push(humanizeAbsence(i, ctx));
+    if (items.length > 0) groups.push({ ...g, items });
+  }
+  return { hero: grouped.hero, groups };
+}
+
+function humanizeAbsence(a: AbsenceView, ctx: Ctx): AbsenceView {
+  return {
+    ...a,
+    reason: a.reason ? REASONS[a.reason] ?? a.reason : undefined,
+    details: humanizeChildren(a.details, ctx),
+  };
+}
+
+/** Linked sheets: where each sits, by its last step ("Brand · Seller"). */
+export function linkPlaces(links: SheetLink[]): { url: string; name?: string; places: string }[] {
+  const bySheet = new Map<string, { name?: string; places: Set<string> }>();
+  for (const l of links) {
+    const entry = bySheet.get(l.url) ?? { name: l.name, places: new Set<string>() };
+    entry.name ??= l.name;
+    const last = l.path.split(' › ').pop() ?? l.path;
+    entry.places.add(last);
+    bySheet.set(l.url, entry);
+  }
+  return [...bySheet].map(([url, e]) => ({ url, name: e.name, places: [...e.places].join(' · ') }));
+}

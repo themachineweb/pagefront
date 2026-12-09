@@ -132,7 +132,7 @@ const legacyFormat = LEGACY_FORMATS[LEGACY_FORMATS.length - 1];
     const p = el('p', 'note');
     const a = el('a', null, 'Read this sheet') as HTMLAnchorElement;
     a.href = `${READER}?url=${encodeURIComponent(sheetUrl)}`;
-    p.append(a, ': every field it states, laid out as a page.');
+    p.append(a, ': what it says, laid out as a page.');
     into.append(p);
   }
 
