@@ -578,3 +578,71 @@ export function productSummary(data: Record<string, unknown>): ProductSummary {
     brand: brandName ? { name: brandName, sheetUrl: sheetUrl && webUrl(sheetUrl)?.protocol === 'https:' ? sheetUrl : undefined } : undefined,
   };
 }
+
+/* ---- A listing at a glance ---------------------------------------------- */
+
+/** A set or a product a collection sheet points at: its name, its page and, when it has one, its sheet. */
+export interface ListingEntry {
+  name: string;
+  url?: string;
+  sheetUrl?: string;
+}
+
+/** What a collection sheet says first: what kind of set it is, where it sits, and what it holds, in order. */
+export interface CollectionSummary {
+  /** "A category of the shop", "A collection", "A brand's products". */
+  kind?: string;
+  parents: ListingEntry[];
+  /** The subcategories or nested collections, in the page's order. */
+  sets: ListingEntry[];
+  /** What the sets are called: "Subcategories", "Collections inside". */
+  setsLabel: string;
+  /** The products, in the page's order. */
+  products: ListingEntry[];
+  /** "19 products", "2 subcategories and 3 products". */
+  count: string;
+  page?: string;
+}
+
+const KINDS: Record<string, string> = {
+  category: 'A category of the shop',
+  collection: 'A collection',
+  brand: 'A brand’s products',
+};
+
+function entryOf(value: Record<string, unknown>): ListingEntry {
+  const url = scalar(value.url);
+  const sheetUrl = scalar(value['pagefront:sheetUrl'])?.trim();
+  return {
+    name: scalar(value.name) ?? (url ? url.replace(/^https?:\/\//, '') : 'Unnamed'),
+    url: url && webUrl(url) ? url : undefined,
+    sheetUrl: sheetUrl && webUrl(sheetUrl)?.protocol === 'https:' ? sheetUrl : undefined,
+  };
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** The listing's kind, parents and members, from the sheet's data block. */
+export function collectionSummary(data: Record<string, unknown>): CollectionSummary {
+  const members = asList(data.hasPart);
+  const sets = members.filter((m) => m['@type'] === 'Collection').map(entryOf);
+  const products = members.filter((m) => m['@type'] !== 'Collection').map(entryOf);
+  const setWord = data['pagefront:collectionKind'] === 'category' ? ['subcategory', 'subcategories'] : ['collection', 'collections'];
+  const parts = [
+    ...(sets.length > 0 ? [plural(sets.length, setWord[0], setWord[1])] : []),
+    ...(products.length > 0 || sets.length === 0 ? [plural(products.length, 'product', 'products')] : []),
+  ];
+  const kind = scalar(data['pagefront:collectionKind']);
+  const page = scalar(data.url);
+  return {
+    kind: kind ? KINDS[kind] : undefined,
+    parents: asList(data.isPartOf).map(entryOf),
+    sets,
+    setsLabel: kind === 'category' ? 'Subcategories' : 'Collections inside',
+    products,
+    count: parts.join(' and '),
+    page: page && webUrl(page) ? page : undefined,
+  };
+}
