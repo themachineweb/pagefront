@@ -112,3 +112,14 @@ test("a linked sheet is listed once, with every place that links to it", () => {
   ]);
   assert.deepEqual(places, [{ url: "https://merchant.example/org.json", name: "Merchant", places: ["Brand", "Seller"] }]);
 });
+
+test("feature groups listing properties read as one table, what all share said once", () => {
+  const { sheet } = SHEETS.find((s) => s.file.endsWith("blackbird-v3.en.json"));
+  const items = merchantGroups(groupView(buildView(sheet, TERMS), "product", TERMS)).groups.flatMap((g) => g.items);
+  const dims = items.find((i) => i.key === "pagefront:featureGroup");
+  assert.equal(dims.kind, "list");
+  assert.equal(dims.label, "Dimensions");
+  assert.equal(dims.items.length, 10, "a row per size");
+  assert.deepEqual(dims.items[0].children.map((c) => [c.label, c.value]), [["", "7’6 x 18″"], ["Volume", "100 L"], ["Length", "7’6 (228 cm)"], ["Width", "18″ (45.7 cm)"], ["Weight", "5.3 kg"], ["Rider weight", "75 kg and under"]]);
+  assert.deepEqual(dims.common.map((c) => [c.label, c.value]), [["Construction", "PVC Sandwich Carbon"], ["Box", "Double Rail US"], ["Inserts", "No"]]);
+});
