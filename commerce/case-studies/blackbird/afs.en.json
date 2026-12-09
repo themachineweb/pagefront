@@ -1467,6 +1467,20 @@
         }
       ]
     },
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "AFS catalogue",
+      "itemListElement": [
+        {
+          "@type": "Collection",
+          "@id": "https://afs-foiling.com/product-category/good-deals#collection",
+          "url": "https://afs-foiling.com/product-category/good-deals",
+          "pagefront:sheetUrl": "https://afs-foiling.com/pagefront/commerce/collection/good-deals.en.json",
+          "name": "Good deals",
+          "pagefront:collectionKind": "category"
+        }
+      ]
+    },
     "hasMerchantReturnPolicy": {
       "@type": "MerchantReturnPolicy",
       "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",

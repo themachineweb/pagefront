@@ -1,0 +1,155 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "canonical_url": "https://afs-foiling.com/product-category/good-deals/end-of-line",
+  "sheet_url": "https://afs-foiling.com/pagefront/commerce/collection/end-of-line.en.json",
+  "generated_at": "2026-12-09T18:51:25Z",
+  "expires_at": "2026-12-10T18:51:25Z",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "Collection",
+    "@id": "https://afs-foiling.com/product-category/good-deals/end-of-line#collection",
+    "name": "End of line",
+    "inLanguage": "en",
+    "url": "https://afs-foiling.com/product-category/good-deals/end-of-line",
+    "pagefront:collectionKind": "category",
+    "isPartOf": [
+      {
+        "@type": "Collection",
+        "@id": "https://afs-foiling.com/product-category/good-deals#collection",
+        "url": "https://afs-foiling.com/product-category/good-deals",
+        "pagefront:sheetUrl": "https://afs-foiling.com/pagefront/commerce/collection/good-deals.en.json",
+        "name": "Good deals",
+        "pagefront:collectionKind": "category"
+      }
+    ],
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://api.afs-foiling.com/wp-content/uploads/2025/06/GWEN-WB-D-lite-1.png"
+    },
+    "hasPart": [
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/performer-stabilizer#group",
+        "url": "https://afs-foiling.com/product/performer-stabilizer",
+        "name": "Performer Stabilizer"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/pure-ha-stabiliser#group",
+        "url": "https://afs-foiling.com/product/pure-ha-stabiliser",
+        "name": "Pure HA Stabiliser"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/pure-stabilizer#group",
+        "url": "https://afs-foiling.com/product/pure-stabilizer",
+        "name": "Pure stabilizer"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/silk-ha-stabilizer#group",
+        "url": "https://afs-foiling.com/product/silk-ha-stabilizer",
+        "name": "Silk HA Stabilizer"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/silk-stabilizer#group",
+        "url": "https://afs-foiling.com/product/silk-stabilizer",
+        "name": "Silk stabilizer"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/fly#group",
+        "url": "https://afs-foiling.com/product/fly",
+        "name": "Fly"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/fly-4-8#group",
+        "url": "https://afs-foiling.com/product/fly-4-8",
+        "name": "Fly 4'8"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/fly-one-s#group",
+        "url": "https://afs-foiling.com/product/fly-one-s",
+        "name": "Fly One S"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://afs-foiling.com/product/get-up-2#product",
+        "url": "https://afs-foiling.com/product/get-up-2",
+        "name": "Get Up"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://afs-foiling.com/product/kool-2#product",
+        "url": "https://afs-foiling.com/product/kool-2",
+        "name": "Kool"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/pure-ha-fuselink-foil#group",
+        "url": "https://afs-foiling.com/product/pure-ha-fuselink-foil",
+        "name": "Pure HA Fuselink Foil"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/silk-foil#group",
+        "url": "https://afs-foiling.com/product/silk-foil",
+        "name": "Silk Foil"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/silk-foil-front-wing#group",
+        "url": "https://afs-foiling.com/product/silk-foil-front-wing",
+        "name": "Silk Foil Front Wing"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/ultra-fuselink-foil#group",
+        "url": "https://afs-foiling.com/product/ultra-fuselink-foil",
+        "name": "Ultra Fuselink Foil"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/d-lite#group",
+        "url": "https://afs-foiling.com/product/d-lite",
+        "name": "D-Lite Black"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/blackbird-v3#group",
+        "url": "https://afs-foiling.com/product/blackbird-v3",
+        "pagefront:sheetUrl": "https://afs-foiling.com/pagefront/commerce/product/blackbird-v3.en.json",
+        "name": "Blackbird V3"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/chipri-pro#group",
+        "url": "https://afs-foiling.com/product/chipri-pro",
+        "name": "Chipri Pro"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/performer-carbon-mast#group",
+        "url": "https://afs-foiling.com/product/performer-carbon-mast",
+        "name": "Performer carbon mast"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://afs-foiling.com/product/whitebird-dw#group",
+        "url": "https://afs-foiling.com/product/whitebird-dw",
+        "name": "Whitebird DW"
+      }
+    ]
+  }
+}
