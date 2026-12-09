@@ -12,8 +12,8 @@
  */
 import { el } from './report-view';
 import { isTable, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, tableOf, webUrl } from './sheet-view';
-import { linkPlaces, merchantGroups, UNITS } from './merchant-view';
-import type { AbsenceView, FieldView, GroupItem, GroupedSheet, ItemView, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
+import { linkPlaces, merchantGroups, productSummary, UNITS } from './merchant-view';
+import type { AbsenceView, FieldView, GroupItem, GroupedSheet, ItemView, LaidOutType, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
 
 
 export const READER_PATH = '/pagefront/commerce/read';
@@ -249,22 +249,112 @@ function table(list: ListView): HTMLElement {
   return wrap;
 }
 
-/** The rendered sheet: its name, picture and description, its links to other sheets, then its fields in groups. */
-export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: SheetLink[], typeLabel: string | undefined, into: HTMLElement): void {
+/** The pictures of the sheet, in order: the product's images, or the organization's logo. */
+function pictures(view: SheetView, type: LaidOutType): MediaView[] {
+  const item = view.data?.children.find((c) => c.key === (type === 'organization' ? 'logo' : 'image'));
+  if (!item) return [];
+  const entries = item.kind === 'list' ? item.items : [item];
+  return entries.map((e) => mediaOf(e)).filter((m): m is MediaView => m !== null);
+}
+
+/**
+ * A gallery: the first picture large, the others as thumbnails that bring
+ * it up. The large one opens the full picture; its roles are under it.
+ */
+function gallery(media: MediaView[]): HTMLElement {
+  const box = el('div', 'gallery-hero');
+  const main = link(media[0].href, '');
+  main.className = 'main';
+  const img = el('img', null) as HTMLImageElement;
+  img.referrerPolicy = 'no-referrer';
+  main.append(img);
+  const roles = el('p', 'roles');
+  const show = (m: MediaView): void => {
+    img.src = m.thumb;
+    img.alt = m.caption ?? '';
+    main.href = m.href;
+    main.title = m.caption ?? '';
+    roles.textContent = m.roles.length > 0 ? m.roles.map((r, i) => (i === 0 ? r.charAt(0).toUpperCase() + r.slice(1) : r)).join(', ') : '';
+  };
+  show(media[0]);
+  box.append(main);
+  if (media.length > 1) {
+    const strip = el('div', 'thumbs');
+    const buttons: HTMLButtonElement[] = [];
+    media.forEach((m, i) => {
+      const b = el('button', null) as HTMLButtonElement;
+      b.type = 'button';
+      b.setAttribute('aria-label', `Show picture ${i + 1} of ${media.length}`);
+      b.setAttribute('aria-pressed', String(i === 0));
+      const t = el('img', null) as HTMLImageElement;
+      t.src = m.thumb;
+      t.alt = '';
+      t.loading = 'lazy';
+      t.referrerPolicy = 'no-referrer';
+      b.append(t);
+      b.addEventListener('click', () => {
+        show(m);
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === b));
+      });
+      buttons.push(b);
+      strip.append(b);
+    });
+    box.append(strip);
+  }
+  box.append(roles);
+  return box;
+}
+
+/** "brand and seller", "brand, seller and manufacturer". */
+function andList(words: string[]): string {
+  return words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
+/** The rendered sheet: its picture, name and what matters first, its links to other sheets, then its fields in groups. */
+export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: SheetLink[], type: LaidOutType, typeLabel: string | undefined, record: Record<string, unknown>, into: HTMLElement): void {
   const { hero } = grouped;
   const merchant = merchantGroups(grouped);
-  const head = el('header', hero.image ? 'sheet-hero with-image' : 'sheet-hero');
-  if (hero.image) {
-    const img = el('img', null) as HTMLImageElement;
-    img.src = hero.image;
-    img.alt = '';
-    img.referrerPolicy = 'no-referrer';
-    head.append(img);
-  }
+  const media = pictures(view, type);
+
+  const head = el('header', media.length === 0 ? 'sheet-hero' : type === 'organization' ? 'sheet-hero with-image logo' : 'sheet-hero with-image');
+  if (media.length > 0) head.append(gallery(media));
   const text = el('div', 'hero-text');
   if (typeLabel) text.append(el('p', 'kicker', typeLabel));
   text.append(el('h2', null, hero.name ?? 'Unnamed sheet'));
-  if (hero.description) text.append(el('p', 'description', hero.description));
+
+  const data = record.data !== null && typeof record.data === 'object' ? (record.data as Record<string, unknown>) : {};
+  if (type === 'product') {
+    const summary = productSummary(data);
+    if (summary.brand) {
+      const by = el('p', 'by', 'by ');
+      by.append(summary.brand.sheetUrl ? link(readerHref(summary.brand.sheetUrl), summary.brand.name) : summary.brand.name);
+      text.append(by);
+    }
+    if (summary.price) {
+      const price = el('p', 'price');
+      const vat = / (incl|excl)\. VAT$/.exec(summary.price);
+      price.append(vat ? summary.price.slice(0, vat.index) : summary.price);
+      if (vat) price.append(el('span', null, vat[0].trim()));
+      text.append(price);
+    }
+    if (summary.options.length > 0) {
+      const list = el('ul', 'options');
+      list.setAttribute('aria-label', 'Options');
+      for (const o of summary.options) {
+        const li = el('li', o.available ? null : 'unavailable', o.label);
+        if (o.status) li.title = o.status;
+        list.append(li);
+      }
+      text.append(list);
+    }
+    if (summary.stock) text.append(el('p', 'stock', summary.stock));
+  }
+  if (hero.description) {
+    // The merchant's own prose, its paragraphs kept.
+    const description = el('div', 'description');
+    for (const paragraph of hero.description.split(/\n+/).map((p) => p.trim()).filter(Boolean)) description.append(el('p', null, paragraph));
+    text.append(description);
+  }
   head.append(text);
   into.append(head);
 
@@ -276,18 +366,22 @@ export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: S
     for (const l of linkPlaces(links)) {
       const li = el('li', null);
       li.append(link(readerHref(l.url), l.name ?? shortUrl(l.url)));
-      li.append(el('span', 'where', l.places));
+      li.append(el('span', 'where', ` linked as ${andList(l.places.map((p) => p.toLowerCase()))}`));
       list.append(li);
     }
     section.append(list);
     into.append(section);
   }
 
+  // The pictures are in the hero; their row in the groups would repeat them.
+  const shownKey = media.length > 0 ? (type === 'organization' ? 'logo' : 'image') : undefined;
   const grid = el('div', 'groups');
   for (const group of merchant.groups) {
+    const items = group.items.filter((i) => i.key !== shownKey);
+    if (items.length === 0) continue;
     const section = el('section', group.wide ? 'group span' : 'group');
     section.id = `group-${group.id}`;
-    section.append(el('h3', null, group.title), fields(group.items));
+    section.append(el('h3', null, group.title), fields(items));
     grid.append(section);
   }
   into.append(grid);

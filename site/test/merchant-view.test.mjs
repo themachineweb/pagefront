@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildView, groupView } from "../src/lib/sheet-view.ts";
-import { merchantGroups, priceText, valueText } from "../src/lib/merchant-view.ts";
+import { linkPlaces, merchantGroups, priceText, productSummary, valueText } from "../src/lib/merchant-view.ts";
 import { collectTerms } from "../src/lib/vocabulary-terms.mjs";
 import { CASE_STUDIES } from "../src/lib/case-study-routes.mjs";
 
@@ -85,4 +85,30 @@ test("the Nitto organization, as a merchant reads it", () => {
   const items = groups.flatMap((g) => g.items);
   assert.equal(items.find((i) => i.label === "RCS").value, "808 641 435 R.C.S. Nanterre");
   assert.equal(items.find((i) => i.label === "Address").value, "45-47 rue de la Porte de Trivaux, 92140 Clamart, France");
+});
+
+test("a product at a glance: price, options and their stock, brand", () => {
+  const data = (name) => SHEETS.find((s) => s.file.endsWith(name)).sheet.data;
+  const nitto = productSummary(data("pull-col-roule-youri-orange.fr.json"));
+  assert.equal(nitto.price, "€195.00 incl. VAT");
+  assert.deepEqual(nitto.options.map((o) => [o.label, o.available]), [["S", true], ["M", true], ["L", true], ["XL", true], ["XXL", false]]);
+  assert.equal(nitto.stock, "XXL: out of stock. The others: limited availability.");
+  assert.equal(nitto.brand.name, "Nitto Knitwear");
+
+  const blackbird = productSummary(data("blackbird-v3.en.json"));
+  assert.equal(blackbird.price, "From €2,299.00 incl. VAT", "prices differ across offers");
+  assert.equal(blackbird.options.length, 10);
+
+  const kimai = productSummary(data("jackie-pear.en-GB.json"));
+  assert.equal(kimai.options.length, 0, "no variants, no options");
+  assert.equal(kimai.stock, "Made to order.");
+});
+
+test("a linked sheet is listed once, with every place that links to it", () => {
+  const places = linkPlaces([
+    { url: "https://merchant.example/org.json", name: "Merchant", path: "Brand" },
+    { url: "https://merchant.example/org.json", path: "Offers › Offer 1 › Seller" },
+    { url: "https://merchant.example/org.json", path: "Offers › Offer 2 › Seller" },
+  ]);
+  assert.deepEqual(places, [{ url: "https://merchant.example/org.json", name: "Merchant", places: ["Brand", "Seller"] }]);
 });

@@ -363,8 +363,8 @@ function humanizeAbsence(a: AbsenceView, ctx: Ctx): AbsenceView {
   };
 }
 
-/** Linked sheets: where each sits, by its last step ("Brand · Seller"). */
-export function linkPlaces(links: SheetLink[]): { url: string; name?: string; places: string }[] {
+/** Linked sheets, one per sheet, with the places that link to it, by their last step ("Brand", "Seller"). */
+export function linkPlaces(links: SheetLink[]): { url: string; name?: string; places: string[] }[] {
   const bySheet = new Map<string, { name?: string; places: Set<string> }>();
   for (const l of links) {
     const entry = bySheet.get(l.url) ?? { name: l.name, places: new Set<string>() };
@@ -373,5 +373,109 @@ export function linkPlaces(links: SheetLink[]): { url: string; name?: string; pl
     entry.places.add(last);
     bySheet.set(l.url, entry);
   }
-  return [...bySheet].map(([url, e]) => ({ url, name: e.name, places: [...e.places].join(' · ') }));
+  return [...bySheet].map(([url, e]) => ({ url, name: e.name, places: [...e.places] }));
+}
+
+/* ---- The product at a glance -------------------------------------------- */
+
+/** One purchasable option: a size (or whatever the variants vary by) and its stock. */
+export interface OptionView {
+  label: string;
+  status?: string;
+  /** False when the offer says the option cannot be bought now. */
+  available: boolean;
+}
+
+/** What the hero says about a product: its price, its options and their stock, its brand. */
+export interface ProductSummary {
+  price?: string;
+  options: OptionView[];
+  /** The stock in a sentence: "S, M, L, XL: limited availability. XXL: out of stock." */
+  stock?: string;
+  brand?: { name: string; sheetUrl?: string };
+}
+
+const UNAVAILABLE = /(OutOfStock|SoldOut|Discontinued)$/;
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+}
+
+function asList(value: unknown): Record<string, unknown>[] {
+  const list = Array.isArray(value) ? value : value === undefined ? [] : [value];
+  return list.map(asRecord).filter((r): r is Record<string, unknown> => r !== undefined);
+}
+
+function scalar(value: unknown): string | undefined {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
+}
+
+/** The product's price, options and brand, from its offers and variants. */
+export function productSummary(data: Record<string, unknown>): ProductSummary {
+  const offers = asList(data.offers);
+  const variants = new Map(asList(data.hasVariant).map((v) => [scalar(v['@id']), v]));
+  const axes = (Array.isArray(data.variesBy) ? data.variesBy : [data.variesBy])
+    .map((v) => (typeof v === 'string' ? v.replace(/^https?:\/\/schema\.org\//, '') : undefined))
+    .filter((v): v is string => Boolean(v));
+
+  // The price: one figure when every offer states the same, else "From" the lowest.
+  const priced = offers
+    .map((o) => ({ amount: Number(scalar(o.price) ?? scalar(o.lowPrice)), currency: scalar(o.priceCurrency) }))
+    .filter((p) => !Number.isNaN(p.amount) && p.currency);
+  let price: string | undefined;
+  if (priced.length > 0) {
+    const lowest = priced.reduce((a, b) => (b.amount < a.amount ? b : a));
+    const same = priced.every((p) => p.amount === lowest.amount && p.currency === lowest.currency);
+    const ranged = offers.some((o) => o.highPrice !== undefined && scalar(o.highPrice) !== scalar(o.lowPrice));
+    const amount = priceText(String(lowest.amount), lowest.currency);
+    price = same && !ranged ? amount : `From ${amount}`;
+    const flags = new Set(offers.flatMap((o) => asList(o.priceSpecification).map((s) => s.valueAddedTaxIncluded)));
+    if (flags.size === 1 && flags.has(true)) price += ' incl. VAT';
+    if (flags.size === 1 && flags.has(false)) price += ' excl. VAT';
+  }
+
+  // The options: the variant each offer sells, named by what the variants vary by.
+  const options: OptionView[] = [];
+  for (const offer of offers) {
+    const id = scalar(asRecord(offer.itemOffered)?.['@id']);
+    const variant = id ? variants.get(id) : undefined;
+    if (!variant) continue;
+    const label = axes.map((a) => scalar(variant[a])).filter(Boolean).join(' / ') || scalar(variant.name);
+    if (!label) continue;
+    const availability = scalar(offer.availability);
+    options.push({
+      label,
+      status: availability ? valueText('availability', availability) : undefined,
+      available: !availability || !UNAVAILABLE.test(availability),
+    });
+  }
+
+  // The stock in words, the options grouped by status in their order.
+  let stock: string | undefined;
+  const statuses = new Map<string, string[]>();
+  for (const o of options) if (o.status) statuses.set(o.status, [...(statuses.get(o.status) ?? []), o.label]);
+  if (options.length > 0 && statuses.size === 1) stock = `${[...statuses.keys()][0]}.`;
+  else if (statuses.size > 1) {
+    // The largest group is "the others", said last; the smaller ones are named.
+    const groups = [...statuses];
+    const largest = groups.reduce((a, b) => (b[1].length > a[1].length ? b : a));
+    stock = [
+      ...groups.filter((g) => g !== largest).map(([s, labels]) => `${labels.join(', ')}: ${s.toLowerCase()}.`),
+      `The others: ${largest[0].toLowerCase()}.`,
+    ].join(' ');
+  }
+  else if (options.length === 0 && offers.length > 0) {
+    const all = new Set(offers.map((o) => scalar(o.availability)).filter(Boolean).map((a) => valueText('availability', a!)));
+    if (all.size === 1) stock = `${[...all][0]}.`;
+  }
+
+  const brand = asRecord(data.brand);
+  const brandName = scalar(brand?.name);
+  const sheetUrl = scalar(brand?.['pagefront:sheetUrl']);
+  return {
+    price,
+    options,
+    stock,
+    brand: brandName ? { name: brandName, sheetUrl: sheetUrl && webUrl(sheetUrl)?.protocol === 'https:' ? sheetUrl : undefined } : undefined,
+  };
 }
