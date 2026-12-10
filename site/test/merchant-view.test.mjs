@@ -269,3 +269,14 @@ test("a feed entry reads as its market and language, linked into the reader", ()
   assert.equal(e.valueKind, "text", "no link to a feed that is not https");
   assert.equal(e.value, "Germany, prices in EUR, in German");
 });
+
+test("a family's name stops at a word boundary, and a nameless family is Unnamed", () => {
+  const element = (name, size) => ({ "@type": "Product", "@id": `https://merchant.example/p/a#${size}`, name, size,
+    isVariantOf: { "@type": "ProductGroup", "@id": "https://merchant.example/p/a#product" }, offers: [{ price: "10", priceCurrency: "EUR" }] });
+  const names = (els) => feedSummary({ dataFeedElement: els }).products.map((p) => p.name);
+  assert.deepEqual(names([element("Aurora Jumper, XL", "XL"), element("Aurora Jumper, XXL", "XXL")]), ["Aurora Jumper"]);
+  assert.deepEqual(names([element("Aurora Jumper Black", "S"), element("Aurora Jumper Blue", "M")]), ["Aurora Jumper"]);
+  assert.deepEqual(names([element("Aurora Jumper — S", "S"), element("Aurora Jumper — M", "M")]), ["Aurora Jumper"]);
+  assert.deepEqual(names([element(undefined, "S"), element(undefined, "M")]), ["Unnamed"]);
+  assert.deepEqual(names([{ "@id": "https://merchant.example/p/b#product", offers: { price: 10, priceCurrency: "EUR" } }]), ["Unnamed"]);
+});

@@ -352,7 +352,10 @@ function feedProduct(product: FeedProduct): HTMLElement {
   if (product.image) {
     const img = thumbnail(product.image);
     if (product.sheetUrl) {
+      // The same link as the name, so it is skipped by assistive technology.
       const a = link(readerHref(product.sheetUrl), '');
+      a.setAttribute('aria-hidden', 'true');
+      a.tabIndex = -1;
       a.append(img);
       article.append(a);
     } else article.append(img);
