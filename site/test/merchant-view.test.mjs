@@ -9,14 +9,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { buildView, groupView } from "../src/lib/sheet-view.ts";
-import { collectionSummary, linkPlaces, merchantGroups, priceText, productSummary, valueText } from "../src/lib/merchant-view.ts";
+import { collectionSummary, feedSummary, linkPlaces, merchantGroups, priceText, productSummary, valueText } from "../src/lib/merchant-view.ts";
 import { collectTerms } from "../src/lib/vocabulary-terms.mjs";
 import { CASE_STUDIES } from "../src/lib/case-study-routes.mjs";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const TERMS = new Set([...collectTerms().values()].filter((t) => t.kind === "property").map((t) => t.name));
 const SHEETS = Object.values(CASE_STUDIES).flatMap((c) =>
-  c.sheets.filter((s) => ["product", "organization", "collection"].includes(s.kind)).map((s) => ({
+  c.sheets.filter((s) => ["product", "organization", "collection", "feed"].includes(s.kind)).map((s) => ({
     file: `${c.folder}/${s.file}`,
     kind: s.kind,
     sheet: JSON.parse(readFileSync(`${REPO}/${c.folder}/${s.file}`, "utf8")),
@@ -203,4 +203,69 @@ test("a listing at a glance: kind, parents and every member in one list, in orde
 
   const products = collectionSummary({ hasPart: [{ "@type": "Product", name: "X" }, { "@type": "ProductGroup", name: "Y" }] });
   assert.deepEqual(products.members.map((m) => m.kind), [undefined, undefined], "members of one kind need no word for it");
+});
+
+test("a feed at a glance: market, publisher, offers grouped by product", () => {
+  const { sheet } = SHEETS.find((s) => s.file.endsWith("nitto-feed-fr-eur.fr.json"));
+  const feed = feedSummary(sheet.data);
+  assert.equal(feed.market, "France, prices in EUR");
+  assert.equal(feed.language, "French");
+  assert.equal(feed.provider.name, "Nitto Knitwear");
+  assert.equal(feed.provider.sheetUrl, "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json");
+  assert.equal(feed.updated, "4 Dec 2026");
+  assert.equal(feed.count, "5 offers for 1 product");
+  assert.equal(feed.products.length, 1);
+  const [p] = feed.products;
+  assert.equal(p.name, "Pull Col Roulé Youri - Orange");
+  assert.equal(p.axes, "Size");
+  assert.equal(p.sheetUrl, "https://www.nittoknitwear.com/pagefront/commerce/product/pull-col-roule-youri-orange.fr.json");
+  assert.equal(p.category, "Pulls > Col roulé");
+  assert.deepEqual(p.collections.map((c) => c.name), ["Col roulé"]);
+  assert.ok(p.image.startsWith("https://cdn.shopify.com/"));
+  assert.deepEqual(p.rows.map((r) => [r.label, r.price, r.availability, r.code]), [
+    ["S", "€195.00 incl. VAT", "Limited availability", "SHP_YOURI_COL_ROULE_ORANGE_S"],
+    ["M", "€195.00 incl. VAT", "Limited availability", "SHP_YOURI_COL_ROULE_ORANGE_M"],
+    ["L", "€195.00 incl. VAT", "Limited availability", "SHP_YOURI_COL_ROULE_ORANGE_L"],
+    ["XL", "€195.00 incl. VAT", "Limited availability", "SHP_YOURI_COL_ROULE_ORANGE_XL"],
+    ["XXL", "€195.00 incl. VAT", "Out of stock", "SHP_YOURI_COL_ROULE_ORANGE_XXL"],
+  ]);
+  assert.ok(p.rows.every((r) => r.url.startsWith("https://www.nittoknitwear.com/products/")));
+});
+
+test("a feed's elements with no family are each a product; a missing price reads as its reason", () => {
+  const feed = feedSummary({
+    inLanguage: "en",
+    "pagefront:market": { addressCountry: "GB", priceCurrency: "GBP" },
+    dataFeedElement: [
+      { "@type": "Product", "@id": "https://merchant.example/p/a#product", name: "Alder Tee", url: "https://merchant.example/p/a", sku: "A-1",
+        offers: [{ "@type": "Offer", priceCurrency: "GBP", availability: "https://schema.org/InStock", "pagefront:absent": [{ property: "price", reason: "onRequest" }] }] },
+      { "@type": "Product", "@id": "https://merchant.example/p/b#product", name: "Birch Vest", url: "https://merchant.example/p/b", mpn: "B-2", offers: [] },
+    ],
+  });
+  assert.equal(feed.count, "2 offers");
+  assert.equal(feed.market, "United Kingdom, prices in GBP");
+  assert.equal(feed.provider, undefined);
+  assert.deepEqual(feed.products.map((p) => [p.name, p.axes, p.rows.map((r) => [r.label, r.price, r.availability, r.code])]), [
+    ["Alder Tee", "Item", [["Alder Tee", "On request", "In stock", "A-1"]]],
+    ["Birch Vest", "Item", [["Birch Vest", undefined, undefined, "B-2"]]],
+  ]);
+  assert.equal(feedSummary({ dataFeedElement: [] }).count, "0 offers");
+});
+
+test("a feed entry reads as its market and language, linked into the reader", () => {
+  const { sheet } = SHEETS.find((s) => s.file.endsWith("nitto-knitwear.fr.json"));
+  const items = merchantGroups(groupView(buildView(sheet, TERMS), "organization")).groups.flatMap((g) => g.items);
+  const feeds = items.find((i) => i.key === "pagefront:catalogFeed");
+  assert.equal(feeds.label, "Catalog feeds");
+  const entry = feeds.kind === "list" ? feeds.items[0] : feeds;
+  assert.equal(entry.kind, "field");
+  assert.equal(entry.text, "France, prices in EUR, in French");
+  assert.equal(entry.value, "/pagefront/commerce/read?url=" + encodeURIComponent("https://www.nittoknitwear.com/pagefront/commerce/feed/fr-eur.fr.json"));
+
+  const plain = merchantGroups(groupView(buildView({ data: { "@type": "Organization", "pagefront:catalogFeed": [
+    { "@type": "DataFeed", url: "ftp://merchant.example/feed.json", inLanguage: "de", "pagefront:market": { addressCountry: "DE", priceCurrency: "EUR" } },
+  ] } }, TERMS), "organization")).groups.flatMap((g) => g.items).find((i) => i.key === "pagefront:catalogFeed");
+  const e = plain.kind === "list" ? plain.items[0] : plain;
+  assert.equal(e.valueKind, "text", "no link to a feed that is not https");
+  assert.equal(e.value, "Germany, prices in EUR, in German");
 });

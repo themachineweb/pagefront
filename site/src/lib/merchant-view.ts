@@ -20,7 +20,7 @@
  * Pictures and size charts keep their shape: sheet-render.ts draws them.
  * DOM-free and unit-tested (test/merchant-view.test.mjs).
  */
-import { absenceOf, labelOf, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, webUrl } from './sheet-view.ts';
+import { absenceOf, labelOf, mediaOf, readerHref, SIZE_TABLE_KEYS, sizeTableOf, webUrl } from './sheet-view.ts';
 import type { AbsenceView, FieldView, GroupedSheet, Hero, ItemView, ListView, NodeView, SheetLink } from './sheet-view.ts';
 
 /** Keys a merchant has no use for. */
@@ -45,6 +45,12 @@ const LABELS: Record<string, string> = {
   'pagefront:manufacturingChain': 'Made in',
   hasCertification: 'Certifications',
   iso6523Code: 'ISO 6523 code',
+  provider: 'Published by',
+  dateModified: 'Updated',
+  'pagefront:market': 'Market',
+  'pagefront:availableFeeds': 'Other feeds',
+  'pagefront:catalogFeed': 'Catalog feeds',
+  dataFeedElement: 'Offers',
 };
 
 /** UN/CEFACT unit codes, as people write them. */
@@ -233,6 +239,26 @@ function addressText(node: NodeView): string | undefined {
   return parts.length > 0 ? parts.join(', ') : undefined;
 }
 
+/** A market as one line: "France, prices in EUR". */
+function marketText(country: string | undefined, currency: string | undefined): string | undefined {
+  const parts = [
+    country ? valueText('addressCountry', country) : undefined,
+    currency ? `prices in ${currency}` : undefined,
+  ].filter((p): p is string => Boolean(p));
+  return parts.length > 0 ? parts.join(', ') : undefined;
+}
+
+/** A feed entry (a DataFeed with its address, language and market) as one line: "France, prices in EUR, in French". */
+function feedEntryText(node: NodeView): string | undefined {
+  if (text(node, '@type') !== 'DataFeed') return undefined;
+  if (visible(node).some((c) => !['url', 'inLanguage', 'pagefront:market'].includes(c.key))) return undefined;
+  const market = child(node, 'pagefront:market');
+  const where = market?.kind === 'node' ? marketText(text(market, 'addressCountry'), text(market, 'priceCurrency')) : undefined;
+  const lang = text(node, 'inLanguage');
+  const parts = [where, lang ? `in ${valueText('inLanguage', lang)}` : undefined].filter((p): p is string => Boolean(p));
+  return parts.length > 0 ? parts.join(', ') : undefined;
+}
+
 /** A name/value property: the label and the value as written. */
 function propertyOf(node: NodeView): { label: string; value: string } | null {
   const type = text(node, '@type');
@@ -363,6 +389,12 @@ function humanize(item: ItemView, ctx: Ctx): ItemView | null {
   if (shown.length === 0) {
     const name = id ? ctx.names.get(id) : undefined;
     return name ? field(item.key, label, name) : null;
+  }
+  // A feed entry: its market and language, opened in the reader.
+  const feed = feedEntryText(item);
+  if (feed) {
+    const address = text(item, 'url');
+    return field(item.key, label, feed, address && webUrl(address)?.protocol === 'https:' ? readerHref(address) : undefined);
   }
   // A party or a page: its name, linked to its page when it has one.
   const name = text(item, 'name');
@@ -683,5 +715,141 @@ export function collectionSummary(data: Record<string, unknown>): CollectionSumm
     members: members.map((m) => ({ ...entryOf(m), kind: !mixed ? undefined : !isSet(m) ? 'Product' : kind === 'category' ? 'Subcategory' : 'Collection' })),
     count: parts.join(' and '),
     page: page && webUrl(page) ? page : undefined,
+  };
+}
+
+/* ---- A feed at a glance --------------------------------------------------- */
+
+/** One sellable offer of a feed: the size (or whatever the family varies by), its price, stock, reference and page. */
+export interface FeedRow {
+  label: string;
+  price?: string;
+  availability?: string;
+  code?: string;
+  url?: string;
+}
+
+/** A product of the feed: the family its elements belong to, with one row per element. */
+export interface FeedProduct {
+  name: string;
+  image?: string;
+  sheetUrl?: string;
+  category?: string;
+  collections: ListingEntry[];
+  /** The column head of the rows: "Size", "Color / Size", or "Item" when the elements vary by nothing named. */
+  axes: string;
+  rows: FeedRow[];
+}
+
+/** What a feed says first: its market and language, who publishes it and when, and its offers by product. */
+export interface FeedSummary {
+  /** "France, prices in EUR". */
+  market?: string;
+  language?: string;
+  provider?: ListingEntry;
+  /** "4 Dec 2026". */
+  updated?: string;
+  /** "5 offers for 1 product", "12 offers". */
+  count: string;
+  products: FeedProduct[];
+}
+
+/** The variant axes a feed element carries, in the order the columns read. */
+const FEED_AXES = ['color', 'size', 'material', 'pattern'];
+
+/** The start every name shares, trailing separators trimmed: "Aurora Jumper" from "Aurora Jumper — S" and "Aurora Jumper — M". */
+function sharedName(names: string[]): string | undefined {
+  if (names.length < 2) return undefined;
+  let head = names[0];
+  for (const n of names) while (head && !n.startsWith(head)) head = head.slice(0, -1);
+  const trimmed = head.replace(/[\s—–,:/|-]+$/, '');
+  return trimmed || undefined;
+}
+
+/** The first https picture of an element's `image`: a string, or an ImageObject's url. */
+function firstPicture(image: unknown): string | undefined {
+  for (const entry of Array.isArray(image) ? image : [image]) {
+    const value = typeof entry === 'string' ? entry : scalar(asRecord(entry)?.url) ?? scalar(asRecord(entry)?.contentUrl);
+    if (value && webUrl(value)?.protocol === 'https:') return value;
+  }
+  return undefined;
+}
+
+/** An element's offer as a row: its price (or why it has none), stock, reference and page. */
+function feedRow(element: Record<string, unknown>, label: string): FeedRow {
+  const offer = asList(element.offers)[0];
+  let price: string | undefined;
+  let availability: string | undefined;
+  if (offer) {
+    const amount = scalar(offer.price);
+    const currency = scalar(offer.priceCurrency);
+    if (amount !== undefined) {
+      price = priceText(amount, currency);
+      const flags = new Set(asList(offer.priceSpecification).map((s) => s.valueAddedTaxIncluded));
+      if (flags.size === 1 && flags.has(true)) price += ' incl. VAT';
+      if (flags.size === 1 && flags.has(false)) price += ' excl. VAT';
+    } else {
+      const absent = asList(offer['pagefront:absent']).find((a) => a.property === 'price');
+      const reason = scalar(absent?.reason);
+      if (absent) price = reason ? REASONS[reason] ?? labelOf(reason) : 'Not given';
+    }
+    const state = scalar(offer.availability);
+    if (state) availability = valueText('availability', state);
+  }
+  const code = ['sku', 'gtin13', 'gtin', 'mpn', 'productID'].map((k) => scalar(Array.isArray(element[k]) ? (element[k] as unknown[])[0] : element[k])).find(Boolean);
+  const page = scalar(offer?.url) ?? scalar(element.url);
+  return { label, price, availability, code, url: page && webUrl(page) ? page : undefined };
+}
+
+/** The feed's market, language, publisher and date, and its elements grouped into products by family. */
+export function feedSummary(data: Record<string, unknown>): FeedSummary {
+  const elements = asList(data.dataFeedElement);
+  const market = asRecord(data['pagefront:market']);
+  const lang = scalar(data.inLanguage);
+  const provider = asRecord(data.provider);
+  const modified = scalar(data.dateModified);
+  const day = modified && /^\d{4}-\d{2}-\d{2}/.test(modified) ? valueText('date', modified.slice(0, 10)) : undefined;
+
+  // One family per isVariantOf, else per sheet, else per element.
+  const families = new Map<string, Record<string, unknown>[]>();
+  elements.forEach((e, i) => {
+    const key = scalar(asRecord(e.isVariantOf)?.['@id']) ?? scalar(e['pagefront:sheetUrl']) ?? scalar(e['@id']) ?? `#${i}`;
+    families.set(key, [...(families.get(key) ?? []), e]);
+  });
+
+  const products: FeedProduct[] = [...families.values()].map((members) => {
+    const first = members[0];
+    const names = members.map((m) => scalar(m.name) ?? '');
+    const axisValues = (m: Record<string, unknown>, axis: string) => scalar(m[axis]);
+    // The axes the family varies by; with one member, the axes it carries.
+    let axes = FEED_AXES.filter((a) => new Set(members.map((m) => axisValues(m, a))).size > 1);
+    if (axes.length === 0 && members.length === 1) axes = FEED_AXES.filter((a) => axisValues(first, a) !== undefined);
+    const rows = members.map((m) => {
+      const values = axes.map((a) => axisValues(m, a)).filter((v): v is string => v !== undefined).map((v) => valueText('value', v));
+      return feedRow(m, values.length > 0 ? values.join(' / ') : scalar(m.name) ?? 'Unnamed');
+    });
+    const sheets = new Set(members.map((m) => scalar(m['pagefront:sheetUrl'])?.trim()));
+    const sheetUrl = sheets.size === 1 ? [...sheets][0] : undefined;
+    const seen = new Set<string>();
+    const collections = asList(first.isPartOf).map(entryOf).filter((c) => !seen.has(c.name) && seen.add(c.name));
+    return {
+      name: scalar(asRecord(first.isVariantOf)?.name) ?? sharedName(names) ?? names[0] ?? 'Unnamed',
+      image: firstPicture(first.image),
+      sheetUrl: sheetUrl && webUrl(sheetUrl)?.protocol === 'https:' ? sheetUrl : undefined,
+      category: scalar(first.category),
+      collections,
+      axes: axes.length > 0 ? axes.map((a) => labelOf(a)).join(' / ') : 'Item',
+      rows,
+    };
+  });
+
+  const offers = plural(elements.length, 'offer', 'offers');
+  return {
+    market: marketText(scalar(market?.addressCountry), scalar(market?.priceCurrency)),
+    language: lang ? valueText('inLanguage', lang) : undefined,
+    provider: provider ? entryOf(provider) : undefined,
+    updated: day,
+    count: products.length < elements.length ? `${offers} for ${plural(products.length, 'product', 'products')}` : offers,
+    products,
   };
 }
