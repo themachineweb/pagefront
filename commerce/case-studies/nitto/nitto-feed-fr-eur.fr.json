@@ -112,7 +112,17 @@
           "productGroupID": "pull-col-roule-youri-orange"
         },
         "size": "S",
-        "category": "Pulls",
+        "category": "Pulls > Col roulé",
+        "isPartOf": [
+          {
+            "@type": "Collection",
+            "@id": "https://www.nittoknitwear.com/collections/col-roule#collection",
+            "url": "https://www.nittoknitwear.com/collections/col-roule",
+            "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/col-roule.fr.json",
+            "name": "Col roulé",
+            "pagefront:collectionKind": "category"
+          }
+        ],
         "dateModified": "2026-10-27T07:53:00Z",
         "offers": [
           {
@@ -245,7 +255,17 @@
           "productGroupID": "pull-col-roule-youri-orange"
         },
         "size": "M",
-        "category": "Pulls",
+        "category": "Pulls > Col roulé",
+        "isPartOf": [
+          {
+            "@type": "Collection",
+            "@id": "https://www.nittoknitwear.com/collections/col-roule#collection",
+            "url": "https://www.nittoknitwear.com/collections/col-roule",
+            "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/col-roule.fr.json",
+            "name": "Col roulé",
+            "pagefront:collectionKind": "category"
+          }
+        ],
         "dateModified": "2026-10-27T07:53:00Z",
         "offers": [
           {
@@ -378,7 +398,17 @@
           "productGroupID": "pull-col-roule-youri-orange"
         },
         "size": "L",
-        "category": "Pulls",
+        "category": "Pulls > Col roulé",
+        "isPartOf": [
+          {
+            "@type": "Collection",
+            "@id": "https://www.nittoknitwear.com/collections/col-roule#collection",
+            "url": "https://www.nittoknitwear.com/collections/col-roule",
+            "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/col-roule.fr.json",
+            "name": "Col roulé",
+            "pagefront:collectionKind": "category"
+          }
+        ],
         "dateModified": "2026-10-27T07:53:00Z",
         "offers": [
           {
@@ -511,7 +541,17 @@
           "productGroupID": "pull-col-roule-youri-orange"
         },
         "size": "XL",
-        "category": "Pulls",
+        "category": "Pulls > Col roulé",
+        "isPartOf": [
+          {
+            "@type": "Collection",
+            "@id": "https://www.nittoknitwear.com/collections/col-roule#collection",
+            "url": "https://www.nittoknitwear.com/collections/col-roule",
+            "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/col-roule.fr.json",
+            "name": "Col roulé",
+            "pagefront:collectionKind": "category"
+          }
+        ],
         "dateModified": "2026-10-27T07:53:00Z",
         "offers": [
           {
@@ -644,7 +684,17 @@
           "productGroupID": "pull-col-roule-youri-orange"
         },
         "size": "XXL",
-        "category": "Pulls",
+        "category": "Pulls > Col roulé",
+        "isPartOf": [
+          {
+            "@type": "Collection",
+            "@id": "https://www.nittoknitwear.com/collections/col-roule#collection",
+            "url": "https://www.nittoknitwear.com/collections/col-roule",
+            "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/col-roule.fr.json",
+            "name": "Col roulé",
+            "pagefront:collectionKind": "category"
+          }
+        ],
         "dateModified": "2026-10-27T07:53:00Z",
         "offers": [
           {

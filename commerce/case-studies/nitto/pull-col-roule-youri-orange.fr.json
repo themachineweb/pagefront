@@ -91,7 +91,17 @@
       }
     },
     "description": "Le pull col roulé Youri orange met en lumière tout le travail réalisé autour de la maille. Son coloris révèle le relief du tricot et souligne la précision de fabrication qui caractérise chaque création Nitto Knitwear.\nConfectionné en France dans notre atelier, il est réalisé en 100 % laine mérinos extra-fine (19,5 microns). Douce, respirante et naturellement thermorégulatrice, cette laine est associée à une maille piquée serrée (jauge 14) qui offre une excellente tenue tout en conservant la souplesse propre au pull Youri.\nChez Nitto Knitwear, chaque étape de fabrication est réalisée avec le même niveau d'exigence : la sélection du fil, les réglages du tricotage, l'ennoblissement de la laine et les finitions. Ce savoir-faire donne naissance à un pull col roulé résistant, conçu pour conserver son confort et sa qualité au fil des années.\nLe coloris orange met en valeur la richesse de la maille et affirme le caractère intemporel du modèle. Un pull fabriqué en France, pensé pour durer et vous accompagner pendant de nombreuses saisons.",
-    "category": "Pulls",
+    "category": "Pulls > Col roulé",
+    "isPartOf": [
+      {
+        "@type": "Collection",
+        "@id": "https://www.nittoknitwear.com/collections/col-roule#collection",
+        "url": "https://www.nittoknitwear.com/collections/col-roule",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/col-roule.fr.json",
+        "name": "Col roulé",
+        "pagefront:collectionKind": "category"
+      }
+    ],
     "color": "Orange",
     "material": "100% laine mérinos extra-fine",
     "weight": {

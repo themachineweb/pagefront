@@ -1,0 +1,56 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "canonical_url": "https://www.nittoknitwear.com/collections/pulls",
+  "sheet_url": "https://www.nittoknitwear.com/pagefront/commerce/collection/pulls.fr.json",
+  "generated_at": "2026-12-10T09:25:00Z",
+  "expires_at": "2026-12-11T09:25:00Z",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "Collection",
+    "@id": "https://www.nittoknitwear.com/collections/pulls#collection",
+    "name": "Pulls",
+    "inLanguage": "fr",
+    "url": "https://www.nittoknitwear.com/collections/pulls",
+    "pagefront:collectionKind": "category",
+    "description": "Nitto Knitwear fabrique ses pulls homme dans son atelier familial à Clamart.\nVous trouverez ici plusieurs déclinaisons de nos pulls tricotés : col rond, col V, col roulé, col camionneur zippé, col capuche.\nTricotés en laine mérinos extra-fine, laine d’agneau Super Geelong, en angora, ou en laine recyclé l’hiver et en coton biologique l’été, nos pulls offrent différentes textures, du plus fin et léger au plus doux, gonflant qui tient chaud l’hiver.\nChaque modèle est fabriqué en France dans notre atelier de Clamart, où les pulls sont tricotés, assemblés, lavés et foulonnés avec soin. Chaque pull est proposé dans plusieurs coloris et fabriqué en France avec une attention particulière portée au tombé, à la tenue de la maille et aux finitions.",
+    "hasPart": [
+      {
+        "@type": "Collection",
+        "@id": "https://www.nittoknitwear.com/collections/col-rond#collection",
+        "url": "https://www.nittoknitwear.com/collections/col-rond",
+        "name": "Col rond",
+        "pagefront:collectionKind": "category"
+      },
+      {
+        "@type": "Collection",
+        "@id": "https://www.nittoknitwear.com/collections/col-camionneur#collection",
+        "url": "https://www.nittoknitwear.com/collections/col-camionneur",
+        "name": "Col camionneur",
+        "pagefront:collectionKind": "category"
+      },
+      {
+        "@type": "Collection",
+        "@id": "https://www.nittoknitwear.com/collections/col-v#collection",
+        "url": "https://www.nittoknitwear.com/collections/col-v",
+        "name": "Col V",
+        "pagefront:collectionKind": "category"
+      },
+      {
+        "@type": "Collection",
+        "@id": "https://www.nittoknitwear.com/collections/col-roule#collection",
+        "url": "https://www.nittoknitwear.com/collections/col-roule",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/col-roule.fr.json",
+        "name": "Col roulé",
+        "pagefront:collectionKind": "category"
+      }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "canonical_url": "https://www.nittoknitwear.com/collections/col-roule",
+  "sheet_url": "https://www.nittoknitwear.com/pagefront/commerce/collection/col-roule.fr.json",
+  "generated_at": "2026-12-10T09:25:00Z",
+  "expires_at": "2026-12-11T09:25:00Z",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "Collection",
+    "@id": "https://www.nittoknitwear.com/collections/col-roule#collection",
+    "name": "Col roulé",
+    "inLanguage": "fr",
+    "url": "https://www.nittoknitwear.com/collections/col-roule",
+    "pagefront:collectionKind": "category",
+    "isPartOf": [
+      {
+        "@type": "Collection",
+        "@id": "https://www.nittoknitwear.com/collections/pulls#collection",
+        "url": "https://www.nittoknitwear.com/collections/pulls",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/pulls.fr.json",
+        "name": "Pulls",
+        "pagefront:collectionKind": "category"
+      }
+    ],
+    "description": "Découvrez nos pulls cols roulés solides qui vous tiendront chaud cet hiver, toujours fabriqués en France dans notre atelier.",
+    "hasPart": [
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-aris-kaki#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-aris-kaki",
+        "name": "Pull Col Roulé Aris - Kaki"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-aris-noir#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-aris-noir",
+        "name": "Pull Col Roulé Aris - Noir"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-aris-camel#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-aris-camel",
+        "name": "Pull Col Roulé Aris - Camel"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-aris-marine#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-aris-marine",
+        "name": "Pull Col Roulé Aris - Marine"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-aris-ecru#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-aris-ecru",
+        "name": "Pull Col Roulé Aris - Écru"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-kaki#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-kaki",
+        "name": "Pull Col Roulé Youri - Kaki"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-naturel#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-naturel",
+        "name": "Pull Col Roulé Youri - Naturel"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-noir#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-noir",
+        "name": "Pull Col Roulé Youri - Noir"
+      },
+      {
+        "@type": "ProductGroup",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange",
+        "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/product/pull-col-roule-youri-orange.fr.json",
+        "name": "Pull Col Roulé Youri - Orange"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-anthracite#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-anthracite",
+        "name": "Pull Col Roulé Youri - Anthracite"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-marine#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-marine",
+        "name": "Pull Col Roulé Youri - Marine"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-bordeaux#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-bordeaux",
+        "name": "Pull Youri Col Roulé - Bordeaux"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://www.nittoknitwear.com/products/pull-col-roule-youri-vert-foret#product",
+        "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-vert-foret",
+        "name": "Pull Col Roulé Youri - Vert forêt"
+      }
+    ]
+  }
+}
