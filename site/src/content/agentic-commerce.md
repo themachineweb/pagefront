@@ -46,18 +46,6 @@ A product absent from the feeds is absent from the answer. A product whose page 
 
 Anyone who has sold through a marketplace knows all of this. What is new is that it now covers your own site. The visitor who used to read your page is a machine reading on the shopper's behalf, and it reads your page the way it reads everyone else's.
 
-## What you can publish today
-
-Three things, from the least effort to the most. A shop does all three; none of them replaces another.
-
-Structured data on your pages. Schema.org product markup is what every agent already reads from HTML. It carries the price, the availability and the identifiers, and it leaves out most of what makes the product worth choosing.
-
-The feeds and channels the assistants offer: Google Merchant Center, Shopify Catalog, the feed providers Amazon's Shop Direct accepts, the merchant programmes of the others. Each reaches the assistants that run it, in the shape it asked for, on its terms. They are how a shop sells inside a chat today.
-
-A sheet on your own domain. A Pagefront sheet is your own statement of each product: a small file at an address you control, linked from the product page, in Schema.org's vocabulary with the fields commerce needs added to it. Any agent can read it, with nothing to run and nobody to sign up with, and every agent that reads it reads the same thing: your own statement, in your words, beside every other version it holds.
-
-Read [what a sheet is](/pagefront), then [publish one](/pagefront/publish).
-
 ## The words
 
 **Agentic commerce.** Shopping that an AI agent carries out for a person: finding, comparing and buying.
