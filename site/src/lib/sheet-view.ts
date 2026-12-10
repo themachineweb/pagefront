@@ -114,6 +114,13 @@ export function termHref(key: string, inPagefront: boolean, terms: ReadonlySet<s
   return `https://schema.org/${key}`;
 }
 
+/** The reader page, and the address that opens a sheet there. */
+export const READER_PATH = '/pagefront/commerce/read';
+
+export function readerHref(sheetUrl: string): string {
+  return `${READER_PATH}?url=${encodeURIComponent(sheetUrl)}`;
+}
+
 /** An absolute http(s) URL, or null. */
 export function webUrl(value: string): URL | null {
   if (!/^https?:\/\//i.test(value)) return null;
@@ -238,7 +245,7 @@ export function sheetLinks(sheet: Record<string, unknown>): SheetLink[] {
  * "Sheet" group.
  */
 
-export type LaidOutType = 'product' | 'organization' | 'collection';
+export type LaidOutType = 'product' | 'organization' | 'collection' | 'feed';
 
 interface GroupDef {
   id: string;
@@ -271,6 +278,10 @@ const GROUPS: Record<LaidOutType, GroupDef[]> = {
     { id: 'description', title: 'Description and media', keys: ['description', 'image'] },
     { id: 'members', title: 'Members', keys: ['hasPart'] },
     { id: 'hierarchy', title: 'Hierarchy and brand', keys: ['isPartOf', 'brand'] },
+  ],
+  feed: [
+    { id: 'about', title: 'About the feed', keys: ['@type', '@id', 'name', 'url', 'description', 'inLanguage', 'pagefront:market', 'provider', 'dateModified', 'pagefront:availableFeeds'] },
+    { id: 'elements', title: 'Offers', keys: ['dataFeedElement'] },
   ],
 };
 
