@@ -8,6 +8,8 @@ It runs today, inside the assistants people already use.
 
 ChatGPT shows products with the ways to buy them, and ranks the merchants on availability, price, quality, and whether the merchant makes the product or primarily sells it. Google's AI Mode and Gemini sell inside Google's own pages for selected merchants, the shop remaining the seller of record. Microsoft Copilot completes the purchase inside the conversation. Perplexity's Instant Buy takes the payment through PayPal and leaves the order to the merchant to fulfil. Amazon's Buy for Me completes the checkout on a brand's own site, on the shopper's behalf, with the shopper's name, address and payment details.
 
+A newer kind of agent belongs to the person. Meta's Muse, OpenAI's dots and Instinct are personal agents: each holds a person's preferences, carries out tasks across the apps and sites the person connects, and keeps working between conversations. Muse asks before it makes a purchase on the person's behalf; a dot shows the purchase for approval before it pays, through a wallet that keeps the card from the shop; Muse and Instinct check out with Shop Pay at the shops that offer it, Instinct at shops off Shopify as well. For a shop, the agent is the customer: it finds the product, decides and pays, and the person may never see the shop at all.
+
 Behind these sit protocols the platforms have published so that an agent and a shop can talk without a custom integration each time: UCP, from Google and a group of large retailers; ACP, from OpenAI and Stripe; AP2 for the payment itself. They are defined at the end of this page.
 
 ## What an agentic storefront is
