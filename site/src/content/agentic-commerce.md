@@ -16,7 +16,7 @@ An agentic storefront is a shop presented to agents. A person sees a storefront 
 
 The term covers two forms. The first is the shop's own site, made readable so that any agent can read it and buy from it. The second is a channel inside an assistant, where the shop's catalogue is sent to the platform and the purchase happens in the chat.
 
-Shopify sells one product of the second form under this name. Its Agentic Storefronts is a sales channel, on by default for eligible stores, that sends a shop's catalogue through Shopify Catalog to ChatGPT, to Google's AI Mode and Gemini, to Microsoft Copilot, to Meta's surfaces, and to personal agents that connect through Shop. Other platforms offer the equivalent under other names. The term itself belongs to no one: it names a property of a shop, the way "online store" does.
+Shopify sells one product of the second form under this name. Its Agentic Storefronts is a sales channel, on by default for eligible stores, that sends a shop's catalogue through Shopify Catalog to ChatGPT, to Google's AI Mode and Gemini, to Microsoft Copilot, to Meta's surfaces, and to personal agents that connect through Shop. Shops on other platforms reach the same assistants by other routes: Google Merchant Center for AI Mode and Gemini, PayPal or Stripe for Copilot, BigCommerce, Shopware and Wix for Perplexity. The term itself belongs to no one: it names a property of a shop, the way "online store" does.
 
 ## What the agent reads about you
 
@@ -30,7 +30,7 @@ It reads copies: a marketplace's listing of your product, a comparison site's ta
 
 It reads what others have written: reviews, forum threads, a blog's summary of your range.
 
-Each of these is a version of your product, and every one of them was made by someone other than you. The assistants say how far they trust them. ChatGPT's own help page tells shoppers to confirm the final price, the availability and the return policy with the merchant.
+Each of these is a version of your product. The first is yours, read by inference; the others were made by someone else. The assistants say how far they trust what they read. ChatGPT's own help page tells shoppers to confirm the final price, the availability and the return policy with the merchant.
 
 ## What changes for a shop
 
@@ -48,13 +48,13 @@ Anyone who has sold through a marketplace knows all of this. What is new is that
 
 ## What you can publish today
 
-Three things, in order of effort. They are done together.
+Three things, from the least effort to the most. A shop does all three; none of them replaces another.
 
 Structured data on your pages. Schema.org product markup is what every agent already reads from HTML. It carries the price, the availability and the identifiers, and it leaves out most of what makes the product worth choosing.
 
-The feeds and channels the assistants offer: Google Merchant Center, Shopify Catalog, Amazon's merchant feeds, the merchant programmes of the others. Each reaches the assistants that run it, in the shape it asked for, on its terms. They are how a shop sells inside a chat today.
+The feeds and channels the assistants offer: Google Merchant Center, Shopify Catalog, the feed providers Amazon's Shop Direct accepts, the merchant programmes of the others. Each reaches the assistants that run it, in the shape it asked for, on its terms. They are how a shop sells inside a chat today.
 
-A sheet on your own domain. A Pagefront sheet is your own statement of each product: a small file at an address you control, linked from the product page, in Schema.org's vocabulary with the fields commerce needs added to it. Any agent can read it, with nothing to run and nobody to sign up with, and every agent that reads it reads the same thing. What the Machine Web knows about your products is then what you chose to say.
+A sheet on your own domain. A Pagefront sheet is your own statement of each product: a small file at an address you control, linked from the product page, in Schema.org's vocabulary with the fields commerce needs added to it. Any agent can read it, with nothing to run and nobody to sign up with, and every agent that reads it reads the same thing: your own statement, in your words, beside every other version it holds.
 
 Read [what a sheet is](/pagefront), then [publish one](/pagefront/publish).
 
