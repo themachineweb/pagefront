@@ -124,3 +124,10 @@ test("the explainer carries an Article, like the manifesto", () => {
   assert.equal(article.author.name, "Stephane Lee");
   assert.equal(nodes.some((n) => n["@type"] === "BreadcrumbList"), false, "a root page has no breadcrumb");
 });
+
+test("the home page opens a door to the explainer, and llms.txt lists it", { skip }, () => {
+  const home = readFileSync(join(DIST, "index.html"), "utf8");
+  assert.equal((home.match(/href="\/agentic-commerce"/g) || []).length, 2, "the door's heading and its Read line");
+  const llms = readFileSync(join(DIST, "llms.txt"), "utf8");
+  assert.match(llms, /\(https:\/\/themachineweb\.org\/agentic-commerce\)/);
+});

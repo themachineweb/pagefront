@@ -86,6 +86,21 @@ const canonical = 'https://themachineweb.org/';
       <p class="more"><a href="/pagefront">Read the standard <span aria-hidden="true">→</span></a></p>
     </section>
 
+    <section class="door">
+      <h2><a href="/agentic-commerce">Agentic commerce</a></h2>
+      <p>
+        Assistants now shop for people: they find products, compare them and
+        buy. What they know about yours is what they managed to read, in a
+        feed's shape or from a marketplace's copy.
+      </p>
+      <p>
+        What agentic commerce and an agentic storefront are, what the agent
+        reads about your shop today, and what you can publish so that it
+        reads your own words.
+      </p>
+      <p class="more"><a href="/agentic-commerce">Read the explainer <span aria-hidden="true">→</span></a></p>
+    </section>
+
   </div>
 
 </main>
@@ -105,6 +120,11 @@ const canonical = 'https://themachineweb.org/';
 
   .home .doors{
     padding-top: clamp(2.5rem,6vw,4rem);
+  }
+  /* Three doors: the shared .doors grid is two columns; above the stack
+     breakpoint of styles.css the home page sets three. */
+  @media (min-width: 761px){
+    .home .doors{ grid-template-columns:repeat(3, minmax(0,1fr)); gap: clamp(1.5rem,4vw,3rem); }
   }
 
   .attrib{
