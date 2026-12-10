@@ -18,6 +18,8 @@ An agentic storefront is a shop presented to agents. A person sees a storefront 
 
 The term covers two forms. The first is the shop's own site, made readable so that any agent can read it and buy from it. The second is a channel inside an assistant, where the shop's catalogue is sent to the platform and the purchase happens in the chat.
 
+The second form is where the storefront is moving. When the assistant holds the catalogue, answers the questions and runs the checkout, the storefront is the assistant's, and the shop supplies it. The shopper buys without a visit to the shop's site: no page view, no session, no address of the shop's in the shopper's history. The zero-click sale that search engines began with their answer boxes is complete here, down to the payment.
+
 Shopify sells one product of the second form under this name. Its Agentic Storefronts is a sales channel, on by default for eligible stores, that sends a shop's catalogue through Shopify Catalog to ChatGPT, to Google's AI Mode and Gemini, to Microsoft Copilot, to Meta's surfaces, and to personal agents that connect through Shop. Shops on other platforms reach the same assistants by other routes: Google Merchant Center for AI Mode and Gemini, PayPal or Stripe for Copilot, BigCommerce, Shopware and Wix for Perplexity. The term itself belongs to no one: it names a property of a shop, the way "online store" does.
 
 ## What the agent reads about you
@@ -36,7 +38,7 @@ Each of these is a version of your product. The first is yours, read by inferenc
 
 ## What changes for a shop
 
-The shopper compares before visiting. The shortlist is made from what the agent read, and your page is reached, when it is reached at all, after the decision. What you wrote on the page to persuade is read by a machine looking for a number.
+The shopper compares before visiting. The shortlist is made from what the agent read, and your page is reached, when it is reached at all, after the decision. What you wrote on the page to persuade is read by a machine looking for a number. Where the checkout runs in the chat, in Copilot, in Google's AI Mode, in Perplexity, the sale closes with no visit at all.
 
 Your product is described in words you did not write. The assistant composes its answer from the versions it holds, and the answer is what the shopper sees.
 
@@ -45,6 +47,8 @@ You are ranked against competitors you did not choose, on criteria you do not se
 A wrong price or a wrong stock level in one of the copies is your error to the shopper. The agent acted on it, and the shopper now wants the product at that price.
 
 A product absent from the feeds is absent from the answer. A product whose page the agent could not read is, for that question, a product that does not exist.
+
+Many shops answer this by adding an assistant to their own site: a chat window that helps a visitor choose. It helps the visitor who arrived. The shopper of agentic commerce starts in the assistant, in ChatGPT, in Copilot, in Muse, and the assistant decides which shops to read. An assistant on the webshop meets nobody who did not already find the webshop. The entry point has moved to the assistant, and the shop is read from there.
 
 Anyone who has sold through a marketplace knows all of this. What is new is that it now covers your own site. The visitor who used to read your page is a machine reading on the shopper's behalf, and it reads your page the way it reads everyone else's.
 
