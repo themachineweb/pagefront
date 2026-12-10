@@ -11,17 +11,13 @@
  * of read.astro.
  */
 import { el } from './report-view';
-import { isTable, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, tableOf, webUrl } from './sheet-view';
+import { isTable, mediaOf, READER_PATH, readerHref, SIZE_TABLE_KEYS, sizeTableOf, tableOf, webUrl } from './sheet-view';
 import { collectionSummary, linkPlaces, merchantGroups, productSummary, UNITS } from './merchant-view';
 import type { CollectionSummary, ListingEntry, ListingMember } from './merchant-view';
 import type { FieldView, GroupedSheet, ItemView, LaidOutType, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
 
 
-export const READER_PATH = '/pagefront/commerce/read';
-
-export function readerHref(sheetUrl: string): string {
-  return `${READER_PATH}?url=${encodeURIComponent(sheetUrl)}`;
-}
+export { READER_PATH, readerHref };
 
 function link(href: string, text: string): HTMLAnchorElement {
   const a = el('a', null, text) as HTMLAnchorElement;

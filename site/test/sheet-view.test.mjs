@@ -18,7 +18,7 @@ const TERMS = new Set([...collectTerms().values()].filter((t) => t.kind === "pro
 const ALL_TERMS = new Set(collectTerms().keys());
 
 const SHEETS = Object.values(CASE_STUDIES).flatMap((c) =>
-  c.sheets.filter((s) => ["product", "organization", "collection"].includes(s.kind)).map((s) => ({
+  c.sheets.filter((s) => ["product", "organization", "collection", "feed"].includes(s.kind)).map((s) => ({
     file: `${c.folder}/${s.file}`,
     kind: s.kind,
     text: readFileSync(`${REPO}/${c.folder}/${s.file}`, "utf8"),
@@ -146,6 +146,13 @@ test("a variant table has a column per plain field and flags nested members", ()
   const variants = buildView(sheet, TERMS).data.children.find((c) => c.key === "hasVariant");
   const { columns } = tableOf(variants);
   assert.deepEqual(columns.map((c) => c.key), Object.keys(sheet.data.hasVariant[0]).filter((k) => typeof sheet.data.hasVariant[0][k] !== "object"));
+});
+
+test("the Nitto feed groups: about the feed, then the offers", () => {
+  const { text } = SHEETS.find((s) => s.file.endsWith("nitto-feed-fr-eur.fr.json"));
+  const { hero, groups } = groupView(buildView(JSON.parse(text), TERMS), "feed");
+  assert.equal(hero.name, "Nitto Knitwear, offres France, en euros");
+  assert.deepEqual(groups.map((g) => g.id), ["about", "elements", "sheet"]);
 });
 
 test("the Nitto product groups in the decided order", () => {
