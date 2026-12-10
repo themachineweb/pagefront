@@ -84,6 +84,7 @@ Derived from a public product page by the project, checked field by field; not p
 
 - [Pagefront overview](https://themachineweb.org/pagefront): the landing page, with a rendered product page beside its sheet.
 - [The Machine Web manifesto](https://themachineweb.org/manifesto)
+- [Agentic commerce: what it means for your shop](https://themachineweb.org/agentic-commerce): what agentic commerce and an agentic storefront are, what AI shopping agents read about a shop's products today, and what a shop can publish.
 - [Governance](https://themachineweb.org/pagefront/governance)
 - [Contributing](https://themachineweb.org/pagefront/contributing)
 - [Sitemap](https://themachineweb.org/sitemap-index.xml)
