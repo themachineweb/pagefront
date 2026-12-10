@@ -1,0 +1,44 @@
+---
+/**
+ * /agentic-commerce — what agentic commerce and an agentic storefront mean
+ * for a shop, written for a merchant. Site copy kept as markdown at
+ * src/content/agentic-commerce.md and read in the manifesto's article
+ * chrome (layouts/Base.astro); the markdown's own H1 is dropped at build
+ * and the page's H1 stands in for it.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const entries = await getCollection('agenticCommerce');
+const entry = entries[0];
+const { Content } = await render(entry);
+---
+
+<Base
+  title="Agentic commerce: what it means for your shop — The Machine Web"
+  description="What agentic commerce and an agentic storefront are, what AI shopping agents read about your products today, and what a shop can publish."
+  canonical="https://themachineweb.org/agentic-commerce"
+  ogImage="/og-home.png"
+  ogImageAlt="The Machine Web: the web was built to be displayed. Machines now read it more than people do. themachineweb.org"
+>
+  <h1>Agentic commerce: what it means for your shop</h1>
+  <div class="explainer">
+    <Content />
+  </div>
+  <a slot="colophon" href="/pagefront/publish">Publish a sheet</a>
+</Base>
+
+<style is:global>
+  /* The markdown's sections: a quiet sans heading over the serif prose, the
+     way the section pages head their groups. Global because the elements
+     come from the rendered markdown. */
+  .explainer h2 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1.3;
+    margin: 2.8rem 0 1rem;
+  }
+  .explainer h2:first-child { margin-top: 0; }
+  .explainer strong { font-family: var(--sans); font-size: .9em; }
+</style>

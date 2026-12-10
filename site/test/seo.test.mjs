@@ -108,3 +108,11 @@ test("every sitemap page has sources that exist, and a lastmod with full history
     if (hasFullHistory()) assert.ok(lastmod && !Number.isNaN(Date.parse(lastmod)), `${loc}: lastmod`);
   }
 });
+
+test("the explainer's title and description carry its terms, the description short enough for a result", { skip }, () => {
+  const html = readFileSync(join(DIST, "agentic-commerce.html"), "utf8");
+  assert.match(html, /<title>Agentic commerce: what it means for your shop — The Machine Web<\/title>/);
+  const description = /<meta name="description" content="([^"]*)"/.exec(html)[1];
+  assert.ok(description.length <= 155, `description ${description.length} characters`);
+  assert.match(description, /agentic storefront/i);
+});

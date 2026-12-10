@@ -59,5 +59,9 @@ const consume = defineCollection({
 const faq = defineCollection({
   loader: glob({ pattern: 'faq.md', base: './src/content' }),
 });
+// The agentic commerce explainer at /agentic-commerce, written for a merchant.
+const agenticCommerce = defineCollection({
+  loader: glob({ pattern: 'agentic-commerce.md', base: './src/content' }),
+});
 
-export const collections = { manifesto, spec, prompts, governance, contributing, caseStudies, publish, consume, faq, codePrompts };
+export const collections = { manifesto, spec, prompts, governance, contributing, caseStudies, publish, consume, faq, agenticCommerce, codePrompts };

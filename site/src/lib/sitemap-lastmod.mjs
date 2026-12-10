@@ -30,6 +30,7 @@ function buildSources() {
   const map = new Map([
     ['/', [`${PAGES}/index.astro`]],
     ['/manifesto', ['manifesto.md']],
+    ['/agentic-commerce', [`${CONTENT}/agentic-commerce.md`, `${PAGES}/agentic-commerce.astro`]],
     ['/pagefront', [`${PAGES}/pagefront.astro`]],
     ['/pagefront/spec', [`${PAGES}/pagefront/spec/index.astro`, 'site/src/lib/spec-routes.mjs']],
     ['/pagefront/governance', ['GOVERNANCE.md']],
