@@ -14,7 +14,7 @@ import { el } from './report-view';
 import { isTable, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, tableOf, webUrl } from './sheet-view';
 import { collectionSummary, linkPlaces, merchantGroups, productSummary, UNITS } from './merchant-view';
 import type { CollectionSummary, ListingEntry, ListingMember } from './merchant-view';
-import type { AbsenceView, FieldView, GroupItem, GroupedSheet, ItemView, LaidOutType, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
+import type { FieldView, GroupedSheet, ItemView, LaidOutType, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
 
 
 export const READER_PATH = '/pagefront/commerce/read';
@@ -85,7 +85,7 @@ function sizeTable(chart: SizeTable): HTMLElement {
   return wrap;
 }
 
-function labelCell(item: ItemView | AbsenceView): HTMLElement {
+function labelCell(item: ItemView): HTMLElement {
   return el('dt', null, item.label);
 }
 
@@ -136,11 +136,10 @@ function valueCell(item: ItemView): HTMLElement {
   return dd;
 }
 
-function fields(items: GroupItem[]): HTMLElement {
+function fields(items: ItemView[]): HTMLElement {
   const dl = el('dl', null);
   for (const item of items) {
-    if (item.kind === 'absence') dl.append(labelCell(item), absenceCell(item));
-    else if (item.kind === 'list' && isTable(item)) {
+    if (item.kind === 'list' && isTable(item)) {
       const dt = labelCell(item);
       dt.classList.add('full');
       const dd = el('dd', 'full');
@@ -170,16 +169,6 @@ function valueOf(node: NodeView, nameShown: boolean): HTMLElement {
     return div;
   }
   return fields(shown(node, nameShown));
-}
-
-
-/** A declared absence: the reason the publisher gives, then the entry's other members. */
-function absenceCell(item: AbsenceView): HTMLElement {
-  const dd = el('dd', 'absence');
-  dd.append(el('span', 'declared', 'Declared absent'));
-  if (item.reason) dd.append(el('span', 'value', item.reason));
-  if (item.details.length > 0) dd.append(fields(item.details));
-  return dd;
 }
 
 

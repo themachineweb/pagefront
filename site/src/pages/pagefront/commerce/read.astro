@@ -171,9 +171,6 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view dd img { display: block; max-width: 10rem; max-height: 10rem; margin: 0 0 .25rem;
           border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
   .sheet-view .read-link { display: inline-block; margin-left: .6rem; font-weight: 600; }
-  .sheet-view .absence .declared { display: inline-block; margin-right: .5rem; font-size: .75rem; color: #92400e;
-          border: 1px solid #f3d9b1; background: #fdf6ea; border-radius: 4px; padding: 0 .35rem; }
-  .sheet-view .absence > dl { margin-top: .35rem; }
 
   .sheet-view ol.items { list-style: none; margin: 0; padding: 0; }
   .sheet-view ol.items > li { margin: 0 0 .5rem; min-width: 0; }
@@ -259,7 +256,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
     }
     const record = sheet as Record<string, unknown>;
     const sheetView = buildView(record, terms);
-    renderSheetView(sheetView, groupView(sheetView, type as LaidOutType, terms), sheetLinks(record), type as LaidOutType, SHEET_LABEL[type], record, view);
+    renderSheetView(sheetView, groupView(sheetView, type as LaidOutType), sheetLinks(record), type as LaidOutType, SHEET_LABEL[type], record, view);
   }
 
   /** A pasted or uploaded sheet. */

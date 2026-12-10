@@ -117,7 +117,7 @@ for (const { file, kind, text } of SHEETS) {
 
   test(`${file}: every top-level field shows once, in a group or the hero`, () => {
     const view = buildView(sheet, TERMS);
-    const { hero, groups } = groupView(view, kind, TERMS);
+    const { hero, groups } = groupView(view, kind);
     const { data, ...envelope } = sheet;
     const absent = data["pagefront:absent"] ?? [];
     const expected = [
@@ -132,7 +132,7 @@ for (const { file, kind, text } of SHEETS) {
   });
 
   test(`${file}: a declared absence sits with the property it names`, () => {
-    const { groups } = groupView(buildView(sheet, TERMS), kind, TERMS);
+    const { groups } = groupView(buildView(sheet, TERMS), kind);
     for (const entry of sheet.data["pagefront:absent"] ?? []) {
       const group = groups.find((g) => g.items.some((i) => i.kind === "absence" && i.property === entry.property));
       assert.ok(group, `${entry.property} declared absent is placed`);
@@ -150,7 +150,7 @@ test("a variant table has a column per plain field and flags nested members", ()
 
 test("the Nitto product groups in the decided order", () => {
   const sheet = JSON.parse(SHEETS.find((s) => s.file.endsWith("pull-col-roule-youri-orange.fr.json")).text);
-  const { groups } = groupView(buildView(sheet, TERMS), "product", TERMS);
+  const { groups } = groupView(buildView(sheet, TERMS), "product");
   assert.deepEqual(groups.map((g) => g.id), ["identity", "description", "characteristics", "variants", "offers", "makers", "compliance", "sheet"]);
   assert.ok(groups[0].items.some((i) => i.kind === "absence" && i.property === "gtin"));
   assert.deepEqual(groups[3].items.map((i) => i.key), ["variesBy", "hasVariant", "isVariantOf"]);

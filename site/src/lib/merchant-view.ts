@@ -13,13 +13,15 @@
  *   reference to a variant as the variant's name.
  * - Name/value properties (additionalProperty and the like) become fields
  *   of their own: "Fit: droite".
+ * - A declared absence reads as the fact and what the publisher says of
+ *   it, on whatever node it sits: "Estimated delivery: Not disclosed".
  * - What every offer shares is said once, under the offers.
  *
  * Pictures and size charts keep their shape: sheet-render.ts draws them.
  * DOM-free and unit-tested (test/merchant-view.test.mjs).
  */
-import { labelOf, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, webUrl } from './sheet-view.ts';
-import type { AbsenceView, FieldView, GroupedSheet, GroupItem, GroupView, ItemView, ListView, NodeView, SheetLink } from './sheet-view.ts';
+import { absenceOf, labelOf, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, webUrl } from './sheet-view.ts';
+import type { AbsenceView, FieldView, GroupedSheet, Hero, ItemView, ListView, NodeView, SheetLink } from './sheet-view.ts';
 
 /** Keys a merchant has no use for. */
 const HIDDEN = new Set(['@type', '@id', '@context', '$schema', 'pagefront:sheetUrl']);
@@ -34,6 +36,7 @@ const LABELS: Record<string, string> = {
   itemOffered: 'Item',
   acceptedPaymentMethod: 'Payment methods',
   paymentAccepted: 'Payment methods',
+  openingHoursSpecification: 'Opening hours',
   hasMerchantReturnPolicy: 'Returns',
   'pagefront:estimatedDelivery': 'Estimated delivery',
   'pagefront:commerceRole': 'Role',
@@ -85,6 +88,15 @@ const REASONS: Record<string, string> = {
   notApplicable: 'Not applicable',
   undisclosed: 'Not disclosed',
   onRequest: 'On request',
+};
+
+/** How a fact given on request is obtained; `unspecified` adds nothing to the contact. */
+const REQUEST_ROUTES: Record<string, string> = {
+  authorized_retailer: 'from an authorized retailer',
+  dealer_network: 'from the dealer network',
+  quote_form: 'through a quote form',
+  email: 'by email',
+  phone: 'by phone',
 };
 
 const COUNTRY_KEYS = new Set(['countryOfOrigin', 'addressCountry', 'country', 'areaServed', 'applicableCountry', 'eligibleRegion']);
@@ -183,7 +195,8 @@ function quantityText(node: NodeView): string | undefined {
   const unit = text(node, 'unitText') ?? (code ? unitWords(code, value ?? max ?? min) : undefined);
   const amount = value ?? (min !== undefined && max !== undefined ? `${min}–${max}` : min !== undefined ? `from ${min}` : `up to ${max}`);
   const description = text(node, 'description');
-  return `${amount}${unit ? ` ${unit}` : ''}${description ? ` (${description})` : ''}`;
+  // An option's code reads as words: "Three quarter pave (Pavé)".
+  return `${valueText('value', amount)}${unit ? ` ${unit}` : ''}${description ? ` (${description})` : ''}`;
 }
 
 /** A composition entry as one line: "100% laine mérinos extra-fine". */
@@ -329,6 +342,7 @@ function humanize(item: ItemView, ctx: Ctx): ItemView | null {
     const items = item.items.map((e) => humanizeEntry(e, ctx)).filter((e): e is ItemView => e !== null);
     if (items.length === 0) return null;
     const list: ListView = { kind: 'list', key: item.key, label, items };
+    if (item.key === 'hasVariant') return shareCommon(list, (c) => c.key.startsWith(ABSENT));
     return item.key === 'offers' ? shareCommon(list) : list;
   }
 
@@ -376,7 +390,7 @@ function humanizeEntry(entry: ItemView, ctx: Ctx): ItemView | null {
 /** An entry's title: its name, else the item it offers, else its first plain value ("Yarn spinning"). */
 function entryTitle(entry: ItemView, out: NodeView): string {
   const name = entry.kind === 'node' ? text(entry, 'name') : undefined;
-  if (name) return name;
+  if (name) return valueText('name', name);
   const item = out.children.find((c) => c.key === 'itemOffered');
   if (item?.kind === 'field') return item.text ?? item.value;
   const first = out.children.find((c): c is FieldView => c.kind === 'field' && c.valueKind === 'text');
@@ -399,6 +413,11 @@ function humanizeChildren(children: ItemView[], ctx: Ctx): ItemView[] {
     if (flags.size === 1) vat = flags.has('true') ? 'incl. VAT' : flags.has('false') ? 'excl. VAT' : undefined;
   }
   for (const c of children) {
+    if (c.key === 'pagefront:absent') {
+      const entries = c.kind === 'list' ? c.items : [c];
+      out.push(...entries.map(absenceOf).filter((a): a is AbsenceView => a !== null).map(absenceLines));
+      continue;
+    }
     if (c.key === 'priceCurrency' && price?.kind === 'field') continue;
     if (c.key === 'priceSpecification' && restates) continue;
     if (c.key === 'price' && c.kind === 'field') {
@@ -420,13 +439,13 @@ function humanizeChildren(children: ItemView[], ctx: Ctx): ItemView[] {
   return out;
 }
 
-/** What every entry states alike (every offer, every size), said once after the table. */
-function shareCommon(list: ListView): ListView {
+/** What every entry states alike (every offer, every size), said once after the table; `among` narrows it to some members. */
+function shareCommon(list: ListView, among: (c: ItemView) => boolean = () => true): ListView {
   const nodes = list.items.filter((e): e is NodeView => e.kind === 'node');
   if (nodes.length < 2 || nodes.length !== list.items.length) return list;
   const sig = (i: ItemView): string => JSON.stringify(i, (k, v) => (k === 'label' && typeof v === 'string' ? undefined : v));
   const first = nodes[0];
-  const common = first.children.filter((c) => nodes.every((n) => n.children.some((d) => d.key === c.key && sig(d) === sig(c))));
+  const common = first.children.filter((c) => among(c) && nodes.every((n) => n.children.some((d) => d.key === c.key && sig(d) === sig(c))));
   if (common.length === 0) return list;
   const keys = new Set(common.map((c) => c.key));
   return {
@@ -436,30 +455,48 @@ function shareCommon(list: ListView): ListView {
   };
 }
 
+/** The groups of the merchant view: every item in words, an absence included. */
+export interface MerchantSheet {
+  hero: Hero;
+  groups: { id: string; title: string; items: ItemView[] }[];
+}
+
 /** The groups as the merchant reads them: the Sheet group goes, every other one is put in words. */
-export function merchantGroups(grouped: GroupedSheet): GroupedSheet {
+export function merchantGroups(grouped: GroupedSheet): MerchantSheet {
   // Every named node by @id: a seller, an organization, a variant offered.
   const names = new Map<string, string>();
   for (const g of grouped.groups) collectNames(g.items.filter((i): i is ItemView => i.kind !== 'absence'), names);
   const ctx: Ctx = { names };
-  const groups: GroupView[] = [];
+  const groups: MerchantSheet['groups'] = [];
   for (const g of grouped.groups) {
     if (g.id === 'sheet') continue;
-    const items: GroupItem[] = [];
-    const plain = humanizeChildren(g.items.filter((i): i is ItemView => i.kind !== 'absence'), ctx);
-    items.push(...plain);
-    for (const i of g.items) if (i.kind === 'absence') items.push(humanizeAbsence(i, ctx));
+    const items = humanizeChildren(g.items.filter((i): i is ItemView => i.kind !== 'absence'), ctx);
+    for (const i of g.items) if (i.kind === 'absence') items.push(absenceLines(i));
     if (items.length > 0) groups.push({ ...g, items });
   }
   return { hero: grouped.hero, groups };
 }
 
-function humanizeAbsence(a: AbsenceView, ctx: Ctx): AbsenceView {
-  return {
-    ...a,
-    reason: a.reason ? REASONS[a.reason] ?? a.reason : undefined,
-    details: humanizeChildren(a.details, ctx),
-  };
+/** The key of an absence in the merchant view: the property it is about, marked. */
+const ABSENT = 'absent:';
+
+/**
+ * A declared absence under the plain name of the fact, its values alone:
+ * the reason, the route when it is given on request, the note.
+ */
+function absenceLines(a: AbsenceView): ItemView {
+  const key = `${ABSENT}${a.property}`;
+  const label = labelFor(a.property);
+  const detail = (k: string) => a.details.find((d) => d.key === k);
+  const method = detail('method');
+  const contact = detail('contact');
+  const note = detail('note');
+  const route = method?.kind === 'field' ? REQUEST_ROUTES[method.value] : undefined;
+  const reason = a.reason ? REASONS[a.reason] ?? labelOf(a.reason) : 'Not given';
+  const lines: FieldView[] = [field(key, '', route ? `${reason}, ${route}` : reason)];
+  if (contact?.kind === 'node') for (const c of visible(contact)) if (c.kind === 'field') lines.push({ ...c, label: '' });
+  if (note?.kind === 'field') lines.push(field(key, '', note.value));
+  return lines.length === 1 ? { ...lines[0], label } : { kind: 'list', key, label, items: lines };
 }
 
 /** Linked sheets, one per sheet, with the places that link to it, by their last step ("Brand", "Seller"). */

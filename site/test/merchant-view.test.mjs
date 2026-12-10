@@ -22,7 +22,7 @@ const SHEETS = Object.values(CASE_STUDIES).flatMap((c) =>
     sheet: JSON.parse(readFileSync(`${REPO}/${c.folder}/${s.file}`, "utf8")),
   })),
 );
-const merchant = ({ sheet, kind }) => merchantGroups(groupView(buildView(sheet, TERMS), kind, TERMS));
+const merchant = ({ sheet, kind }) => merchantGroups(groupView(buildView(sheet, TERMS), kind));
 
 /** Every item the merchant view draws, media and size-chart internals aside (the renderer draws those). */
 function walk(items, out = []) {
@@ -30,7 +30,6 @@ function walk(items, out = []) {
     out.push(item);
     if (item.kind === "node" && !["image", "logo", "video", "pagefront:sizeChart"].includes(item.key)) walk(item.children, out);
     if (item.kind === "list" && !["image", "video"].includes(item.key)) walk([...item.items, ...(item.common ?? [])], out);
-    if (item.kind === "absence") walk(item.details, out);
   }
   return out;
 }
@@ -57,9 +56,47 @@ for (const entry of SHEETS) {
     for (const item of walk(groups.flatMap((g) => g.items))) {
       assert.ok(!["@type", "@id", "@context", "$schema", "pagefront:sheetUrl"].includes(item.key), `${item.key} is hidden`);
       if (item.kind === "field") assert.ok(!/^https?:\/\/schema\.org\//.test(item.value) || item.valueKind === "url" && item.text, `${item.label}: ${item.value} is put in words`);
+      // A property's name is the format's, never the merchant's: not as a label, a title or a value.
+      for (const shown of [item.label, item.kind === "field" && item.valueKind === "text" ? item.value : ""]) {
+        assert.ok(!/pagefront:|^[a-z]+([A-Z][a-z0-9]*)+$|^[a-z0-9]+(_[a-z0-9]+)+/.test(shown), `"${shown}" is a name of the format`);
+      }
     }
   });
 }
+
+test("a declared absence reads as the fact and what is said of it, wherever it sits", () => {
+  const read = (items) => items.map((i) => [i.label, i.kind === "list" ? i.items.map((e) => e.text ?? e.value) : i.value]);
+  const absent = (property, reason, rest = {}) => ({ property, reason, ...rest });
+  const view = (data) => merchantGroups(groupView(buildView({ data }, TERMS), "product")).groups;
+
+  const groups = view({
+    "@type": "ProductGroup",
+    name: "Anorak",
+    "pagefront:absent": [
+      absent("pagefront:careInstructions", "undisclosed", { note: "The page gives none." }),
+      absent("countryOfOrigin", "none"),
+    ],
+    hasVariant: ["S", "M"].map((size) => ({ "@type": "Product", name: `Anorak ${size}`, size, "pagefront:absent": [absent("gtin", "undisclosed")] })),
+    offers: [{
+      "@type": "Offer",
+      availability: "https://schema.org/InStock",
+      "pagefront:absent": [
+        absent("price", "onRequest", { method: "quote_form", contact: { url: "https://merchant.example/quote", telephone: "+33 1 00 00 00 00" }, note: "Priced per order." }),
+        absent("pagefront:estimatedDelivery", "onRequest", { method: "unspecified", contact: { email: "shop@merchant.example" } }),
+      ],
+    }],
+  });
+  const items = (id) => groups.find((g) => g.id === id).items;
+  assert.deepEqual(read(items("characteristics")), [["Care instructions", ["Not disclosed", "The page gives none."]], ["Country of origin", "None"]]);
+  assert.deepEqual(read(items("offers")[0].items[0].children), [
+    ["Availability", "In stock"],
+    ["Price", ["On request, through a quote form", "https://merchant.example/quote", "+33 1 00 00 00 00", "Priced per order."]],
+    ["Estimated delivery", ["On request", "shop@merchant.example"]],
+  ]);
+  const variants = items("variants").find((i) => i.key === "hasVariant");
+  assert.deepEqual(read(variants.common), [["GTIN", "Not disclosed"]], "what every variant lacks is said once");
+  assert.deepEqual(variants.items.map((v) => v.children.map((c) => c.label)), [["Name", "Size"], ["Name", "Size"]]);
+});
 
 test("the Nitto product, as a merchant reads it", () => {
   const { groups } = merchant(SHEETS.find((s) => s.file.endsWith("pull-col-roule-youri-orange.fr.json")));
@@ -70,7 +107,7 @@ test("the Nitto product, as a merchant reads it", () => {
   assert.equal(valueOf(group("characteristics"), "Fit").value, "droite");
   assert.equal(valueOf(group("characteristics"), "Country of origin").value, "France");
   assert.equal(valueOf(group("characteristics"), "Composition").items[0].value, "100% laine mérinos extra-fine");
-  assert.equal(valueOf(group("identity"), "GTIN").reason, "Not disclosed");
+  assert.equal(valueOf(group("identity"), "GTIN").items[0].value, "Not disclosed");
 
   const offers = valueOf(group("offers"), "Offers");
   assert.equal(valueOf(offers.common, "Price").value, "€195.00 incl. VAT");
@@ -115,7 +152,7 @@ test("a linked sheet is listed once, with every place that links to it", () => {
 
 test("feature groups listing properties read as one table, what all share said once", () => {
   const { sheet } = SHEETS.find((s) => s.file.endsWith("blackbird-v3.en.json"));
-  const items = merchantGroups(groupView(buildView(sheet, TERMS), "product", TERMS)).groups.flatMap((g) => g.items);
+  const items = merchantGroups(groupView(buildView(sheet, TERMS), "product")).groups.flatMap((g) => g.items);
   const dims = items.find((i) => i.key === "pagefront:featureGroup");
   assert.equal(dims.kind, "list");
   assert.equal(dims.label, "Dimensions");
@@ -129,7 +166,7 @@ test("durations and return policies read in words", () => {
   assert.equal(valueText("returnFees", "https://schema.org/FreeReturn"), "Free returns");
   assert.equal(valueText("returnMethod", "https://schema.org/ReturnByMail"), "Returned by mail");
   const { sheet } = SHEETS.find((s) => s.file.endsWith("blackbird-v3.en.json"));
-  const offers = merchantGroups(groupView(buildView(sheet, TERMS), "product", TERMS)).groups.flatMap((g) => g.items).find((i) => i.key === "offers");
+  const offers = merchantGroups(groupView(buildView(sheet, TERMS), "product")).groups.flatMap((g) => g.items).find((i) => i.key === "offers");
   const flat = (items) => items.flatMap((i) => (i.kind === "field" ? [[i.label, i.value]] : i.kind === "node" ? flat(i.children) : i.kind === "list" ? flat(i.items) : []));
   const said = flat(offers.common);
   assert.ok(said.some(([, v]) => v === "2 years"), JSON.stringify(said));

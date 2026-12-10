@@ -294,8 +294,6 @@ export interface AbsenceView {
   key: 'pagefront:absent';
   /** The property declared absent, as the entry names it. */
   property: string;
-  label: string;
-  termHref?: string;
   reason?: string;
   /** The entry's other members (note, method, contact...). */
   details: ItemView[];
@@ -339,7 +337,8 @@ function firstImage(item: ItemView | undefined): string | undefined {
   return undefined;
 }
 
-function absenceOf(entry: ItemView, terms: ReadonlySet<string>): AbsenceView | null {
+/** An entry of `pagefront:absent` as the property it names, the reason and the rest; null when it names none. */
+export function absenceOf(entry: ItemView): AbsenceView | null {
   if (entry.kind !== 'node') return null;
   const property = entry.children.find((c) => c.key === 'property');
   if (property?.kind !== 'field') return null;
@@ -348,15 +347,13 @@ function absenceOf(entry: ItemView, terms: ReadonlySet<string>): AbsenceView | n
     kind: 'absence',
     key: 'pagefront:absent',
     property: property.value,
-    label: labelOf(property.value),
-    termHref: termHref(property.value, false, terms),
     reason: reason?.kind === 'field' ? reason.value : undefined,
     details: entry.children.filter((c) => c !== property && c !== reason),
   };
 }
 
 /** The view's fields sorted into the groups of its type, with the hero above them. */
-export function groupView(view: SheetView, type: LaidOutType, terms: ReadonlySet<string>): GroupedSheet {
+export function groupView(view: SheetView, type: LaidOutType): GroupedSheet {
   const children = view.data?.children ?? [];
   const byKey = new Map(children.map((c) => [c.key, c]));
   const hero: Hero = { name: view.name };
@@ -390,7 +387,7 @@ export function groupView(view: SheetView, type: LaidOutType, terms: ReadonlySet
     const entries = absent.kind === 'list' ? absent.items : [absent];
     const leftover: ItemView[] = [];
     for (const entry of entries) {
-      const absence = absenceOf(entry, terms);
+      const absence = absenceOf(entry);
       const home = absence && groups.find((g, i) => GROUPS[type][i].keys.includes(absence.property));
       if (absence && home) home.items.push(absence);
       else leftover.push(entry);
