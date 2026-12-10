@@ -115,10 +115,8 @@ function valueCell(item: ItemView): HTMLElement {
     for (const entry of item.items) gallery.append(mediaFigure(mediaOf(entry)!));
     dd.append(gallery);
   } else {
-    // Entries side by side as cards; one per row when an entry holds a table, so its columns fit.
-    const holdsTable = item.items.some((e) => e.kind === 'node' && e.children.some((c) => (c.kind === 'list' && isTable(c)) || (c.kind === 'node' && sizeTableOf(c))));
     const lines = item.items.every((e) => e.kind === 'field');
-    const list = el('ol', lines ? 'items lines' : item.items.every((e) => e.kind !== 'field') && !holdsTable ? 'items cards' : 'items');
+    const list = el('ol', lines ? 'items lines' : 'items');
     for (const entry of item.items) {
       const li = el('li', null);
       if (entry.kind === 'field') {
@@ -434,14 +432,14 @@ export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: S
   const shown = new Set(media.length > 0 ? [type === 'organization' ? 'logo' : 'image'] : []);
   // A listing's name, kind, parents and members are in its header and its shelf.
   if (listing) for (const key of ['name', 'url', 'pagefront:collectionKind', 'isPartOf', 'hasPart']) shown.add(key);
-  const grid = el('div', 'groups');
+  const groups = el('div', 'groups');
   for (const group of merchant.groups) {
     const items = group.items.filter((i) => !shown.has(i.key));
     if (items.length === 0) continue;
-    const section = el('section', group.wide ? 'group span' : 'group');
+    const section = el('section', 'group');
     section.id = `group-${group.id}`;
     section.append(el('h3', null, group.title), fields(items));
-    grid.append(section);
+    groups.append(section);
   }
-  into.append(grid);
+  into.append(groups);
 }

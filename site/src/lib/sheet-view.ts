@@ -235,7 +235,7 @@ export function sheetLinks(sheet: Record<string, unknown>): SheetLink[] {
  * merchant view (merchant-view.ts) then drops what is technical. A declared absence on the data block shows in
  * the group of the property it names; nested declarations (on a variant,
  * on an offer) stay where they sit. The envelope and `@context` make the
- * "Sheet" group. A wide group spans the page; the others sit two abreast.
+ * "Sheet" group.
  */
 
 export type LaidOutType = 'product' | 'organization' | 'collection';
@@ -243,17 +243,16 @@ export type LaidOutType = 'product' | 'organization' | 'collection';
 interface GroupDef {
   id: string;
   title: string;
-  wide?: boolean;
   keys: string[];
 }
 
 const GROUPS: Record<LaidOutType, GroupDef[]> = {
   product: [
     { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'url', 'sku', 'gtin', 'gtin8', 'gtin12', 'gtin13', 'gtin14', 'mpn', 'productID', 'productGroupID', 'inLanguage', 'pagefront:availableLanguages'] },
-    { id: 'description', title: 'Description and media', wide: true, keys: ['description', 'pagefront:productHighlights', 'pagefront:featureGroup', 'image', 'video', 'pagefront:document'] },
+    { id: 'description', title: 'Description and media', keys: ['description', 'pagefront:productHighlights', 'pagefront:featureGroup', 'image', 'video', 'pagefront:document'] },
     { id: 'characteristics', title: 'Characteristics', keys: ['category', 'color', 'material', 'pagefront:materialComposition', 'pagefront:fabricComposition', 'weight', 'width', 'height', 'depth', 'pagefront:sizeChart', 'pagefront:sizeRecommendation', 'additionalProperty', 'pagefront:construction', 'pagefront:gemstone', 'pagefront:careInstructions', 'countryOfOrigin', 'pagefront:packQuantity', 'pagefront:adultContent'] },
-    { id: 'variants', title: 'Variants', wide: true, keys: ['variesBy', 'hasVariant', 'isVariantOf'] },
-    { id: 'offers', title: 'Offers', wide: true, keys: ['offers', 'pagefront:configurator', 'pagefront:madeToOrderTerms', 'pagefront:manufacturerWarranty'] },
+    { id: 'variants', title: 'Variants', keys: ['variesBy', 'hasVariant', 'isVariantOf'] },
+    { id: 'offers', title: 'Offers', keys: ['offers', 'pagefront:configurator', 'pagefront:madeToOrderTerms', 'pagefront:manufacturerWarranty'] },
     { id: 'makers', title: 'Brand and makers', keys: ['brand', 'manufacturer', 'pagefront:legalEntity', 'pagefront:manufacturingChain'] },
     { id: 'compliance', title: 'Compliance', keys: ['hasCertification', 'pagefront:safetyWarning', 'pagefront:safetyNotice', 'hasEnergyConsumptionDetails'] },
     { id: 'related', title: 'Q&A and related', keys: ['question', 'aggregateRating', 'review', 'subjectOf', 'pagefront:relatedProduct', 'isRelatedTo', 'isSimilarTo', 'isPartOf', 'hasPart'] },
@@ -262,15 +261,15 @@ const GROUPS: Record<LaidOutType, GroupDef[]> = {
     { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'legalName', 'url', 'pagefront:commerceRole', 'slogan', 'description', 'logo', 'foundingDate', 'numberOfEmployees', 'parentOrganization', 'subOrganization', 'inLanguage', 'pagefront:availableLanguages'] },
     { id: 'legal', title: 'Legal identifiers', keys: ['iso6523Code', 'identifier', 'vatID', 'taxID', 'leiCode', 'duns', 'globalLocationNumber', 'hasCertification'] },
     { id: 'contact', title: 'Contact', keys: ['address', 'telephone', 'email', 'contactPoint', 'sameAs', 'pagefront:socialAccount', 'location'] },
-    { id: 'brands', title: 'Brands and resellers', wide: true, keys: ['brand', 'pagefront:authorizedResellers'] },
-    { id: 'terms', title: 'Selling terms', wide: true, keys: ['hasMerchantReturnPolicy', 'pagefront:fulfillmentTerms', 'paymentAccepted', 'pagefront:checkoutHosts', 'pagefront:liveState'] },
+    { id: 'brands', title: 'Brands and resellers', keys: ['brand', 'pagefront:authorizedResellers'] },
+    { id: 'terms', title: 'Selling terms', keys: ['hasMerchantReturnPolicy', 'pagefront:fulfillmentTerms', 'paymentAccepted', 'pagefront:checkoutHosts', 'pagefront:liveState'] },
     { id: 'catalogue', title: 'Catalogue', keys: ['pagefront:catalogFeed', 'hasOfferCatalog'] },
     { id: 'qa', title: 'Q&A', keys: ['question', 'aggregateRating', 'subjectOf'] },
   ],
   collection: [
     { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'url', 'pagefront:collectionKind', 'inLanguage', 'pagefront:availableLanguages'] },
     { id: 'description', title: 'Description and media', keys: ['description', 'image'] },
-    { id: 'members', title: 'Members', wide: true, keys: ['hasPart'] },
+    { id: 'members', title: 'Members', keys: ['hasPart'] },
     { id: 'hierarchy', title: 'Hierarchy and brand', keys: ['isPartOf', 'brand'] },
   ],
 };
@@ -307,7 +306,6 @@ export type GroupItem = ItemView | AbsenceView;
 export interface GroupView {
   id: string;
   title: string;
-  wide: boolean;
   items: GroupItem[];
 }
 
@@ -378,7 +376,7 @@ export function groupView(view: SheetView, type: LaidOutType, terms: ReadonlySet
         placed.add(key);
       }
     }
-    return { id: def.id, title: def.title, wide: def.wide ?? false, items };
+    return { id: def.id, title: def.title, items };
   });
 
   // Each declaration of the data block joins the group of its property,
@@ -400,10 +398,10 @@ export function groupView(view: SheetView, type: LaidOutType, terms: ReadonlySet
     if (absent.kind !== 'list') sheetItems.push(absent);
     else if (leftover.length > 0) sheetItems.push({ ...absent, items: leftover });
   }
-  groups.push({ id: 'sheet', title: 'Sheet', wide: false, items: sheetItems });
+  groups.push({ id: 'sheet', title: 'Sheet', items: sheetItems });
 
   const other = children.filter((c) => !placed.has(c.key));
-  if (other.length > 0) groups.push({ id: 'other', title: 'Other fields', wide: false, items: other });
+  if (other.length > 0) groups.push({ id: 'other', title: 'Other fields', items: other });
 
   return { hero, groups: groups.filter((g) => g.items.length > 0) };
 }
