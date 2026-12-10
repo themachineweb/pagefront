@@ -12,8 +12,8 @@
  */
 import { el } from './report-view';
 import { isTable, mediaOf, READER_PATH, readerHref, SIZE_TABLE_KEYS, sizeTableOf, tableOf, webUrl } from './sheet-view';
-import { collectionSummary, linkPlaces, merchantGroups, productSummary, UNITS } from './merchant-view';
-import type { CollectionSummary, ListingEntry, ListingMember } from './merchant-view';
+import { collectionSummary, feedSummary, linkPlaces, merchantGroups, productSummary, UNITS } from './merchant-view';
+import type { CollectionSummary, FeedProduct, FeedSummary, ListingEntry, ListingMember } from './merchant-view';
 import type { FieldView, GroupedSheet, ItemView, LaidOutType, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
 
 
@@ -336,6 +336,83 @@ function shelf(summary: CollectionSummary): HTMLElement {
   return section;
 }
 
+/** A thumbnail of a product, lazy and without a referrer. */
+function thumbnail(src: string): HTMLImageElement {
+  const img = el('img', null) as HTMLImageElement;
+  img.src = src;
+  img.alt = '';
+  img.loading = 'lazy';
+  img.referrerPolicy = 'no-referrer';
+  return img;
+}
+
+/** One product of the feed: its picture, its name linked to its sheet, where it sits, and a row per offer. */
+function feedProduct(product: FeedProduct): HTMLElement {
+  const article = el('article', product.image ? 'feed-product' : 'feed-product no-image');
+  if (product.image) {
+    const img = thumbnail(product.image);
+    if (product.sheetUrl) {
+      const a = link(readerHref(product.sheetUrl), '');
+      a.append(img);
+      article.append(a);
+    } else article.append(img);
+  }
+  const text = el('div', 'text');
+  const h4 = el('h4', null);
+  h4.append(product.sheetUrl ? link(readerHref(product.sheetUrl), product.name) : product.name);
+  text.append(h4);
+  if (product.category || product.collections.length > 0) {
+    const about = el('p', 'about');
+    if (product.category) about.append(product.category);
+    if (product.collections.length > 0) {
+      if (product.category) about.append(', in ');
+      else about.append('In ');
+      product.collections.forEach((c, i) => {
+        if (i > 0) about.append(i === product.collections.length - 1 ? ' and ' : ', ');
+        about.append(c.sheetUrl ? link(readerHref(c.sheetUrl), c.name) : c.url ? link(c.url, c.name) : c.name);
+      });
+    }
+    text.append(about);
+  }
+  const wrap = el('div', 'table-wrap');
+  const t = el('table', null);
+  const head = el('tr', null);
+  for (const column of [product.axes, 'Price', 'Availability', 'Reference', 'Page']) {
+    const th = el('th', null, column);
+    th.scope = 'col';
+    head.append(th);
+  }
+  const thead = el('thead', null);
+  thead.append(head);
+  const tbody = el('tbody', null);
+  for (const row of product.rows) {
+    const tr = el('tr', null);
+    tr.append(el('td', null, row.label), el('td', row.price ? null : 'none', row.price ?? ''), el('td', row.availability ? null : 'none', row.availability ?? ''), el('td', row.code ? null : 'none', row.code ?? ''));
+    const page = el('td', row.url ? null : 'none');
+    if (row.url) {
+      const a = link(row.url, 'View');
+      a.title = row.url;
+      page.append(a);
+    }
+    tr.append(page);
+    tbody.append(tr);
+  }
+  t.append(thead, tbody);
+  wrap.append(t);
+  text.append(wrap);
+  article.append(text);
+  return article;
+}
+
+/** The feed's offers, one block per product, in the feed's order. */
+function catalogue(feed: FeedSummary): HTMLElement {
+  const section = el('section', 'catalogue');
+  section.append(el('h3', null, 'Offers, by product'));
+  if (feed.products.length === 0) section.append(el('p', 'note', 'The feed lists no offers.'));
+  for (const product of feed.products) section.append(feedProduct(product));
+  return section;
+}
+
 /** The rendered sheet: its picture, name and what matters first, its links to other sheets, then its fields in groups. */
 export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: SheetLink[], type: LaidOutType, typeLabel: string | undefined, record: Record<string, unknown>, into: HTMLElement): void {
   const { hero } = grouped;
@@ -386,6 +463,18 @@ export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: S
     }
     text.append(count);
   }
+  const feed = type === 'feed' ? feedSummary(data) : undefined;
+  if (feed) {
+    const count = el('p', 'count', [feed.count, feed.market, feed.language ? `in ${feed.language}` : undefined].filter(Boolean).join(', '));
+    text.append(count);
+    if (feed.provider) {
+      const by = el('p', 'by', 'Published by ');
+      const p = feed.provider;
+      by.append(p.sheetUrl ? link(readerHref(p.sheetUrl), p.name) : p.url ? link(p.url, p.name) : p.name);
+      text.append(by);
+    }
+    if (feed.updated) text.append(el('p', 'updated', `Updated ${feed.updated}`));
+  }
   if (hero.description) {
     // The merchant's own prose, its paragraphs kept.
     const description = el('div', 'description');
@@ -396,9 +485,10 @@ export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: S
   into.append(head);
 
   if (listing) into.append(shelf(listing));
+  if (feed) into.append(catalogue(feed));
 
-  // A listing's links are its parents and its members, shown above.
-  if (links.length > 0 && !listing) {
+  // A listing's links are its parents and its members, shown above; a feed's are its publisher and its products.
+  if (links.length > 0 && !listing && !feed) {
     const section = el('section', 'linked');
     section.append(el('h3', null, 'Linked sheets'));
     // One entry per sheet, with the places in this sheet that link to it.
@@ -417,6 +507,8 @@ export function renderSheetView(view: SheetView, grouped: GroupedSheet, links: S
   const shown = new Set(media.length > 0 ? [type === 'organization' ? 'logo' : 'image'] : []);
   // A listing's name, kind, parents and members are in its header and its shelf.
   if (listing) for (const key of ['name', 'url', 'pagefront:collectionKind', 'isPartOf', 'hasPart']) shown.add(key);
+  // A feed's name, market, language, publisher, date and offers are in its header and its catalogue.
+  if (feed) for (const key of ['name', 'inLanguage', 'pagefront:market', 'provider', 'dateModified', 'dataFeedElement']) shown.add(key);
   const groups = el('div', 'groups');
   for (const group of merchant.groups) {
     const items = group.items.filter((i) => !shown.has(i.key));
