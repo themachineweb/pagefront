@@ -141,27 +141,29 @@ test("durations and return policies read in words", () => {
   ], "values alone, no keys");
 });
 
-test("a listing at a glance: kind, parents, subsets and products in order", () => {
+test("a listing at a glance: kind, parents and every member in one list, in order", () => {
   const fixture = JSON.parse(readFileSync(fileURLToPath(new URL("../../commerce/lint/test/fixtures/col-w-005/clean-collection.json", import.meta.url)), "utf8"));
   const summary = collectionSummary(fixture.data);
   assert.equal(summary.kind, "A collection");
   assert.deepEqual(summary.parents.map((p) => p.name), ["Seasonal"]);
-  assert.deepEqual(summary.sets.map((s) => s.name), ["Cardigans"]);
-  assert.equal(summary.setsLabel, "Collections inside");
-  assert.deepEqual(summary.products.map((p) => p.name), ["Aurora Jumper", "Harbor Vest"]);
+  assert.deepEqual(summary.members.map((m) => m.name), fixture.data.hasPart.map((m) => m.name), "the sheet's own order");
+  assert.deepEqual(new Map(summary.members.map((m) => [m.name, m.kind])), new Map([["Aurora Jumper", "Product"], ["Harbor Vest", "Product"], ["Cardigans", "Collection"]]));
   assert.equal(summary.count, "1 collection and 2 products");
-  assert.equal(summary.products[0].sheetUrl, "https://merchant.example/pagefront/commerce/product/aurora-jumper.en.json");
+  assert.equal(summary.members.find((m) => m.name === "Aurora Jumper").sheetUrl, "https://merchant.example/pagefront/commerce/product/aurora-jumper.en.json");
 
   const category = collectionSummary({
     "pagefront:collectionKind": "category",
     hasPart: [
-      { "@type": "Collection", "@id": "https://merchant.example/c/a#collection", url: "https://merchant.example/c/a", name: "A" },
       { "@type": "Product", "@id": "https://merchant.example/p/x#product", url: "https://merchant.example/p/x", name: "X", "pagefront:sheetUrl": "  " },
+      { "@type": "Collection", "@id": "https://merchant.example/c/a#collection", url: "https://merchant.example/c/a", name: "A" },
     ],
   });
   assert.equal(category.kind, "A category of the shop");
-  assert.equal(category.setsLabel, "Subcategories");
+  assert.deepEqual(category.members.map((m) => [m.name, m.kind]), [["X", "Product"], ["A", "Subcategory"]], "a subcategory keeps its place among the products");
   assert.equal(category.count, "1 subcategory and 1 product");
-  assert.equal(category.products[0].sheetUrl, undefined, "a blank sheetUrl is no sheet");
+  assert.equal(category.members[0].sheetUrl, undefined, "a blank sheetUrl is no sheet");
   assert.equal(collectionSummary({ hasPart: [] }).count, "0 products");
+
+  const products = collectionSummary({ hasPart: [{ "@type": "Product", name: "X" }, { "@type": "ProductGroup", name: "Y" }] });
+  assert.deepEqual(products.members.map((m) => m.kind), [undefined, undefined], "members of one kind need no word for it");
 });

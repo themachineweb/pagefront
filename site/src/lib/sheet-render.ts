@@ -13,7 +13,7 @@
 import { el } from './report-view';
 import { isTable, mediaOf, SIZE_TABLE_KEYS, sizeTableOf, tableOf, webUrl } from './sheet-view';
 import { collectionSummary, linkPlaces, merchantGroups, productSummary, UNITS } from './merchant-view';
-import type { CollectionSummary, ListingEntry } from './merchant-view';
+import type { CollectionSummary, ListingEntry, ListingMember } from './merchant-view';
 import type { AbsenceView, FieldView, GroupItem, GroupedSheet, ItemView, LaidOutType, ListView, MediaView, NodeView, SheetLink, SheetView, SizeTable } from './sheet-view';
 
 
@@ -322,39 +322,32 @@ function parentLine(parents: ListingEntry[]): HTMLElement {
   return p;
 }
 
-/** One member of the listing: its name, linked to its page, and its sheet when it has one. */
-function shelfEntry(entry: ListingEntry): HTMLElement {
+/** One member of the listing: its name, linked to its page, then what it is and its sheet, when there is something to say. */
+function shelfEntry(entry: ListingMember): HTMLElement {
   const li = el('li', null);
   li.append(entry.url ? link(entry.url, entry.name) : el('span', null, entry.name));
-  if (entry.sheetUrl) {
-    const read = link(readerHref(entry.sheetUrl), 'Read its sheet');
-    read.className = 'sheet-link';
-    li.append(read);
+  if (entry.kind || entry.sheetUrl) {
+    const about = el('p', 'about', entry.kind);
+    if (entry.kind && entry.sheetUrl) about.append(' · ');
+    if (entry.sheetUrl) about.append(link(readerHref(entry.sheetUrl), 'Read its sheet'));
+    li.append(about);
   }
   return li;
 }
 
 /**
- * The listing as the page shows it: its subcategories first, then its
- * products numbered in the page's order, since the order is part of what
- * the sheet states.
+ * The listing as the page shows it: every member, a subcategory or a
+ * product, in the same row of one numbered list, since the order is part
+ * of what the sheet states.
  */
 function shelf(summary: CollectionSummary): HTMLElement {
   const section = el('section', 'shelf');
   section.append(el('h3', null, 'In the page’s order'));
-  if (summary.sets.length > 0) {
-    const sets = el('div', 'sets');
-    sets.append(el('p', 'label', summary.setsLabel));
-    const list = el('ul', null);
-    for (const s of summary.sets) list.append(shelfEntry(s));
-    sets.append(list);
-    section.append(sets);
-  }
-  if (summary.products.length > 0) {
-    const list = el('ol', 'products');
-    for (const p of summary.products) list.append(shelfEntry(p));
+  if (summary.members.length > 0) {
+    const list = el('ol', null);
+    for (const m of summary.members) list.append(shelfEntry(m));
     section.append(list);
-  } else if (summary.sets.length === 0) {
+  } else {
     section.append(el('p', 'note', 'The sheet lists no members.'));
   }
   return section;
