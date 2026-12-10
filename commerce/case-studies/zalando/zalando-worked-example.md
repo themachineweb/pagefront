@@ -35,10 +35,10 @@ With the "Store locations" section landing on the Organization Sheet (Schema.org
 
 - The outlet stores are published on `zalando-outlet.de`, whose Impressum names **ZALANDO OUTLETS GmbH** (HRB 153374 B, AG Charlottenburg) — with a second entity, Zalando Stores Experiences & Clearance Solutions GmbH & Co. KG, alongside — not Zalando SE. The seller sheet in this corpus is **Zalando SE** (`zalando.de`, `@id …/#org`).
 - `location` is self-description: the seller's statement about *its own* stores, publisher-stated from the retailer's own store-locator pages. A store list published by a different legal entity on a different domain fails both halves. The addresses are real and extractable (e.g. Tauentzienstraße 18, 10789 Berlin, hours 10:00–20:00), but they ground a hypothetical ZALANDO OUTLETS organization sheet, not this one.
-- `zalando.de` itself answers 403 to non-browser fetches, so no locator published under Zalando SE's own domain could be verified either way. Absence of `location` on the seller sheet is conformant — no rule warns on it.
+- No store locator published under Zalando SE's own domain was read for this example. Absence of `location` on the seller sheet is conformant — no rule warns on it.
 
 Net: the corpus stays unchanged, and the exercise validated the section's boundary rather than exercising its field — the entity behind a store list matters, exactly as the entity behind a reseller list does in `pagefront:authorizedResellers`.
 
 ## Declared absences (2026-12-04)
 
-Under "Declared absence" in the vocabulary, both sheets carry one `undisclosed` entry. The seller sheet declares `paymentAccepted` undisclosed: `zalando.de` answers 403 to non-browser fetches, and the pages read for this example recorded the return and shipping terms and no payment methods. The brand sheet declares `contactPoint` undisclosed: the Friboo Impressum was read for its registration identity and no contact channel was recorded. Neither is established as absent in fact, so neither takes `none`.
+Under "Declared absence" in the vocabulary, both sheets carry one `undisclosed` entry. The seller sheet declares `paymentAccepted` undisclosed: the pages read for this example recorded the return and shipping terms and no payment methods. The brand sheet declares `contactPoint` undisclosed: the Friboo Impressum was read for its registration identity and no contact channel was recorded. Neither is established as absent in fact, so neither takes `none`.
