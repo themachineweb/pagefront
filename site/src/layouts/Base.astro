@@ -5,6 +5,7 @@
  * contact colophon. Wide pages (/ and /pagefront) use Site directly.
  */
 import Site from './Site.astro';
+import { TOP_NAV } from '../lib/links';
 
 interface NavItem {
   label: string;
@@ -23,11 +24,6 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
 }
-
-const TOP_NAV = [
-  { label: 'Manifesto', href: '/manifesto' },
-  { label: 'Pagefront', href: '/pagefront' },
-];
 
 const { title, description, canonical, section, sectionHref, nav = TOP_NAV, navLabel, ogImage, ogImageAlt } = Astro.props;
 ---
