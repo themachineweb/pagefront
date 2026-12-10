@@ -11,7 +11,7 @@
       {
         "property": "paymentAccepted",
         "reason": "undisclosed",
-        "note": "zalando.de answers 403 to non-browser fetches; the pages read for the worked example record no payment methods."
+        "note": "The pages read for the worked example record no payment methods."
       }
     ],
     "@context": [
