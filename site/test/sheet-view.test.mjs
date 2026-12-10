@@ -151,7 +151,7 @@ test("a variant table has a column per plain field and flags nested members", ()
 test("the Nitto product groups in the decided order", () => {
   const sheet = JSON.parse(SHEETS.find((s) => s.file.endsWith("pull-col-roule-youri-orange.fr.json")).text);
   const { groups } = groupView(buildView(sheet, TERMS), "product");
-  assert.deepEqual(groups.map((g) => g.id), ["identity", "description", "characteristics", "variants", "offers", "makers", "compliance", "sheet"]);
+  assert.deepEqual(groups.map((g) => g.id), ["identity", "description", "characteristics", "variants", "offers", "makers", "compliance", "related", "sheet"]);
   assert.ok(groups[0].items.some((i) => i.kind === "absence" && i.property === "gtin"));
   assert.deepEqual(groups[3].items.map((i) => i.key), ["variesBy", "hasVariant", "isVariantOf"]);
 });

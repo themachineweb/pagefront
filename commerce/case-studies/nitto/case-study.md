@@ -1,7 +1,8 @@
 # Nitto Knitwear — Case Study
 
 Commerce release 0.7.0. Sheets derived from the live site and verified against
-it on 2026-09-30, and again on 2026-10-27.
+it on 2026-09-30, and again on 2026-10-27. Two collection sheets derived from
+the live listing pages on 2026-12-10.
 
 ## The merchant and the product
 
@@ -28,8 +29,8 @@ The markup and the page also disagree in three places. The markup lists S
 to XL in stock, and the page's size selector marks each of them "Peu
 d'unités", few units left. The markup gives every size a weight of 0.77 kg;
 the description says 850 grams in size L. The markup's category is "Col
-roulé", the shop's product type, and the navigation files the jumper under
-"Pulls".
+roulé" alone, the shop's product type, and the menu files the jumper under
+"Pulls", then "Col roulé".
 
 The sheet turns the prose into answers an agent can act on, and follows the
 page where the two disagree:
@@ -78,7 +79,8 @@ which words become the category, and how to name identifiers.
   navy turtleneck or the orange cardigan from this page.
 - **One language per sheet.** The French edition is the default, so the
   sheet is French; the English edition would be a second file.
-- **The category is the shop's own word.** "Pulls", from the navigation.
+- **The category is the shop's own path.** "Pulls > Col roulé", from the
+  menu.
 - **Prices state their basis.** The price is the one the page displays,
   195 €, and the page's structured data gives the same figure. The terms
   of sale say prices are shown including VAT ("les prix sont indiqués
@@ -180,9 +182,46 @@ The sheet validates at release 0.7.0, and ORG-W-010 stays silent on it
 (`store-qa.test.mjs`). Only the FAQ page was read on 2026-11-25; the other
 fields were not re-verified that day.
 
+## Collection sheets
+
+Two Commerce Collection Sheets describe the listing the jumper sits in and
+the listing above it. The shop's menu has an entry Pulls, with Col rond, Col
+camionneur, Col V and Col roulé under it. The menu places both listings in a
+hierarchy, so both sheets are of kind `category`.
+
+- `col-roule.fr.json` describes
+  https://www.nittoknitwear.com/collections/col-roule. Its `hasPart` lists
+  the 13 products in the page's order, five Aris and eight Youri, the
+  orange one ninth, and its `isPartOf` names Pulls.
+- `pulls.fr.json` describes
+  https://www.nittoknitwear.com/collections/pulls, which shows 92 products
+  once scrolled to its end. The four listings under it show 60, 8, 11 and
+  13, no product is on two of them, and together they are the same 92. A
+  sheet lists a set's direct members only, so Pulls lists its four
+  subcategories, in the menu's order, and no product. It has no parent, and
+  the organization sheet names it in `hasOfferCatalog`, the entry point to
+  the shop's catalogue.
+
+The product sheet names Col roulé in `isPartOf`, and its `category` string
+says the same path in words. Each element of the Catalog Feed carries both.
+
+Each member entry carries the product's page, its name as the tile shows
+it, and an `@id` on the pattern of the jumper's own. The listing gives each
+colour its own tile, so each colour is an entry. Only the orange Youri has a
+sheet, a `ProductGroup` varying by size, so its entry has that type and
+carries `pagefront:sheetUrl`. The other twelve have no sheet and are
+declared as the `Product` whose page the tile links to. Those twelve, and
+the three other subcategories, carry no `pagefront:sheetUrl`, and the Check
+warns on each with COL-W-002, which is accurate.
+
+The menu's other listings, Cardigans, Polos, Accessoires and Collabs, were
+not read and have no sheet, so `hasOfferCatalog` names Pulls alone.
+
+Both sheets carry an `expires_at` one day after reading.
+
 ## Catalog feed
 
-The third file, `nitto-feed-fr-eur.fr.json`, is a Commerce Catalog Feed:
+The file `nitto-feed-fr-eur.fr.json` is a Commerce Catalog Feed:
 the bulk listing of the storefront's sellable offers for one market that
 the Commerce Catalog Feed spec defines. It is one Feed for France, in
 euros, in French (`pagefront:market` FR and EUR, `inLanguage` fr), with
@@ -233,14 +272,19 @@ estimate is the one the product page shows under the price.
 
 Sources read again on 2026-10-27: the product page rendered in a browser,
 with its Schema.org markup, the shipping and returns page, the terms of
-sale, the legal notice and the stockist feed. The shop's product data
-endpoint refused the request that day, so the price and the stock of each
-size were read from the rendered page and its markup. The price and the
+sale, the legal notice and the stockist feed. The price and the stock
+of each size were read from the rendered page and its markup. The price and the
 stock badges had not changed; the delivery estimate had moved and is now a
 range; the stockist feed had grown to 150, one shop in Besançon trading
 under a new name at the same address and two added in Vancouver. The
 tariff and the return terms on the shipping page were unchanged.
 
+Sources read on 2026-12-10, for the collection sheets alone: the five
+listing pages Pulls, Col rond, Col camionneur, Col V and Col roulé, in
+French, unsorted and unfiltered, each rendered in a browser and scrolled to
+its end between 09:03 and 09:25 UTC. The members, their order and names, the
+menu and the descriptions come from those pages. The product's price, stock
+and delivery date are those of 2026-10-27.
 
 ## Declared absences
 
@@ -293,3 +337,9 @@ workshop has weekday hours on the FAQ and no address on any page read, so
   entry for the Catalog Feed published with the case on 2026-12-04 (France,
   euros, French), at the feed's own URL on nittoknitwear.com. No other
   value changed; the envelope is unchanged, as for a release move.
+- **2026-12-10** — collection sheets added for Col roulé and Pulls, from the
+  five listing pages. The product sheet names Col roulé in `isPartOf` and its
+  `category` moves from "Pulls" to "Pulls > Col roulé", the menu's path; the
+  five elements of the Catalog Feed carry the same two values; the
+  organization sheet names Pulls in `hasOfferCatalog`. No other value
+  changed, and the three envelopes are unchanged.

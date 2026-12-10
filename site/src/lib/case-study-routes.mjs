@@ -26,9 +26,11 @@ export const CASE_STUDIES = {
       { file: 'pull-col-roule-youri-orange.fr.json', label: 'Product sheet — Pull col roulé Youri, orange', kind: 'product' },
       { file: 'nitto-knitwear.fr.json', label: 'Organization sheet — Nitto Knitwear', kind: 'organization' },
       { file: 'nitto-feed-fr-eur.fr.json', label: 'Catalog feed — France, in euros, in French', kind: 'feed' },
+      { file: 'col-roule.fr.json', label: 'Collection sheet — Col roulé', kind: 'collection' },
+      { file: 'pulls.fr.json', label: 'Collection sheet — Pulls', kind: 'collection' },
     ],
     description:
-      'Pagefront case study: Nitto Knitwear’s Youri turtleneck as a product sheet and an organization sheet — what the page says today, what the sheet adds, and what publishing would take.',
+      'Pagefront case study: Nitto Knitwear’s Youri turtleneck as a product sheet, with the seller’s organization sheet, a catalog feed and the two listings the jumper sits in — what the page says today, what the sheet adds, and what publishing would take.',
   },
   'commerce/case-studies/blackbird/case-study': {
     route: 'blackbird',

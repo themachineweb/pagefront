@@ -2026,6 +2026,20 @@
         "pagefront:market": { "addressCountry": "FR", "priceCurrency": "EUR" }
       }
     ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Catalogue Nitto Knitwear",
+      "itemListElement": [
+        {
+          "@type": "Collection",
+          "@id": "https://www.nittoknitwear.com/collections/pulls#collection",
+          "url": "https://www.nittoknitwear.com/collections/pulls",
+          "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/collection/pulls.fr.json",
+          "name": "Pulls",
+          "pagefront:collectionKind": "category"
+        }
+      ]
+    },
     "hasMerchantReturnPolicy": {
       "@type": "MerchantReturnPolicy",
       "applicableCountry": "FR",
