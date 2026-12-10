@@ -757,11 +757,19 @@ export interface FeedSummary {
 /** The variant axes a feed element carries, in the order the columns read. */
 const FEED_AXES = ['color', 'size', 'material', 'pattern'];
 
-/** The start every name shares, trailing separators trimmed: "Aurora Jumper" from "Aurora Jumper — S" and "Aurora Jumper — M". */
+/**
+ * The start every name shares, cut back to a word boundary and trimmed of
+ * separators: "Aurora Jumper" from "Aurora Jumper, XL" and "Aurora Jumper, XXL".
+ */
 function sharedName(names: string[]): string | undefined {
   if (names.length < 2) return undefined;
   let head = names[0];
   for (const n of names) while (head && !n.startsWith(head)) head = head.slice(0, -1);
+  // Keep whole words: a shared "Aurora Jumper, X" ends after the comma.
+  if (!names.every((n) => n.length === head.length || /[\s—–,:/|-]/.test(n.charAt(head.length)) || /[\s—–,:/|-]$/.test(head))) {
+    const boundary = Math.max(...[...head.matchAll(/[\s—–,:/|-]/g)].map((m) => m.index ?? -1));
+    head = boundary > 0 ? head.slice(0, boundary + 1) : '';
+  }
   const trimmed = head.replace(/[\s—–,:/|-]+$/, '');
   return trimmed || undefined;
 }
@@ -819,7 +827,7 @@ export function feedSummary(data: Record<string, unknown>): FeedSummary {
 
   const products: FeedProduct[] = [...families.values()].map((members) => {
     const first = members[0];
-    const names = members.map((m) => scalar(m.name) ?? '');
+    const names = members.map((m) => scalar(m.name)).filter((n): n is string => Boolean(n));
     const axisValues = (m: Record<string, unknown>, axis: string) => scalar(m[axis]);
     // The axes the family varies by; with one member, the axes it carries.
     let axes = FEED_AXES.filter((a) => new Set(members.map((m) => axisValues(m, a))).size > 1);
@@ -833,7 +841,7 @@ export function feedSummary(data: Record<string, unknown>): FeedSummary {
     const seen = new Set<string>();
     const collections = asList(first.isPartOf).map(entryOf).filter((c) => !seen.has(c.name) && seen.add(c.name));
     return {
-      name: scalar(asRecord(first.isVariantOf)?.name) ?? sharedName(names) ?? names[0] ?? 'Unnamed',
+      name: scalar(asRecord(first.isVariantOf)?.name) ?? (names.length === members.length ? sharedName(names) : undefined) ?? names[0] ?? 'Unnamed',
       image: firstPicture(first.image),
       sheetUrl: sheetUrl && webUrl(sheetUrl)?.protocol === 'https:' ? sheetUrl : undefined,
       category: scalar(first.category),
