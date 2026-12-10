@@ -28,6 +28,9 @@ const { Content } = await render(entry);
 </Base>
 
 <style is:global>
+  /* The explainer takes the band of the home page and the Pagefront
+     landing (54rem), wider than the manifesto's reading measure. */
+  .page:has(.explainer) { max-width: var(--wide-measure); }
   /* The markdown's sections: a quiet sans heading over the serif prose, the
      way the section pages head their groups. Global because the elements
      come from the rendered markdown. */
