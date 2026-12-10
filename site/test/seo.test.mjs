@@ -125,9 +125,13 @@ test("the explainer carries an Article, like the manifesto", () => {
   assert.equal(nodes.some((n) => n["@type"] === "BreadcrumbList"), false, "a root page has no breadcrumb");
 });
 
-test("the home page opens a door to the explainer, and llms.txt lists it", { skip }, () => {
+test("the home page leads with the explainer, the top menu puts it first, and llms.txt lists it", { skip }, () => {
   const home = readFileSync(join(DIST, "index.html"), "utf8");
-  assert.equal((home.match(/href="\/agentic-commerce"/g) || []).length, 2, "the door's heading and its Read line");
+  assert.match(home, /<nav[^>]*>\s*<a href="\/agentic-commerce"/, "first item of the top menu");
+  assert.match(home, /<section class="lead"[^>]*>\s*<h2[^>]*><a href="\/agentic-commerce"[^>]*>Agentic commerce<\/a><\/h2>/, "the lead section");
+  assert.ok(home.indexOf('<section class="lead"') < home.indexOf('<div class="doors"'), "the lead stands above the two doors");
+  const manifesto = readFileSync(join(DIST, "manifesto.html"), "utf8");
+  assert.match(manifesto, /<nav[^>]*>\s*<a href="\/agentic-commerce"/, "the same menu on the manifesto");
   const llms = readFileSync(join(DIST, "llms.txt"), "utf8");
   assert.match(llms, /\(https:\/\/themachineweb\.org\/agentic-commerce\)/);
 });

@@ -8,6 +8,13 @@
 export const REPO = 'https://github.com/themachineweb/pagefront';
 export const JOURNAL = 'https://journal.themachineweb.org';
 
+/** The site's top menu, on the home page and the root articles; the Pagefront section carries its own. */
+export const TOP_NAV = [
+  { label: 'Agentic commerce', href: '/agentic-commerce' },
+  { label: 'Manifesto', href: '/manifesto' },
+  { label: 'Pagefront', href: '/pagefront' },
+];
+
 export const LINKS = {
   // Live on this domain today.
   landing: '/pagefront',

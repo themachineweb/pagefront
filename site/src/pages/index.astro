@@ -8,11 +8,7 @@
  * the framed intro, the door pinning, the attribution — is styled here.
  */
 import Site from '../layouts/Site.astro';
-
-const NAV = [
-  { label: 'Manifesto', href: '/manifesto' },
-  { label: 'Pagefront', href: '/pagefront' },
-];
+import { TOP_NAV } from '../lib/links';
 
 const title = 'The Machine Web';
 const description =
@@ -24,7 +20,7 @@ const canonical = 'https://themachineweb.org/';
   title={title}
   description={description}
   canonical={canonical}
-  nav={NAV}
+  nav={TOP_NAV}
   ogImage="/og-home.png"
   ogImageAlt="The Machine Web: the web was built to be displayed. Machines now read it more than people do. themachineweb.org"
 >
@@ -49,6 +45,21 @@ const canonical = 'https://themachineweb.org/';
       A second web would state what a page means, instead of encoding it in how
       the page looks. That is the Machine Web.
     </p>
+  </section>
+
+  <section class="lead">
+    <h2><a href="/agentic-commerce">Agentic commerce</a></h2>
+    <p>
+      Assistants now shop for people: they find products, compare them and
+      buy. What they know about yours is what they managed to read, in a
+      feed's shape or from a marketplace's copy.
+    </p>
+    <p>
+      What agentic commerce and an agentic storefront are, what the agent
+      reads about your shop today, and what you can publish so that it
+      reads your own words.
+    </p>
+    <p class="more"><a href="/agentic-commerce">Read the explainer <span aria-hidden="true">→</span></a></p>
   </section>
 
   <div class="doors">
@@ -86,21 +97,6 @@ const canonical = 'https://themachineweb.org/';
       <p class="more"><a href="/pagefront">Read the standard <span aria-hidden="true">→</span></a></p>
     </section>
 
-    <section class="door">
-      <h2><a href="/agentic-commerce">Agentic commerce</a></h2>
-      <p>
-        Assistants now shop for people: they find products, compare them and
-        buy. What they know about yours is what they managed to read, in a
-        feed's shape or from a marketplace's copy.
-      </p>
-      <p>
-        What agentic commerce and an agentic storefront are, what the agent
-        reads about your shop today, and what you can publish so that it
-        reads your own words.
-      </p>
-      <p class="more"><a href="/agentic-commerce">Read the explainer <span aria-hidden="true">→</span></a></p>
-    </section>
-
   </div>
 
 </main>
@@ -118,13 +114,29 @@ const canonical = 'https://themachineweb.org/';
 
   /* ---- doors ------------------------------------------------------ */
 
+  /* ---- lead -------------------------------------------------------
+     The explainer first, across the band, then the two doors under it:
+     what agentic commerce is, then the manifesto and the standard. */
+  .home .lead{
+    padding: clamp(2.5rem,6vw,4rem) 0;
+    border-bottom:1px solid var(--rule);
+  }
+  .home .lead h2{
+    font-family:var(--sans);
+    font-size:1rem;
+    font-weight:600;
+    letter-spacing:.07rem;
+    text-transform:uppercase;
+    color:var(--ink);
+    margin:0 0 1.1rem;
+  }
+  .home .lead h2 a{ text-decoration:none; }
+  .home .lead h2 a:hover{ text-decoration:underline; text-underline-offset:3px; }
+  .home .lead p{ font-size:.95em; max-width:42rem; }
+  .home .lead .more{ margin-top:0; padding-top:.4rem; }
+
   .home .doors{
     padding-top: clamp(2.5rem,6vw,4rem);
-  }
-  /* Three doors: the shared .doors grid is two columns; above the stack
-     breakpoint of styles.css the home page sets three. */
-  @media (min-width: 761px){
-    .home .doors{ grid-template-columns:repeat(3, minmax(0,1fr)); gap: clamp(1.5rem,4vw,3rem); }
   }
 
   .attrib{
