@@ -15,8 +15,8 @@
  * pasting it. A URL read goes into the address (?url=), so a sheet can be
  * linked to and Back returns to the previous one.
  *
- * Product, organization and collection sheets are laid out; any other
- * type gets a note.
+ * Product, organization and collection sheets and catalog feeds are laid
+ * out; any other type gets a note.
  */
 import Base from '../../../layouts/Base.astro';
 import { LINKS, pagefrontNav } from '../../../lib/links';
@@ -29,7 +29,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 
 <Base
   title="Read — Pagefront"
-  description="Read a Pagefront sheet as a product page: what it says, in plain words, and the sheets it links to. Paste the sheet's URL or the sheet, or upload the file."
+  description="Read a Pagefront sheet or catalog feed as a page: what it says, in plain words, and the sheets it links to. Paste the sheet's URL or the sheet, or upload the file."
   canonical="https://themachineweb.org/pagefront/commerce/read"
   section="Pagefront"
   sectionHref={LINKS.landing}
@@ -39,7 +39,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   <h1>Read</h1>
   <p class="lede">
     Paste the address of a sheet or the sheet itself, or upload the file. The sheet reads as a page: what it says about
-    the product or the business, and the sheets it links to.
+    the product, the business or the catalogue, and the sheets it links to.
   </p>
 
   <div class="reader" id="reader" data-terms={JSON.stringify(terms)}>
@@ -139,6 +139,24 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view .shelf .about { grid-column: 2; margin: 0; font-size: .85rem; color: var(--ink-soft); }
   .sheet-view .shelf .about a { color: var(--ink-soft); }
 
+  /* The catalogue: one block per product, its picture beside its name and its offers. */
+  .sheet-view .catalogue { margin-top: 2rem; }
+  .sheet-view .feed-product { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.25rem; align-items: start;
+          padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
+  .sheet-view .feed-product.no-image { grid-template-columns: minmax(0, 1fr); }
+  .sheet-view .feed-product > a { display: block; }
+  .sheet-view .feed-product img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; margin: 0;
+          max-width: none; max-height: none; background: #fff; border: 1px solid var(--rule); border-radius: 4px; }
+  .sheet-view .feed-product h4 { margin: 0 0 .25rem; font-family: var(--sans); font-size: 1rem; font-weight: 600; }
+  .sheet-view .feed-product h4 a { color: var(--ink); }
+  .sheet-view .feed-product .about { margin: 0 0 .6rem; font-size: .85rem; color: var(--ink-soft); }
+  .sheet-view .feed-product .about a { color: var(--ink-soft); }
+  .sheet-view .feed-product table { width: auto; }
+  /* A row stays on one line; a narrow screen scrolls the table sideways. */
+  .sheet-view .feed-product th, .sheet-view .feed-product td { padding-right: 1.5rem; white-space: nowrap; }
+  .sheet-view .by:has(+ .updated) { margin-bottom: .2rem; }
+  .sheet-view .updated { margin: 0 0 1.2rem; font-size: .9rem; color: var(--ink-soft); }
+
   .sheet-view h3 { margin: 0 0 .6rem; font-family: var(--sans); font-size: 1.05rem; font-weight: 600; }
   .sheet-view .linked { margin: 1.75rem 0 0; }
   .sheet-view .linked ul { margin: 0; padding: 0; list-style: none; }
@@ -208,6 +226,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 
   @media (max-width: 640px) {
     .sheet-view .sheet-hero.with-image { grid-template-columns: 1fr; }
+    .sheet-view .feed-product { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .9rem; }
     .sheet-view .sheet-hero.banner .gallery-hero { order: 0; }
     .sheet-view dl, .sheet-view dd dl, .sheet-view dd dd dl { grid-template-columns: minmax(0, 1fr); }
     .sheet-view dt { border-bottom: none; padding-bottom: 0; }
@@ -222,7 +241,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   import type { LaidOutType } from '../../../lib/sheet-view';
   import { READER_PATH, renderSheetView } from '../../../lib/sheet-render';
 
-  const LAID_OUT: DeclaredType[] = ['product', 'organization', 'collection'];
+  const LAID_OUT: DeclaredType[] = ['product', 'organization', 'collection', 'feed'];
 
   const root = document.getElementById('reader') as HTMLDivElement;
   const terms = new Set<string>(JSON.parse(root.dataset.terms ?? '[]'));
@@ -247,7 +266,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
     }
     const type = detectDeclaredType(sheet);
     if (type && !LAID_OUT.includes(type)) {
-      say(`The reader lays out product, organization and collection sheets. This is a ${SHEET_LABEL[type].toLowerCase()}.`);
+      say(`The reader lays out product, organization and collection sheets and catalog feeds. This is a ${SHEET_LABEL[type].toLowerCase()}.`);
       return;
     }
     if (!type) {
