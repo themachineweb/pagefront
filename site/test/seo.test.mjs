@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { breadcrumbs, crumbName, SECTION_CRUMBS, ORIGIN } from "../src/lib/structured-data.mjs";
+import { breadcrumbs, crumbName, structuredData, SECTION_CRUMBS, ORIGIN } from "../src/lib/structured-data.mjs";
 import { sourcesOf, hasFullHistory } from "../src/lib/sitemap-lastmod.mjs";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
@@ -115,4 +115,12 @@ test("the explainer's title and description carry its terms, the description sho
   const description = /<meta name="description" content="([^"]*)"/.exec(html)[1];
   assert.ok(description.length <= 155, `description ${description.length} characters`);
   assert.match(description, /agentic storefront/i);
+});
+
+test("the explainer carries an Article, like the manifesto", () => {
+  const nodes = structuredData("https://themachineweb.org/agentic-commerce", "Agentic commerce: what it means for your shop — The Machine Web");
+  const article = nodes.find((n) => n["@type"] === "Article");
+  assert.equal(article.headline, "Agentic commerce: what it means for your shop");
+  assert.equal(article.author.name, "Stephane Lee");
+  assert.equal(nodes.some((n) => n["@type"] === "BreadcrumbList"), false, "a root page has no breadcrumb");
 });

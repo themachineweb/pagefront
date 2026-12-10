@@ -6,7 +6,8 @@
  * - the home page carries a WebSite node, the data Google reads for the
  *   site name it shows in results; Google requires it on the home page
  *   and only there (developers.google.com/search/docs/appearance/site-names);
- * - the manifesto carries an Article with its author;
+ * - the manifesto and the agentic commerce explainer carry an Article with
+ *   its author;
  * - every page under /pagefront/ carries a BreadcrumbList from the home
  *   page through the section pages above it to the page itself
  *   (developers.google.com/search/docs/appearance/structured-data/breadcrumb).
@@ -29,11 +30,11 @@ export const SECTION_CRUMBS = new Map([
   ['/pagefront/commerce/case-studies', 'Case studies'],
 ]);
 
-const MANIFESTO = {
-  path: '/manifesto',
-  headline: 'Authoring, or being inferred',
-  author: 'Stephane Lee',
-};
+/** The root pages that are articles, with the headline and author their Article node states. */
+const ARTICLES = new Map([
+  ['/manifesto', { headline: 'Authoring, or being inferred', author: 'Stephane Lee' }],
+  ['/agentic-commerce', { headline: 'Agentic commerce: what it means for your shop', author: 'Stephane Lee' }],
+]);
 
 /** A page title without the site suffix: "Product sheet — Pagefront Spec" → "Product sheet". */
 export function crumbName(title) {
@@ -65,12 +66,13 @@ export function structuredData(canonical, title) {
   if (pathname === '/') {
     nodes.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${ORIGIN}/` });
   }
-  if (pathname === MANIFESTO.path) {
+  const article = ARTICLES.get(pathname);
+  if (article) {
     nodes.push({
       '@context': 'https://schema.org',
       '@type': 'Article',
-      headline: MANIFESTO.headline,
-      author: { '@type': 'Person', name: MANIFESTO.author },
+      headline: article.headline,
+      author: { '@type': 'Person', name: article.author },
       url: canonical,
     });
   }
