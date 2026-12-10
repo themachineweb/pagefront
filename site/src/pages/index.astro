@@ -129,7 +129,8 @@ const canonical = 'https://themachineweb.org/';
   .home .lead h2 a{ text-decoration:none; }
   .home .lead h2 a:hover{ text-decoration:underline; text-underline-offset:3px; }
   .home .lead p{ font-size:.95em; max-width:42rem; margin-bottom:.9em; }
-  .home .lead .more{ margin-top:0; padding-top:.1rem; }
+  /* .home .lead p outranks .home .more, so the link's size is restated. */
+  .home .lead .more{ margin-top:0; padding-top:.1rem; font-size:.85rem; }
 
   .home .doors{
     padding-top: clamp(1.5rem,3.5vw,2rem);
