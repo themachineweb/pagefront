@@ -113,7 +113,7 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
   .sheet-view .sheet-hero .description { max-width: 36rem; font-family: var(--body); font-size: 1.02rem; line-height: 1.6; }
   .sheet-view .sheet-hero .description p { margin: 0 0 .8em; }
   .sheet-view .sheet-hero .description p:last-child { margin-bottom: 0; }
-  .sheet-view .sheet-hero h2 + .description { margin-top: 1.1rem; }
+  .sheet-view .sheet-hero h2 + .description, .sheet-view .sheet-hero .count + .description { margin-top: 1.1rem; }
   /* A logo is a mark, not a product photograph: a smaller frame. */
   .sheet-view .sheet-hero.logo { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); }
   .sheet-view .sheet-hero.logo .main img { aspect-ratio: 4 / 3; padding: .75rem; }
