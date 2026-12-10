@@ -130,18 +130,14 @@ const terms = [...collectTerms().values()].filter((t) => t.kind === 'property').
 
   /* The shelf: the members in the page's order, numbered, in columns like a printed index. */
   .sheet-view .shelf { margin-top: 2rem; }
-  .sheet-view .shelf .sets { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.25rem;
-          margin: 0 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
-  .sheet-view .shelf .label { margin: 0; color: var(--ink-soft); }
-  .sheet-view .shelf .sets ul { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .sheet-view .shelf ol.products { margin: 0; padding: 0; list-style: none; counter-reset: shelf;
+  .sheet-view .shelf ol { margin: 0; padding: 0; list-style: none; counter-reset: shelf;
           columns: 3 16rem; column-gap: 2.5rem; }
-  .sheet-view .shelf ol.products li { counter-increment: shelf; break-inside: avoid;
+  .sheet-view .shelf ol li { counter-increment: shelf; break-inside: avoid;
           display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); padding: .3rem 0; }
-  .sheet-view .shelf ol.products li::before { content: counter(shelf); color: var(--ink-soft);
+  .sheet-view .shelf ol li::before { content: counter(shelf); color: var(--ink-soft);
           font-variant-numeric: tabular-nums; text-align: right; padding-right: .75rem; }
-  .sheet-view .shelf .sheet-link { grid-column: 2; font-size: .85rem; color: var(--ink-soft); }
-  .sheet-view .shelf .sets .sheet-link { margin-left: .5rem; }
+  .sheet-view .shelf .about { grid-column: 2; margin: 0; font-size: .85rem; color: var(--ink-soft); }
+  .sheet-view .shelf .about a { color: var(--ink-soft); }
 
   .sheet-view h3 { margin: 0 0 .6rem; font-family: var(--sans); font-size: 1.05rem; font-weight: 600; }
   .sheet-view .linked { margin: 1.75rem 0 0; }
