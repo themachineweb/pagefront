@@ -4,6 +4,21 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.40.0 — 2026-12-11
+
+For commerce release 0.7.0.
+
+- **Write phase: a Feed declares its coverage and its count.** FEEDS
+  writes `pagefront:coverage` on every Feed, `complete` unless the merchant
+  asks for offers to be left out of it, in which case `partial` with the
+  exclusion stated in the Feed's `description`, and `numberOfItems`, the
+  length of the element array once written, never typed from a product
+  list. A row a platform's mapping drops is still an element, so the drop
+  reports are unchanged and the Feed stays complete. A split set carries
+  the set's coverage in each file and each file's own count. The write
+  report names each Feed's coverage. The code route carries the passage
+  through its include.
+
 ## 1.39.0 — 2026-12-07
 
 For commerce release 0.7.0.

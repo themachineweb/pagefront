@@ -1,6 +1,6 @@
 # Pagefront — write your shop's sheets
 
-- Prompt set 1.39.0, for commerce release 0.7.0.
+- Prompt set 1.40.0, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
@@ -520,7 +520,8 @@ infer nothing, and leave out a fact the sheet does not carry.
   Feed's language; `inLanguage`; `provider` as the organization sheet's
   `@type`, `@id`, `name`, `url` and the organization sheet's address as
   `pagefront:sheetUrl`; `dateModified` the time of writing;
-  `pagefront:market`; `@context` in the spec's recommended array form, as
+  `pagefront:market`; `pagefront:coverage` and `numberOfItems` per the next
+  point; `@context` in the spec's recommended array form, as
   on a sheet; `pagefront:availableFeeds` listing every other Feed of this
   run as a feed entry (`@type` `DataFeed`, `url`, `inLanguage`,
   `pagefront:market`). The envelope carries `$schema` the feed schema URL,
@@ -528,9 +529,18 @@ infer nothing, and leave out a fact the sheet does not carry.
   no later than the earliest `expires_at` of the sheets read where any
   states one, `feed_url` the Feed's address, and `data`; no
   `canonical_url` and no `sheet_url`, since a Feed describes no page.
+- **Coverage and count.** `pagefront:coverage` is `complete`: the Feed
+  lists every offer of its market from the sheets of the run, and an
+  element a platform's mapping will drop (a price on request, a priceless
+  unavailable offer) is in it all the same. It is `partial` only when the
+  merchant asks you to leave offers out of a Feed; the Feed's `description`
+  then says which. `numberOfItems` is the length of `dataFeedElement` once
+  every element is written, counted from the array; never type it from a
+  product list or a page.
 - **Above 10,000 elements**, one Feed per root collection of
   `hasOfferCatalog`, each a full Feed, each listed in the others'
-  `pagefront:availableFeeds`. Never paginate.
+  `pagefront:availableFeeds`, each carrying the set's `pagefront:coverage`
+  and its own `numberOfItems`. Never paginate.
 
 ## PLATFORMS
 
@@ -650,7 +660,7 @@ the report in plain words:
   countries, a missing identifier or brand);
 - the sets left without a sheet, and why (a collection filled by a rule, a listing not
   read in full, outside what the platform's data lets you list);
-- each Feed: its market, language, element count and address; the
+- each Feed: its market, language, coverage, element count and address; the
   products in no Feed and why (no region stated, an `AggregateOffer` with
   no listed offers, a sheet online that did not answer);
 - which sheets are new and which rewrite a sheet that exists (Step 1), by
