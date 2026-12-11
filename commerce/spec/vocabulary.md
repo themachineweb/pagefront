@@ -509,6 +509,10 @@ Used on `Offer` and on `AggregateOffer` to state the prices of a configurator's 
 
 Used on `Product` to express construction details. Value is a `pagefront:Construction`.
 
+### pagefront:coverage
+
+Used on a Commerce Catalog Feed ([`feed.md`](feed.md)) to state whether the Feed lists every sellable offer of its `provider` in its `pagefront:market` and `inLanguage`. Value is `complete` or `partial`, with no default; `partial` comes with a `description` saying which offers are left out ("Completeness" in [`feed.md`](feed.md#completeness)). On a `complete` Feed an offer that is not an element is not offered in that market, which lets a consumer retire what a later `complete` Feed omits; a `partial` Feed retires nothing. Schema.org's `Dataset` has no property stating whether the data covers its population; `spatialCoverage` and `temporalCoverage` describe the data's subject.
+
 ### pagefront:document
 
 Used on `Product` (or `ProductGroup`) to surface typed product-related documents. Value is an array of `pagefront:Document` objects.
@@ -849,6 +853,8 @@ An aggregate rating may blend product-quality signals with seller/fulfilment exp
 The corpus illustrates each rung. Nitto (MBTJM SAS) carries `iso6523Code` on ICD 0002 plus the RCS display form (`../case-studies/nitto/nitto-knitwear.fr.json`). Zalando SE illustrates the LEI rung, `leiCode` `529900YRFFGH5AXU4S86` plus the Handelsregister display form, that register having no ICD. Reformation (LYMI Inc.) illustrates the floor: `legalName` and address only, with nothing else published.
 
 **Consumer reviews** *(added in release 0.6.0)*. The Commerce Review Sheet ([`review.md`](review.md)) adopts Schema.org's own shapes for everything but the provenance and subject declarations: the sheet roots on `ItemList`, each entry is a `Review` with a `Rating` in `reviewRating`, and the subject's sheet, a Product, ProductGroup or Organization Sheet, points at its review sheet through `subjectOf`, in the member entry shape. Author-submitted photos and video ride on the `Review` as `associatedMedia`, which closes open question #18 of the Product Sheet spec: user-generated media travels with the review that carries its trust declarations and never in the product's `image` or `video`. The publisher's reply is a `comment` whose `author` is an `Organization`; helpfulness counts are an `interactionStatistic` with `interactionType` `LikeAction`. The rules for each are in `review.md`.
+
+**Feed element count** *(Catalog Feed spec 0.2.0)*. A Commerce Catalog Feed ([`feed.md`](feed.md)) states how many elements its file holds with Schema.org's `numberOfItems`, a non-negative integer equal to the length of `dataFeedElement`, as a Commerce Review Sheet counts its `itemListElement`. Schema.org declares the property's domain as `ItemList`; the Feed uses it on `DataFeed`, since the count is the same fact and the term is in every consumer's vocabulary, and a Schema.org domain states where a property is expected and stops no processor from reading it elsewhere. An entry of `pagefront:availableFeeds` MAY carry the same property for the Feed it names. No term is minted for it ("Completeness" in [`feed.md`](feed.md#completeness)).
 
 ## JSON-LD Context
 
@@ -2192,6 +2198,12 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
           "@id": "pagefront:constructionNotes"
         }
       }
+    },
+    "coverage": {
+      "@id": "pagefront:coverage"
+    },
+    "pagefront:coverage": {
+      "@id": "pagefront:coverage"
     },
     "document": {
       "@id": "pagefront:document",
