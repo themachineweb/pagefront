@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.27.0
+Catalogue version: 0.28.0
 Supports: commerce releases 0.7.0 (Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -1936,7 +1936,7 @@ The `{id}` placeholder renders the entry's `@id`; when absent, the fixed fallbac
 
 ## Commerce Catalog Feed rules
 
-The catalog-feed catalogue, applying to Commerce Catalog Feeds ([`feed.md`](feed.md), Catalog Feed spec 0.1.0) only, per the sheet-type dispatch described at the top of this document: a document whose `$schema` path contains `/spec/commerce/feed/`, or whose data block is a `DataFeed` carrying `pagefront:market`. Layer 1 for this type is the Catalog Feed JSON Schema the release bundles (`../schemas/feed/`; [`feed.json`](feed.json) is its editable head); these rules assume a schema-valid Feed. The schema enforces the envelope (no `canonical_url`, no `sheet_url`, no `format_version`), the array form of `@context` with the `pagefront` prefix, the shape of the market and of the feed entries, and exactly one entry in each element's `offers`, so this catalogue has no counterpart of PDP-E-003 and no envelope version rules of its own: a `release` the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports. A Feed carries no `canonical_url`: where these rules say *the Feed's host*, they mean the *host* (see Definitions) of the data block's `@id`, the exact-string identity the Feed is minted on. The error rules check the two hosts (FEED-E-001, FEED-E-002), the one-market rule (FEED-E-003), the one-offer rule (FEED-E-004) and the one-language rule (FEED-E-005); the warnings report markup in a description (FEED-W-001) and a duplicated element (FEED-W-002). Every rule applies from release 0.7.0 and never to the legacy line, which has no Catalog Feed. The organization sheet's side of the Feed, `pagefront:catalogFeed`, is ORG-W-014.
+The catalog-feed catalogue, applying to Commerce Catalog Feeds ([`feed.md`](feed.md), Catalog Feed spec 0.1.0) only, per the sheet-type dispatch described at the top of this document: a document whose `$schema` path contains `/spec/commerce/feed/`, or whose data block is a `DataFeed` carrying `pagefront:market`. Layer 1 for this type is the Catalog Feed JSON Schema the release bundles (`../schemas/feed/`; [`feed.json`](feed.json) is its editable head); these rules assume a schema-valid Feed. The schema enforces the envelope (no `canonical_url`, no `sheet_url`, no `format_version`), the array form of `@context` with the `pagefront` prefix, the shape of the market and of the feed entries, exactly one entry in each element's `offers`, and, from Catalog Feed spec 0.2.0, the presence and type of `pagefront:coverage` and `numberOfItems`, so this catalogue has no counterpart of PDP-E-003 and no envelope version rules of its own: a `release` the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports. A Feed carries no `canonical_url`: where these rules say *the Feed's host*, they mean the *host* (see Definitions) of the data block's `@id`, the exact-string identity the Feed is minted on. The error rules check the two hosts (FEED-E-001, FEED-E-002), the one-market rule (FEED-E-003), the one-offer rule (FEED-E-004), the one-language rule (FEED-E-005) and the element count (FEED-E-006); the warnings report markup in a description (FEED-W-001), a duplicated element (FEED-W-002) and a partial Feed without a description (FEED-W-003). FEED-E-007 is reserved for a linter that reads the Feed an entry names. Every rule applies from release 0.7.0 and never to the legacy line, which has no Catalog Feed. The organization sheet's side of the Feed, `pagefront:catalogFeed`, is ORG-W-014.
 
 ### Errors
 
@@ -2006,6 +2006,32 @@ The `{found}` placeholder renders `<n> offers`, `an AggregateOffer`, or `an entr
 **Fixtures:** `fires` (an element in `fr` in an `en` Feed), `clean`, `clean-same-language` (an element repeating the Feed's language).
 **Spec reference:** `feed.md#data-block`
 
+#### FEED-E-006 — Element count differs from the elements
+
+**Severity:** error
+**Target:** `$.data` (the finding sits at `numberOfItems`)
+**Description:** `numberOfItems` is the count of elements in this file, equal to the length of `dataFeedElement`, so that a consumer tells a truncated download from a small catalogue ("Completeness" in `feed.md`). A count that differs from the array is a Feed typed by hand or assembled from parts, and the consumer cannot tell which of the two numbers is right. Catalog Feed spec 0.2.0 requires the field; a Feed declaring release 0.7.0 carries it at will, and the rule reads it wherever it is present.
+**Check:** The data block carries `numberOfItems` as a number and `dataFeedElement` as an array, and the number differs from the array's length. Silent when either is absent or of another type (the schema's). One finding.
+**Message:** `numberOfItems` at `{path}` is {declared}; `dataFeedElement` carries {counted} elements.
+**Remediation:** Regenerate the Feed: the count is derived from `dataFeedElement` when the file is written, never typed.
+**Introduced:** catalogue 0.28.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (a count of 3 over two elements), `clean`, `clean-empty` (an empty Feed counting 0).
+**Spec reference:** `feed.md#completeness`
+
+#### FEED-E-007 — Entry count differs from the Feed it names (reserved)
+
+**Severity:** error
+**Target:** `$.data['pagefront:availableFeeds'][*]`
+**Description:** Reserved and awaiting implementation. An entry of `pagefront:availableFeeds` MAY carry `numberOfItems`, the count of the Feed it names, so that a consumer sizes a split set before fetching it ("Completeness" in `feed.md`); an entry whose count differs from the named Feed's own `numberOfItems` is stale. Checking it needs the named Feed, and this catalogue judges one document at a time; the number is reserved so that a linter that fetches, when one exists, keeps the ID the spec names.
+**Check:** None. The rule has no implementation yet; when implemented, it fires when an entry's `numberOfItems` differs from the `numberOfItems` of the Feed fetched at the entry's `url`, and is skipped, the report saying so, where the linter does not fetch.
+**Message:** None.
+**Remediation:** None.
+**Introduced:** reserved with Catalog Feed spec 0.2.0
+**Applies from:** not applicable.
+**Fixtures:** none.
+**Spec reference:** `feed.md#completeness`
+
 ### Warnings
 
 #### FEED-W-001 — Element description with markup
@@ -2033,6 +2059,19 @@ The `{found}` placeholder renders `<n> offers`, `an AggregateOffer`, or `an entr
 **Applies from:** release 0.7.0; never to the legacy line.
 **Fixtures:** `fires` (the same element twice), `clean` (two distinct elements).
 **Spec reference:** `feed.md#element`
+
+#### FEED-W-003 — Partial Feed without a description
+
+**Severity:** warning
+**Target:** `$.data` (the finding sits at `pagefront:coverage`)
+**Description:** A `partial` Feed is one whose provider knowingly left offers out, and its `description` says which ("Completeness" in `feed.md`): a consumer retires nothing on its strength and reads the description to learn what the Feed covers. A `partial` Feed with no description tells the consumer only that something is missing.
+**Check:** The data block's `pagefront:coverage` is `partial` and `description` is absent, no string, or empty once trimmed. One finding.
+**Message:** Coverage at `{path}` is `partial` and the Feed has no `description` saying what is left out.
+**Remediation:** Say in `description` which offers the Feed leaves out, or list them all and declare `complete`.
+**Introduced:** catalogue 0.28.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (no description), `fires-blank` (a whitespace description), `clean` (a description naming what is left out), `clean-complete` (a `complete` Feed with no description).
+**Spec reference:** `feed.md#completeness`
 
 ## Status
 

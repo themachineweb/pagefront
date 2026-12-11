@@ -28,7 +28,7 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.27.0, supporting commerce releases 0.7.0 (Product Sheet spec
+Catalogue 0.28.0, supporting commerce releases 0.7.0 (Product Sheet spec
 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review
 Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
@@ -40,8 +40,8 @@ legacy draft line (format 0.9): 75 product rules (`PDP-E-001` to `PDP-E-026`, `P
 `ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-014`; `ORG-W-009` is reserved), 15 collection rules
 (`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
 `COL-W-008`; `COL-W-003` is reserved), 29 review rules (`REV-E-001` to
-`REV-E-017`, `REV-W-001` to `REV-W-012`) and 7 catalog feed rules (`FEED-E-001` to
-`FEED-E-005`, `FEED-W-001`, `FEED-W-002`), each defined in
+`REV-E-017`, `REV-W-001` to `REV-W-012`) and 9 catalog feed rules (`FEED-E-001` to
+`FEED-E-006`, `FEED-W-001` to `FEED-W-003`; `FEED-E-007` is reserved), each defined in
 [`rules.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/rules.md)
 with its target, check, message and remediation. Every report carries the
 `catalogue_version` it was produced with.
@@ -215,6 +215,22 @@ with the Commerce Collection Sheet spec
   `/release`), and a legacy-line sheet of that type that the legacy line has
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
+
+Unreleased (catalogue 0.28.0). With the completeness rule of the Commerce
+Catalog Feed spec ("Completeness" in
+[`feed.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/feed.md),
+Catalog Feed spec 0.2.0, unreleased): a Feed declares `pagefront:coverage`
+(`complete` or `partial`) and counts its elements in `numberOfItems`. Both
+apply from release 0.7.0, whose Feed schema admits the two fields, and never
+to the legacy line; the schema of 0.2.0 requires them.
+
+- `FEED-E-006` — `numberOfItems` differs from the length of
+  `dataFeedElement`. Silent when either is absent or of another type.
+- `FEED-W-003` — `pagefront:coverage` is `partial` and `description` is
+  absent or empty.
+- `FEED-E-007` is reserved: an entry of `pagefront:availableFeeds` whose
+  `numberOfItems` differs from the Feed it names needs a linter that reads
+  that Feed, and this one reads one document.
 
 Changed in 0.18.0 (catalogue 0.27.0, unchanged). Requires
 `@pagefront/lint-core` 0.4.0, unchanged. The package bundles commerce
