@@ -140,7 +140,7 @@ independent of the commerce release, stating which release they target.
 The version is the second line of every prompt's header block:
 
 ```
-- Prompt set 1.39.0, for commerce release 0.7.0.
+- Prompt set 1.40.0, for commerce release 0.7.0.
 ```
 
 The whole set shares one version. The rule:
