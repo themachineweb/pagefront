@@ -81,6 +81,10 @@
         },
         "pagefront:market": {
           "$ref": "#/$defs/market"
+        },
+        "numberOfItems": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -125,6 +129,8 @@
         "provider",
         "dateModified",
         "pagefront:market",
+        "pagefront:coverage",
+        "numberOfItems",
         "dataFeedElement"
       ],
       "properties": {
@@ -187,6 +193,16 @@
         },
         "pagefront:market": {
           "$ref": "#/$defs/market"
+        },
+        "pagefront:coverage": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "numberOfItems": {
+          "type": "integer",
+          "minimum": 0
         },
         "pagefront:availableFeeds": {
           "type": "array",

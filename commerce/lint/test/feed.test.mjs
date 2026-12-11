@@ -39,6 +39,12 @@ function underTestManifest(fn) {
 const fixture = (rule, file) => JSON.parse(readFileSync(join(here, "fixtures", rule, file), "utf8"));
 const example = () => JSON.parse(readFileSync(join(here, "..", "..", "case-studies", "nitto", "nitto-feed-fr-eur.fr.json"), "utf8"));
 const errorsFor = (doc) => underTestManifest(() => schemaErrorsFor(doc)).map((e) => [e.instancePath, e.keyword]);
+/** The Layer 1 errors of the document declared at `release`: 0.7.0 resolves to the frozen 0.1.0, 0.8.0 to the head. */
+const errorsAt = (doc, release) => {
+  const at = structuredClone(doc);
+  at.release = release;
+  return errorsFor(at);
+};
 
 const FEED_RULES = ["feed-e-001", "feed-e-002", "feed-e-003", "feed-e-004", "feed-e-005", "feed-w-001", "feed-w-002"];
 // The head rejects what FEED-E-004 reports: no offer, several, an AggregateOffer.
@@ -145,12 +151,55 @@ test("schema head: an element is one Product with exactly one Offer and an ident
   assert.deepEqual(errorsFor(bundle), []);
 });
 
-test("the organization head admits pagefront:catalogFeed as feed entries", () => {
+test("schema head: the data block declares its coverage and counts its elements", () => {
+  const count = { type: "integer", minimum: 0 };
+  // The worked example with both fields present, whatever it declares.
+  const example = () => {
+    const doc = JSON.parse(readFileSync(join(here, "..", "..", "case-studies", "nitto", "nitto-feed-fr-eur.fr.json"), "utf8"));
+    doc.data["pagefront:coverage"] ??= "complete";
+    doc.data.numberOfItems ??= doc.data.dataFeedElement.length;
+    return doc;
+  };
+  assert.deepEqual(HEAD.$defs.dataBlock.properties["pagefront:coverage"], { enum: ["complete", "partial"] });
+  assert.deepEqual(HEAD.$defs.dataBlock.properties.numberOfItems, count);
+  assert.deepEqual(HEAD.$defs.feedEntry.properties.numberOfItems, count);
+  assert.deepEqual(HEAD.$defs.feedEntry.required, ["@type", "url", "inLanguage", "pagefront:market"]);
+  for (const field of ["pagefront:coverage", "numberOfItems"]) {
+    const doc = example();
+    delete doc.data[field];
+    assert.ok(errorsAt(doc, "0.8.0").some(([p, k]) => p === "/data" && k === "required"), `${field} is required by the head`);
+    assert.deepEqual(errorsAt(doc, "0.7.0"), [], `${field} is optional under the frozen 0.1.0`);
+  }
+  const coverage = example();
+  coverage.data["pagefront:coverage"] = "partial ";
+  assert.deepEqual(errorsAt(coverage, "0.8.0"), [["/data/pagefront:coverage", "enum"]]);
+  coverage.data["pagefront:coverage"] = "partial";
+  assert.deepEqual(errorsAt(coverage, "0.8.0"), []);
+  for (const [bad, keyword] of [[-1, "minimum"], [2.5, "type"], ["5", "type"]]) {
+    const doc = example();
+    doc.data.numberOfItems = bad;
+    assert.deepEqual(errorsAt(doc, "0.8.0"), [["/data/numberOfItems", keyword]], `numberOfItems ${JSON.stringify(bad)}`);
+  }
+  const entry = example();
+  entry.data["pagefront:availableFeeds"] = [{ "@type": "DataFeed", url: "https://www.nittoknitwear.com/pagefront/commerce/feed/us-usd.en.json", inLanguage: "en", "pagefront:market": { addressCountry: "US", priceCurrency: "USD" }, numberOfItems: 12 }];
+  assert.deepEqual(errorsAt(entry, "0.8.0"), [], "a sibling entry may carry its count");
+  entry.data["pagefront:availableFeeds"][0].numberOfItems = -1;
+  assert.deepEqual(errorsAt(entry, "0.8.0"), [["/data/pagefront:availableFeeds/0/numberOfItems", "minimum"]]);
+});
+
+test("the organization head admits pagefront:catalogFeed as feed entries, without a count", () => {
   const def = ORGANIZATION_HEAD.$defs.dataBlock.properties["pagefront:catalogFeed"];
   assert.deepEqual(def, { type: "array", items: { $ref: "#/$defs/feedEntry" } });
   assert.deepEqual(ORGANIZATION_HEAD.$defs.feedEntry.required, ["@type", "url", "inLanguage", "pagefront:market"]);
   assert.deepEqual(ORGANIZATION_HEAD.$defs.market, HEAD.$defs.market);
-  assert.deepEqual(ORGANIZATION_HEAD.$defs.feedEntry, HEAD.$defs.feedEntry);
+  // The feed's entry adds the optional count; the organization sheet's entry is the four-member shape.
+  const { numberOfItems, ...feedEntryProperties } = HEAD.$defs.feedEntry.properties;
+  assert.ok(numberOfItems, "the feed's entry admits numberOfItems");
+  assert.deepEqual(ORGANIZATION_HEAD.$defs.feedEntry, { ...HEAD.$defs.feedEntry, properties: feedEntryProperties });
+  const org = JSON.parse(readFileSync(join(here, "..", "..", "case-studies", "nitto", "nitto-knitwear.fr.json"), "utf8"));
+  org.release = "0.8.0";
+  org.data["pagefront:catalogFeed"][0].numberOfItems = 5;
+  assert.ok(errorsFor(org).some(([p, k]) => p === "/data/pagefront:catalogFeed/0" && k === "additionalProperties"), "the organization entry refuses a count");
 });
 
 test("end to end under the test manifest: the release gate skips a lower declared release", () => {
