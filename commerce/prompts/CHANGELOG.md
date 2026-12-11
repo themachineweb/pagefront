@@ -9,12 +9,15 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 For commerce release 0.7.0.
 
 - **Write phase: a Feed declares its coverage and its count.** FEEDS
-  writes `pagefront:coverage` on every Feed: `complete` when the sheets it
-  is written from cover every product the shop sells in the market and no
-  product was left out of the Feed; `partial` when the merchant listed some
-  of the products, asked for offers to be left out, or a product of the
-  market is in no Feed, with what is left out stated in the Feed's
-  `description`. It writes `numberOfItems`, the length of the element array
+  writes `pagefront:coverage` on every Feed by the publisher's rule of
+  "Completeness" in the Feed spec, cited by section: `complete` only when
+  the run enumerated every product the platform lists for sale in the
+  market, from the platform's data, and every offer of the market is an
+  element of this Feed or one of its splits; `partial` for a run over the
+  products the merchant listed, a sample or a category, and for a run that
+  left a product of the market in no Feed, with what is left out named in
+  the Feed's `description`; `partial` when in doubt, since a false
+  `complete` is the one error. It writes `numberOfItems`, the length of the element array
   once written, never typed from a product list. A row a platform's mapping
   drops is still an element, so the drop reports are unchanged and take
   nothing from the Feed's completeness. A split set carries
