@@ -275,6 +275,7 @@ Checks: ORG-E-007 (a property both present on the node and declared absent on it
   - Each entry's `url` is on this sheet's host: a storefront serves its own Feeds. Check: ORG-W-014 (an entry whose `url` is on another host).
   - This entry is the only pointer a Feed has. No page declares a Feed, no `alternate` link discovers it and no sitemap lists it; a consumer reaches it through the entry point of Pagefront Discovery, this sheet and this field, as `hasOfferCatalog` leads to the collection roots.
   - Any `pagefront:commerceRole` may carry it. A sheet without it publishes no Feed, which is conformant.
+  - A consumer that wants a complete picture of the provider's offers fetches every entry listed and reads each Feed's `pagefront:coverage` ("Completeness" in [`feed.md`](feed.md#completeness)); an entry states no completeness of its own.
   - The field is the sheet's fourth admitted outbound edge, beside `pagefront:authorizedResellers`, `hasOfferCatalog` and `subjectOf`, on the ground `hasOfferCatalog` stands on: the list is short and stable, one entry per market and language, and what changes daily lives in the Feed.
 
 ```json

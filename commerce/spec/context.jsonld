@@ -1336,6 +1336,12 @@
         }
       }
     },
+    "coverage": {
+      "@id": "pagefront:coverage"
+    },
+    "pagefront:coverage": {
+      "@id": "pagefront:coverage"
+    },
     "document": {
       "@id": "pagefront:document",
       "@container": "@list",

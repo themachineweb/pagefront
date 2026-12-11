@@ -311,6 +311,7 @@
     "construction": {
       "type": "Construction"
     },
+    "coverage": {},
     "document": {
       "container": "@list",
       "type": "Document"
