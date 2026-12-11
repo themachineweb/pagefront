@@ -79,7 +79,11 @@ test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates t
   assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.8.0").sheets.feed, "0.2.0");
   const feed = example();
   assert.deepEqual(errorsFor(feed), []);
+  assert.deepEqual(errorsAt(feed, "0.8.0"), [], "the worked example validates against the head too");
   assert.equal(feed.data.dataFeedElement.length, 5, "one element per variant offer of the Nitto jumper");
+  assert.equal(feed.data.numberOfItems, 5);
+  assert.equal(feed.data["pagefront:coverage"], "partial", "the case has one product sheet; the shop sells more");
+  assert.match(feed.data.description, /partiel/);
   const result = underTestManifest(() => validateAndLint(feed, OPTS));
   assert.equal(result.layer, 2);
   assert.deepEqual(result.report.summary, { errors: 0, warnings: 0, info: 0, rules_fired: [] });

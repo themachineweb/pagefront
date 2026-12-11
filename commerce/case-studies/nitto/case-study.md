@@ -228,7 +228,12 @@ euros, in French (`pagefront:market` FR and EUR, `inLanguage` fr), with
 five elements, one per size of the Youri turtleneck from S to XXL. It was
 derived on 2026-12-04 from the two sheets as they stood, and no source was
 read for it: the product values date from the 2026-10-27 reading, and each
-element's `dateModified` says so.
+element's `dateModified` says so. The Feed declares its coverage
+`partial`: the case has one product sheet and the shop sells more than the
+one jumper, and the Feed's description says so. Its `numberOfItems` is 5,
+the length of its element array. A Feed derived from every product sheet
+of the shop would declare `complete`, and a consumer could then retire an
+offer that a later Feed omits.
 
 Each element is a `Product` carrying the variant's own `@id` from the
 product sheet (`#size-s` to `#size-xxl`), the join key back to the sheet,
@@ -343,3 +348,7 @@ workshop has weekday hours on the FAQ and no address on any page read, so
   five elements of the Catalog Feed carry the same two values; the
   organization sheet names Pulls in `hasOfferCatalog`. No other value
   changed, and the three envelopes are unchanged.
+- **2026-12-11** — the Catalog Feed carries `pagefront:coverage` `partial`
+  and `numberOfItems` 5, and its description says the other products of
+  the catalogue are left out. No other value changed, and the envelope is
+  unchanged.

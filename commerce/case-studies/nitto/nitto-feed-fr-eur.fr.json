@@ -16,7 +16,7 @@
     "@type": "DataFeed",
     "@id": "https://www.nittoknitwear.com/pagefront/commerce/feed/fr-eur.fr.json",
     "name": "Nitto Knitwear, offres France, en euros",
-    "description": "Les offres du catalogue Nitto Knitwear pour la France, en euros, en français : un élément par taille proposée, dérivé des fiches produit publiées.",
+    "description": "Les offres du catalogue Nitto Knitwear pour la France, en euros, en français : un élément par taille proposée, dérivé des fiches produit publiées. Flux partiel : il reprend la seule fiche produit publiée, celle du pull col roulé Youri en orange ; les autres produits du catalogue n'y figurent pas.",
     "inLanguage": "fr",
     "provider": {
       "@type": "Organization",
@@ -30,6 +30,8 @@
       "addressCountry": "FR",
       "priceCurrency": "EUR"
     },
+    "pagefront:coverage": "partial",
+    "numberOfItems": 5,
     "dataFeedElement": [
       {
         "@type": "Product",
