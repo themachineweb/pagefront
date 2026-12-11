@@ -16,7 +16,7 @@
     "@type": "DataFeed",
     "@id": "https://merchant.example/pagefront/commerce/feed/fr-eur.en.json",
     "name": "Merchant, offers for France in euros",
-    "description": "The offers of the lighting and knitwear ranges for France, in euros. The furniture range is left out of this Feed and is listed in the Feed for the furniture range.",
+    "description": "The offers of the lighting and knitwear ranges for France, in euros. The pieces sold at the workshop alone are left out and listed in no Feed.",
     "inLanguage": "en",
     "provider": {
       "@type": "Organization",
