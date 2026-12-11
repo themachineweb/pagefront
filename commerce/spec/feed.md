@@ -53,7 +53,7 @@ The keys of a Sheet's envelope where they apply, so that Layer 1 reuses its chec
 
 ## Data block
 
-Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateModified`, `pagefront:market`, `dataFeedElement`. Optional: `description`, `pagefront:availableFeeds`.
+Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateModified`, `pagefront:market`, `pagefront:coverage`, `numberOfItems`, `dataFeedElement`. Optional: `description`, `pagefront:availableFeeds`.
 
 - **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, as every Feed uses `pagefront:market`; the schema requires the array form carrying the inline prefix object or the context document. See "How to use this vocabulary" in [`vocabulary.md`](vocabulary.md#how-to-use-this-vocabulary).
 - **`@type`**: `"DataFeed"`.
@@ -63,12 +63,25 @@ Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateMod
 - **`provider`**: the publishing organization, in the organization-reference shape (`@type`, `@id`, `pagefront:sheetUrl` required; `name` and `url` recommended, `name` so that a mapping needs no second fetch for a seller name). The organization sheet is on the Feed's host. Check: FEED-E-001.
 - **`dateModified`**: when the Feed's content last changed.
 - **`pagefront:market`**: `{ "addressCountry": "FR", "priceCurrency": "EUR" }`, an ISO 3166-1 alpha-2 code and an ISO 4217 code, nothing else, no `@type`. One market per Feed: every element's offer is the offer for that country, priced in that currency. Check: FEED-E-003 (an offer in another currency).
-- **`pagefront:availableFeeds`**: the sibling Feeds of the same storefront, for other markets, other languages and the splits of a large catalogue, as feed entries; the Feed-level analogue of `pagefront:availableLanguages`.
+- **`pagefront:coverage`**: `"complete"` or `"partial"`, with no default. `complete`: every sellable offer of `provider` in `pagefront:market` and `inLanguage` is an element, the price-on-request and the priceless unavailable offers included ("Element"). `partial`: the provider knowingly left offers out, and `description` says which. The rule and what a consumer does with it are in "Completeness". Check: FEED-W-003 (`partial` with no `description`).
+- **`numberOfItems`**: the number of elements in this file, a non-negative integer equal to the length of `dataFeedElement`. Derived from the array when the file is written, never typed. Check: FEED-E-006.
+- **`pagefront:availableFeeds`**: the sibling Feeds of the same storefront, for other markets, other languages and the splits of a large catalogue, as feed entries; the Feed-level analogue of `pagefront:availableLanguages`. An entry MAY carry `numberOfItems`, the count of the Feed it names ("Completeness").
 - **`dataFeedElement`**: the elements ("Element"), as an array. It MAY be empty.
 
-**Feed entry.** The one reference shape, used by `pagefront:availableFeeds` here and by `pagefront:catalogFeed` on the organization sheet: `{ "@type": "DataFeed", "url", "inLanguage", "pagefront:market" }`, all four required. No entry-level term is minted.
+**Feed entry.** The one reference shape, used by `pagefront:availableFeeds` here and by `pagefront:catalogFeed` on the organization sheet: `{ "@type": "DataFeed", "url", "inLanguage", "pagefront:market" }`, all four required. An entry in `pagefront:availableFeeds` MAY add `numberOfItems`; the organization sheet's entry carries the four members and nothing else. No entry-level term is minted.
 
 Delta feeds are outside this version: platforms ingest full feeds, and a mode nobody consumes yet earns no terms ("Decisions and their grounds").
+
+## Completeness
+
+A Feed declares its completeness in `pagefront:coverage`. There is no default: a Feed without the field fails Layer 1, and a consumer reads no completeness into a file that states none.
+
+- **`complete`**: every sellable offer of `provider` in `pagefront:market` and `inLanguage` is an element. Absence is then a statement: an offer that is not an element is not offered in that market. A consumer MAY retire an offer it holds when a later `complete` Feed, by `dateModified`, from the same `provider`, `pagefront:market` and `inLanguage` omits it. This is the removal a delta feed would otherwise carry; delta feeds stay outside this version.
+- **`partial`**: the provider knowingly left offers out, and `description` says which. A consumer MUST NOT retire anything on the strength of a `partial` Feed. Check: FEED-W-003.
+
+`numberOfItems` is the count of elements in this file, equal to the length of `dataFeedElement`. It exists so that a consumer tells a truncated download from a small catalogue. Check: FEED-E-006.
+
+**Splits.** Completeness is a property of the set. Each file of a split set ("Serving") carries `pagefront:coverage` for the whole set and `numberOfItems` for itself. An entry of `pagefront:availableFeeds` MAY carry `numberOfItems`, the count of the Feed it names, so that a consumer sizes the set before fetching it; a consumer that then fetches the Feed holds the Feed's own count as the count, and reports an entry that disagrees as stale (FEED-E-007, reserved). A split is a partition and no page: the files are unordered, and there is no cursor.
 
 ## Element
 
@@ -91,7 +104,7 @@ Required on every element:
 
 The one `Offer` carries, from the sheet's offer: `price` and `priceCurrency` (the currency MUST equal `pagefront:market.priceCurrency`), `availability`, `itemCondition` (required on every Offer, as the Product Sheet requires it), `seller` (an organization reference), and, where the sheet has them, `priceSpecification` (sale pricing with `priceType`, `validFrom` and `validThrough`; the VAT basis), `shippingDetails`, `hasMerchantReturnPolicy`, `inventoryLevel`, `pagefront:promotions`, `checkoutPageURLTemplate`, `pagefront:absent`. The Offer definition is the Product Sheet schema's, copied.
 
-Every offer in the market is an element: a price-on-request offer (its `pagefront:absent` entry for `price` comes along), a configurator offer (it carries a base `price` through `pagefront:configuratorPricing`) and a priceless unavailable offer (it carries `availability`). The Feed is complete; what a platform cannot take, its mapping drops. The one shape that is never an element is `AggregateOffer`.
+Every offer in the market is an element: a price-on-request offer (its `pagefront:absent` entry for `price` comes along), a configurator offer (it carries a base `price` through `pagefront:configuratorPricing`) and a priceless unavailable offer (it carries `availability`). A `complete` Feed lists them all ("Completeness"); what a platform cannot take, its mapping drops. The one shape that is never an element is `AggregateOffer`.
 
 Recommended on every element, where the sheet has them: `isVariantOf` (the `@id` of the `ProductGroup`, with `productGroupID`), the variant axes `color`, `size`, `material` and `pattern` as the sheet carries them, `category`, `audience` (`suggestedGender`, `suggestedMinAge`, `suggestedMaxAge`), `weight`, `height`, `width`, `depth`, `aggregateRating`, `hasEnergyConsumptionDetails`, `hasCertification`, `isPartOf` (collection membership, for a product type path), `sameAs`, `pagefront:packQuantity`, `pagefront:adultContent`, `dateModified` (the sheet's `generated_at`). An element MAY repeat the Feed's `inLanguage`.
 
@@ -130,7 +143,7 @@ Everything else in the Product Sheet (media beyond images, documents, Q&A, revie
 
 A Feed is one JSON object, as every Pagefront file. It is served from the storefront host, at the URL the organization sheet's `pagefront:catalogFeed` entry names. That entry is the only pointer: no page declares the Feed, no `alternate` link, no sitemap entry. The chain is the origin's entry point, the organization sheet, `pagefront:catalogFeed`, the Feed, as `hasOfferCatalog` leads to the collection roots.
 
-Above 10,000 elements a producer MUST split the Feed, through `pagefront:availableFeeds`, one Feed per top-level category being the natural cut, each still a full-shape Feed, and MUST NOT paginate: a Feed is ingested whole, and page-walking is what this spec exists to remove. There is no second serialization: JSON Lines is not introduced, since the platforms take neither Pagefront form directly.
+Above 10,000 elements a producer MUST split the Feed, through `pagefront:availableFeeds`, one Feed per top-level category being the natural cut, each still a full-shape Feed carrying the set's `pagefront:coverage` and its own `numberOfItems` ("Completeness"), and MUST NOT paginate: a Feed is ingested whole, and page-walking is what this spec exists to remove. There is no second serialization: JSON Lines is not introduced, since the platforms take neither Pagefront form directly.
 
 The path convention, parallel to the sheets' and like theirs never parsed by a consumer:
 
@@ -165,11 +178,14 @@ Codes are reserved here and defined under "Commerce Catalog Feed rules" in [`rul
 - **FEED-E-003** an element's offer `priceCurrency` differs from `pagefront:market.priceCurrency`.
 - **FEED-E-004** an element with no offer, with several, or with an `AggregateOffer`.
 - **FEED-E-005** an element declaring an `inLanguage` other than the Feed's.
+- **FEED-E-006** `numberOfItems` differing from the length of `dataFeedElement`.
+- **FEED-E-007** (reserved) `numberOfItems` on a `pagefront:availableFeeds` entry differing from the `numberOfItems` of the Feed it names; awaits a linter that reads the named Feed.
 - **FEED-W-001** an element `description` containing markup.
 - **FEED-W-002** the same element `@id` twice.
+- **FEED-W-003** `pagefront:coverage` `partial` with `description` absent or empty.
 - **ORG-W-014**, on the Organization Sheet: a `pagefront:catalogFeed` entry whose `url` is off the sheet's host.
 
-The envelope's version fields, the market and feed-entry shapes and the one-offer rule are enforced by the schema at Layer 1, so this catalogue has no envelope rules of its own; a `release` the manifest does not list, or one that bundles no Catalog Feed schema, is a Layer 1 report.
+The envelope's version fields, the market and feed-entry shapes, the one-offer rule, and the presence and type of `pagefront:coverage` and `numberOfItems` are enforced by the schema at Layer 1, so this catalogue has no envelope rules of its own; a `release` the manifest does not list, or one that bundles no Catalog Feed schema, is a Layer 1 report.
 
 ## Mapping tables
 
@@ -280,14 +296,15 @@ The changes made with this document, each recorded under "Unreleased" in the doc
 
 ## Minted terms
 
-Four, each with a Schema.org gap as the trigger; the definitions are in [`vocabulary.md`](vocabulary.md).
+Five, each with a Schema.org gap as the trigger; the definitions are in [`vocabulary.md`](vocabulary.md).
 
 - `pagefront:market`, on the Feed and on feed entries: `spatialCoverage` covers the country on a `DataFeed`, and nothing on a `Dataset` carries a currency; the pair is one fact. Shape: `addressCountry` (ISO 3166-1 alpha-2), `priceCurrency` (ISO 4217).
+- `pagefront:coverage`, on the Feed: `Dataset` has no property stating whether the data covers its population; `spatialCoverage` and `temporalCoverage` describe the data's subject and say nothing about its completeness. Value: `complete` or `partial`.
 - `pagefront:catalogFeed`, on the organization sheet: `Organization` has no property pointing at a `DataFeed`; `includedInDataCatalog` runs the other way. Value: an array of feed entries.
 - `pagefront:availableFeeds`, on the Feed: `workTranslation` is language alone, and `hasPart` would make a split Feed look like membership; the siblings are peers. Value: an array of feed entries.
 - `pagefront:isBundle`, on a Feed element only: Schema.org has no bundle flag on `Product`, and the Product Sheet states bundling as a relationship (`bundle_component`), which a row cannot carry. Derived by the Feed producer; never on a Product Sheet.
 
-Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `inventoryLevel`, `url`, `inLanguage`; `pagefront:sheetUrl` already exists.
+Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `numberOfItems` (see "Decisions and their grounds" for its domain), `inventoryLevel`, `url`, `inLanguage`; `pagefront:sheetUrl` already exists.
 
 ## Decisions and their grounds
 
@@ -296,12 +313,15 @@ Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `inventoryLe
 - **Every offer is an element, `AggregateOffer` never.** The Feed is complete and the mapping drops what a platform cannot take; a range is not a row, and the offers behind a range are rows.
 - **`itemCondition`, `pagefront:packQuantity`, `pagefront:adultContent` on the Product Sheet.** The platforms require condition on every row and have multipack and adult flags; the facts belong to the product, so they landed on the sheet and the Feed restates them.
 - **`pagefront:isBundle` derived, on the Feed only, and carried only where `true`.** The sheet already states bundling as relationships; a row needs a flag; the derivation happens once, in the Feed, where the mapping reads it. An absent flag means no bundle, so an element that is no bundle carries nothing for it.
-- **No delta feeds, no JSON Lines.** Platforms ingest full feeds, and a second serialization for one file type buys nothing while the platforms take neither Pagefront form directly. Splits through `pagefront:availableFeeds` replace pagination, since a Feed is ingested whole.
+- **Completeness is declared.** A consumer that builds an index from Feeds has to know whether absence from a Feed means anything, and a file says nothing about that by itself. `pagefront:coverage` makes the Feed say it, with no default, so that a `complete` Feed carries the removal semantics a delta feed would and a `partial` Feed retires nothing ("Completeness").
+- **`numberOfItems` on a `DataFeed`.** Schema.org declares the property's domain as `ItemList`. The Feed uses it on `DataFeed` all the same: the count of elements is the same fact, the term is in every consumer's vocabulary, and a Schema.org domain states where a property is expected and stops no processor from reading it elsewhere. No term is minted for it.
+- **No delta feeds, no JSON Lines.** Platforms ingest full feeds, and a second serialization for one file type buys nothing while the platforms take neither Pagefront form directly. Splits through `pagefront:availableFeeds` replace pagination, since a Feed is ingested whole; a `complete` Feed carries the removals a delta feed would ("Completeness").
 - **The platform id is `@id`, `sku` the fallback.** `@id` is the join key the sheets already carry; where a platform caps the length, the fallback is decided once per merchant and said once, in the mapping tables.
 
 ## Still to come
 
 - **A divergence rule across sheets.** A linter that reads both a Feed and its sheets could report an element whose price or availability disagrees with its sheet; the single-document linter cannot.
+- **The entry count across files.** FEED-E-007 is reserved for a linter that fetches the Feed a `pagefront:availableFeeds` entry names and compares the entry's `numberOfItems` with the Feed's own ("Completeness"); the single-document linter cannot.
 
 ## References
 
