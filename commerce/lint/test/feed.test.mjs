@@ -46,7 +46,7 @@ const errorsAt = (doc, release) => {
   return errorsFor(at);
 };
 
-const FEED_RULES = ["feed-e-001", "feed-e-002", "feed-e-003", "feed-e-004", "feed-e-005", "feed-w-001", "feed-w-002"];
+const FEED_RULES = ["feed-e-001", "feed-e-002", "feed-e-003", "feed-e-004", "feed-e-005", "feed-e-006", "feed-w-001", "feed-w-002", "feed-w-003"];
 // The head rejects what FEED-E-004 reports: no offer, several, an AggregateOffer.
 const SCHEMA_REFUSES = new Set(["feed-e-004/fires-none.json", "feed-e-004/fires-several.json", "feed-e-004/fires-aggregate.json"]);
 
@@ -61,12 +61,16 @@ for (const rule of [...FEED_RULES, "org-w-014"]) {
         // An earlier release bundles no Feed schema: Layer 1 says so, and nothing else.
         assert.deepEqual(errors, [["/release", "release"]]);
       } else if (SCHEMA_REFUSES.has(`${rule}/${file}`)) assert.ok(errors.some(([p]) => p.startsWith("/data/dataFeedElement/0/offers")), JSON.stringify(errors));
-      else assert.deepEqual(errors, [], `${rule}/${file}`);
+      else {
+        assert.deepEqual(errors, [], `${rule}/${file}`);
+        // Every feed fixture carries pagefront:coverage and numberOfItems, which the head (0.2.0, the 0.8.0 row) requires.
+        if (rule.startsWith("feed-")) assert.deepEqual(errorsAt(doc, "0.8.0"), [], `${rule}/${file} against the head`);
+      }
     });
   }
 }
-test("the Layer 1 check covered every fixture of the eight rules", () => {
-  assert.ok(checked >= 20, `${checked} fixtures`);
+test("the Layer 1 check covered every fixture of the ten rules", () => {
+  assert.ok(checked >= 27, `${checked} fixtures`);
 });
 
 test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates the worked example, which lints clean", () => {
@@ -81,7 +85,7 @@ test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates t
   assert.deepEqual(result.report.summary, { errors: 0, warnings: 0, info: 0, rules_fired: [] });
   assert.equal(result.report.release, "0.7.0");
   assert.equal(result.report.sheet_spec_version, "0.1.0");
-  assert.equal(result.report.catalogue_version, "0.27.0");
+  assert.equal(result.report.catalogue_version, "0.28.0");
 });
 
 test("schema head: a Feed is no Sheet; the envelope has no page", () => {

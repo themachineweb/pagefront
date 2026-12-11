@@ -29,6 +29,8 @@
       "addressCountry": "FR",
       "priceCurrency": "EUR"
     },
+    "pagefront:coverage": "complete",
+    "numberOfItems": 2,
     "dataFeedElement": [
       {
         "@type": "Product",

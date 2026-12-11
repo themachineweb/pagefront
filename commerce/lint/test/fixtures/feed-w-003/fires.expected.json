@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.1.0",
+  "catalogue_version": "0.28.0",
+  "findings": [
+    {
+      "rule": "FEED-W-003",
+      "severity": "warning",
+      "path": "$['data']['pagefront:coverage']",
+      "values": {},
+      "message": "Coverage at `$['data']['pagefront:coverage']` is `partial` and the Feed has no `description` saying what is left out.",
+      "remediation": "Say in `description` which offers the Feed leaves out, or list them all and declare `complete`."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 1,
+    "info": 0,
+    "rules_fired": [
+      "FEED-W-003"
+    ]
+  }
+}
