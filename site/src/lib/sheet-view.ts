@@ -280,7 +280,7 @@ const GROUPS: Record<LaidOutType, GroupDef[]> = {
     { id: 'hierarchy', title: 'Hierarchy and brand', keys: ['isPartOf', 'brand'] },
   ],
   feed: [
-    { id: 'about', title: 'About the feed', keys: ['@type', '@id', 'name', 'url', 'description', 'inLanguage', 'pagefront:market', 'provider', 'dateModified', 'pagefront:availableFeeds'] },
+    { id: 'about', title: 'About the feed', keys: ['@type', '@id', 'name', 'url', 'description', 'inLanguage', 'pagefront:market', 'pagefront:coverage', 'numberOfItems', 'provider', 'dateModified', 'pagefront:availableFeeds'] },
     { id: 'elements', title: 'Offers', keys: ['dataFeedElement'] },
   ],
 };

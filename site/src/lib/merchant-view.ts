@@ -48,6 +48,8 @@ const LABELS: Record<string, string> = {
   provider: 'Published by',
   dateModified: 'Updated',
   'pagefront:market': 'Market',
+  'pagefront:coverage': 'Coverage',
+  numberOfItems: 'Offers listed',
   'pagefront:availableFeeds': 'Other feeds',
   'pagefront:catalogFeed': 'Catalog feeds',
   dataFeedElement: 'Offers',
@@ -107,7 +109,7 @@ const REQUEST_ROUTES: Record<string, string> = {
 
 const COUNTRY_KEYS = new Set(['countryOfOrigin', 'addressCountry', 'country', 'areaServed', 'applicableCountry', 'eligibleRegion']);
 /** Fields whose values are words from a closed list, written in lower case: role, stage, platform. */
-const ENUM_KEYS = new Set(['role', 'stage', 'platform', 'pagefront:commerceRole', 'variesBy', 'fitProfile', 'scope', 'pagefront:collectionKind', 'reason', 'method']);
+const ENUM_KEYS = new Set(['role', 'stage', 'platform', 'pagefront:commerceRole', 'variesBy', 'fitProfile', 'scope', 'pagefront:collectionKind', 'reason', 'method', 'pagefront:coverage']);
 const LANGUAGE_KEYS = new Set(['inLanguage', 'lang']);
 
 export function labelFor(key: string): string {
@@ -248,14 +250,16 @@ function marketText(country: string | undefined, currency: string | undefined): 
   return parts.length > 0 ? parts.join(', ') : undefined;
 }
 
-/** A feed entry (a DataFeed with its address, language and market) as one line: "France, prices in EUR, in French". */
+/** A feed entry (a DataFeed with its address, language, market and, where given, its count) as one line: "France, prices in EUR, in French, 120 offers". */
 function feedEntryText(node: NodeView): string | undefined {
   if (text(node, '@type') !== 'DataFeed') return undefined;
-  if (visible(node).some((c) => !['url', 'inLanguage', 'pagefront:market'].includes(c.key))) return undefined;
+  if (visible(node).some((c) => !['url', 'inLanguage', 'pagefront:market', 'numberOfItems'].includes(c.key))) return undefined;
   const market = child(node, 'pagefront:market');
   const where = market?.kind === 'node' ? marketText(text(market, 'addressCountry'), text(market, 'priceCurrency')) : undefined;
   const lang = text(node, 'inLanguage');
-  const parts = [where, lang ? `in ${valueText('inLanguage', lang)}` : undefined].filter((p): p is string => Boolean(p));
+  const count = text(node, 'numberOfItems');
+  const counted = count !== undefined && /^\d+$/.test(count) ? plural(Number(count), 'offer', 'offers') : undefined;
+  const parts = [where, lang ? `in ${valueText('inLanguage', lang)}` : undefined, counted].filter((p): p is string => Boolean(p));
   return parts.length > 0 ? parts.join(', ') : undefined;
 }
 
