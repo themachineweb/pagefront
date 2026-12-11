@@ -268,6 +268,23 @@ test("a feed entry reads as its market and language, linked into the reader", ()
   const e = plain.kind === "list" ? plain.items[0] : plain;
   assert.equal(e.valueKind, "text", "no link to a feed that is not https");
   assert.equal(e.value, "Germany, prices in EUR, in German");
+
+  const counted = merchantGroups(groupView(buildView({ data: { "@type": "DataFeed", "pagefront:market": { addressCountry: "FR", priceCurrency: "EUR" }, "pagefront:availableFeeds": [
+    { "@type": "DataFeed", url: "https://merchant.example/pagefront/commerce/feed/de-eur.de.json", inLanguage: "de", "pagefront:market": { addressCountry: "DE", priceCurrency: "EUR" }, numberOfItems: 12 },
+    { "@type": "DataFeed", url: "https://merchant.example/pagefront/commerce/feed/at-eur.de.json", inLanguage: "de", "pagefront:market": { addressCountry: "AT", priceCurrency: "EUR" }, numberOfItems: 1 },
+  ] } }, TERMS), "feed")).groups.flatMap((g) => g.items).find((i) => i.key === "pagefront:availableFeeds");
+  assert.deepEqual(counted.items.map((i) => i.text), ["Germany, prices in EUR, in German, 12 offers", "Austria, prices in EUR, in German, 1 offer"]);
+});
+
+test("a feed's coverage and count read as words in the about group", () => {
+  const { sheet } = SHEETS.find((s) => s.file.endsWith("nitto-feed-fr-eur.fr.json"));
+  const items = merchantGroups(groupView(buildView(sheet, TERMS), "feed")).groups.find((g) => g.id === "about").items;
+  const coverage = items.find((i) => i.key === "pagefront:coverage");
+  assert.equal(coverage.label, "Coverage");
+  assert.equal(coverage.value, "Partial");
+  const count = items.find((i) => i.key === "numberOfItems");
+  assert.equal(count.label, "Offers listed");
+  assert.equal(count.value, "5");
 });
 
 test("a family's name stops at a word boundary, and a nameless family is Unnamed", () => {
