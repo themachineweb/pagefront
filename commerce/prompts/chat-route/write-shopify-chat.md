@@ -529,19 +529,20 @@ infer nothing, and leave out a fact the sheet does not carry.
   no later than the earliest `expires_at` of the sheets read where any
   states one, `feed_url` the Feed's address, and `data`; no
   `canonical_url` and no `sheet_url`, since a Feed describes no page.
-- **Coverage and count.** `pagefront:coverage` is `complete` when the
-  Feed lists every offer the shop sells in its market: the sheets it is
-  written from cover every product the platform lists for sale, and no
-  product was left out of the Feed. An element a platform's mapping will
-  drop (a price on request, a priceless unavailable offer) is in the Feed
-  all the same and takes nothing from its completeness. It is `partial`
-  when the merchant listed some of the products, asked you to leave offers
-  out, or a product of the market is in no Feed (no region stated, an
+- **Coverage and count.** `pagefront:coverage` follows the publisher's
+  rule of "Completeness" in the Feed spec. `complete` only when you
+  enumerated every product the platform lists for sale in the market, from
+  the platform's data, and every offer of the market is an element of this
+  Feed or of one of its splits. A run over the products the merchant
+  listed, a sample or a category writes `partial`, and so does a run that
+  left a product of the market in no Feed (no region stated, an
   `AggregateOffer` with no listed offers, a sheet online that did not
-  answer); the Feed's `description` then says which offers are left out.
-  `numberOfItems` is the length of `dataFeedElement` once every element is
-  written, counted from the array; never type it from a product list or a
-  page.
+  answer); the Feed's `description` then names what is left out. When in
+  doubt, `partial`: a false `complete` is the one error here. An element a
+  platform's mapping will drop (a price on request, a priceless unavailable
+  offer) is in the Feed all the same. `numberOfItems` is the length of
+  `dataFeedElement` once every element is written, counted from the array;
+  never type it from a product list or a page.
 - **Above 10,000 elements**, one Feed per root collection of
   `hasOfferCatalog`, each a full Feed, each listed in the others'
   `pagefront:availableFeeds`, each carrying the set's `pagefront:coverage`
