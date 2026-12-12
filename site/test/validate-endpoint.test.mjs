@@ -1179,3 +1179,48 @@ test("fetch outcomes for a sheet URL: report, layer 1, no sheet, too large, not 
     server.close();
   }
 });
+
+test("a page URL is asked for HTML first: a storefront that negotiates on Accept answers with the page, and its head link is read", async () => {
+  // Shopify answers a product page URL with the product's JSON when the
+  // client prefers application/json, and with the page otherwise.
+  const quality = (accept, type) => {
+    const entry = (accept ?? "").split(",").map((p) => p.trim()).find((p) => p.startsWith(type));
+    if (entry === undefined) return 0;
+    const q = /;\s*q=([\d.]+)/.exec(entry);
+    return q ? Number(q[1]) : 1;
+  };
+  const requests = [];
+  const server = createServer((req, res) => {
+    requests.push({ url: req.url, accept: req.headers.accept });
+    if (req.url === "/products/bag") {
+      if (quality(req.headers.accept, "application/json") > quality(req.headers.accept, "text/html")) {
+        res.writeHead(200, { "content-type": "application/json" });
+        return res.end('{"product":{"id":1,"title":"Bag"}}');
+      }
+      res.writeHead(200, { "content-type": "text/html" });
+      return res.end('<!doctype html><html><head><title>Bag</title><link rel="alternate" type="application/pagefront+json" href="/sheets/bag.json"></head><body>Bag</body></html>');
+    }
+    if (req.url === "/sheets/bag.json") {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(CLEAN);
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const body = (await validateSheetUrl(`${base}/products/bag`, {}, local)).body;
+    assert.equal(body.kind, "page-check");
+    assert.equal(body.discovery.find((l) => l.check === "Content-Type matches the body"), undefined, "the page came back as HTML");
+    assert.equal(body.discovery.find((l) => l.check === "<link> element in the page head declares the sheet").status, "pass");
+    assert.equal(body.hop.find((l) => l.check === "Sheet URL fetches").status, "pass");
+    assert.equal(body.conformance.kind, "report");
+    const page = requests.find((r) => r.url === "/products/bag");
+    assert.match(page.accept, /^text\/html/, "the page is asked for as HTML first");
+    const sheet = requests.find((r) => r.url === "/sheets/bag.json");
+    assert.match(sheet.accept, /^application\/pagefront\+json/, "the sheet is still asked for as a sheet");
+  } finally {
+    server.close();
+  }
+});
