@@ -278,8 +278,14 @@ export async function validateSheetUrl(
     return { status: 429, body: { kind: 'rate-limited', sheet_url } };
   }
 
+  // The submitted URL is asked for as a page first. The body decides what
+  // came back ("Serving" in core/spec/discovery.md), so a sheet URL answers
+  // with its JSON whatever the header says, while a storefront that
+  // negotiates on Accept (Shopify answers a product page URL with the
+  // product's JSON to a client preferring application/json) answers with
+  // the page the carriers live in. The sheet hops set their own Accept.
   const headers = {
-    accept: 'application/pagefront+json, application/json;q=0.9, text/html;q=0.8',
+    accept: 'text/html, application/xhtml+xml;q=0.9, application/pagefront+json;q=0.8, application/json;q=0.8, */*;q=0.1',
     'user-agent': 'pagefront-validator (+https://themachineweb.org/pagefront/commerce/validate)',
   };
   // One fetcher for every hop: the assets binding for this site's own
