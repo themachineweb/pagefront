@@ -49,6 +49,10 @@ What this repository contains today:
   made-to-order, product and organization sheets) and Zalando / Friboo
   (multi-brand retailer, organization sheets only) are corpus examples kept
   in the repository.
+- [`commerce/harvest/`](commerce/harvest/) — the harvester, the first
+  program that reads Pagefront at scale: a list of shops in, one dataset
+  of every offer their catalog feeds publish out, linted per declared
+  release, for an index to load.
 - [`commerce/schemas/`](commerce/schemas/) — every published JSON Schema,
   one file per version (`product/v0.13.0.json`, `organization/v0.7.0.json`,
   `collection/v0.3.0.json`, `review/v0.1.1.json`, `live-state/v0.1.0.json`, `feed/v0.1.0.json`, the earlier versions, and the legacy `v0.9.json`
@@ -107,6 +111,7 @@ pagefront/
 │   │   ├── organization/             v0.5.0.json, v0.4.0.json, v0.3.0.json, and the legacy v0.9.json
 │   │   └── collection/               v0.1.0.json
 │   ├── lint/                       @pagefront/lint-commerce (catalogue + CLI)
+│   ├── harvest/                    @pagefront/harvest: shops in, a dataset of their feeds' offers out
 │   ├── prompts/                    Assistant prompts: sources, built files, version and changelog
 │   └── case-studies/               Worked examples against real merchants
 │       ├── nitto/                    Apparel (Nitto Knitwear)

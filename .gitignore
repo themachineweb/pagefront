@@ -16,6 +16,7 @@ node_modules/
 core/lint/dist/
 commerce/lint/dist/
 commerce/lint/src/generated/
+commerce/harvest/dist/
 
 # Local tooling state
 site/.wrangler/

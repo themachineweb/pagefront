@@ -1,0 +1,86 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "generated_at": "2026-01-02T00:00:00Z",
+  "expires_at": "2026-01-08T00:00:00Z",
+  "feed_url": "https://shop.example/pagefront/commerce/feed/fr-eur.fr.json",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "DataFeed",
+    "@id": "https://shop.example/pagefront/commerce/feed/fr-eur.fr.json",
+    "name": "Shop Example, FR in EUR",
+    "inLanguage": "fr",
+    "provider": {
+      "@type": "Organization",
+      "@id": "https://shop.example/#org",
+      "name": "Merchant",
+      "url": "https://shop.example",
+      "pagefront:sheetUrl": "https://shop.example/pagefront/commerce/organization/shop.en.json"
+    },
+    "dateModified": "2026-01-02T00:00:00Z",
+    "pagefront:market": {
+      "addressCountry": "FR",
+      "priceCurrency": "EUR"
+    },
+    "pagefront:coverage": "complete",
+    "numberOfItems": 1,
+    "dataFeedElement": [
+      {
+        "@type": "Product",
+        "@id": "https://shop.example/products/aurora-lamp#product",
+        "pagefront:sheetUrl": "https://shop.example/pagefront/commerce/product/aurora-lamp.en.json",
+        "name": "Aurora Table Lamp",
+        "description": "A table lamp.",
+        "url": "https://shop.example/products/aurora-lamp",
+        "image": [
+          {
+            "@type": "ImageObject",
+            "contentUrl": "https://shop.example/images/aurora.jpg",
+            "url": "https://shop.example/images/aurora.jpg"
+          }
+        ],
+        "brand": {
+          "@type": "Brand",
+          "name": "Merchant"
+        },
+        "sku": "AUR-LAMP",
+        "gtin13": "4006381333931",
+        "material": "steel",
+        "dateModified": "2026-11-01T00:00:00Z",
+        "offers": [
+          {
+            "@type": "Offer",
+            "@id": "https://shop.example/products/aurora-lamp#offer",
+            "price": "129.00",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "areaServed": "FR",
+            "priceSpecification": [
+              {
+                "@type": "UnitPriceSpecification",
+                "price": "129.00",
+                "priceCurrency": "EUR",
+                "valueAddedTaxIncluded": true
+              }
+            ],
+            "seller": {
+              "@type": "Organization",
+              "@id": "https://shop.example/#org",
+              "name": "Merchant",
+              "url": "https://shop.example",
+              "pagefront:sheetUrl": "https://shop.example/pagefront/commerce/organization/shop.en.json"
+            },
+            "itemCondition": "https://schema.org/NewCondition"
+          }
+        ]
+      }
+    ]
+  }
+}

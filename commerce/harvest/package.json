@@ -1,0 +1,27 @@
+{
+  "name": "@pagefront/harvest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pagefront harvester: reads the catalog feeds of a list of shops into one dataset.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "pagefront-harvest": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@pagefront/lint-commerce": "^0.18.0",
+    "@pagefront/lint-core": "^0.4.0",
+    "hyparquet-writer": "^0.18.9"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "hyparquet": "^1.35.1",
+    "typescript": "^5.0.0"
+  }
+}

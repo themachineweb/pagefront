@@ -1,0 +1,83 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json",
+  "release": "0.7.0",
+  "schema_org_version": "30.0",
+  "canonical_url": "https://shop.example/pages/about",
+  "sheet_url": "https://shop.example/pagefront/commerce/organization/shop.en.json",
+  "generated_at": "2026-08-01T00:00:00Z",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "Organization",
+    "@id": "https://shop.example/#org",
+    "name": "Shop Example",
+    "inLanguage": "en",
+    "url": "https://shop.example",
+    "pagefront:commerceRole": [
+      "brand_owner"
+    ],
+    "brand": {
+      "@type": "Brand",
+      "@id": "https://shop.example/#brand",
+      "name": "Maison Example"
+    },
+    "pagefront:authorizedResellers": {
+      "@type": "pagefront:AuthorizedResellers",
+      "exhaustive": true,
+      "reseller": [
+        {
+          "organization": {
+            "@type": "Organization",
+            "@id": "https://reseller.example/#org"
+          },
+          "areaServed": {
+            "@type": "Country",
+            "name": "FR"
+          }
+        },
+        {
+          "organization": {
+            "@type": "Organization",
+            "name": "Boutique Example",
+            "url": "https://boutique.example"
+          }
+        }
+      ]
+    },
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Catalogue Maison Example",
+      "itemListElement": [
+        {
+          "@type": "Collection",
+          "@id": "https://shop.example/collections/femme#collection",
+          "url": "https://shop.example/collections/femme",
+          "pagefront:sheetUrl": "https://shop.example/pagefront/commerce/collection/femme.fr.json",
+          "name": "Femme",
+          "pagefront:collectionKind": "category"
+        },
+        {
+          "@type": "Collection",
+          "@id": "https://shop.example/collections/nouveautes#collection",
+          "url": "https://shop.example/collections/nouveautes",
+          "pagefront:sheetUrl": "https://shop.example/pagefront/commerce/collection/nouveautes.fr.json",
+          "name": "Nouveautés",
+          "pagefront:collectionKind": "collection"
+        }
+      ]
+    },
+    "email": "hello@shop.example",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "1 Rue de la Maille",
+      "addressLocality": "Paris",
+      "postalCode": "75003",
+      "addressCountry": "FR"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+# Questions the harvester raises
+
+Every place the code has to choose because the specs do not say. Each
+entry: the situation, what the harvester does for now, and which section
+should answer it. The harvester changes no spec; an answer lands as its
+own pull request, and the entry then records it.
+
+1. **A feed removed from `pagefront:catalogFeed`.** The state holds a
+   Feed the organization sheet no longer lists. For now: its offers stay,
+   its state stays, and the run report names it. Should answer: "Catalog
+   feeds" in `organization.md`, or "Completeness" in `feed.md`, whether
+   an unlisted Feed retires the offers it alone carried.
+2. **A newer complete set that is shorter with no explanation.** A later
+   `complete` set omits offers the earlier one carried. For now: the
+   harvester retires them as "Completeness" says, when the set has no
+   lint errors and is not empty. An empty `complete` set retires nothing.
+   Should answer: "Completeness" in `feed.md`, whether an empty complete
+   set means every offer is gone, and whether a drop a consumer would
+   call implausible needs a guard the spec names.
+3. **A complete Feed with lint errors.** The set declares `complete` and
+   a file reports errors, FEED-E-006 among them, the one that tells a
+   truncated download from a small catalogue. For now: the set proves no
+   absence; its rows are written, marked `errors`. Should answer:
+   "Completeness" in `feed.md`, whether a consumer may retire on a Feed
+   that fails a rule.
+4. **The entry point answers 301, 302, 307 or 308.** The spec says
+   `/.well-known/pagefront` answers 303. For now: any redirect is
+   followed and the status is recorded in `shops.entry_point_status`,
+   with a note. Should answer: "Entry point" in `core/spec/discovery.md`,
+   whether another status conforms.
+5. **The organization sheet fails Layer 1.** For now: its
+   `pagefront:catalogFeed` is not read and the shop is
+   `organization_invalid`. Should answer: "Entry point (commerce
+   binding)" in `organization.md`, whether a consumer may follow the
+   feed entries of a root that fails its schema.
+6. **A feed entry whose market or language the Feed contradicts.** The
+   organization sheet's entry says one market and language and the
+   fetched Feed's data block says another. For now: the Feed's own values
+   stand, the rows go in the Feed's market file, and the `feeds` row
+   carries a note. Should answer: "Feed entry" in `feed.md`, which one
+   governs and whether the mismatch is a reason to discard.
+7. **No `expires_at` on a Feed.** For now: the Feed is fetched on every
+   run, conditionally when it can be. Should answer: "Envelope" in
+   `feed.md`, whether a Feed without `expires_at` may be fetched at will
+   and whether `Cache-Control` plays a part.
+8. **A split file whose coverage differs from the parent's.** The spec
+   says each file of a set carries the set's coverage. For now: the set
+   is `complete` only when every file says so. Should answer: "Splits" in
+   `feed.md`, what a consumer does when the files disagree.
+9. **Which robots group governs.** For now: the group for
+   `pagefront-harvest`, else `*`, on the sheet and feed paths, longest
+   match wins, and a disallow on the root sheet's path stops the shop.
+   Should answer: `core/spec/discovery.md`, whether a `Disallow` on a
+   declared sheet path withdraws the declaration, and under which product
+   token a Pagefront consumer reads robots.txt.
+10. **A Feed served from another address than its `@id`.** "Identity and
+    host rules" says the Feed's address is its identity. For now: the
+    state and the rows are keyed by the address the entry names, and a
+    redirect is a note on the `feeds` row. Should answer: "Identity and
+    host rules" in `feed.md`, whether the final address or the listed
+    one is the identity.
+11. **`pagefront:availableFeeds` entries for another market or
+    language.** A Feed lists siblings the organization sheet does not.
+    For now: not followed, since the organization sheet's entry is the
+    only pointer. Should answer: "Linking contract" in `feed.md`, whether
+    a sibling reached through a Feed alone is the shop's statement.
+12. **A dataset license.** The rows restate what each shop published. For
+    now: the README says each shop's terms govern its content and the
+    repository sets no license for the dataset. Should answer: the
+    repository's license section, in `README.md` at the root.
