@@ -1,0 +1,15 @@
+# One shop homepage per line. The harvester follows the shop's own
+# redirects, tries the three entry-point carriers in order, and records
+# which one answered.
+#
+# The case-study shops. On 2026-12-15 none of them published an entry
+# point: /.well-known/pagefront answers 404 on all three, no robots.txt
+# carries a Pagefront line, and no _pagefront TXT record exists. Their
+# sheets live in commerce/case-studies/ as worked examples, so none has a
+# feed reachable from its own origin today; a run over this list records
+# three shops with no entry point, which is the first path the harvester
+# exercises. The Nitto case study carries a Catalog Feed; the AFS and
+# Kimaï case studies carry none.
+https://www.nittoknitwear.com
+https://afs-foiling.com
+https://kimai.com

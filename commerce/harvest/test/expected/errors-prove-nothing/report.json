@@ -1,0 +1,38 @@
+{
+  "run_id": "20260110T000000Z",
+  "started_at": "2026-01-10T00:00:00Z",
+  "finished_at": "2026-01-10T00:00:00Z",
+  "shops": {
+    "harvested": 1,
+    "no_feed": 0,
+    "no_entry_point": 0,
+    "unreachable": 0,
+    "organization_invalid": 0,
+    "robots_disallowed": 0,
+    "total": 1
+  },
+  "feeds": {
+    "total": 7,
+    "by_outcome": {
+      "fetched": 1,
+      "invalid": 1,
+      "not_modified": 5
+    },
+    "by_verdict": {
+      "clean": 4,
+      "errors": 1,
+      "invalid": 1,
+      "warnings": 1
+    }
+  },
+  "offers": {
+    "total": 1,
+    "by_market": {
+      "fr-eur": 1
+    }
+  },
+  "retired": 0,
+  "questions": [
+    "https://shop.example: https://shop.example/pagefront/commerce/feed/fr-eur.fr.json: a file of the set has lint errors; the set proves no absence"
+  ]
+}

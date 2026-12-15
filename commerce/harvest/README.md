@@ -1,0 +1,140 @@
+# Pagefront harvester
+
+The first program that reads Pagefront at scale. A shop publishes sheets
+and feeds; the harvester collects them into one dataset; an index answers
+questions on the dataset; an agent asks the index and goes back to the shop
+only for a live check. The harvester is the second step and nothing else.
+
+It takes a list of shops and produces a dataset: every offer each shop
+currently publishes in its catalog feeds, one row per offer per market,
+with a receipt for each row saying which shop, which feed, generated when,
+fetched when, and whether it passed lint. It runs in batch, on a schedule.
+Nobody queries it. It never changes an offer's content, never ranks, never
+merges products across shops: those are an index's work, and an index
+loads this dataset to do them.
+
+## What it reads
+
+- **Shops.** `shops.txt`, one homepage address per line, `#` for a
+  comment. The harvester follows the shop's own redirects for `/` to find
+  the host it answers from (its origin, in the spec's words), then tries the three entry-point carriers of
+  [`core/spec/discovery.md`](../../core/spec/discovery.md#entry-point) in
+  their order, `/.well-known/pagefront`, the `Pagefront:` line of
+  `/robots.txt`, the `_pagefront.<host>` TXT record, and records which one
+  answered. No sheet URL is ever built from a pattern.
+- **The organization sheet** the carrier names. It has to be a Commerce
+  Organization Sheet that passes Layer 1 for the release it declares. Its
+  `pagefront:catalogFeed` entries are the Feeds.
+- **Feeds only.** Each entry's file, and the split files its
+  `pagefront:availableFeeds` lists for the same market and language,
+  transitively. The harvester does not walk `hasOfferCatalog` into
+  collections and product sheets. A shop whose sheet lists no feed is
+  recorded as `no_feed` and skipped.
+- **Lint per declared release.** Every file goes through `validateAndLint`
+  of [`@pagefront/lint-commerce`](../lint/), the commerce catalogue on the
+  `@pagefront/lint-core` engine: Layer 1 against the schema the file's
+  `release` bundles for a Feed, then the rules that apply from that
+  release. The verdict, `clean`, `warnings`, `errors` or `invalid`, is a
+  column on every row from that file. Rows from a Feed with errors are
+  kept, marked. A file that is no Feed at all, or fails Layer 1, produces
+  no rows.
+- **The linking contract.** A Feed whose `provider` does not name the
+  organization sheet back, by `@id` and `pagefront:sheetUrl`, is
+  `discarded`, as "Linking contract" in
+  [`feed.md`](../spec/feed.md#linking-contract) says.
+
+## Running it
+
+```
+npm install            # at the repository root, once
+npm run build -w @pagefront/harvest
+node commerce/harvest/dist/cli.js run --shops commerce/harvest/shops.txt --out commerce/harvest/out --state commerce/harvest/state
+node commerce/harvest/dist/cli.js report commerce/harvest/out/<run id>
+```
+
+`run` reads the shops file (default `shops.txt`), keeps its state under
+`--state` (default `state/`), and writes one run folder under `--out`
+(default `out/`), named by the run's clock. `--force` fetches a Feed
+before its `expires_at`; `--no-parquet` writes the JSON Lines alone. A
+schedule is whatever runs the command: the state folder carries the run to
+the next one.
+
+## What it writes
+
+One folder per run, `out/<run id>/`, holding four tables as JSON Lines,
+each with a Parquet twin, and `report.json`:
+
+- `offers.<country>-<currency>.jsonl`: one file per market, one row per
+  Feed element, the element flattened per [`SCHEMA.md`](SCHEMA.md). Each
+  row's `feed_fetch_id` points at the `feeds` row it came from.
+- `shops.jsonl`: one row per shop: the host it answers from, the carrier that answered,
+  the organization sheet, the outcome.
+- `feeds.jsonl`: one row per Feed file fetched or skipped: the HTTP
+  answer, the envelope, the market, the coverage, the declared count, the
+  lint verdict.
+- `retired.jsonl`: the offers a later complete Feed omitted, with the
+  fetch that proved the absence.
+- `report.json`: counts per outcome, per verdict and per market, and the
+  questions the run raised. `report <run dir>` prints it.
+
+JSON Lines is canonical, and the tests compare it byte for byte. The
+Parquet twin is derived from each file by
+[hyparquet-writer](https://www.npmjs.com/package/hyparquet-writer), and the
+tests check it by row count, columns and values.
+
+State lives in `state/<shop host>.json`: per feed URL, the last `ETag`,
+`Last-Modified`, `generated_at`, `expires_at`, `dateModified`,
+`numberOfItems`, `pagefront:coverage`, lint verdict, last successful
+fetch, consecutive failures, the element ids and the split files it
+listed; per offer `@id`, the feeds it was last seen in and the run that
+saw it there. `state/` and `out/` are not tracked.
+
+## Retirement
+
+Retirement follows "Completeness" in [`feed.md`](../spec/feed.md#completeness).
+An offer last seen in a Feed is retired when a later Feed set from the
+same shop, market and language, declared `complete` by `dateModified`,
+omits it. Nothing is retired on the strength of a `partial` Feed, of a set
+with a file the run could not read, of a set with lint errors, or of an
+empty set; nothing is retired when the offer was seen this run in any
+file of that market and language. Where the spec is silent, the harvester
+retires nothing and writes the case to [`QUESTIONS.md`](QUESTIONS.md).
+
+## What a shop can expect
+
+- Plain `GET` and nothing else, ever.
+- One request at a time per shop.
+- A `User-Agent` of `pagefront-harvest/<version> (+https://github.com/themachineweb/pagefront/tree/main/commerce/harvest#readme)`.
+- `/robots.txt` read first and honoured on the sheet and feed paths: the
+  group for `pagefront-harvest` when there is one, else `*`.
+- A conditional GET whenever the last answer carried an `ETag` or a
+  `Last-Modified`, and no fetch of a Feed before its last `expires_at`
+  unless forced.
+
+## License
+
+The harvester's code is Apache 2.0, like the lint packages; see
+[`LICENSE`](LICENSE). The rows of a dataset restate what each shop
+published, and each shop's own terms govern that content. The repository
+sets no license for a dataset built from them; that is an open question in
+[`QUESTIONS.md`](QUESTIONS.md).
+
+## Spec gaps
+
+Every place the code has to choose because the specs do not say is an
+entry in [`QUESTIONS.md`](QUESTIONS.md): the situation, what the
+harvester does for now, and which spec section should answer it. The
+harvester changes no spec; the answers come as their own pull requests.
+
+## Tests
+
+`npm test` here, or at the repository root, builds the package and runs
+`test/*.test.mjs` offline against the fixture shop of
+`test/fixture-shop.mjs`: a shop served from the files of `test/shop/`
+through an in-process `fetch`, with the entry point by each carrier in
+turn, an organization sheet, a complete Feed, a partial Feed, a split
+set, a file that fails Layer 1 and a Feed with warnings. The scenarios in
+`test/scenarios.mjs` replay runs against it; `test/expected/` holds their
+tables and `node test/bless-expected.mjs` regenerates them, deliberately,
+after a change that alters the dataset. The layout follows
+[`commerce/lint/test/`](../lint/test/).

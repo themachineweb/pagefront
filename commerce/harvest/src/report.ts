@@ -1,0 +1,70 @@
+/**
+ * The run report: counts over the rows the run wrote, and the questions
+ * the run raised. `report.json` in the run folder; `harvest report <run>`
+ * prints it as text.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { FeedRow, OfferRow, RetiredRow, RunReport, ShopOutcome, ShopRow } from "./types.js";
+
+const SHOP_OUTCOMES: ShopOutcome[] = ["harvested", "no_feed", "no_entry_point", "unreachable", "organization_invalid", "robots_disallowed"];
+
+function count<T>(rows: readonly T[], by: (r: T) => string | null): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of rows) {
+    const k = by(r) ?? "null";
+    out[k] = (out[k] ?? 0) + 1;
+  }
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+}
+
+export function buildReport(input: {
+  runId: string;
+  startedAt: string;
+  finishedAt: string;
+  shops: readonly ShopRow[];
+  feeds: readonly FeedRow[];
+  offers: readonly OfferRow[];
+  retired: readonly RetiredRow[];
+  questions: readonly string[];
+}): RunReport {
+  const shops = Object.fromEntries(SHOP_OUTCOMES.map((o) => [o, 0])) as Record<ShopOutcome, number>;
+  for (const s of input.shops) shops[s.outcome] += 1;
+  const byMarket = count(input.offers, (o) => {
+    const feed = input.feeds.find((f) => f.feed_fetch_id === o.feed_fetch_id);
+    return feed && feed.market_country && feed.market_currency ? `${feed.market_country.toLowerCase()}-${feed.market_currency.toLowerCase()}` : null;
+  });
+  return {
+    run_id: input.runId,
+    started_at: input.startedAt,
+    finished_at: input.finishedAt,
+    shops: { ...shops, total: input.shops.length },
+    feeds: { total: input.feeds.length, by_outcome: count(input.feeds, (f) => f.outcome), by_verdict: count(input.feeds, (f) => f.lint_verdict) },
+    offers: { total: input.offers.length, by_market: byMarket },
+    retired: input.retired.length,
+    questions: [...input.questions],
+  };
+}
+
+export function readReport(runDir: string): RunReport {
+  return JSON.parse(readFileSync(join(runDir, "report.json"), "utf8")) as RunReport;
+}
+
+export function renderReport(r: RunReport): string {
+  const lines: string[] = [];
+  lines.push(`Run ${r.run_id}: ${r.started_at} to ${r.finished_at}`);
+  lines.push(`Shops: ${r.shops.total}`);
+  for (const o of SHOP_OUTCOMES) if (r.shops[o] > 0) lines.push(`  ${o}: ${r.shops[o]}`);
+  lines.push(`Feeds: ${r.feeds.total}`);
+  for (const [k, v] of Object.entries(r.feeds.by_outcome)) lines.push(`  ${k}: ${v}`);
+  lines.push("  lint verdicts:");
+  for (const [k, v] of Object.entries(r.feeds.by_verdict)) lines.push(`    ${k}: ${v}`);
+  lines.push(`Offers: ${r.offers.total}`);
+  for (const [k, v] of Object.entries(r.offers.by_market)) lines.push(`  ${k}: ${v}`);
+  lines.push(`Retired: ${r.retired}`);
+  if (r.questions.length > 0) {
+    lines.push("Questions raised:");
+    for (const q of r.questions) lines.push(`  ${q}`);
+  }
+  return `${lines.join("\n")}\n`;
+}

@@ -3,6 +3,10 @@
   "private": true,
   "workspaces": [
     "core/lint",
-    "commerce/lint"
-  ]
+    "commerce/lint",
+    "commerce/harvest"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces"
+  }
 }
