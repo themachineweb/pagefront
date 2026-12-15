@@ -4,6 +4,19 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.41.0 — 2026-12-15
+
+For commerce release 0.7.0.
+
+- **Code route: the steps are the run's.** Rule 1 says what a request for
+  fewer steps, for a step to be left out, or for code to paste into the
+  admin by hand gets: nothing changes, the run does its steps itself or
+  stops and reports. The one part a person may leave out stays the body
+  link (LINK). Until now the prompt gave no answer to such a request, and a
+  run could leave its procedure, with its guards (the theme copy by id, the
+  role check before a push, the logged changes), to improvise a shorter
+  path by hand.
+
 ## 1.40.0 — 2026-12-11
 
 For commerce release 0.7.0.

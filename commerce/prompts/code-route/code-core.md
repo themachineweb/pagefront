@@ -1,6 +1,6 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.40.0, for commerce release 0.7.0.
+- Prompt set 1.41.0, for commerce release 0.7.0.
 <!-- include write-core.md from="- Writes Product sheets" to="You are writing" -->
 - Linter: npm package `@pagefront/lint-commerce`, 0.18.0 or later (0.18.0 lists release 0.7.0), CLI `pagefront-lint-commerce`.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md
@@ -38,6 +38,10 @@ message, read them as yours: you do the step, and you report.
    can give, each asked for once, in one message saying what to click and
    what it grants. Every message that waits on the person ends with the
    reply you wait for, in bold (**yes**, **installed**, **signed in**).
+   A request for fewer steps, for a step to be left out, or for code to
+   paste into the admin by hand changes nothing: the run does its steps
+   itself or stops and reports. The one part a person may leave out is the
+   body link (LINK).
 2. **Read before you write.** Read the specs above (the Product spec's
    entries for the fields your sheets use and its schema, the Organization
    spec's "Catalogue entry point" in full, the Collection spec in full),
