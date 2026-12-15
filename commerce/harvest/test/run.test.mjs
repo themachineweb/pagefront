@@ -51,9 +51,10 @@ for (const name of Object.keys(SCENARIOS)) {
       offers += n;
     }
     assert.equal(r.offers.total, offers);
-    const outcomes = {};
-    for (const line of lines(join(result.dir, "feeds.jsonl"))) outcomes[JSON.parse(line).outcome] = (outcomes[JSON.parse(line).outcome] ?? 0) + 1;
-    assert.deepEqual(r.feeds.by_outcome, outcomes);
+    assert.equal(Object.values(r.feeds.checks).reduce((a, b) => a + b, 0), r.feeds.total, "every feeds row was checked this run");
+    const verdicts = {};
+    for (const line of lines(join(result.dir, "feeds.jsonl"))) verdicts[JSON.parse(line).lint_verdict ?? "null"] = (verdicts[JSON.parse(line).lint_verdict ?? "null"] ?? 0) + 1;
+    assert.deepEqual(r.feeds.by_verdict, verdicts);
   });
 }
 
@@ -93,32 +94,41 @@ test("first: one feed row per file, the split set's three files and their three 
   for (const f of feeds) assert.equal(f.release, "0.7.0");
 });
 
-test("unchanged: a 304 on every file leaves the state and the offers output unchanged", async () => {
+test("unchanged: a 304 leaves that feed's rows byte-identical to the previous run's, and the run is a full snapshot", async () => {
   const { runs, stateDir, result } = await replay("unchanged");
+  const first = runs[0].result.dir;
+  for (const file of readdirSync(first).filter((f) => f.startsWith("offers."))) {
+    assert.equal(read(result.dir, file), read(first, file), `${file} is the same bytes in both runs`);
+  }
+  assert.equal(result.report.offers.total, runs[0].result.report.offers.total, "the second run's offers are the first run's");
+  assert.deepEqual(result.report.feeds.checks, { invalid: 1, not_modified: 6 });
+  const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
+  const firstFeeds = lines(join(first, "feeds.jsonl")).map((l) => JSON.parse(l));
+  for (const f of feeds.filter((f) => !f.feed_url.endsWith("us-usd.en.json"))) {
+    assert.deepEqual(f, firstFeeds.find((g) => g.feed_url === f.feed_url), `${f.feed_url}: the feeds row is the fetch that last read it`);
+  }
   const stateFile = join(stateDir, "shop.example.json");
-  const afterFirst = JSON.parse(readFileSync(stateFile, "utf8"));
-  // Replay the first run alone to read the state as the first run left it.
+  const afterSecond = JSON.parse(readFileSync(stateFile, "utf8"));
   const only = await replay("first");
   const before = JSON.parse(readFileSync(join(only.stateDir, "shop.example.json"), "utf8"));
-  assert.deepEqual(afterFirst.offers, before.offers);
+  assert.deepEqual(afterSecond.offers, before.offers);
   for (const [url, feed] of Object.entries(before.feeds)) {
     // The invalid file has no ETag to send and is fetched again; its failure count moves.
     if (url.endsWith("us-usd.en.json")) continue;
-    assert.deepEqual(afterFirst.feeds[url], feed, url);
+    assert.deepEqual(afterSecond.feeds[url], feed, `${url}: the state is unchanged`);
   }
-  const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
-  assert.equal(feeds.filter((f) => f.outcome === "not_modified").length, 6);
-  assert.ok(!readdirSync(result.dir).some((f) => f.startsWith("offers.")), "no offers file is written for a run that read nothing new");
   const second = runs[1].shops[0].requests.filter((q) => q.url.includes("/feed/"));
   assert.ok(second.every((q) => q.headers["if-none-match"] !== undefined || q.url.endsWith("us-usd.en.json")), "conditional headers on every feed the state knows");
 });
 
-test("fresh: before expires_at nothing is fetched; forced, it is", async () => {
+test("fresh: before expires_at nothing is fetched and the cached rows are written; forced, the files are fetched", async () => {
   const fresh = await replay("fresh");
-  assert.deepEqual(fresh.result.report.feeds.by_outcome, { fresh: 6, invalid: 1 });
+  assert.deepEqual(fresh.result.report.feeds.checks, { fresh: 6, invalid: 1 });
+  assert.equal(fresh.result.report.offers.total, 8, "the snapshot carries every offer the shop publishes");
   assert.ok(!fresh.runs[1].shops[0].requests.some((q) => q.url.includes("/feed/") && !q.url.endsWith("us-usd.en.json")));
   const forced = await replay("forced");
-  assert.deepEqual(forced.result.report.feeds.by_outcome, { invalid: 1, not_modified: 6 });
+  assert.deepEqual(forced.result.report.feeds.checks, { invalid: 1, not_modified: 6 });
+  assert.equal(forced.result.report.offers.total, 8);
 });
 
 test("retire: a complete Feed that drops an offer retires it; the partial one that drops it does not", async () => {
@@ -132,6 +142,8 @@ test("retire: a complete Feed that drops an offer retires it; the partial one th
   const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
   assert.equal(retired[0].retired_by_feed_fetch_id, feeds.find((f) => f.feed_url.endsWith("fr-eur.fr.json")).feed_fetch_id);
   assert.equal(lines(join(result.dir, "offers.de-eur.jsonl")).length, 1, "the partial feed's rows are written");
+  assert.equal(lines(join(result.dir, "offers.gb-gbp.jsonl")).length, 3, "the unchanged feeds' rows are in the snapshot too");
+  assert.equal(result.report.offers.total, 6);
 });
 
 test("errors-prove-nothing and empty-proves-nothing retire nothing and say why", async () => {
@@ -146,9 +158,8 @@ test("errors-prove-nothing and empty-proves-nothing retire nothing and say why",
 
 test("fresh-split-proves-nothing: a set with a file not read this run retires nothing", async () => {
   const { result } = await replay("fresh-split-proves-nothing");
-  const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
-  const gb = Object.fromEntries(feeds.filter((f) => f.market_country === "GB").map((f) => [f.feed_url.split("/feed/")[1], f.outcome]));
-  assert.deepEqual(gb, { "gb-gbp.en.json": "fetched", "gb-gbp.en/a.json": "fresh", "gb-gbp.en/b.json": "fresh" });
+  assert.deepEqual(result.report.feeds.checks, { fetched: 1, fresh: 5, invalid: 1 });
+  assert.equal(lines(join(result.dir, "offers.gb-gbp.jsonl")).length, 2, "the two fresh splits contribute their cached rows; the re-read parent is empty");
   assert.equal(result.report.retired, 0);
   assert.match(result.report.questions.join("\n"), /gb-gbp\.en\.json: a file of the set was not read this run/);
 });

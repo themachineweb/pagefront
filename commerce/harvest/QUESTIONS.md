@@ -20,7 +20,9 @@ own pull request, and the entry then records it.
 3. **A complete Feed with lint errors.** The set declares `complete` and
    a file reports errors, FEED-E-006 among them, the one that tells a
    truncated download from a small catalogue. For now: the set proves no
-   absence; its rows are written, marked `errors`. Should answer:
+   absence; its rows are written, marked `errors`. The test fixture for
+   this case fails FEED-E-003 until the published linter ships
+   FEED-E-006; move it to FEED-E-006 then. Should answer:
    "Completeness" in `feed.md`, whether a consumer may retire on a Feed
    that fails a rule.
 4. **The entry point answers 301, 302, 307 or 308, or names something
@@ -75,8 +77,9 @@ own pull request, and the entry then records it.
 13. **A set read partly from state.** A split set where one file was
     fetched this run and another was skipped as fresh, or kept out by
     robots.txt, could have moved an offer between files. For now: a file
-    answered 304 counts as read, every other unfetched file makes the
-    set prove no absence. Should answer: "Splits" in `feed.md`, whether
+    answered 304 counts as read; every other unfetched file still
+    contributes its cached rows to the snapshot and makes the set prove
+    no absence. Should answer: "Splits" in `feed.md`, whether
     completeness holds across files fetched at different times.
 14. **Which address the provider names.** "Linking contract" says the
     Feed's `provider.pagefront:sheetUrl` names the organization sheet.

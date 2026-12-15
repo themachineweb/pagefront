@@ -48,6 +48,7 @@ export async function run(options: RunOptions): Promise<RunResult> {
   const offerRows: OfferRow[] = [];
   const retiredRows: RetiredRow[] = [];
   const questions: string[] = [];
+  const checks: Record<string, number> = {};
 
   for (const line of shops) {
     const resolved = await resolveShop(line, { fetch: fetchLike, resolveTxt });
@@ -62,6 +63,7 @@ export async function run(options: RunOptions): Promise<RunResult> {
         for (const f of set.files) {
           feedRows.push(f.row);
           offerRows.push(...f.offers);
+          checks[f.check] = (checks[f.check] ?? 0) + 1;
         }
       }
       const listed = new Set(sets.flatMap((s) => s.files.map((f) => f.row.feed_url)));
@@ -111,7 +113,7 @@ export async function run(options: RunOptions): Promise<RunResult> {
   files.push(...writeTable(dir, "retired", "retired", retiredRows, parquet));
 
   const finishedAt = options.now ?? new Date().toISOString();
-  const report = buildReport({ runId, startedAt: now, finishedAt, shops: shopRows, feeds: feedRows, offers: offerRows, retired: retiredRows, questions });
+  const report = buildReport({ runId, startedAt: now, finishedAt, shops: shopRows, feeds: feedRows, checks, offers: offerRows, retired: retiredRows, questions });
   writeFileSync(join(dir, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   return { runId, dir, report, files };
 }

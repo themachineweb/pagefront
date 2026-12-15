@@ -181,6 +181,10 @@ export interface FeedState {
   elementIds: string[];
   /** The split files it listed for its own market and language at its last successful fetch. */
   splits: string[];
+  /** The `feeds` row of the fetch that last read the file, re-emitted unchanged by a run that does not read it again. */
+  row: FeedRow | null;
+  /** The file's flattened rows as of that fetch, re-emitted unchanged likewise. */
+  rows: OfferRow[];
 }
 
 /**
@@ -202,7 +206,8 @@ export interface RunReport {
   started_at: string;
   finished_at: string;
   shops: Record<ShopOutcome, number> & { total: number };
-  feeds: { total: number; by_outcome: Record<string, number>; by_verdict: Record<string, number> };
+  /** `total` and `by_verdict` count the rows of the run's `feeds` table; `checks` counts what this run did to each file. */
+  feeds: { total: number; checks: Record<string, number>; by_verdict: Record<string, number> };
   offers: { total: number; by_market: Record<string, number> };
   retired: number;
   questions: string[];
