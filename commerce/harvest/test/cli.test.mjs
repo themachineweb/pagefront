@@ -23,7 +23,7 @@ test("report <run dir> prints the run's counts", async () => {
   assert.equal(out.status, 0, out.stderr);
   assert.match(out.stdout, /^Run 20260101T000000Z/);
   assert.match(out.stdout, /Shops: 1\n  harvested: 1/);
-  assert.match(out.stdout, /Feeds: 7/);
+  assert.match(out.stdout, /Feeds: 7\n  this run:\n    fetched: 6/);
   assert.match(out.stdout, /Offers: 8/);
   assert.match(out.stdout, /Retired: 0/);
 });

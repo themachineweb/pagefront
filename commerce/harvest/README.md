@@ -59,32 +59,34 @@ before its `expires_at`; `--no-parquet` writes the JSON Lines alone. A
 schedule is whatever runs the command: the state folder carries the run to
 the next one.
 
-## What it writes
+## What a run writes
 
 One folder per run, `out/<run id>/`, holding four tables as JSON Lines,
-each with a Parquet twin, and `report.json`:
+each with a Parquet twin, and `report.json`. A run is a full snapshot:
+every offer every listed shop publishes in its Feeds, as of the run. The
+`retired` table is the one delta.
 
 - `offers.<country>-<currency>.jsonl`: one file per market, one row per
   Feed element, the element flattened per [`SCHEMA.md`](SCHEMA.md). Each
-  row's `feed_fetch_id` points at the `feeds` row it came from.
-- `shops.jsonl`: one row per shop: the host it answers from, the carrier that answered,
-  the organization sheet, the outcome.
-- `feeds.jsonl`: one row per Feed file fetched or skipped: the HTTP
-  answer, the envelope, the market, the coverage, the declared count, the
-  lint verdict.
+  row's `feed_fetch_id` points at the `feeds` row of the fetch that read
+  it.
+- `shops.jsonl`: one row per shop: the host it answers from, the carrier
+  that answered, the organization sheet, the outcome.
+- `feeds.jsonl`: one row per Feed file: the HTTP answer, the envelope,
+  the market, the coverage, the declared count, the lint verdict.
 - `retired.jsonl`: the offers a later complete Feed omitted, with the
   fetch that proved the absence.
-- `report.json`: counts per outcome, per verdict and per market, and the
-  questions the run raised. `report <run dir>` prints it.
+- `report.json`: counts per outcome, per verdict and per market, what
+  this run did to each file, and the questions the run raised.
+  `report <run dir>` prints it.
 
-A run writes the rows of the Feeds it read. A Feed that answered 304, or
-that was not fetched because its `expires_at` had not passed, contributes
-no rows: its `feeds` row says `not_modified` or `fresh`, and the rows of
-the run that last read it stand. The dataset is the run folders together,
-the `feeds` table saying which Feed each run read and which stood, and
-the `retired` table carrying the removals. An index that wants one
-snapshot loads the latest row of each Feed and drops what `retired`
-names.
+A file the run reads again gets a new `feeds` row and new offer rows. A
+file it does not read again, because the server answered 304, because its
+`expires_at` had not passed, because robots.txt kept it out, or because
+the fetch failed, keeps the row and the offer rows of the fetch that last
+read it, written again unchanged from the state: same `feed_fetch_id`,
+same `harvested_at`, so the receipt on every row stays the fetch that read
+it. `report.json` says which files were read and which stood.
 
 JSON Lines is canonical, and the tests compare it byte for byte. The
 Parquet twin is derived from each file by
@@ -94,9 +96,10 @@ tests check it by row count, columns and values.
 State lives in `state/<shop host>.json`: per feed URL, the last `ETag`,
 `Last-Modified`, `generated_at`, `expires_at`, `dateModified`,
 `numberOfItems`, `pagefront:coverage`, lint verdict, last successful
-fetch, consecutive failures, the element ids and the split files it
-listed; per offer `@id`, the feeds it was last seen in and the run that
-saw it there. `state/` and `out/` are not tracked.
+fetch, consecutive failures, the element ids, the split files it listed,
+and the `feeds` row and offer rows of the fetch that last read it; per
+offer `@id`, the feeds it was last seen in and the run that saw it there.
+`state/` and `out/` are not tracked.
 
 ## Retirement
 

@@ -13,11 +13,14 @@ import { flattenElement } from "./flatten.js";
 import { feedEntriesOf, type Resolved } from "./resolve.js";
 import { emptyFeedState } from "./state.js";
 import { isAfter } from "./time.js";
-import type { FeedEntry, FeedRow, FeedState, FetchLike, Market, OfferRow, ShopState } from "./types.js";
+import type { FeedEntry, FeedOutcome, FeedRow, FeedState, FetchLike, Market, OfferRow, ShopState } from "./types.js";
 
 export interface FeedFile {
+  /** The `feeds` row the run writes for the file: this run's fetch, or the cached row of the fetch that last read it. */
   row: FeedRow;
-  /** The offers the file carries, when it was fetched and is a Feed. */
+  /** What this run did to the file. */
+  check: FeedOutcome;
+  /** The offers the file carries: read now, or cached from the fetch that last read it. */
   offers: OfferRow[];
   /** The element ids the file carries: fetched now, or from state on 304 and on a fresh skip. */
   elementIds: string[] | null;
@@ -96,12 +99,20 @@ function fromState(row: FeedRow, s: FeedState): void {
   row.lint_verdict = s.lintVerdict;
 }
 
-function fileFromState(row: FeedRow, s: FeedState, read: boolean, offers: OfferRow[] = []): FeedFile {
-  return { row, offers, read, elementIds: s.elementIds, coverage: s.coverage, market: s.market, inLanguage: s.inLanguage, dateModified: s.dateModified, lintVerdict: s.lintVerdict };
+/**
+ * A file the run did not read again: the cached `feeds` row and rows of
+ * the fetch that last read it, unchanged, so that a run is a snapshot and
+ * the provenance of every row stays the fetch that read it. A state from
+ * before rows were cached has no cached row: the run's own row stands.
+ */
+function fileFromState(row: FeedRow, s: FeedState, read: boolean): FeedFile {
+  const check = row.outcome;
+  if (s.row !== null) return { row: s.row, check, offers: s.rows, read, elementIds: s.elementIds, coverage: s.coverage, market: s.market, inLanguage: s.inLanguage, dateModified: s.dateModified, lintVerdict: s.lintVerdict };
+  return { row, check, offers: [], read, elementIds: s.elementIds, coverage: s.coverage, market: s.market, inLanguage: s.inLanguage, dateModified: s.dateModified, lintVerdict: s.lintVerdict };
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
-const unread = (row: FeedRow, lintVerdict: FeedState["lintVerdict"] = null): FeedFile => ({ row, offers: [], read: false, elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict });
+const unread = (row: FeedRow, lintVerdict: FeedState["lintVerdict"] = null): FeedFile => ({ row, check: row.outcome, offers: [], read: false, elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict });
 /** A failed fetch: the failure is counted and the expiry forgotten, so the next run tries again. */
 const failedState = (previous: FeedState | undefined): FeedState => ({ ...(previous ?? emptyFeedState()), expiresAt: null, consecutiveFailures: (previous?.consecutiveFailures ?? 0) + 1 });
 
@@ -162,7 +173,7 @@ async function fetchFile(
     row.outcome = "failed";
     notes.push(`fetch: ${(e as Error).message}`);
     state.feeds[url] = failedState(previous);
-    return finish(unread(row));
+    return finish(previous ? { ...fileFromState(row, previous, false), elementIds: null } : unread(row), previous ? splitsFromState(previous) : []);
   }
   row.http_status = got.response.status;
   if (got.url !== url) notes.push(`served from ${got.url}`);
@@ -175,7 +186,7 @@ async function fetchFile(
   if (got.response.status !== 200) {
     row.outcome = "failed";
     state.feeds[url] = failedState(previous);
-    return finish(unread(row));
+    return finish(previous ? { ...fileFromState(row, previous, false), elementIds: null } : unread(row), previous ? splitsFromState(previous) : []);
   }
 
   const doc = await jsonOf(got.response);
@@ -259,8 +270,10 @@ async function fetchFile(
     consecutiveFailures: 0,
     elementIds,
     splits: splits.map((s) => s.url),
+    row,
+    rows: offers,
   };
-  const file: FeedFile = { row, offers, read: true, elementIds, coverage: row.coverage, market, inLanguage: row.in_language, dateModified: row.date_modified, lintVerdict: verdict.verdict };
+  const file: FeedFile = { row, check: "fetched", offers, read: true, elementIds, coverage: row.coverage, market, inLanguage: row.in_language, dateModified: row.date_modified, lintVerdict: verdict.verdict };
   if (notes.length > 0) row.notes = notes.join("; ");
   return { file, splits };
 }

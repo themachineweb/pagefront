@@ -24,6 +24,8 @@ export function emptyFeedState(): FeedState {
     consecutiveFailures: 0,
     elementIds: [],
     splits: [],
+    row: null,
+    rows: [],
   };
 }
 

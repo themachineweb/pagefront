@@ -13,7 +13,7 @@
   },
   "feeds": {
     "total": 7,
-    "by_outcome": {
+    "checks": {
       "fetched": 6,
       "invalid": 1
     },

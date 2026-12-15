@@ -13,7 +13,7 @@
   },
   "feeds": {
     "total": 7,
-    "by_outcome": {
+    "checks": {
       "fetched": 2,
       "invalid": 1,
       "not_modified": 4
@@ -25,10 +25,12 @@
     }
   },
   "offers": {
-    "total": 2,
+    "total": 6,
     "by_market": {
+      "ca-cad": 1,
       "de-eur": 1,
-      "fr-eur": 1
+      "fr-eur": 1,
+      "gb-gbp": 3
     }
   },
   "retired": 1,

@@ -18,7 +18,7 @@ a flat column would lose its shape.
 
 ## `offers`
 
-One row per Feed element: one offer of one variant in one market. The provenance columns come first, then the element's own members, then its Offer's. One file per market and run, `offers.<country>-<currency>.jsonl`.
+One row per Feed element: one offer of one variant in one market, every file of every shop, as of the run. The provenance columns come first, then the element's own members, then its Offer's. One file per market and run, `offers.<country>-<currency>.jsonl`.
 
 | Column | Kind | Type | Source |
 |---|---|---|---|
@@ -105,7 +105,7 @@ One row per shop line per run.
 
 ## `feeds`
 
-One row per Feed file per run: the file an entry names and every split file reached from it. `offers.feed_fetch_id` points here.
+One row per Feed file per run: the file an entry names and every split file reached from it. A file the run did not read again carries the row of the fetch that last read it, unchanged. `offers.feed_fetch_id` points here.
 
 | Column | Kind | Type | Source |
 |---|---|---|---|

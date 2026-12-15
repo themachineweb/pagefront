@@ -24,6 +24,8 @@ export function buildReport(input: {
   finishedAt: string;
   shops: readonly ShopRow[];
   feeds: readonly FeedRow[];
+  /** What this run did to each file, by outcome. */
+  checks: Record<string, number>;
   offers: readonly OfferRow[];
   retired: readonly RetiredRow[];
   questions: readonly string[];
@@ -39,7 +41,11 @@ export function buildReport(input: {
     started_at: input.startedAt,
     finished_at: input.finishedAt,
     shops: { ...shops, total: input.shops.length },
-    feeds: { total: input.feeds.length, by_outcome: count(input.feeds, (f) => f.outcome), by_verdict: count(input.feeds, (f) => f.lint_verdict) },
+    feeds: {
+      total: input.feeds.length,
+      checks: Object.fromEntries(Object.entries(input.checks).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
+      by_verdict: count(input.feeds, (f) => f.lint_verdict),
+    },
     offers: { total: input.offers.length, by_market: byMarket },
     retired: input.retired.length,
     questions: [...input.questions],
@@ -56,7 +62,8 @@ export function renderReport(r: RunReport): string {
   lines.push(`Shops: ${r.shops.total}`);
   for (const o of SHOP_OUTCOMES) if (r.shops[o] > 0) lines.push(`  ${o}: ${r.shops[o]}`);
   lines.push(`Feeds: ${r.feeds.total}`);
-  for (const [k, v] of Object.entries(r.feeds.by_outcome)) lines.push(`  ${k}: ${v}`);
+  lines.push("  this run:");
+  for (const [k, v] of Object.entries(r.feeds.checks)) lines.push(`    ${k}: ${v}`);
   lines.push("  lint verdicts:");
   for (const [k, v] of Object.entries(r.feeds.by_verdict)) lines.push(`    ${k}: ${v}`);
   lines.push(`Offers: ${r.offers.total}`);

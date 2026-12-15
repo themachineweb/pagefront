@@ -114,7 +114,7 @@ export function retire(state: ShopState, previousFeeds: Record<string, FeedState
 export function recordSeen(state: ShopState, sets: FeedSet[], runId: string): void {
   for (const set of sets) {
     for (const f of set.files) {
-      if (f.row.outcome !== "fetched") continue;
+      if (f.check !== "fetched") continue;
       for (const o of f.offers) {
         if (o.id === null) continue;
         const seenIn = state.offers[o.id] ?? {};
