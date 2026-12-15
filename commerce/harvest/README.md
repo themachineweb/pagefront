@@ -77,6 +77,15 @@ each with a Parquet twin, and `report.json`:
 - `report.json`: counts per outcome, per verdict and per market, and the
   questions the run raised. `report <run dir>` prints it.
 
+A run writes the rows of the Feeds it read. A Feed that answered 304, or
+that was not fetched because its `expires_at` had not passed, contributes
+no rows: its `feeds` row says `not_modified` or `fresh`, and the rows of
+the run that last read it stand. The dataset is the run folders together,
+the `feeds` table saying which Feed each run read and which stood, and
+the `retired` table carrying the removals. An index that wants one
+snapshot loads the latest row of each Feed and drops what `retired`
+names.
+
 JSON Lines is canonical, and the tests compare it byte for byte. The
 Parquet twin is derived from each file by
 [hyparquet-writer](https://www.npmjs.com/package/hyparquet-writer), and the
@@ -95,9 +104,12 @@ Retirement follows "Completeness" in [`feed.md`](../spec/feed.md#completeness).
 An offer last seen in a Feed is retired when a later Feed set from the
 same shop, market and language, declared `complete` by `dateModified`,
 omits it. Nothing is retired on the strength of a `partial` Feed, of a set
-with a file the run could not read, of a set with lint errors, or of an
-empty set; nothing is retired when the offer was seen this run in any
-file of that market and language. Where the spec is silent, the harvester
+with a file the run did not read (one skipped as fresh, or kept out by
+robots.txt; a file answered 304 counts as read, since the server says its
+content is the one on file), of a set with lint errors, or of an empty
+set; nothing is retired when the offer was seen this run in any file of
+that market and language. Instants are compared as instants, whatever
+offset or precision the publisher wrote. Where the spec is silent, the harvester
 retires nothing and writes the case to [`QUESTIONS.md`](QUESTIONS.md).
 
 ## What a shop can expect
@@ -105,8 +117,13 @@ retires nothing and writes the case to [`QUESTIONS.md`](QUESTIONS.md).
 - Plain `GET` and nothing else, ever.
 - One request at a time per shop.
 - A `User-Agent` of `pagefront-harvest/<version> (+https://github.com/themachineweb/pagefront/tree/main/commerce/harvest#readme)`.
-- `/robots.txt` read first and honoured on the sheet and feed paths: the
-  group for `pagefront-harvest` when there is one, else `*`.
+- `/robots.txt` read first, on the shop's host and on any other host a
+  sheet or Feed is served from, and honoured on the sheet and feed paths:
+  the group for `pagefront-harvest` when there is one, else `*`. A
+  robots.txt that answers a server error, or does not answer, forbids
+  every path, as RFC 9309 says.
+- The `/.well-known/pagefront` resource and the `Pagefront:` line are
+  followed only onto the shop's own host; a TXT record may point elsewhere.
 - A conditional GET whenever the last answer carried an `ETag` or a
   `Last-Modified`, and no fetch of a Feed before its last `expires_at`
   unless forced.

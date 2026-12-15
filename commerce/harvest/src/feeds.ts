@@ -12,6 +12,7 @@ import { verdictFor } from "./validate.js";
 import { flattenElement } from "./flatten.js";
 import { feedEntriesOf, type Resolved } from "./resolve.js";
 import { emptyFeedState } from "./state.js";
+import { isAfter } from "./time.js";
 import type { FeedEntry, FeedRow, FeedState, FetchLike, Market, OfferRow, ShopState } from "./types.js";
 
 export interface FeedFile {
@@ -20,6 +21,8 @@ export interface FeedFile {
   offers: OfferRow[];
   /** The element ids the file carries: fetched now, or from state on 304 and on a fresh skip. */
   elementIds: string[] | null;
+  /** True when the file's content is known as of this run: fetched, or answered 304 (the same content, by the server's word). */
+  read: boolean;
   /** The file's completeness, market, language and date as known: fetched now, or from state. */
   coverage: string | null;
   market: Market | null;
@@ -44,15 +47,15 @@ export interface FeedContext {
   robots: Map<string, Robots>;
 }
 
-export function feedFetchId(runId: string, feedUrl: string): string {
-  return createHash("sha256").update(`${runId}\n${feedUrl}`).digest("hex").slice(0, 16);
+export function feedFetchId(runId: string, shop: string, feedUrl: string): string {
+  return createHash("sha256").update(`${runId}\n${shop}\n${feedUrl}`).digest("hex").slice(0, 16);
 }
 
 const sameMarket = (a: Market, b: Market): boolean => a.addressCountry === b.addressCountry && a.priceCurrency === b.priceCurrency;
 
 function baseRow(ctx: FeedContext, shop: string, url: string, listedIn: string): FeedRow {
   return {
-    feed_fetch_id: feedFetchId(ctx.runId, url),
+    feed_fetch_id: feedFetchId(ctx.runId, shop, url),
     run_id: ctx.runId,
     shop,
     feed_url: url,
@@ -93,11 +96,14 @@ function fromState(row: FeedRow, s: FeedState): void {
   row.lint_verdict = s.lintVerdict;
 }
 
-function fileFromState(row: FeedRow, s: FeedState, offers: OfferRow[] = []): FeedFile {
-  return { row, offers, elementIds: s.elementIds, coverage: s.coverage, market: s.market, inLanguage: s.inLanguage, dateModified: s.dateModified, lintVerdict: s.lintVerdict };
+function fileFromState(row: FeedRow, s: FeedState, read: boolean, offers: OfferRow[] = []): FeedFile {
+  return { row, offers, read, elementIds: s.elementIds, coverage: s.coverage, market: s.market, inLanguage: s.inLanguage, dateModified: s.dateModified, lintVerdict: s.lintVerdict };
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
+const unread = (row: FeedRow, lintVerdict: FeedState["lintVerdict"] = null): FeedFile => ({ row, offers: [], read: false, elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict });
+/** A failed fetch: the failure is counted and the expiry forgotten, so the next run tries again. */
+const failedState = (previous: FeedState | undefined): FeedState => ({ ...(previous ?? emptyFeedState()), expiresAt: null, consecutiveFailures: (previous?.consecutiveFailures ?? 0) + 1 });
 
 async function robotsOf(ctx: FeedContext, url: string): Promise<Robots> {
   const origin = new URL(url).origin;
@@ -137,12 +143,12 @@ async function fetchFile(
   if (!robots.allows(pathOf(url))) {
     row.outcome = "robots_disallowed";
     if (previous) fromState(row, previous);
-    return finish(previous ? fileFromState(row, previous) : { row, offers: [], elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict: null }, previous ? splitsFromState(previous) : []);
+    return finish(previous ? fileFromState(row, previous, false) : unread(row), previous ? splitsFromState(previous) : []);
   }
-  if (previous?.expiresAt && previous.expiresAt > ctx.now && !ctx.force) {
+  if (previous?.expiresAt && isAfter(previous.expiresAt, ctx.now) && !ctx.force) {
     row.outcome = "fresh";
     fromState(row, previous);
-    return finish(fileFromState(row, previous), splitsFromState(previous));
+    return finish(fileFromState(row, previous, false), splitsFromState(previous));
   }
 
   if (ctx.pauseMs > 0) await new Promise((r) => setTimeout(r, ctx.pauseMs));
@@ -155,8 +161,8 @@ async function fetchFile(
   } catch (e) {
     row.outcome = "failed";
     notes.push(`fetch: ${(e as Error).message}`);
-    state.feeds[url] = { ...(previous ?? emptyFeedState()), consecutiveFailures: (previous?.consecutiveFailures ?? 0) + 1 };
-    return finish({ row, offers: [], elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict: null });
+    state.feeds[url] = failedState(previous);
+    return finish(unread(row));
   }
   row.http_status = got.response.status;
   if (got.url !== url) notes.push(`served from ${got.url}`);
@@ -164,12 +170,12 @@ async function fetchFile(
   if (got.response.status === 304 && previous) {
     row.outcome = "not_modified";
     fromState(row, previous);
-    return finish(fileFromState(row, previous), splitsFromState(previous));
+    return finish(fileFromState(row, previous, true), splitsFromState(previous));
   }
   if (got.response.status !== 200) {
     row.outcome = "failed";
-    state.feeds[url] = { ...(previous ?? emptyFeedState()), consecutiveFailures: (previous?.consecutiveFailures ?? 0) + 1 };
-    return finish({ row, offers: [], elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict: null });
+    state.feeds[url] = failedState(previous);
+    return finish(unread(row));
   }
 
   const doc = await jsonOf(got.response);
@@ -182,8 +188,8 @@ async function fetchFile(
     notes.push(...verdict.reasons);
     const d = (doc ?? {}) as Record<string, unknown>;
     row.release = str(d.release);
-    state.feeds[url] = { ...(previous ?? emptyFeedState()), consecutiveFailures: (previous?.consecutiveFailures ?? 0) + 1 };
-    return finish({ row, offers: [], elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict: "invalid" });
+    state.feeds[url] = failedState(previous);
+    return finish(unread(row, "invalid"));
   }
 
   // A Feed that passed Layer 1: the envelope and data block carry what the schema requires.
@@ -213,8 +219,8 @@ async function fetchFile(
   if (providerId !== resolved.organizationId || !namesSheet) {
     row.outcome = "discarded";
     notes.push(`provider ${providerId ?? "(none)"} / ${providerSheet ?? "(none)"} does not name the organization sheet ${resolved.organizationId ?? "(none)"} / ${resolved.organizationSheetUrl ?? "(none)"}`);
-    state.feeds[url] = { ...(previous ?? emptyFeedState()), consecutiveFailures: (previous?.consecutiveFailures ?? 0) + 1 };
-    return finish({ row, offers: [], elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict: verdict.verdict });
+    state.feeds[url] = failedState(previous);
+    return finish(unread(row, verdict.verdict));
   }
   if (!sameMarket(market, expected.market) || data.inLanguage !== expected.inLanguage) {
     notes.push(`the entry says ${expected.market.addressCountry}-${expected.market.priceCurrency} ${expected.inLanguage}; the Feed says ${market.addressCountry}-${market.priceCurrency} ${data.inLanguage}`);
@@ -254,7 +260,7 @@ async function fetchFile(
     elementIds,
     splits: splits.map((s) => s.url),
   };
-  const file: FeedFile = { row, offers, elementIds, coverage: row.coverage, market, inLanguage: row.in_language, dateModified: row.date_modified, lintVerdict: verdict.verdict };
+  const file: FeedFile = { row, offers, read: true, elementIds, coverage: row.coverage, market, inLanguage: row.in_language, dateModified: row.date_modified, lintVerdict: verdict.verdict };
   if (notes.length > 0) row.notes = notes.join("; ");
   return { file, splits };
 }

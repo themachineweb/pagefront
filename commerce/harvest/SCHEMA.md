@@ -109,7 +109,7 @@ One row per Feed file per run: the file an entry names and every split file reac
 
 | Column | Kind | Type | Source |
 |---|---|---|---|
-| `feed_fetch_id` | provenance | STRING | the first sixteen hex digits of SHA-256 over the run id and the feed URL |
+| `feed_fetch_id` | provenance | STRING | the first sixteen hex digits of SHA-256 over the run id, the shop and the feed URL |
 | `run_id` | provenance | STRING | the run |
 | `shop` | provenance | STRING | the shop |
 | `feed_url` | provenance | STRING | the address fetched, as listed |

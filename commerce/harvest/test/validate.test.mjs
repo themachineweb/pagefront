@@ -21,7 +21,7 @@ test("a Feed with errors is errors", () => {
   const v = verdictFor(doc("fr-eur.fr.v2-errors.json"), AT);
   assert.equal(v.verdict, "errors");
   assert.equal(v.errors, 1);
-  assert.equal(v.rules, "FEED-E-006");
+  assert.equal(v.rules, "FEED-E-003");
 });
 
 test("a file that fails Layer 1 is invalid with the schema's reasons", () => {

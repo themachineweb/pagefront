@@ -55,7 +55,7 @@ test("a well-known redirect other than 303 is followed and noted", async () => {
   const r = await resolve(createShop({ carrier: "well-known-301" }));
   assert.equal(r.outcome, "harvested");
   assert.equal(r.entryPointStatus, 301);
-  assert.ok(r.notes.some((n) => n.includes("prefers 303")));
+  assert.ok(r.notes.some((n) => n.includes("names 303")));
 });
 
 test("no carrier: the shop is recorded with no entry point and nothing else is fetched", async () => {
@@ -92,6 +92,63 @@ test("a robots group for pagefront-harvest takes precedence over *", async () =>
   const shop = createShop({ robots: "User-agent: *\nDisallow: /\n\nUser-agent: pagefront-harvest\nAllow: /\n" });
   const r = await resolve(shop);
   assert.equal(r.outcome, "harvested");
+});
+
+test("a well-known redirect off the origin is ignored and the next carrier is tried", async () => {
+  const shop = createShop({ carrier: "robots" });
+  const inner = shop.fetch;
+  shop.fetch = async (url, init) => {
+    if (new URL(url).pathname === "/.well-known/pagefront") return new Response(null, { status: 303, headers: { location: "https://elsewhere.example/root.json" } });
+    return inner(url, init);
+  };
+  const r = await resolve(shop);
+  assert.equal(r.outcome, "harvested");
+  assert.equal(r.carrier, "robots");
+  assert.ok(r.notes.some((n) => n.includes("points off the origin")));
+  assert.ok(!shop.requests.some((q) => q.url.startsWith("https://elsewhere.example")), "the off-origin target is never fetched");
+});
+
+test("a well-known redirect to something that is no Pagefront file falls through to the next carrier", async () => {
+  const shop = createShop({ carrier: "robots" });
+  const inner = shop.fetch;
+  shop.fetch = async (url, init) => {
+    if (new URL(url).pathname === "/.well-known/pagefront") return new Response(null, { status: 303, headers: { location: `${ORIGIN}/` } });
+    return inner(url, init);
+  };
+  const r = await resolve(shop);
+  assert.equal(r.outcome, "harvested");
+  assert.equal(r.carrier, "robots");
+  assert.ok(r.notes.some((n) => n.includes("is no Pagefront file")));
+});
+
+test("a well-known redirect to something that is no Pagefront file, with no other carrier, is organization_invalid", async () => {
+  const shop = createShop({ carrier: "none" });
+  const inner = shop.fetch;
+  shop.fetch = async (url, init) => {
+    if (new URL(url).pathname === "/.well-known/pagefront") return new Response(null, { status: 303, headers: { location: `${ORIGIN}/` } });
+    return inner(url, init);
+  };
+  const r = await resolve(shop);
+  assert.equal(r.outcome, "organization_invalid");
+  assert.equal(r.carrier, "well-known");
+});
+
+test("a robots.txt that answers 5xx forbids every path: the shop is robots_disallowed and nothing else is fetched", async () => {
+  const shop = createShop({ statuses: { "/robots.txt": 503 } });
+  const r = await resolve(shop);
+  assert.equal(r.outcome, "robots_disallowed");
+  assert.deepEqual(shop.requests.map((q) => new URL(q.url).pathname), ["/", "/robots.txt"]);
+});
+
+test("a DNS root on another host is fetched after that host's robots.txt is read", async () => {
+  const shop = createShop({ carrier: "none" });
+  const other = createShop({ host: "sheets.example", robots: "User-agent: *\nDisallow: /pagefront/\n" });
+  const fetch = (url, init) => (new URL(url).host === "sheets.example" ? other.fetch(url, init) : shop.fetch(url, init));
+  const resolveTxt = async (name) => (name === "_pagefront.shop.example" ? [["https://sheets.example/pagefront/commerce/organization/shop.en.json"]] : Promise.reject(new Error("ENODATA")));
+  const r = await resolveShop("https://shop.example", { fetch, resolveTxt });
+  assert.equal(r.carrier, "dns");
+  assert.equal(r.outcome, "robots_disallowed");
+  assert.deepEqual(other.requests.map((q) => new URL(q.url).pathname), ["/robots.txt"]);
 });
 
 test("an organization sheet that fails Layer 1 yields organization_invalid and no feed entries", async () => {

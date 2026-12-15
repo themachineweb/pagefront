@@ -10,6 +10,7 @@
  */
 import type { FeedSet } from "./feeds.js";
 import type { FeedState, Market, RetiredRow, ShopState } from "./types.js";
+import { instant, isAfter } from "./time.js";
 
 export interface RetireResult {
   retired: RetiredRow[];
@@ -22,7 +23,7 @@ const key = (m: Market, lang: string): string => `${m.addressCountry}-${m.priceC
 /** The newest `dateModified` among the files of a set; null when none states one. */
 function newest(set: FeedSet): string | null {
   let best: string | null = null;
-  for (const f of set.files) if (f.dateModified !== null && (best === null || f.dateModified > best)) best = f.dateModified;
+  for (const f of set.files) if (instant(f.dateModified) !== null && (best === null || isAfter(f.dateModified, best))) best = f.dateModified;
   return best;
 }
 
@@ -50,10 +51,12 @@ export function retire(state: ShopState, previousFeeds: Record<string, FeedState
 
   for (const set of sets) {
     const label = set.entry.url;
-    const readable = set.files.every((f) => f.elementIds !== null);
+    // A file answered 304 is read: the server says its content is the one on file. A file skipped as fresh, or
+    // kept out by robots.txt, is not: its content may have moved since, and the set proves nothing.
+    const readable = set.files.every((f) => f.read && f.elementIds !== null);
     const complete = set.files.length > 0 && set.files.every((f) => f.coverage === "complete");
     if (!readable) {
-      if (set.files.some((f) => f.coverage === "complete")) notes.push(`${label}: a file of the set could not be read; the set proves no absence`);
+      if (set.files.some((f) => f.coverage === "complete")) notes.push(`${label}: a file of the set was not read this run; the set proves no absence`);
       continue;
     }
     if (!complete) continue;
@@ -83,7 +86,7 @@ export function retire(state: ShopState, previousFeeds: Record<string, FeedState
         const lastFeed = previousFeeds[lastUrl];
         if (!lastFeed || lastFeed.market === null || lastFeed.inLanguage === null) continue;
         if (key(lastFeed.market, lastFeed.inLanguage) !== k) continue;
-        if (lastFeed.dateModified === null || !(provingDate > lastFeed.dateModified)) continue;
+        if (!isAfter(provingDate, lastFeed.dateModified)) continue;
         retired.push({
           run_id: runId,
           shop,
