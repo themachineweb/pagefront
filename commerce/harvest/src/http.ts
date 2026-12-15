@@ -9,6 +9,8 @@ import type { FetchLike } from "./types.js";
 
 /** The Fetch Standard's redirect limit. */
 const MAX_REDIRECTS = 20;
+/** The statuses whose Location is followed. */
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 export const ACCEPT_ANY = "*/*";
 export const ACCEPT_SHEET = "application/pagefront+json, application/json;q=0.9, */*;q=0.1";
@@ -45,7 +47,7 @@ export async function get(fetch: FetchLike, url: string, options: GetOptions = {
     const response = await fetch(current, { headers, redirect: "manual" });
     hops.push({ url: current, status: response.status });
     const location = response.headers.get("location");
-    const isRedirect = response.status >= 300 && response.status < 400 && location !== null;
+    const isRedirect = REDIRECT_STATUSES.has(response.status) && location !== null;
     if (!isRedirect || options.noFollow || hops.length > MAX_REDIRECTS) return { response, url: current, hops };
     current = new URL(location, current).toString();
   }
@@ -77,12 +79,14 @@ export interface Robots {
   allows(path: string): boolean;
   /** The HTTP status the robots.txt request answered; null when the request failed. */
   status: number | null;
+  /** True when robots.txt could not be read because of a server or network error: RFC 9309 then forbids every path. */
+  unreachable: boolean;
 }
 
 /** The product token RFC 9309 matches a group against. */
 const PRODUCT_TOKEN = "pagefront-harvest";
 
-export function parseRobots(text: string, status: number | null): Robots {
+export function parseRobots(text: string, status: number | null, unreachable = false): Robots {
   const groups: Group[] = [];
   let pagefront: string | null = null;
   let open: Group | null = null;
@@ -116,7 +120,9 @@ export function parseRobots(text: string, status: number | null): Robots {
   return {
     pagefront,
     status,
+    unreachable,
     allows(path: string): boolean {
+      if (unreachable) return false;
       let best: { allow: boolean; length: number } | null = null;
       for (const rule of rules) {
         if (rule.path === "") continue;
@@ -139,14 +145,19 @@ function matchesRule(path: string, pattern: string): boolean {
   return re.test(path);
 }
 
-/** Fetch and parse `${origin}/robots.txt`. A missing or failing robots.txt forbids nothing. */
+/**
+ * Fetch and parse `${origin}/robots.txt`. A robots.txt that is absent (a
+ * 4xx) forbids nothing; one that cannot be read because of a server error
+ * (5xx) or a network failure forbids everything, as RFC 9309 says.
+ */
 export async function robotsFor(fetch: FetchLike, origin: string): Promise<Robots> {
   try {
     const got = await get(fetch, `${origin}/robots.txt`, { accept: "text/plain, */*;q=0.1" });
+    if (got.response.status >= 500) return parseRobots("", got.response.status, true);
     if (got.response.status !== 200) return parseRobots("", got.response.status);
     return parseRobots(await got.response.text(), got.response.status);
   } catch {
-    return parseRobots("", null);
+    return parseRobots("", null, true);
   }
 }
 

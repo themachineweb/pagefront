@@ -30,7 +30,7 @@
       "priceCurrency": "EUR"
     },
     "pagefront:coverage": "complete",
-    "numberOfItems": 2,
+    "numberOfItems": 1,
     "dataFeedElement": [
       {
         "@type": "Product",
@@ -59,7 +59,7 @@
             "@type": "Offer",
             "@id": "https://shop.example/products/aurora-lamp#offer",
             "price": "129.00",
-            "priceCurrency": "EUR",
+            "priceCurrency": "USD",
             "availability": "https://schema.org/InStock",
             "areaServed": "FR",
             "priceSpecification": [

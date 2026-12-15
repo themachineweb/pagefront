@@ -28,5 +28,9 @@
     "by_market": {}
   },
   "retired": 0,
-  "questions": []
+  "questions": [
+    "https://shop.example: https://shop.example/pagefront/commerce/feed/fr-eur.fr.json: a file of the set was not read this run; the set proves no absence",
+    "https://shop.example: https://shop.example/pagefront/commerce/feed/gb-gbp.en.json: a file of the set was not read this run; the set proves no absence",
+    "https://shop.example: https://shop.example/pagefront/commerce/feed/ca-cad.en.json: a file of the set was not read this run; the set proves no absence"
+  ]
 }

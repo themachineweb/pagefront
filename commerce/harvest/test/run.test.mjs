@@ -144,6 +144,15 @@ test("errors-prove-nothing and empty-proves-nothing retire nothing and say why",
   assert.match(empty.result.report.questions.join("\n"), /complete set is empty/);
 });
 
+test("fresh-split-proves-nothing: a set with a file not read this run retires nothing", async () => {
+  const { result } = await replay("fresh-split-proves-nothing");
+  const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
+  const gb = Object.fromEntries(feeds.filter((f) => f.market_country === "GB").map((f) => [f.feed_url.split("/feed/")[1], f.outcome]));
+  assert.deepEqual(gb, { "gb-gbp.en.json": "fetched", "gb-gbp.en/a.json": "fresh", "gb-gbp.en/b.json": "fresh" });
+  assert.equal(result.report.retired, 0);
+  assert.match(result.report.questions.join("\n"), /gb-gbp\.en\.json: a file of the set was not read this run/);
+});
+
 test("three-shops: one harvested by the robots carrier, one with no entry point, one with no feed", async () => {
   const { result } = await replay("three-shops");
   const shops = lines(join(result.dir, "shops.jsonl")).map((l) => JSON.parse(l));

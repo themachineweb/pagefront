@@ -18,6 +18,7 @@ export const DAY10 = "2026-01-10T00:00:00Z";
 
 const FR = "/pagefront/commerce/feed/fr-eur.fr.json";
 const DE = "/pagefront/commerce/feed/de-eur.de.json";
+const GB = "/pagefront/commerce/feed/gb-gbp.en.json";
 const ORG = "/pagefront/commerce/organization/shop.en.json";
 
 const first = { now: DAY1, shop: {} };
@@ -33,10 +34,15 @@ export const SCENARIOS = {
   forced: [first, { now: DAY5, shop: {}, force: true }],
   /** The complete feed drops the vest and the partial one drops it too: one retirement, from the complete feed. */
   retire: [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2.json", [DE]: "de-eur.de.v2.json" } } }],
-  /** The complete feed drops the vest and miscounts itself: lint errors prove no absence. */
+  /** The complete feed drops the vest and prices the lamp in another currency: lint errors prove no absence. */
   "errors-prove-nothing": [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2-errors.json" } } }],
   /** The complete feed comes back empty: an empty set proves no absence. */
   "empty-proves-nothing": [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2-empty.json" } } }],
+  /** The split set's parent expires early and comes back empty while its splits stay fresh: an unread file proves no absence. */
+  "fresh-split-proves-nothing": [
+    { now: DAY1, shop: { versions: { [GB]: "gb-gbp.en.short-expiry.json" } } },
+    { now: DAY5, shop: { versions: { [GB]: "gb-gbp.en.v2.json" } } },
+  ],
   /** Three shops in one list: the fixture shop by robots, one with no entry point, one whose sheet lists no feed. */
   "three-shops": [
     {

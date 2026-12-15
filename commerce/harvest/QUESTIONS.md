@@ -23,11 +23,15 @@ own pull request, and the entry then records it.
    absence; its rows are written, marked `errors`. Should answer:
    "Completeness" in `feed.md`, whether a consumer may retire on a Feed
    that fails a rule.
-4. **The entry point answers 301, 302, 307 or 308.** The spec says
-   `/.well-known/pagefront` answers 303. For now: any redirect is
-   followed and the status is recorded in `shops.entry_point_status`,
-   with a note. Should answer: "Entry point" in `core/spec/discovery.md`,
-   whether another status conforms.
+4. **The entry point answers 301, 302, 307 or 308, or names something
+   that is no sheet.** The spec says `/.well-known/pagefront` answers
+   303 with the root sheet's URL. For now: any redirect is followed and
+   the status is recorded in `shops.entry_point_status`, with a note;
+   when the target is no Pagefront file, the next carrier is tried, and
+   the shop is `organization_invalid` only when no carrier names one.
+   Should answer: "Entry point" in `core/spec/discovery.md`, whether
+   another status conforms and whether a consumer moves on to the next
+   carrier after a carrier answers wrongly.
 5. **The organization sheet fails Layer 1.** For now: its
    `pagefront:catalogFeed` is not read and the shop is
    `organization_invalid`. Should answer: "Entry point (commerce
@@ -68,3 +72,22 @@ own pull request, and the entry then records it.
     now: the README says each shop's terms govern its content and the
     repository sets no license for the dataset. Should answer: the
     repository's license section, in `README.md` at the root.
+13. **A set read partly from state.** A split set where one file was
+    fetched this run and another was skipped as fresh, or kept out by
+    robots.txt, could have moved an offer between files. For now: a file
+    answered 304 counts as read, every other unfetched file makes the
+    set prove no absence. Should answer: "Splits" in `feed.md`, whether
+    completeness holds across files fetched at different times.
+14. **Which address the provider names.** "Linking contract" says the
+    Feed's `provider.pagefront:sheetUrl` names the organization sheet.
+    For now: the address the sheet was fetched from and its envelope
+    `sheet_url` both count. Should answer: "Linking contract" in
+    `feed.md`, whether a sheet reached through a redirect is still named
+    by its listed address.
+15. **An element with no `@id`, or an `@id` twice.** For now: a row is
+    written for each, and only an element with an `@id` is tracked for
+    retirement, once. Should answer: "Element" in `feed.md`, whether a
+    row without the join key is an element at all.
+16. **A shop that listed Feeds and lists none now.** For now: the shop is
+    `no_feed`, its state is left as it was and nothing is retired.
+    Should answer: "Catalog feeds" in `organization.md`, with question 1.

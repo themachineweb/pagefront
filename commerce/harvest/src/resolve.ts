@@ -106,79 +106,101 @@ export async function resolveShop(shopLine: string, ctx: ResolveContext): Promis
   }
   const robots = await robotsFor(ctx.fetch, origin);
 
-  // The carriers, in the spec's order.
-  let carrier: Carrier | null = null;
-  let entryPointStatus: number | null = null;
-  let rootUrl: string | null = null;
-  let rootDoc: unknown = undefined;
+  if (robots.unreachable) {
+    return failed(shop, "robots_disallowed", "robots.txt could not be read (a server or network error), which forbids every path", { origin, notes, robots });
+  }
+
+  // The carriers, in the spec's order. A carrier that names a root is
+  // tried; a root that turns out to be no Pagefront file is noted and the
+  // next carrier is tried. The well-known resource and the robots line
+  // resolve on the origin that serves them; DNS alone may point elsewhere.
+  type Candidate = { carrier: Carrier; status: number | null; url: string; doc?: unknown };
+  const candidates: Candidate[] = [];
   try {
     const wk = await get(ctx.fetch, `${origin}/.well-known/pagefront`, { accept: ACCEPT_SHEET, noFollow: true });
     const status = wk.response.status;
     const location = wk.response.headers.get("location");
     if (status >= 300 && status < 400 && location !== null) {
-      carrier = "well-known";
-      entryPointStatus = status;
-      rootUrl = new URL(location, wk.url).toString();
-      if (status !== 303) notes.push(`/.well-known/pagefront answered ${status}; the spec prefers 303`);
+      const target = new URL(location, wk.url).toString();
+      if (new URL(target).origin !== origin) notes.push(`/.well-known/pagefront points off the origin, to ${target}; the carrier is ignored`);
+      else {
+        candidates.push({ carrier: "well-known", status, url: target });
+        if (status !== 303) notes.push(`/.well-known/pagefront answered ${status}; the spec names 303`);
+      }
     } else if (status === 200) {
       const doc = await jsonOf(wk.response);
       if (isPagefrontFile(doc)) {
-        carrier = "well-known";
-        entryPointStatus = status;
-        rootUrl = wk.url;
-        rootDoc = doc;
+        candidates.push({ carrier: "well-known", status, url: wk.url, doc });
         notes.push("/.well-known/pagefront serves the root sheet directly");
       }
     }
   } catch (e) {
     notes.push(`/.well-known/pagefront: ${(e as Error).message}`);
   }
-  if (carrier === null && robots.pagefront !== null) {
+  if (robots.pagefront !== null) {
     try {
-      rootUrl = new URL(robots.pagefront, origin).toString();
-      carrier = "robots";
-      entryPointStatus = robots.status;
+      const target = new URL(robots.pagefront, origin).toString();
+      if (new URL(target).origin !== origin) notes.push(`the robots.txt Pagefront line points off the origin, to ${target}; the carrier is ignored`);
+      else candidates.push({ carrier: "robots", status: robots.status, url: target });
     } catch {
       notes.push(`robots.txt Pagefront line is no URL: ${robots.pagefront}`);
     }
   }
-  if (carrier === null) {
+  try {
     const host = new URL(origin).host;
-    try {
-      const records = await ctx.resolveTxt(`_pagefront.${host}`);
-      const value = records.map((chunks) => chunks.join("")).find((v) => /^https:\/\//i.test(v));
-      if (value !== undefined) {
-        rootUrl = value;
-        carrier = "dns";
-      }
-    } catch {
-      // No record: the carrier is absent.
-    }
+    const records = await ctx.resolveTxt(`_pagefront.${host}`);
+    const value = records.map((chunks) => chunks.join("")).find((v) => /^https:\/\//i.test(v));
+    if (value !== undefined) candidates.push({ carrier: "dns", status: null, url: value });
+  } catch {
+    // No record: the carrier is absent.
   }
-  if (carrier === null || rootUrl === null) {
+  if (candidates.length === 0) {
     return failed(shop, "no_entry_point", "no carrier names a root sheet", { origin, notes, robots });
   }
 
-  // The root sheet.
-  if (!robots.allows(pathOf(rootUrl)) && new URL(rootUrl).origin === origin) {
-    return failed(shop, "robots_disallowed", `robots.txt disallows ${pathOf(rootUrl)}`, { origin, carrier, entryPointStatus, organizationSheetUrl: rootUrl, notes, robots });
-  }
-  let sheetUrl = rootUrl;
-  if (rootDoc === undefined) {
-    try {
-      const got = await get(ctx.fetch, rootUrl, { accept: ACCEPT_SHEET });
-      sheetUrl = got.url;
-      if (got.response.status !== 200) {
-        return failed(shop, "unreachable", `root sheet answered ${got.response.status}`, { origin, carrier, entryPointStatus, organizationSheetUrl: sheetUrl, notes, robots });
-      }
-      rootDoc = await jsonOf(got.response);
-    } catch (e) {
-      return failed(shop, "unreachable", `root sheet: ${(e as Error).message}`, { origin, carrier, entryPointStatus, organizationSheetUrl: rootUrl, notes, robots });
+  // The root sheet: the first candidate that is a Pagefront file.
+  let carrier: Carrier | null = null;
+  let entryPointStatus: number | null = null;
+  let sheetUrl: string | null = null;
+  let rootDoc: unknown = undefined;
+  let lastFailure: Resolved | null = null;
+  for (const candidate of candidates) {
+    const partial = { origin, carrier: candidate.carrier, entryPointStatus: candidate.status, organizationSheetUrl: candidate.url, notes, robots };
+    const rootRobots = new URL(candidate.url).origin === origin ? robots : await robotsFor(ctx.fetch, new URL(candidate.url).origin);
+    if (!rootRobots.allows(pathOf(candidate.url))) {
+      return failed(shop, "robots_disallowed", `robots.txt on ${new URL(candidate.url).origin} disallows ${pathOf(candidate.url)}`, partial);
     }
+    let doc = candidate.doc;
+    let url = candidate.url;
+    if (doc === undefined) {
+      try {
+        const got = await get(ctx.fetch, candidate.url, { accept: ACCEPT_SHEET });
+        url = got.url;
+        if (got.response.status !== 200) {
+          lastFailure = failed(shop, "unreachable", `root sheet answered ${got.response.status}`, { ...partial, organizationSheetUrl: url });
+          notes.push(`${candidate.carrier}: ${candidate.url} answered ${got.response.status}`);
+          continue;
+        }
+        doc = await jsonOf(got.response);
+      } catch (e) {
+        lastFailure = failed(shop, "unreachable", `root sheet: ${(e as Error).message}`, partial);
+        notes.push(`${candidate.carrier}: ${candidate.url}: ${(e as Error).message}`);
+        continue;
+      }
+    }
+    if (!isPagefrontFile(doc)) {
+      lastFailure = failed(shop, "organization_invalid", "the root is no Pagefront file", { ...partial, organizationSheetUrl: url });
+      notes.push(`${candidate.carrier}: ${url} is no Pagefront file`);
+      continue;
+    }
+    carrier = candidate.carrier;
+    entryPointStatus = candidate.status;
+    sheetUrl = url;
+    rootDoc = doc;
+    break;
   }
-  if (!isPagefrontFile(rootDoc)) {
-    return failed(shop, "organization_invalid", "the root is no Pagefront file", { origin, carrier, entryPointStatus, organizationSheetUrl: sheetUrl, notes, robots });
-  }
+  if (rootDoc === undefined || sheetUrl === null) return lastFailure as Resolved;
+  if (!isPagefrontFile(rootDoc)) return lastFailure as Resolved;
   const type = detectSheetType(rootDoc as Parameters<typeof detectSheetType>[0]);
   if (type !== "organization") {
     return failed(shop, "organization_invalid", `the root is a ${type} document`, { origin, carrier, entryPointStatus, organizationSheetUrl: sheetUrl, notes, robots });
