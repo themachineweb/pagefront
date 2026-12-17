@@ -42,7 +42,7 @@ export const pdpW008: Rule = {
   },
   messageTemplate: "Sheet `expires_at` is `{expires_at}`, which is {reason}.",
   remediation:
-    "Set `expires_at` to `generated_at` plus the interval at which the job that writes the Sheet runs: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind.",
+    "Set `expires_at` to the time of the most recent rebuild plus the interval at which the job that writes the Sheet runs, on every run: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind.",
   introduced: "v0.6",
   appliesFrom: "0.3.0",
   appliesToLegacy: true,

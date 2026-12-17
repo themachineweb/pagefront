@@ -292,7 +292,11 @@ a source states, and you read their output before anything is served.
   (rule 4), its structured data, breadcrumb and `<html lang>`, as PRODUCT
   SHEETS says; then the text facts
   (TEXT FACTS). The same sources give the same sheets, byte for byte, but for
-  `generated_at`, which changes only when the sheet's other content does.
+  two envelope fields, written by different rules: `generated_at` changes
+  only when the sheet's other content does, and `expires_at` is rewritten
+  on every run from the run's time plus the interval at which the job runs,
+  content changed or not. A run that changes nothing moves `expires_at`
+  alone.
 - **Reading the text** for its facts, written to `facts/` (TEXT FACTS), is
   the one part no script does. Where your tool runs sub-agents, hand it to
   them: the products whose text needs reading, in batches of about 20, each

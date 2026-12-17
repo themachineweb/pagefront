@@ -15,7 +15,7 @@
         "reason": "trivially close to generated_at"
       },
       "message": "Sheet `expires_at` is `2026-06-01T00:00:30Z`, which is trivially close to generated_at.",
-      "remediation": "Set `expires_at` to `generated_at` plus the interval at which the job that writes the Sheet runs: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind."
+      "remediation": "Set `expires_at` to the time of the most recent rebuild plus the interval at which the job that writes the Sheet runs, on every run: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind."
     }
   ],
   "summary": {

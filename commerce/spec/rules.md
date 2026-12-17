@@ -425,11 +425,11 @@ The `{sum}` placeholder is rendered with at most two decimal places, rounded hal
 
 **Severity:** warning
 **Target:** `$.expires_at`
-**Description:** `expires_at` is the time by which the publisher will have regenerated the Sheet ("The envelope" in `product.md`): a promise about the publisher's pipeline, and no statement about how long the values hold. An `expires_at` in the past means a newer Sheet may exist and a consumer should refetch. An `expires_at` less than a minute after `generated_at` is a window shorter than any rebuild could be: the publisher meant a longer one, or typed the field by hand. Non-normative note: archived or stored Sheets fire this rule permanently once their window lapses; consumers linting archives should expect and discount it.
+**Description:** `expires_at` is the time by which the publisher will have regenerated the Sheet ("The envelope" in `product.md`): a promise about the publisher's pipeline, and no statement about how long the values hold. An `expires_at` in the past means a newer Sheet may exist and a consumer should refetch; on a Sheet the publisher did rebuild, it means the rebuild did not advance the field, since `expires_at` is counted from the most recent rebuild whether or not `generated_at` moved, and that is the defect this rule names. An `expires_at` less than a minute after `generated_at` is a window shorter than any rebuild could be: the publisher meant a longer one, or typed the field by hand. Non-normative note: archived or stored Sheets fire this rule permanently once their window lapses; consumers linting archives should expect and discount it.
 **Check:** `expires_at` is in the past relative to the time of linting, or `expires_at - generated_at` is less than 60 seconds. `generated_at` is read from the Sheet via the rule context. The time of linting is the report's `checked_at` value (see Definitions), so time-dependent evaluation is deterministic and reproducible from the report itself.
 **Message:** Sheet `expires_at` is `{expires_at}`, which is {reason}.
 The `{reason}` placeholder carries either `past` or `trivially close to generated_at`; when both conditions hold, `past` wins.
-**Remediation:** Set `expires_at` to `generated_at` plus the interval at which the job that writes the Sheet runs: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind.
+**Remediation:** Set `expires_at` to the time of the most recent rebuild plus the interval at which the job that writes the Sheet runs, on every run: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind.
 **Introduced:** v0.6
 **Spec reference:** `product.md#the-envelope`
 

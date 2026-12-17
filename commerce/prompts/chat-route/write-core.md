@@ -395,7 +395,8 @@ hides.
 What to write: the envelope the spec defines, with the product schema URL as
 `$schema`, `release` `0.7.0`, `sheet_url` its address, `generated_at` now,
 and `expires_at`, the time by which the file will have been written again:
-set it from the regeneration interval of the job that writes the file; in a
+the time of this run plus the regeneration interval of the job that writes
+the file, rewritten on every run whether or not the content changed; in a
 conversation, where no job does, `generated_at` plus seven days, and the
 report says the merchant should shorten it to their rebuild schedule. It
 says nothing about how long a price or a stock level holds. The data block
