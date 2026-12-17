@@ -87,7 +87,7 @@ A Feed declares its completeness in `pagefront:coverage`. There is no default: a
 
 ## Element
 
-One `Product` per sellable offer in the Feed's market. A `ProductGroup` is never an element; its variants are, each carrying `isVariantOf`. A product with several offers in the market (several sellers on a marketplace) is one element per offer, with distinct `@id`s minted on the offer (`…#offer-<seller>`). Check: FEED-W-002 (the same `@id` twice).
+One `Product` per sellable offer in the Feed's market. A `ProductGroup` is never an element; its variants are, each carrying `isVariantOf`. A product with several offers in the market (several sellers on a marketplace) is one element per offer, with distinct `@id`s minted on the offer (`…#offer-<seller>`). The `@id` is what makes an entry an element: an entry without one is no element, the schema refuses it at Layer 1, and a consumer writes no row for it. The same `@id` twice is an error, and a consumer writes no row for the repeat; the first entry stands. Check: FEED-E-008 (the same `@id` twice).
 
 Required on every element:
 
@@ -182,8 +182,9 @@ Codes are reserved here and defined under "Commerce Catalog Feed rules" in [`rul
 - **FEED-E-005** an element declaring an `inLanguage` other than the Feed's.
 - **FEED-E-006** `numberOfItems` differing from the length of `dataFeedElement`.
 - **FEED-E-007** (reserved) `numberOfItems` on a `pagefront:availableFeeds` entry differing from the `numberOfItems` of the Feed it names; awaits a linter that reads the named Feed.
+- **FEED-E-008** the same element `@id` twice; supersedes FEED-W-002 since catalogue 0.29.0.
 - **FEED-W-001** an element `description` containing markup.
-- **FEED-W-002** the same element `@id` twice.
+- **FEED-W-002** (retired in catalogue 0.29.0) the same element `@id` twice, as a warning; FEED-E-008 reports it.
 - **FEED-W-003** `pagefront:coverage` `partial` with `description` absent or empty.
 - **ORG-W-014**, on the Organization Sheet: a `pagefront:catalogFeed` entry whose `url` is off the sheet's host.
 

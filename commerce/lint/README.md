@@ -28,7 +28,7 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.28.1, supporting commerce releases 0.7.0 (Product Sheet spec
+Catalogue 0.29.0, supporting commerce releases 0.7.0 (Product Sheet spec
 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review
 Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
@@ -41,7 +41,8 @@ legacy draft line (format 0.9): 75 product rules (`PDP-E-001` to `PDP-E-026`, `P
 (`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
 `COL-W-008`; `COL-W-003` is reserved), 29 review rules (`REV-E-001` to
 `REV-E-017`, `REV-W-001` to `REV-W-012`) and 9 catalog feed rules (`FEED-E-001` to
-`FEED-E-006`, `FEED-W-001` to `FEED-W-003`; `FEED-E-007` is reserved), each defined in
+`FEED-E-006`, `FEED-E-008`, `FEED-W-001`, `FEED-W-003`; `FEED-E-007` is reserved and
+`FEED-W-002` retired), each defined in
 [`rules.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/rules.md)
 with its target, check, message and remediation. Every report carries the
 `catalogue_version` it was produced with.
@@ -216,6 +217,15 @@ with the Commerce Collection Sheet spec
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
 
+Unreleased (catalogue 0.29.0). "Element" in the Commerce Catalog Feed spec
+makes a repeated element `@id` an error: a consumer writes no row for the
+repeat, as it writes none for an entry without `@id`, which the schema
+refuses at Layer 1.
+
+- `FEED-E-008` — the same element `@id` twice, one finding per repeat
+  naming the first. It supersedes `FEED-W-002`, retired in catalogue 0.29.0,
+  which reported the condition as a warning. Applies from release 0.7.0 and
+  never to the legacy line.
 Unreleased (catalogue 0.28.1). `PDP-W-008` reads `expires_at` as the
 time by which the publisher will have regenerated the Sheet ("The envelope"
 in the Product Sheet spec): its description and remediation name the rebuild
@@ -271,7 +281,7 @@ them silent until it bundles that release:
   Feed's market currency), `FEED-E-004` (an element without exactly one
   `Offer`), `FEED-E-005` (an element declaring another language than the
   Feed's), `FEED-W-001` (an element description with markup), `FEED-W-002`
-  (a duplicate element `@id`). A Feed has no `canonical_url`: its host is
+  (a duplicate element `@id`, since retired for `FEED-E-008`). A Feed has no `canonical_url`: its host is
   the host of the data block's `@id`.
 - `ORG-W-014` — a `pagefront:catalogFeed` entry whose `url` is on another
   host than the canonical host, the counterpart of `ORG-W-007` for Feeds.

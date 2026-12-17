@@ -46,7 +46,7 @@ const errorsAt = (doc, release) => {
   return errorsFor(at);
 };
 
-const FEED_RULES = ["feed-e-001", "feed-e-002", "feed-e-003", "feed-e-004", "feed-e-005", "feed-e-006", "feed-w-001", "feed-w-002", "feed-w-003"];
+const FEED_RULES = ["feed-e-001", "feed-e-002", "feed-e-003", "feed-e-004", "feed-e-005", "feed-e-006", "feed-e-008", "feed-w-001", "feed-w-003"];
 // The head rejects what FEED-E-004 reports: no offer, several, an AggregateOffer.
 const SCHEMA_REFUSES = new Set(["feed-e-004/fires-none.json", "feed-e-004/fires-several.json", "feed-e-004/fires-aggregate.json"]);
 
@@ -89,7 +89,7 @@ test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates t
   assert.deepEqual(result.report.summary, { errors: 0, warnings: 0, info: 0, rules_fired: [] });
   assert.equal(result.report.release, "0.7.0");
   assert.equal(result.report.sheet_spec_version, "0.1.0");
-  assert.equal(result.report.catalogue_version, "0.28.1");
+  assert.equal(result.report.catalogue_version, "0.29.0");
 });
 
 test("schema head: a Feed is no Sheet; the envelope has no page", () => {

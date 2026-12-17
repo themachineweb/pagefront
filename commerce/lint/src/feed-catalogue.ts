@@ -6,8 +6,8 @@ import { feedE003 } from "./rules/feed-e-003.js";
 import { feedE004 } from "./rules/feed-e-004.js";
 import { feedE005 } from "./rules/feed-e-005.js";
 import { feedE006 } from "./rules/feed-e-006.js";
+import { feedE008 } from "./rules/feed-e-008.js";
 import { feedW001 } from "./rules/feed-w-001.js";
-import { feedW002 } from "./rules/feed-w-002.js";
 import { feedW003 } from "./rules/feed-w-003.js";
 
 /**
@@ -23,6 +23,6 @@ import { feedW003 } from "./rules/feed-w-003.js";
 export const feedCatalogue: Catalogue = {
   vertical: "commerce",
   releases: KNOWN_RELEASES,
-  catalogueVersion: "0.28.1",
-  rules: [feedE001, feedE002, feedE003, feedE004, feedE005, feedE006, feedW001, feedW002, feedW003],
+  catalogueVersion: "0.29.0",
+  rules: [feedE001, feedE002, feedE003, feedE004, feedE005, feedE006, feedE008, feedW001, feedW003],
 };
