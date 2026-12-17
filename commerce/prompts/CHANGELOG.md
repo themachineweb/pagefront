@@ -16,8 +16,11 @@ For commerce release 0.7.0.
   merchant should shorten it to their rebuild schedule. COLLECTION SHEETS
   and FEEDS point there: the collection rule of a one-day window for a
   rule-filled category is gone, and a product sheet now carries the field
-  where it carried none. The spec's definition changed on the same day
-  ("The envelope" in the Product Sheet spec).
+  where it carried none. The code route's build rule says the two
+  envelope fields are written by different rules: `generated_at` changes
+  only with content, `expires_at` is rewritten on every run from the run's
+  time plus the interval, content changed or not. The spec's definition
+  changed on the same day ("The envelope" in the Product Sheet spec).
 
 ## 1.41.0 — 2026-12-15
 

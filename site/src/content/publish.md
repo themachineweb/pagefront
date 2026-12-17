@@ -247,8 +247,9 @@ reports what it finds. It has not been tried on a shop yet.
 A sheet that is wrong is worse than no sheet.
 
 `generated_at` says when the document was made. `expires_at` says when you
-will have made it again: `generated_at` plus the interval at which the job
-that writes it runs. It promises nothing about the values inside. Declare it
+will have made it again: the time of the last rebuild plus the interval at
+which the job that writes it runs, advanced on every rebuild even when
+nothing inside changed. It promises nothing about the values inside. Declare it
 when a schedule writes the document, and omit it when you regenerate on
 demand. Machines use it to know when a fetch can return something new.
 
