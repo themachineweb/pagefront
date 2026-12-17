@@ -3,11 +3,11 @@
   "linter_version": "0.0.0-test",
   "release": "0.7.0",
   "sheet_spec_version": "0.1.0",
-  "catalogue_version": "0.28.1",
+  "catalogue_version": "0.29.0",
   "findings": [
     {
-      "rule": "FEED-W-002",
-      "severity": "warning",
+      "rule": "FEED-E-008",
+      "severity": "error",
       "path": "$['data']['dataFeedElement'][1]",
       "values": {
         "id": "https://merchant.example/products/aurora-lamp#product",
@@ -18,11 +18,11 @@
     }
   ],
   "summary": {
-    "errors": 0,
-    "warnings": 1,
+    "errors": 1,
+    "warnings": 0,
     "info": 0,
     "rules_fired": [
-      "FEED-W-002"
+      "FEED-E-008"
     ]
   }
 }
