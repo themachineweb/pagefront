@@ -70,17 +70,19 @@ own domain.
 
 Every sheet carries `$schema`, `release`, `schema_org_version`, `canonical_url`,
 `generated_at` and `data`. `sheet_url` is optional, and `expires_at` is
-recommended and often present.
+recommended on a sheet and required on a Catalog Feed.
 
 `canonical_url` is the resource the sheet describes. `sheet_url`, where present,
 is the address the publisher knew when it generated the sheet; the page's link
 is what locates the sheet today. `generated_at` is when the publisher produced
 it.
 
-`expires_at`, where present, is how long the publisher believes this sheet
-holds. Sheets carrying live pricing or stock use short windows; a static
-catalogue entry may run for days. Where it is absent, the publisher has declared
-no expiry policy and the freshness decision is yours.
+`expires_at`, where present, is the time by which the publisher will have
+regenerated the sheet. Before it, the copy you hold is the latest the publisher
+has produced, and fetching again cannot return a newer one; after it, a newer
+sheet may exist. It says nothing about how long a price or a stock level holds:
+the live mechanism an offer declares is for that. Where it is absent, the
+publisher regenerates on demand, and when to re-fetch is yours to decide.
 
 `release` tells you which commerce release the sheet is written against, and
 `$schema` names the version of its own sheet spec. A sheet carrying

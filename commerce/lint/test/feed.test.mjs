@@ -89,7 +89,7 @@ test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates t
   assert.deepEqual(result.report.summary, { errors: 0, warnings: 0, info: 0, rules_fired: [] });
   assert.equal(result.report.release, "0.7.0");
   assert.equal(result.report.sheet_spec_version, "0.1.0");
-  assert.equal(result.report.catalogue_version, "0.28.0");
+  assert.equal(result.report.catalogue_version, "0.28.1");
 });
 
 test("schema head: a Feed is no Sheet; the envelope has no page", () => {

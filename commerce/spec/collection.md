@@ -38,7 +38,7 @@ Identical to every Pagefront Sheet; the full rules are in "The envelope" in the 
 - **`release`** *(required)*: the commerce release the sheet is written against. Check: COL-E-004 (a release the release manifest does not list).
 - **`canonical_url`** *(required)*: the listing page the sheet describes.
 - **`sheet_url`** *(optional)*: informational, as in the Pagefront Spec.
-- **`expires_at`**: a category whose members are computed by a rule SHOULD carry an `expires_at` within a day; a category whose assignments are stable MAY sit further out. A consumer reading an expired sheet treats its `hasPart` as possibly stale and re-fetches before acting on it.
+- **`expires_at`**: as in the Pagefront Spec, the time by which the publisher will have regenerated the sheet, set from its rebuild schedule. Past it, a newer sheet may exist, and a consumer re-fetches before acting on `hasPart`.
 
 ## Sheet URL and stability
 

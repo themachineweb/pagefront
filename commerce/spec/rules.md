@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.28.0
+Catalogue version: 0.28.1
 Supports: commerce releases 0.7.0 (Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -425,11 +425,11 @@ The `{sum}` placeholder is rendered with at most two decimal places, rounded hal
 
 **Severity:** warning
 **Target:** `$.expires_at`
-**Description:** The `expires_at` envelope field signals how long consumers should consider the Sheet valid. An `expires_at` in the past indicates a stale Sheet that consumers should refetch. An `expires_at` less than a minute after `generated_at` indicates either misuse (the publisher meant to set a longer window) or an unusable cache hint. Non-normative note: archived or stored Sheets with short freshness windows will fire this rule permanently once their window lapses; consumers linting archives should expect and discount it.
+**Description:** `expires_at` is the time by which the publisher will have regenerated the Sheet ("The envelope" in `product.md`): a promise about the publisher's pipeline, and no statement about how long the values hold. An `expires_at` in the past means a newer Sheet may exist and a consumer should refetch. An `expires_at` less than a minute after `generated_at` is a window shorter than any rebuild could be: the publisher meant a longer one, or typed the field by hand. Non-normative note: archived or stored Sheets fire this rule permanently once their window lapses; consumers linting archives should expect and discount it.
 **Check:** `expires_at` is in the past relative to the time of linting, or `expires_at - generated_at` is less than 60 seconds. `generated_at` is read from the Sheet via the rule context. The time of linting is the report's `checked_at` value (see Definitions), so time-dependent evaluation is deterministic and reproducible from the report itself.
 **Message:** Sheet `expires_at` is `{expires_at}`, which is {reason}.
 The `{reason}` placeholder carries either `past` or `trivially close to generated_at`; when both conditions hold, `past` wins.
-**Remediation:** Set `expires_at` to a sensible window after `generated_at`. For static product catalogs, hours to days; for sheets with live pricing or inventory signals, minutes.
+**Remediation:** Set `expires_at` to `generated_at` plus the interval at which the job that writes the Sheet runs: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind.
 **Introduced:** v0.6
 **Spec reference:** `product.md#the-envelope`
 

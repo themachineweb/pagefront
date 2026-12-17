@@ -4,6 +4,21 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.42.0 — 2026-12-17
+
+For commerce release 0.7.0.
+
+- **`expires_at` is set from the rebuild schedule.** PRODUCT SHEETS says
+  what the field is, the time by which the file will have been written
+  again, and where its value comes from: the regeneration interval of the
+  job that writes the file, or, in a conversation, where no job does,
+  `generated_at` plus seven days, with a line in the report that the
+  merchant should shorten it to their rebuild schedule. COLLECTION SHEETS
+  and FEEDS point there: the collection rule of a one-day window for a
+  rule-filled category is gone, and a product sheet now carries the field
+  where it carried none. The spec's definition changed on the same day
+  ("The envelope" in the Product Sheet spec).
+
 ## 1.41.0 — 2026-12-15
 
 For commerce release 0.7.0.

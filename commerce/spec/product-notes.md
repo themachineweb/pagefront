@@ -31,6 +31,14 @@ Schema.org is large, well-specified upstream, and evolving. Pagefront re-validat
 
 Pagefront-recommended patterns built on Schema.org vocabulary (sale pricing via `PriceSpecification`, quantity-tier pricing via `eligibleQuantity`, video accessibility via `caption`/`transcript`, etc.) therefore require no schema changes when they are added or refined. The spec documents the patterns; the schema permits them; consumers interpret them. Schema changes are reserved for envelope fields and `pagefront:`-prefixed extension types.
 
+## Why `expires_at` is a promise about regeneration
+
+For `expires_at` under "The envelope" in [`product.md`](product.md#the-envelope).
+
+`expires_at` states when the publisher will have regenerated the sheet, and nothing about how long its values hold. The two readings pull a publisher in opposite directions. Read as content validity, the field asks the publisher to forecast the market: how long a price stays, when stock runs out, whether a promotion ends on time. No publisher knows that, and a window set on a guess is wrong in both directions: too short, and consumers refetch a file that has not changed; too long, and consumers trust a value the publisher never promised. Read as a statement about the pipeline, the field asks only what the publisher knows: the interval at which the job that writes the file runs. Hourly rebuilds give one hour; nightly rebuilds give one day; a file rebuilt on deploy alone gives the longest interval the publisher is prepared to stand behind as "I will have rebuilt by then". No forecast of the market is involved and none is asked for.
+
+The consumer's side follows. Before `expires_at`, the copy in hand is the latest the publisher has produced, so a refetch cannot help; this is what spares a shop the traffic of consumers polling for a newer file. After it, a newer file may exist. The values themselves are current only at `generated_at`; a consumer acting on a price or a stock level at a given moment uses the live mechanism the offer declares ("Live state"), whatever `expires_at` says. The field is recommended on a Sheet because a page-level sheet may be regenerated on demand, with no schedule to state; a Catalog Feed is always the product of a job, so the Feed requires it.
+
 ## Why `release` has a generic name
 
 For `release` in [`product.md`](product.md#the-envelope).

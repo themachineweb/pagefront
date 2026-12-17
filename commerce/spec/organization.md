@@ -37,7 +37,7 @@ The envelope is the one every Pagefront Sheet carries; the full rules are in "Th
 - **`release`** *(required)*: the commerce release the sheet is written against, as a full semver. It replaces `format_version`, the field of the legacy draft line, and a sheet carrying both is invalid. Checks: ORG-E-002 (both fields), ORG-E-004 (a release the table does not list).
 - **`canonical_url`** *(required)*: the human-facing brand, company or store page the sheet describes.
 - **`sheet_url`** *(optional)*: an address the sheet is served from, as known to the publisher at generation time; informational. The page's `alternate` declaration locates the sheet, and a publisher whose platform assigns or changes the address after generation MAY omit it.
-- **`generated_at`** *(required)* and **`expires_at`**: as in the Pagefront Spec. Organization data changes slowly, so `expires_at` MAY sit days out.
+- **`generated_at`** *(required)* and **`expires_at`**: as in the Pagefront Spec; `expires_at` is the time by which the publisher will have regenerated the sheet, set from its rebuild schedule.
 - **`data`** *(required)*: the Schema.org JSON-LD data block.
 
 A sheet carrying `format_version` alone belongs to the legacy draft line and validates against the legacy schema, which stays served at `https://themachineweb.org/pagefront/spec/commerce/organization/v0.9.json`.

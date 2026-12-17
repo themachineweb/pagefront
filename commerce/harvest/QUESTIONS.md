@@ -48,7 +48,12 @@ own pull request, and the entry then records it.
 7. **No `expires_at` on a Feed.** For now: the Feed is fetched on every
    run, conditionally when it can be. Should answer: "Envelope" in
    `feed.md`, whether a Feed without `expires_at` may be fetched at will
-   and whether `Cache-Control` plays a part.
+   and whether `Cache-Control` plays a part. Answered 2026-12-17:
+   `expires_at` is required on a Feed, and it is the time by which the
+   publisher will have regenerated the file ("The envelope" in
+   `product.md`, "Envelope" in `feed.md`); a Feed without it fails Layer 1
+   and produces no rows. The harvester's change lands in its own pull
+   request, keeping conditional GET regardless.
 8. **A split file whose coverage differs from the parent's.** The spec
    says each file of a set carries the set's coverage. For now: the set
    is `complete` only when every file says so. Should answer: "Splits" in
