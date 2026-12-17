@@ -83,6 +83,8 @@ A Feed declares its completeness in `pagefront:coverage`. There is no default: a
 
 `numberOfItems` is the count of elements in this file, equal to the length of `dataFeedElement`. It exists so that a consumer tells a truncated download from a small catalogue. Check: FEED-E-006.
 
+**Errors and completeness.** A Feed with an error that bears on its extent is no `complete` Feed for a consumer, and the consumer retires nothing on it. The extent errors are a count that differs from the elements (FEED-E-006), an element without exactly one `Offer` (FEED-E-004), and a Layer 1 failure, which leaves the file's shape unknown. Every other error sits on the element that carries it and leaves completeness standing: an offer in another currency (FEED-E-003) or an element in another language (FEED-E-005) is a row the consumer marks or drops, and the set still states what the provider offers.
+
 **Splits.** Completeness is a property of the set. Each file of a split set ("Serving") carries `pagefront:coverage` for the whole set and `numberOfItems` for itself. An entry of `pagefront:availableFeeds` MAY carry `numberOfItems`, the count of the Feed it names, so that a consumer sizes the set before fetching it; a consumer that then fetches the Feed holds the Feed's own count as the count, and reports an entry that disagrees as stale (FEED-E-007, reserved). A split is a partition and no page: the files are unordered, and there is no cursor.
 
 ## Element
