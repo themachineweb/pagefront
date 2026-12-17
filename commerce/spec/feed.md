@@ -45,7 +45,7 @@ The keys of a Sheet's envelope where they apply, so that Layer 1 reuses its chec
 - **`$schema`** *(required)*: this spec's schema for the declared release, `feed/v0.1.0.json`. It MUST name the version the release table bundles.
 - **`release`** *(required)*: the commerce release the Feed is written against. A release the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports.
 - **`schema_org_version`** *(required)*.
-- **`generated_at`** *(required)*, **`expires_at`** *(recommended)*: a Feed is derived and goes stale. `expires_at` SHOULD be no later than the earliest `expires_at` of the sheets the Feed was derived from.
+- **`generated_at`** *(required)*, **`expires_at`** *(required)*: a Feed is derived and goes stale, and a consumer schedules its fetches by `expires_at`, so every Feed states one. `expires_at` SHOULD be no later than the earliest `expires_at` of the sheets the Feed was derived from; where none of them states one, it is the time the producer next regenerates the Feed.
 - **`feed_url`** *(optional)*: the address the Feed is served from as known at generation time, informational, as `sheet_url` is on a Sheet. Where present it equals the data block's `@id`.
 - **`data`** *(required)*.
 

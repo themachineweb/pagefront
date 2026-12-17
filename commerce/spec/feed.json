@@ -9,6 +9,7 @@
     "release",
     "schema_org_version",
     "generated_at",
+    "expires_at",
     "data"
   ],
   "properties": {
