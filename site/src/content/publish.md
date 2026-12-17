@@ -247,9 +247,10 @@ reports what it finds. It has not been tried on a shop yet.
 A sheet that is wrong is worse than no sheet.
 
 `generated_at` says when the document was made. `expires_at` says when you
-consider it stale. Declare it if you have a meaningful expiry policy, and omit
-it if you do not. Machines use both to decide how much to trust what they are
-holding.
+will have made it again: `generated_at` plus the interval at which the job
+that writes it runs. It promises nothing about the values inside. Declare it
+when a schedule writes the document, and omit it when you regenerate on
+demand. Machines use it to know when a fetch can return something new.
 
 Publish again when the facts change. Price and availability move fastest; name,
 identifier and specification rarely move at all. If your sheet is generated

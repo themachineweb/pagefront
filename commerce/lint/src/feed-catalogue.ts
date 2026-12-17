@@ -23,6 +23,6 @@ import { feedW003 } from "./rules/feed-w-003.js";
 export const feedCatalogue: Catalogue = {
   vertical: "commerce",
   releases: KNOWN_RELEASES,
-  catalogueVersion: "0.28.0",
+  catalogueVersion: "0.28.1",
   rules: [feedE001, feedE002, feedE003, feedE004, feedE005, feedE006, feedW001, feedW002, feedW003],
 };

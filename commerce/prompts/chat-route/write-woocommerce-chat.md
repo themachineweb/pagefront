@@ -1,6 +1,6 @@
 # Pagefront — write your shop's sheets
 
-- Prompt set 1.41.0, for commerce release 0.7.0.
+- Prompt set 1.42.0, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
@@ -349,8 +349,7 @@ Which sets:
 What to write: the envelope the spec defines, with the collection schema URL
 as `$schema`, `release` `0.7.0`, `canonical_url` the listing page (read as
 for a product page), `sheet_url` its address, `generated_at` now, and
-`expires_at` within a day of `generated_at` for a category the platform's
-section says is filled by a rule, none otherwise. The data block:
+`expires_at` as for a product sheet (PRODUCT SHEETS). The data block:
 
 - `@context` in the spec's recommended array form, Schema.org, the inline
   `pagefront` prefix and the vocabulary's context document (the Check
@@ -395,7 +394,12 @@ hides.
 
 What to write: the envelope the spec defines, with the product schema URL as
 `$schema`, `release` `0.7.0`, `sheet_url` its address, `generated_at` now,
-no `expires_at`. The data block follows the spec and the schema in full.
+and `expires_at`, the time by which the file will have been written again:
+set it from the regeneration interval of the job that writes the file; in a
+conversation, where no job does, `generated_at` plus seven days, and the
+report says the merchant should shorten it to their rebuild schedule. It
+says nothing about how long a price or a stock level holds. The data block
+follows the spec and the schema in full.
 The spec is a field reference: for each field it states what the field
 means, its shape, where its value comes from and what checks it. Follow it
 field by field, as written; write a field only where the shop states its
@@ -526,8 +530,8 @@ infer nothing, and leave out a fact the sheet does not carry.
   run as a feed entry (`@type` `DataFeed`, `url`, `inLanguage`,
   `pagefront:market`). The envelope carries `$schema` the feed schema URL,
   `release` `0.7.0`, `schema_org_version`, `generated_at` now, `expires_at`
-  no later than the earliest `expires_at` of the sheets read where any
-  states one, `feed_url` the Feed's address, and `data`; no
+  as for a product sheet (PRODUCT SHEETS) and no later than the earliest
+  `expires_at` of the sheets read, `feed_url` the Feed's address, and `data`; no
   `canonical_url` and no `sheet_url`, since a Feed describes no page.
 - **Coverage and count.** `pagefront:coverage` follows the publisher's
   rule of "Completeness" in the Feed spec. `complete` only when you
@@ -707,5 +711,8 @@ the report in plain words:
 - on an addition, the sheets online that this run's sheets name, or that
   name a sheet this run writes, and that this run did not rewrite, by
   path, so the merchant can have them written again in a later run;
+- the `expires_at` written, seven days after `generated_at`, and that the
+  merchant should shorten it to the schedule on which they rebuild the
+  files;
 - what the Check said, or why it could not be run;
 - every address your fetch tool refused.

@@ -29,7 +29,7 @@ Identical to every Pagefront Sheet; the full rules are in "The envelope" in the 
 ```
 
 - **`canonical_url`** *(required)*: the page where the reviews are shown to humans. On most storefronts this is the product page, which is then also the Product Sheet's `canonical_url`; a dedicated reviews page uses its own URL. Two Sheets with one `canonical_url` is the case "Several Sheets for one page" in Pagefront Discovery covers; see "Discovery" below.
-- **`expires_at`**: reviews accrue daily; a window within a day is RECOMMENDED.
+- **`expires_at`**: as in the Pagefront Spec, the time by which the publisher will have regenerated the sheet, set from its rebuild schedule.
 
 ## data — Schema.org JSON-LD
 

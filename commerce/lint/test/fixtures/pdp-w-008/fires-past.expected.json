@@ -4,7 +4,7 @@
   "linter_version": "0.0.0-test",
   "release": "0.4.0",
   "sheet_spec_version": "0.10.0",
-  "catalogue_version": "0.28.0",
+  "catalogue_version": "0.28.1",
   "findings": [
     {
       "rule": "PDP-W-008",
@@ -15,7 +15,7 @@
         "reason": "past"
       },
       "message": "Sheet `expires_at` is `2025-12-02T00:00:00Z`, which is past.",
-      "remediation": "Set `expires_at` to a sensible window after `generated_at`. For static product catalogs, hours to days; for sheets with live pricing or inventory signals, minutes."
+      "remediation": "Set `expires_at` to `generated_at` plus the interval at which the job that writes the Sheet runs: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind."
     }
   ],
   "summary": {

@@ -16,6 +16,10 @@ import type { Rule } from "@pagefront/lint-core";
  *
  * "The time of linting" is the run's `checked_at` (ctx.checkedAt), not
  * the wall clock, so fixture output stays deterministic.
+ *
+ * `expires_at` is the time by which the publisher will have regenerated
+ * the Sheet ("The envelope" in product.md): "past" means a newer Sheet
+ * may exist, "trivially close" a window shorter than any rebuild could be.
  */
 export const pdpW008: Rule = {
   id: "PDP-W-008",
@@ -38,7 +42,7 @@ export const pdpW008: Rule = {
   },
   messageTemplate: "Sheet `expires_at` is `{expires_at}`, which is {reason}.",
   remediation:
-    "Set `expires_at` to a sensible window after `generated_at`. For static product catalogs, hours to days; for sheets with live pricing or inventory signals, minutes.",
+    "Set `expires_at` to `generated_at` plus the interval at which the job that writes the Sheet runs: hourly rebuilds, one hour; nightly, one day; rebuilt on deploy alone, the longest interval the publisher stands behind.",
   introduced: "v0.6",
   appliesFrom: "0.3.0",
   appliesToLegacy: true,

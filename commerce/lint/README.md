@@ -28,7 +28,7 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.28.0, supporting commerce releases 0.7.0 (Product Sheet spec
+Catalogue 0.28.1, supporting commerce releases 0.7.0 (Product Sheet spec
 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review
 Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
@@ -215,6 +215,11 @@ with the Commerce Collection Sheet spec
   `/release`), and a legacy-line sheet of that type that the legacy line has
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
+
+Unreleased (catalogue 0.28.1). `PDP-W-008` reads `expires_at` as the
+time by which the publisher will have regenerated the Sheet ("The envelope"
+in the Product Sheet spec): its description and remediation name the rebuild
+interval as the source of the value. The check is unchanged.
 
 Unreleased (catalogue 0.28.0). With the completeness rule of the Commerce
 Catalog Feed spec ("Completeness" in
