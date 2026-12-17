@@ -109,6 +109,17 @@ test("schema head: a Feed is no Sheet; the envelope has no page", () => {
   assert.deepEqual(errorsFor(optional), []);
 });
 
+test("schema head: expires_at is required; feed_url is the one optional envelope key", () => {
+  assert.deepEqual(HEAD.required, ["$schema", "release", "schema_org_version", "generated_at", "expires_at", "data"]);
+  const doc = example();
+  delete doc.expires_at;
+  assert.deepEqual(errorsAt(doc, "0.8.0"), [["", "required"]], "the head requires expires_at");
+  assert.deepEqual(errorsAt(doc, "0.7.0"), [], "the frozen 0.1.0 leaves it optional");
+  const url = example();
+  delete url.feed_url;
+  assert.deepEqual(errorsAt(url, "0.8.0"), []);
+});
+
 test("schema head: the data block requires the Feed's identity, market, language, provider and elements", () => {
   for (const field of ["@context", "@type", "@id", "name", "inLanguage", "provider", "dateModified", "pagefront:market", "dataFeedElement"]) {
     const doc = example();
