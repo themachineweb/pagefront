@@ -168,6 +168,8 @@ Platforms fetch their own format from a URL, so the Feed URL is not the URL a me
 
 **The Feed's host** is the *host* (see Definitions in [`rules.md`](rules.md)) of the data block's `@id`, which the sentence above makes the Feed's own address; a Feed has no `canonical_url` to read it from. `feed_url`, where present, equals the `@id`. Two references are checked against that host: the `provider`'s `pagefront:sheetUrl` (Check: FEED-E-001) and every element's `pagefront:sheetUrl` (Check: FEED-E-002); both rules rest on the sentence above. A Feed is served by the storefront it lists, and it lists that storefront's sheets and no other publisher's.
 
+**The listed address is the identity.** The address that identifies a Feed is the `url` of the `pagefront:catalogFeed` entry that names it, and the Feed's `@id` equals it. A consumer keys what it holds by that address, whatever address the server finally answered from. A server MAY answer the listed address with a redirect to another address on the same host; the identity is unchanged, and a consumer MAY note the redirect. A redirect to another host serves the Feed from a host other than the storefront's: the Feed is invalid, by the host rules above, and the consumer discards it.
+
 ## Linking contract
 
 - The organization sheet references its Feeds in `pagefront:catalogFeed`, an array of feed entries, beside `hasOfferCatalog` ("Catalog feeds" in [`organization.md`](organization.md#catalog-feeds-any-role)). It is the sheet's fourth admitted outbound edge, on the ground `hasOfferCatalog` stands on: the list is short and stable, one entry per market and language, and what changes daily lives in the Feed. Check: ORG-W-014 (an entry off the sheet's host).
