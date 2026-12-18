@@ -83,7 +83,19 @@ own pull request, and the entry then records it.
 12. **A dataset license.** The rows restate what each shop published. For
     now: the README says each shop's terms govern its content and the
     repository sets no license for the dataset. Should answer: the
-    repository's license section, in `README.md` at the root.
+    repository's license section, in `README.md` at the root. Answered
+    2026-12-18: every Feed carries `license`, required, an SPDX identifier
+    or an absolute `https` URL ("License" in `feed.md`); the grant is
+    explicit and nothing is granted by publishing or by the spec. Four
+    identifiers permit indexing and redistribution, `CDLA-Permissive-2.0`
+    (recommended), `CC0-1.0`, `CC-BY-4.0` and `ODC-By-1.0`; any other
+    value means read-only. The dataset's license is the set of its Feeds'
+    licenses: the harvester carries `license` on every `feeds` row and
+    `feed_license` on every `offers` row, keeps the rows of Feeds in the
+    recognized set, which it reads from `RECOGNIZED_FEED_LICENSES` of
+    `@pagefront/lint-commerce`, and drops the others with the outcome
+    `license_read_only`, counted in the run report. The root README says
+    whose the content is.
 13. **A set read partly from state.** A split set where one file was
     fetched this run and another was skipped as fresh, or kept out by
     robots.txt, could have moved an offer between files. For now: a file

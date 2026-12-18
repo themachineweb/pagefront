@@ -45,6 +45,7 @@ export function buildReport(input: {
       total: input.feeds.length,
       checks: Object.fromEntries(Object.entries(input.checks).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
       by_verdict: count(input.feeds, (f) => f.lint_verdict),
+      by_license: count(input.feeds, (f) => f.license),
     },
     offers: { total: input.offers.length, by_market: byMarket },
     retired: input.retired.length,
@@ -66,6 +67,8 @@ export function renderReport(r: RunReport): string {
   for (const [k, v] of Object.entries(r.feeds.checks)) lines.push(`    ${k}: ${v}`);
   lines.push("  lint verdicts:");
   for (const [k, v] of Object.entries(r.feeds.by_verdict)) lines.push(`    ${k}: ${v}`);
+  lines.push("  licenses:");
+  for (const [k, v] of Object.entries(r.feeds.by_license ?? {})) lines.push(`    ${k}: ${v}`);
   lines.push(`Offers: ${r.offers.total}`);
   for (const [k, v] of Object.entries(r.offers.by_market)) lines.push(`  ${k}: ${v}`);
   lines.push(`Retired: ${r.retired}`);

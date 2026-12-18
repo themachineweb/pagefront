@@ -25,6 +25,13 @@ export { collectionCatalogue } from "./collection-catalogue.js";
 export { reviewCatalogue } from "./review-catalogue.js";
 export { feedCatalogue } from "./feed-catalogue.js";
 export { detectSheetType, detectSheetLine } from "./sheet-type.js";
+export {
+  RECOMMENDED_FEED_LICENSE,
+  RECOGNIZED_FEED_LICENSES,
+  isRecognizedFeedLicense,
+  isSpdxIdentifierForm,
+  isLicenseUrl,
+} from "./feed-license.js";
 export type { SheetType, SheetLine } from "./sheet-type.js";
 export {
   RELEASE_MANIFEST,

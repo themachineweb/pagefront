@@ -129,6 +129,7 @@
         "inLanguage",
         "provider",
         "dateModified",
+        "license",
         "pagefront:market",
         "pagefront:coverage",
         "numberOfItems",
@@ -191,6 +192,10 @@
         "dateModified": {
           "type": "string",
           "format": "date-time"
+        },
+        "license": {
+          "type": "string",
+          "pattern": "^(https://[^\\s]+|[A-Za-z0-9.-]+)$"
         },
         "pagefront:market": {
           "$ref": "#/$defs/market"

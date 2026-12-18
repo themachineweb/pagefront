@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.29.0
+Catalogue version: 0.30.0
 Supports: commerce releases 0.7.0 (Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -38,7 +38,7 @@ Rules that do not follow the default:
 | PDP-W-048, ORG-W-011 | release 0.7.0, from which the vocabulary's context document is the recommended `@context` entry | no |
 | PDP-E-023, PDP-E-024, PDP-E-025, PDP-W-049, PDP-W-050, ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012, ORG-W-013, COL-E-006, COL-E-007, COL-E-008, COL-W-008 | release 0.7.0, whose sheet specs admit `pagefront:absent` ("Declared absence" in `vocabulary.md`) | no |
 | PDP-E-026, PDP-W-051, PDP-W-052 | release 0.7.0, whose Product Sheet spec 0.13.0 requires `itemCondition` on every Offer and admits `pagefront:packQuantity` and `pagefront:adultContent` | no |
-| FEED-E-001 to FEED-E-006, FEED-E-008, FEED-W-001, FEED-W-003, ORG-W-014 | release 0.7.0, the release that bundles Catalog Feed spec 0.1.0 and admits `pagefront:catalogFeed` on the Organization Sheet | no (the Catalog Feed has no legacy draft line) |
+| FEED-E-001 to FEED-E-006, FEED-E-008, FEED-W-001, FEED-W-003 to FEED-W-005, ORG-W-014 | release 0.7.0, the release that bundles Catalog Feed spec 0.1.0 and admits `pagefront:catalogFeed` on the Organization Sheet | no (the Catalog Feed has no legacy draft line) |
 | REV-E-001 to REV-E-016, REV-W-001 to REV-W-010 | release 0.6.0 | no (the Review Sheet spec has no legacy draft line) |
 
 ### Definitions
@@ -1949,7 +1949,7 @@ The `{id}` placeholder renders the entry's `@id`; when absent, the fixed fallbac
 
 ## Commerce Catalog Feed rules
 
-The catalog-feed catalogue, applying to Commerce Catalog Feeds ([`feed.md`](feed.md), Catalog Feed spec 0.1.0) only, per the sheet-type dispatch described at the top of this document: a document whose `$schema` path contains `/spec/commerce/feed/`, or whose data block is a `DataFeed` carrying `pagefront:market`. Layer 1 for this type is the Catalog Feed JSON Schema the release bundles (`../schemas/feed/`; [`feed.json`](feed.json) is its editable head); these rules assume a schema-valid Feed. The schema enforces the envelope (no `canonical_url`, no `sheet_url`, no `format_version`), the array form of `@context` with the `pagefront` prefix, the shape of the market and of the feed entries, exactly one entry in each element's `offers`, and, from Catalog Feed spec 0.2.0, the presence and type of `pagefront:coverage` and `numberOfItems`, so this catalogue has no counterpart of PDP-E-003 and no envelope version rules of its own: a `release` the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports. A Feed carries no `canonical_url`: where these rules say *the Feed's host*, they mean the *host* (see Definitions) of the data block's `@id`, the exact-string identity the Feed is minted on. The error rules check the two hosts (FEED-E-001, FEED-E-002), the one-market rule (FEED-E-003), the one-offer rule (FEED-E-004), the one-language rule (FEED-E-005), the element count (FEED-E-006) and a duplicated element (FEED-E-008, superseding the retired FEED-W-002); the warnings report markup in a description (FEED-W-001) and a partial Feed without a description (FEED-W-003). FEED-E-007 is reserved for a linter that reads the Feed an entry names, FEED-E-009 for one that reads the files of a split set and compares their coverage, and FEED-E-010 for one that compares their `generated_at`. No rule checks a `complete` against the catalogue: the publisher's rule of "Completeness" in `feed.md` is established at the source of truth, the platform's catalogue, which no linter sees; a false `complete` is the publisher's error, and FEED-W-003 reports the one thing a `partial` Feed can get wrong in the file. Every rule applies from release 0.7.0 and never to the legacy line, which has no Catalog Feed. The organization sheet's side of the Feed, `pagefront:catalogFeed`, is ORG-W-014, with ORG-E-010 reserved for a linter that reads the Feed an entry names.
+The catalog-feed catalogue, applying to Commerce Catalog Feeds ([`feed.md`](feed.md), Catalog Feed spec 0.1.0) only, per the sheet-type dispatch described at the top of this document: a document whose `$schema` path contains `/spec/commerce/feed/`, or whose data block is a `DataFeed` carrying `pagefront:market`. Layer 1 for this type is the Catalog Feed JSON Schema the release bundles (`../schemas/feed/`; [`feed.json`](feed.json) is its editable head); these rules assume a schema-valid Feed. The schema enforces the envelope (no `canonical_url`, no `sheet_url`, no `format_version`), the array form of `@context` with the `pagefront` prefix, the shape of the market and of the feed entries, exactly one entry in each element's `offers`, and, from Catalog Feed spec 0.2.0, the presence and type of `pagefront:coverage` and `numberOfItems` and the presence and form of `license`, so this catalogue has no counterpart of PDP-E-003 and no envelope version rules of its own: a `release` the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports. A Feed carries no `canonical_url`: where these rules say *the Feed's host*, they mean the *host* (see Definitions) of the data block's `@id`, the exact-string identity the Feed is minted on. The error rules check the two hosts (FEED-E-001, FEED-E-002), the one-market rule (FEED-E-003), the one-offer rule (FEED-E-004), the one-language rule (FEED-E-005), the element count (FEED-E-006) and a duplicated element (FEED-E-008, superseding the retired FEED-W-002); the warnings report markup in a description (FEED-W-001), a partial Feed without a description (FEED-W-003), a license outside the recognized set (FEED-W-004) and an SPDX identifier the SPDX License List does not register (FEED-W-005). FEED-E-007 is reserved for a linter that reads the Feed an entry names, FEED-E-009 for one that reads the files of a split set and compares their coverage, and FEED-E-010 for one that compares their `generated_at`. No rule checks a `complete` against the catalogue: the publisher's rule of "Completeness" in `feed.md` is established at the source of truth, the platform's catalogue, which no linter sees; a false `complete` is the publisher's error, and FEED-W-003 reports the one thing a `partial` Feed can get wrong in the file. Every rule applies from release 0.7.0 and never to the legacy line, which has no Catalog Feed. The organization sheet's side of the Feed, `pagefront:catalogFeed`, is ORG-W-014, with ORG-E-010 reserved for a linter that reads the Feed an entry names.
 
 ### Errors
 
@@ -2121,6 +2121,32 @@ The `{found}` placeholder renders `<n> offers`, `an AggregateOffer`, or `an entr
 **Applies from:** release 0.7.0; never to the legacy line.
 **Fixtures:** `fires` (no description), `fires-blank` (a whitespace description), `clean` (a description naming what is left out), `clean-complete` (a `complete` Feed with no description).
 **Spec reference:** `feed.md#completeness`
+
+#### FEED-W-004 — License outside the recognized set
+
+**Severity:** warning
+**Target:** `$.data` (the finding sits at `license`, or at the data block when the field is absent)
+**Description:** A Feed's `license` is the merchant's statement of what a consumer may do with the Feed's data and text ("License" in `feed.md`). Four identifiers permit indexing and redistribution: `CDLA-Permissive-2.0`, `CC0-1.0`, `CC-BY-4.0` and `ODC-By-1.0`. Any other value, an identifier or a URL, means a consumer MAY read the Feed and MUST NOT redistribute its content, and so does an absent value under a release whose schema leaves the field optional; the head requires it. The finding names the value, so that a merchant who did not choose sees what the default of their platform or their own terms page amounts to.
+**Check:** The data block's `license` is absent, no string, blank, or a string that is not one of the four identifiers of the recognized set, by exact string. The set is read from `RECOGNIZED_FEED_LICENSES`, the one copy `feed.md` names. One finding, at `license` where the field is present and at the data block otherwise, `{license}` rendering `(none)` for an absent or blank value.
+**Message:** License `{license}` at `{path}` is outside the recognized set: consumers MAY read this Feed and MUST NOT redistribute its content.
+**Remediation:** Set `license` to `CDLA-Permissive-2.0` unless the merchant has a reason to choose otherwise; the recognized set is listed under "License" in feed.md.
+**Introduced:** catalogue 0.30.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (an SPDX identifier outside the set), `fires-url` (a URL to the shop's own terms), `fires-absent` (no `license`, at release 0.7.0), `clean` (`CDLA-Permissive-2.0`).
+**Spec reference:** `feed.md#license`
+
+#### FEED-W-005 — Unregistered SPDX identifier
+
+**Severity:** warning
+**Target:** `$.data` (the finding sits at `license`)
+**Description:** `license` is an SPDX license identifier or an absolute `https` URL ("License" in `feed.md`). A value with the form of an identifier, letters, digits, hyphens and periods, that the SPDX License List does not register is a typo, a version that does not exist, or a name of the merchant's own, and it names no license a consumer can read. The list is vendored in the linter (`src/rules/spdx-license-ids.ts`, generated from the SPDX License List release the message names by `scripts/update-spdx-license-ids.mjs`); a new release of the list is a pull request that reruns the script.
+**Check:** The data block's `license` is a string matching `^[A-Za-z0-9.-]+$` and, compared without regard to case as SPDX matches identifiers, is not in the vendored SPDX License List, deprecated identifiers included. A URL is never checked here. One finding, at `license`.
+**Message:** License `{license}` at `{path}` has the form of an SPDX identifier and is not in the SPDX License List ({version}).
+**Remediation:** Use the identifier as the SPDX License List spells it (https://spdx.org/licenses/), or an absolute https URL to the license text.
+**Introduced:** catalogue 0.30.0
+**Applies from:** release 0.7.0; never to the legacy line.
+**Fixtures:** `fires` (`CDLA-Permissive-2`, a version that does not exist; FEED-W-004 fires beside it), `clean` (`CC0-1.0`).
+**Spec reference:** `feed.md#license`
 
 ## Status
 

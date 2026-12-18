@@ -39,6 +39,8 @@ const FILES = {
   "/pagefront/commerce/feed/gb-gbp.en/b.json": "gb-gbp.en.b.json",
   "/pagefront/commerce/feed/us-usd.en.json": "us-usd.en.json",
   "/pagefront/commerce/feed/ca-cad.en.json": "ca-cad.en.json",
+  "/pagefront/commerce/feed/it-eur.it.json": "it-eur.it.json",
+  "/pagefront/commerce/feed/es-eur.es.json": "es-eur.es.json",
 };
 
 export function fileText(name) {

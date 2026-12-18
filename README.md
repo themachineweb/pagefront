@@ -186,7 +186,11 @@ Code in this repository is licensed under Apache 2.0: the lint packages
 under `core/lint/` and `commerce/lint/`, the site and its Worker under
 `site/`, and the prompt build script in `commerce/prompts/`. Each code
 folder carries its `LICENSE` file. The specification, the case studies and
-the prompts remain CC BY 4.0.
+the prompts remain CC BY 4.0. The content of a sheet or a Feed belongs to
+the shop that publishes it, under the license each Feed states in its
+`license` field ("License" in `commerce/spec/feed.md`); the specification,
+the schemas, the linter and the harvester are under the repository's own
+licenses above.
 
 ## Contact
 

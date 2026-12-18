@@ -17,6 +17,7 @@ export function emptyFeedState(): FeedState {
     dateModified: null,
     numberOfItems: null,
     coverage: null,
+    license: null,
     inLanguage: null,
     market: null,
     lintVerdict: null,

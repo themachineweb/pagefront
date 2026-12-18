@@ -28,7 +28,7 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.29.0, supporting commerce releases 0.7.0 (Product Sheet spec
+Catalogue 0.30.0, supporting commerce releases 0.7.0 (Product Sheet spec
 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review
 Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
@@ -40,8 +40,8 @@ legacy draft line (format 0.9): 75 product rules (`PDP-E-001` to `PDP-E-026`, `P
 `ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-014`; `ORG-W-009` and `ORG-E-010` are reserved), 15 collection rules
 (`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
 `COL-W-008`; `COL-W-003` is reserved), 29 review rules (`REV-E-001` to
-`REV-E-017`, `REV-W-001` to `REV-W-012`) and 9 catalog feed rules (`FEED-E-001` to
-`FEED-E-006`, `FEED-E-008`, `FEED-W-001`, `FEED-W-003`; `FEED-E-007`, `FEED-E-009` and `FEED-E-010` are reserved and
+`REV-E-017`, `REV-W-001` to `REV-W-012`) and 11 catalog feed rules (`FEED-E-001` to
+`FEED-E-006`, `FEED-E-008`, `FEED-W-001`, `FEED-W-003` to `FEED-W-005`; `FEED-E-007`, `FEED-E-009` and `FEED-E-010` are reserved and
 `FEED-W-002` retired), each defined in
 [`rules.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/rules.md)
 with its target, check, message and remediation. Every report carries the
@@ -216,6 +216,22 @@ with the Commerce Collection Sheet spec
   `/release`), and a legacy-line sheet of that type that the legacy line has
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
+
+Unreleased (catalogue 0.30.0). "License" in the Commerce Catalog Feed spec
+makes `license` a required statement on the data block, an SPDX identifier
+or an absolute `https` URL, and names the four identifiers under which a
+consumer may index and redistribute the Feed's data and text.
+
+- `FEED-W-004` — `license` is outside the recognized set, or absent under a
+  release whose schema leaves it optional; the finding names the value, and
+  consumers treat the Feed as read-only. Applies from release 0.7.0.
+- `FEED-W-005` — `license` has the form of an SPDX identifier that the SPDX
+  License List does not register, checked against the list vendored in this
+  package (version 3.29.0, `scripts/update-spdx-license-ids.mjs`). Applies
+  from release 0.7.0.
+- New exports: `RECOGNIZED_FEED_LICENSES`, `RECOMMENDED_FEED_LICENSE`,
+  `isRecognizedFeedLicense`, `isSpdxIdentifierForm`, `isLicenseUrl`, the one
+  copy of the set that the harvester reads too.
 
 Unreleased (catalogue 0.29.0). "Element" in the Commerce Catalog Feed spec
 makes a repeated element `@id` an error: a consumer writes no row for the

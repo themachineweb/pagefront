@@ -21,7 +21,15 @@ export type ShopOutcome =
   | "robots_disallowed";
 
 /** What became of one feed fetch in one run. */
-export type FeedOutcome = "fetched" | "not_modified" | "fresh" | "failed" | "invalid" | "discarded" | "robots_disallowed";
+export type FeedOutcome =
+  | "fetched"
+  | "not_modified"
+  | "fresh"
+  | "failed"
+  | "invalid"
+  | "discarded"
+  | "license_read_only"
+  | "robots_disallowed";
 
 /** A feed entry as the organization sheet and `pagefront:availableFeeds` carry it. */
 export interface FeedEntry {
@@ -73,6 +81,7 @@ export interface FeedRow {
   market_country: string | null;
   market_currency: string | null;
   coverage: string | null;
+  license: string | null;
   number_of_items: number | null;
   lint_verdict: LintVerdict | null;
   lint_errors: number | null;
@@ -89,6 +98,7 @@ export interface OfferRow {
   feed_generated_at: string | null;
   feed_expires_at: string | null;
   feed_coverage: string | null;
+  feed_license: string | null;
   harvested_at: string;
   lint_verdict: LintVerdict;
   release: string;
@@ -172,6 +182,7 @@ export interface FeedState {
   dateModified: string | null;
   numberOfItems: number | null;
   coverage: string | null;
+  license: string | null;
   inLanguage: string | null;
   market: Market | null;
   lintVerdict: LintVerdict | null;
@@ -207,7 +218,8 @@ export interface RunReport {
   finished_at: string;
   shops: Record<ShopOutcome, number> & { total: number };
   /** `total` and `by_verdict` count the rows of the run's `feeds` table; `checks` counts what this run did to each file. */
-  feeds: { total: number; checks: Record<string, number>; by_verdict: Record<string, number> };
+  /** `by_license` counts the rows of the run's `feeds` table by the `license` the Feed states, `null` for none. */
+  feeds: { total: number; checks: Record<string, number>; by_verdict: Record<string, number>; by_license: Record<string, number> };
   offers: { total: number; by_market: Record<string, number> };
   retired: number;
   questions: string[];

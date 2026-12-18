@@ -67,7 +67,7 @@ test("two runs with the same clock and shop write identical bytes", async () => 
 test("first: one feed row per file, the split set's three files and their three offers, verdicts on the rows", async () => {
   const { result } = await replay("first");
   const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
-  assert.equal(feeds.length, 7);
+  assert.equal(feeds.length, 9);
   const gb = feeds.filter((f) => f.market_country === "GB");
   assert.equal(gb.length, 3);
   assert.deepEqual(gb.map((f) => f.listed_in), [
@@ -94,6 +94,28 @@ test("first: one feed row per file, the split set's three files and their three 
   for (const f of feeds) assert.equal(f.release, "0.7.0");
 });
 
+test("first: a Feed whose license is outside the recognized set is read-only: no rows, the reason on its feeds row, the license on every row", async () => {
+  const { result } = await replay("first");
+  const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
+  const es = feeds.find((f) => f.feed_url.endsWith("es-eur.es.json"));
+  assert.equal(es.outcome, "license_read_only");
+  assert.equal(es.license, "CC-BY-NC-4.0");
+  assert.equal(es.lint_verdict, "warnings", "FEED-W-004 fired; the file is a valid Feed all the same");
+  assert.equal(es.lint_rules, "FEED-W-001 FEED-W-004");
+  assert.match(es.notes, /CC-BY-NC-4\.0/);
+  const it = feeds.find((f) => f.feed_url.endsWith("it-eur.it.json"));
+  assert.equal(it.outcome, "license_read_only");
+  assert.equal(it.license, "https://shop.example/pages/conditions");
+  assert.ok(!existsSync(join(result.dir, "offers.es-eur.jsonl")), "no offers file for a read-only market");
+  assert.ok(!existsSync(join(result.dir, "offers.it-eur.jsonl")));
+  const fr = feeds.find((f) => f.feed_url.endsWith("fr-eur.fr.json"));
+  assert.equal(fr.license, "CDLA-Permissive-2.0");
+  for (const line of lines(join(result.dir, "offers.fr-eur.jsonl"))) assert.equal(JSON.parse(line).feed_license, "CDLA-Permissive-2.0");
+  assert.deepEqual(result.report.feeds.checks, { fetched: 6, invalid: 1, license_read_only: 2 });
+  assert.deepEqual(result.report.feeds.by_license, { "CC-BY-NC-4.0": 1, "CDLA-Permissive-2.0": 6, "https://shop.example/pages/conditions": 1, null: 1 });
+  assert.equal(result.report.offers.total, 8, "the two read-only Feeds contribute no row");
+});
+
 test("unchanged: a 304 leaves that feed's rows byte-identical to the previous run's, and the run is a full snapshot", async () => {
   const { runs, stateDir, result } = await replay("unchanged");
   const first = runs[0].result.dir;
@@ -101,10 +123,12 @@ test("unchanged: a 304 leaves that feed's rows byte-identical to the previous ru
     assert.equal(read(result.dir, file), read(first, file), `${file} is the same bytes in both runs`);
   }
   assert.equal(result.report.offers.total, runs[0].result.report.offers.total, "the second run's offers are the first run's");
-  assert.deepEqual(result.report.feeds.checks, { invalid: 1, not_modified: 6 });
+  assert.deepEqual(result.report.feeds.checks, { invalid: 1, license_read_only: 2, not_modified: 6 });
   const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
   const firstFeeds = lines(join(first, "feeds.jsonl")).map((l) => JSON.parse(l));
-  for (const f of feeds.filter((f) => !f.feed_url.endsWith("us-usd.en.json"))) {
+  // The invalid file and the two read-only Feeds cache no row: each run writes its own row for them.
+  const readAgain = (url) => url.endsWith("us-usd.en.json") || url.endsWith("es-eur.es.json") || url.endsWith("it-eur.it.json");
+  for (const f of feeds.filter((f) => !readAgain(f.feed_url))) {
     assert.deepEqual(f, firstFeeds.find((g) => g.feed_url === f.feed_url), `${f.feed_url}: the feeds row is the fetch that last read it`);
   }
   const stateFile = join(stateDir, "shop.example.json");
@@ -118,16 +142,17 @@ test("unchanged: a 304 leaves that feed's rows byte-identical to the previous ru
     assert.deepEqual(afterSecond.feeds[url], feed, `${url}: the state is unchanged`);
   }
   const second = runs[1].shops[0].requests.filter((q) => q.url.includes("/feed/"));
-  assert.ok(second.every((q) => q.headers["if-none-match"] !== undefined || q.url.endsWith("us-usd.en.json")), "conditional headers on every feed the state knows");
+  assert.ok(second.every((q) => q.headers["if-none-match"] !== undefined || q.url.endsWith("us-usd.en.json")), "conditional headers on every feed the state knows, the read-only ones included");
 });
 
 test("fresh: before expires_at nothing is fetched and the cached rows are written; forced, the files are fetched", async () => {
   const fresh = await replay("fresh");
-  assert.deepEqual(fresh.result.report.feeds.checks, { fresh: 6, invalid: 1 });
+  assert.deepEqual(fresh.result.report.feeds.checks, { fresh: 6, invalid: 1, license_read_only: 2 });
   assert.equal(fresh.result.report.offers.total, 8, "the snapshot carries every offer the shop publishes");
-  assert.ok(!fresh.runs[1].shops[0].requests.some((q) => q.url.includes("/feed/") && !q.url.endsWith("us-usd.en.json")));
+  const readAgain = (url) => url.endsWith("us-usd.en.json") || url.endsWith("es-eur.es.json") || url.endsWith("it-eur.it.json");
+  assert.ok(!fresh.runs[1].shops[0].requests.some((q) => q.url.includes("/feed/") && !readAgain(q.url)), "a read-only Feed and an invalid file are asked again, conditionally; nothing else is");
   const forced = await replay("forced");
-  assert.deepEqual(forced.result.report.feeds.checks, { invalid: 1, not_modified: 6 });
+  assert.deepEqual(forced.result.report.feeds.checks, { invalid: 1, license_read_only: 2, not_modified: 6 });
   assert.equal(forced.result.report.offers.total, 8);
 });
 
@@ -158,7 +183,7 @@ test("errors-prove-nothing and empty-proves-nothing retire nothing and say why",
 
 test("fresh-split-proves-nothing: a set with a file not read this run retires nothing", async () => {
   const { result } = await replay("fresh-split-proves-nothing");
-  assert.deepEqual(result.report.feeds.checks, { fetched: 1, fresh: 5, invalid: 1 });
+  assert.deepEqual(result.report.feeds.checks, { fetched: 1, fresh: 5, invalid: 1, license_read_only: 2 });
   assert.equal(lines(join(result.dir, "offers.gb-gbp.jsonl")).length, 2, "the two fresh splits contribute their cached rows; the re-read parent is empty");
   assert.equal(result.report.retired, 0);
   assert.match(result.report.questions.join("\n"), /gb-gbp\.en\.json: a file of the set was not read this run/);
