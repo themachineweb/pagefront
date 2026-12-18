@@ -1,0 +1,49 @@
+{
+  "run_id": "20260110T000000Z",
+  "started_at": "2026-01-10T00:00:00Z",
+  "finished_at": "2026-01-10T00:00:00Z",
+  "shops": {
+    "harvested": 1,
+    "no_feed": 0,
+    "no_entry_point": 0,
+    "unreachable": 0,
+    "organization_invalid": 0,
+    "robots_disallowed": 0,
+    "total": 1
+  },
+  "feeds": {
+    "total": 9,
+    "checks": {
+      "discarded": 1,
+      "invalid": 1,
+      "license_read_only": 2,
+      "not_modified": 5
+    },
+    "by_verdict": {
+      "clean": 5,
+      "errors": 1,
+      "invalid": 1,
+      "warnings": 2
+    },
+    "by_license": {
+      "CC-BY-NC-4.0": 1,
+      "CDLA-Permissive-2.0": 6,
+      "https://shop.example/pages/conditions": 1,
+      "null": 1
+    },
+    "expires_at_not_advanced": {
+      "https://shop.example": 5
+    }
+  },
+  "offers": {
+    "total": 7,
+    "by_market": {
+      "de-eur": 2,
+      "fr-eur": 2,
+      "gb-gbp": 3
+    },
+    "dropped": {}
+  },
+  "retired": 1,
+  "questions": []
+}

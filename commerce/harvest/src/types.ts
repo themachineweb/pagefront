@@ -156,7 +156,10 @@ export interface OfferRow {
   element_extra: string | null;
 }
 
-/** One row of the `retired` table: an offer a later complete Feed omitted. */
+/** Why an offer was retired: a later complete Feed omitted it, or the organization sheet withdrew the Feed that carried it. */
+export type RetiredReason = "omitted" | "withdrawn";
+
+/** One row of the `retired` table: an offer a later complete Feed omitted, or one a withdrawn Feed alone carried. */
 export interface RetiredRow {
   run_id: string;
   shop: string;
@@ -164,12 +167,14 @@ export interface RetiredRow {
   market_country: string;
   market_currency: string;
   in_language: string;
+  reason: RetiredReason;
   last_seen_feed_url: string;
   last_seen_run_id: string;
   last_seen_date_modified: string | null;
-  retired_by_feed_fetch_id: string;
-  retired_by_feed_url: string;
+  retired_by_feed_fetch_id: string | null;
+  retired_by_feed_url: string | null;
   retired_by_date_modified: string | null;
+  retired_by_organization_sheet_url: string | null;
   harvested_at: string;
 }
 
@@ -186,6 +191,8 @@ export interface FeedState {
   inLanguage: string | null;
   market: Market | null;
   lintVerdict: LintVerdict | null;
+  /** The rule ids that fired at the last successful fetch, sorted, space-separated; null when none or unknown. */
+  lintRules: string | null;
   lastSuccess: string | null;
   consecutiveFailures: number;
   /** The element `@id`s the file carried at its last successful fetch. */
@@ -217,10 +224,14 @@ export interface RunReport {
   started_at: string;
   finished_at: string;
   shops: Record<ShopOutcome, number> & { total: number };
-  /** `total` and `by_verdict` count the rows of the run's `feeds` table; `checks` counts what this run did to each file. */
-  /** `by_license` counts the rows of the run's `feeds` table by the `license` the Feed states, `null` for none. */
-  feeds: { total: number; checks: Record<string, number>; by_verdict: Record<string, number>; by_license: Record<string, number> };
-  offers: { total: number; by_market: Record<string, number> };
+  /**
+   * `total`, `by_verdict` and `by_license` count the rows of the run's `feeds` table; `checks` counts what this run did to
+   * each file; `expires_at_not_advanced` counts, per shop, the files read this run whose `expires_at` did not move past
+   * the previous run's, a publisher that rebuilt nothing ("The envelope" in product.md).
+   */
+  feeds: { total: number; checks: Record<string, number>; by_verdict: Record<string, number>; by_license: Record<string, number>; expires_at_not_advanced: Record<string, number> };
+  /** `dropped` counts the elements that got no row and why: `no_id`, `duplicate_id`, `set_invalid` (a split set disagreeing on coverage). */
+  offers: { total: number; by_market: Record<string, number>; dropped: Record<string, number> };
   retired: number;
   questions: string[];
 }

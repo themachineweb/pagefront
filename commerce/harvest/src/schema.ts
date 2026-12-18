@@ -45,9 +45,9 @@ export const FEEDS_COLUMNS: readonly Column[] = [
 ];
 
 export const RETIRED_COLUMNS: readonly Column[] = [
-  s("run_id"), s("shop"), s("id"), s("market_country"), s("market_currency"), s("in_language"),
+  s("run_id"), s("shop"), s("id"), s("market_country"), s("market_currency"), s("in_language"), s("reason"),
   s("last_seen_feed_url"), s("last_seen_run_id"), s("last_seen_date_modified"),
-  s("retired_by_feed_fetch_id"), s("retired_by_feed_url"), s("retired_by_date_modified"), s("harvested_at"),
+  s("retired_by_feed_fetch_id"), s("retired_by_feed_url"), s("retired_by_date_modified"), s("retired_by_organization_sheet_url"), s("harvested_at"),
 ];
 
 export const TABLES: Record<"offers" | "shops" | "feeds" | "retired", readonly Column[]> = {

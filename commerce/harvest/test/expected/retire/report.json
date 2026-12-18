@@ -12,23 +12,27 @@
     "total": 1
   },
   "feeds": {
-    "total": 9,
+    "total": 10,
     "checks": {
+      "discarded": 1,
       "fetched": 2,
       "invalid": 1,
       "license_read_only": 2,
       "not_modified": 4
     },
     "by_verdict": {
-      "clean": 5,
+      "clean": 6,
       "invalid": 1,
       "warnings": 3
     },
     "by_license": {
       "CC-BY-NC-4.0": 1,
-      "CDLA-Permissive-2.0": 6,
+      "CDLA-Permissive-2.0": 7,
       "https://shop.example/pages/conditions": 1,
       "null": 1
+    },
+    "expires_at_not_advanced": {
+      "https://shop.example": 6
     }
   },
   "offers": {
@@ -38,7 +42,8 @@
       "de-eur": 1,
       "fr-eur": 1,
       "gb-gbp": 3
-    }
+    },
+    "dropped": {}
   },
   "retired": 1,
   "questions": []

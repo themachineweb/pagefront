@@ -38,10 +38,23 @@ loads this dataset to do them.
   column on every row from that file. Rows from a Feed with errors are
   kept, marked. A file that is no Feed at all, or fails Layer 1, produces
   no rows.
+- **The listed address is the identity.** A Feed is keyed by the address
+  its entry lists, whatever address answered ("Identity and host rules"
+  in [`feed.md`](../spec/feed.md#identity-and-host-rules)): a same-host
+  redirect is a note on the `feeds` row, and a Feed served from another
+  host is `invalid` and produces no row.
 - **The linking contract.** A Feed whose `provider` does not name the
   organization sheet back, by `@id` and `pagefront:sheetUrl`, is
   `discarded`, as "Linking contract" in
-  [`feed.md`](../spec/feed.md#linking-contract) says.
+  [`feed.md`](../spec/feed.md#linking-contract) says; so is a Feed whose
+  `pagefront:market` or `inLanguage` differs from the entry that named
+  it, the two being one shop's statements that disagree.
+- **Elements.** An entry of `dataFeedElement` without `@id` is no element
+  and a repeated `@id` is an error ("Element" in
+  [`feed.md`](../spec/feed.md#element)): neither gets a row, the first
+  entry of a repeat stands, and the run report counts both. The files of
+  a split set that disagree on `pagefront:coverage` are no set: none of
+  their elements gets a row, and the report counts them too.
 - **The license.** A Feed's `license` says what a consumer may do with its
   data and text ("License" in [`feed.md`](../spec/feed.md#license)). The
   harvester keeps the rows of a Feed whose `license` is in the recognized
@@ -82,11 +95,13 @@ every offer every listed shop publishes in its Feeds, as of the run. The
 - `feeds.jsonl`: one row per Feed file: the HTTP answer, the envelope,
   the market, the coverage, the license, the declared count, the lint
   verdict.
-- `retired.jsonl`: the offers a later complete Feed omitted, with the
-  fetch that proved the absence.
+- `retired.jsonl`: the offers a later complete Feed omitted, and the
+  offers a withdrawn Feed alone carried, each with the fetch that proved
+  it.
 - `report.json`: counts per outcome, per verdict, per license and per
-  market, what this run did to each file, and the questions the run
-  raised.
+  market, what this run did to each file, the files per shop whose
+  `expires_at` did not advance since the previous run, the elements that
+  got no row and why, and the questions the run raised.
   `report <run dir>` prints it.
 
 A file the run reads again gets a new `feeds` row and new offer rows. A
@@ -112,17 +127,26 @@ offer `@id`, the feeds it was last seen in and the run that saw it there.
 
 ## Retirement
 
-Retirement follows "Completeness" in [`feed.md`](../spec/feed.md#completeness).
-An offer last seen in a Feed is retired when a later Feed set from the
-same shop, market and language, declared `complete` by `dateModified`,
-omits it. Nothing is retired on the strength of a `partial` Feed, of a set
-with a file the run did not read (one skipped as fresh, or kept out by
-robots.txt; a file answered 304 counts as read, since the server says its
-content is the one on file), of a set with lint errors, or of an empty
-set; nothing is retired when the offer was seen this run in any file of
-that market and language. Instants are compared as instants, whatever
-offset or precision the publisher wrote. Where the spec is silent, the harvester
-retires nothing and writes the case to [`QUESTIONS.md`](QUESTIONS.md).
+Retirement follows "Completeness" in [`feed.md`](../spec/feed.md#completeness)
+and "Catalog feeds" in [`organization.md`](../spec/organization.md#catalog-feeds-any-role).
+An offer last seen in a Feed is retired, `omitted`, when a later Feed set
+from the same shop, market and language, declared `complete` by
+`dateModified`, omits it. `complete` is unconditional: an empty complete
+set states that the shop sells nothing in that market, and every offer of
+the market is retired. Nothing is retired on the strength of a `partial`
+Feed; of a set with a file whose extent is in doubt, a count that differs
+from the elements (FEED-E-006), an element without exactly one Offer
+(FEED-E-004), or a file that failed Layer 1, where an error on a row (a
+currency, a language) marks the row and leaves completeness standing; or
+of a set whose files differ in `generated_at`, two generations being no
+set, a file read from state counting when its `generated_at` matches the
+rest. An offer is retired, `withdrawn`, when the organization sheet no
+longer lists the Feed it alone was in, or lists no Feed where it listed
+some: the sheet fetch is the proof, and the Feed leaves the state. Nothing
+is retired when the offer was seen this run in any file of that market and
+language. Instants are compared as instants, whatever offset or precision
+the publisher wrote. Where the spec is silent, the harvester retires
+nothing and writes the case to [`QUESTIONS.md`](QUESTIONS.md).
 
 ## What a shop can expect
 
@@ -138,7 +162,9 @@ retires nothing and writes the case to [`QUESTIONS.md`](QUESTIONS.md).
   followed only onto the shop's own host; a TXT record may point elsewhere.
 - A conditional GET whenever the last answer carried an `ETag` or a
   `Last-Modified`, and no fetch of a Feed before its last `expires_at`
-  unless forced.
+  unless forced. A Feed answered again with an `expires_at` that did not
+  advance is counted in the run report, per shop: its publisher rebuilt
+  nothing since the previous run.
 
 ## License
 
@@ -167,8 +193,10 @@ harvester changes no spec; the answers come as their own pull requests.
 `test/fixture-shop.mjs`: a shop served from the files of `test/shop/`
 through an in-process `fetch`, with the entry point by each carrier in
 turn, an organization sheet, a complete Feed, a partial Feed, a split
-set, a file that fails Layer 1, a Feed with warnings and two Feeds whose
-license is outside the recognized set, one by identifier and one by URL. The scenarios in
+set, a file that fails Layer 1, a Feed with warnings, a Feed with a
+repeated element, a Feed whose language differs from its entry, and two
+Feeds whose license is outside the recognized set, one by identifier and
+one by URL. The scenarios in
 `test/scenarios.mjs` replay runs against it; `test/expected/` holds their
 tables and `node test/bless-expected.mjs` regenerates them, deliberately,
 after a change that alters the dataset. The layout follows

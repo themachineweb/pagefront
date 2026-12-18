@@ -67,7 +67,7 @@ test("two runs with the same clock and shop write identical bytes", async () => 
 test("first: one feed row per file, the split set's three files and their three offers, verdicts on the rows", async () => {
   const { result } = await replay("first");
   const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
-  assert.equal(feeds.length, 9);
+  assert.equal(feeds.length, 10);
   const gb = feeds.filter((f) => f.market_country === "GB");
   assert.equal(gb.length, 3);
   assert.deepEqual(gb.map((f) => f.listed_in), [
@@ -86,6 +86,14 @@ test("first: one feed row per file, the split set's three files and their three 
   const ca = feeds.find((f) => f.market_country === "CA");
   assert.equal(ca.lint_verdict, "warnings");
   assert.equal(ca.lint_rules, "FEED-W-001");
+  const de = feeds.find((f) => f.market_country === "DE");
+  assert.equal(de.lint_rules, "FEED-E-008", "the duplicate element is an error");
+  assert.equal(lines(join(result.dir, "offers.de-eur.jsonl")).length, 2, "the repeated element gets no row; the first entry stands");
+  assert.deepEqual(result.report.offers.dropped, { duplicate_id: 1 });
+  const pt = feeds.find((f) => f.feed_url.endsWith("pt-eur.pt.json"));
+  assert.equal(pt.outcome, "discarded", "the entry says pt and the Feed says pt-PT: one shop's statements disagree");
+  assert.match(pt.notes, /the entry says PT-EUR pt; the Feed says PT-EUR pt-PT/);
+  assert.ok(!existsSync(join(result.dir, "offers.pt-eur.jsonl")));
   assert.equal(lines(join(result.dir, "offers.ca-cad.jsonl")).map((l) => JSON.parse(l).lint_verdict)[0], "warnings");
   const us = feeds.find((f) => f.feed_url.endsWith("us-usd.en.json"));
   assert.equal(us.outcome, "invalid");
@@ -111,8 +119,8 @@ test("first: a Feed whose license is outside the recognized set is read-only: no
   const fr = feeds.find((f) => f.feed_url.endsWith("fr-eur.fr.json"));
   assert.equal(fr.license, "CDLA-Permissive-2.0");
   for (const line of lines(join(result.dir, "offers.fr-eur.jsonl"))) assert.equal(JSON.parse(line).feed_license, "CDLA-Permissive-2.0");
-  assert.deepEqual(result.report.feeds.checks, { fetched: 6, invalid: 1, license_read_only: 2 });
-  assert.deepEqual(result.report.feeds.by_license, { "CC-BY-NC-4.0": 1, "CDLA-Permissive-2.0": 6, "https://shop.example/pages/conditions": 1, null: 1 });
+  assert.deepEqual(result.report.feeds.checks, { discarded: 1, fetched: 6, invalid: 1, license_read_only: 2 });
+  assert.deepEqual(result.report.feeds.by_license, { "CC-BY-NC-4.0": 1, "CDLA-Permissive-2.0": 7, "https://shop.example/pages/conditions": 1, null: 1 });
   assert.equal(result.report.offers.total, 8, "the two read-only Feeds contribute no row");
 });
 
@@ -123,11 +131,12 @@ test("unchanged: a 304 leaves that feed's rows byte-identical to the previous ru
     assert.equal(read(result.dir, file), read(first, file), `${file} is the same bytes in both runs`);
   }
   assert.equal(result.report.offers.total, runs[0].result.report.offers.total, "the second run's offers are the first run's");
-  assert.deepEqual(result.report.feeds.checks, { invalid: 1, license_read_only: 2, not_modified: 6 });
+  assert.deepEqual(result.report.feeds.checks, { discarded: 1, invalid: 1, license_read_only: 2, not_modified: 6 });
+  assert.deepEqual(result.report.feeds.expires_at_not_advanced, { "https://shop.example": 6 }, "every file answered 304 past its expires_at: the publisher rebuilt none of them");
   const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
   const firstFeeds = lines(join(first, "feeds.jsonl")).map((l) => JSON.parse(l));
-  // The invalid file and the two read-only Feeds cache no row: each run writes its own row for them.
-  const readAgain = (url) => url.endsWith("us-usd.en.json") || url.endsWith("es-eur.es.json") || url.endsWith("it-eur.it.json");
+  // The invalid file, the discarded Feed and the two read-only Feeds cache no row: each run writes its own row for them.
+  const readAgain = (url) => url.endsWith("us-usd.en.json") || url.endsWith("pt-eur.pt.json") || url.endsWith("es-eur.es.json") || url.endsWith("it-eur.it.json");
   for (const f of feeds.filter((f) => !readAgain(f.feed_url))) {
     assert.deepEqual(f, firstFeeds.find((g) => g.feed_url === f.feed_url), `${f.feed_url}: the feeds row is the fetch that last read it`);
   }
@@ -137,22 +146,22 @@ test("unchanged: a 304 leaves that feed's rows byte-identical to the previous ru
   const before = JSON.parse(readFileSync(join(only.stateDir, "shop.example.json"), "utf8"));
   assert.deepEqual(afterSecond.offers, before.offers);
   for (const [url, feed] of Object.entries(before.feeds)) {
-    // The invalid file has no ETag to send and is fetched again; its failure count moves.
-    if (url.endsWith("us-usd.en.json")) continue;
+    // The invalid file and the discarded Feed have no ETag to send and are fetched again; their failure counts move.
+    if (url.endsWith("us-usd.en.json") || url.endsWith("pt-eur.pt.json")) continue;
     assert.deepEqual(afterSecond.feeds[url], feed, `${url}: the state is unchanged`);
   }
   const second = runs[1].shops[0].requests.filter((q) => q.url.includes("/feed/"));
-  assert.ok(second.every((q) => q.headers["if-none-match"] !== undefined || q.url.endsWith("us-usd.en.json")), "conditional headers on every feed the state knows, the read-only ones included");
+  assert.ok(second.every((q) => q.headers["if-none-match"] !== undefined || q.url.endsWith("us-usd.en.json") || q.url.endsWith("pt-eur.pt.json")), "conditional headers on every feed the state knows, the read-only ones included");
 });
 
 test("fresh: before expires_at nothing is fetched and the cached rows are written; forced, the files are fetched", async () => {
   const fresh = await replay("fresh");
-  assert.deepEqual(fresh.result.report.feeds.checks, { fresh: 6, invalid: 1, license_read_only: 2 });
+  assert.deepEqual(fresh.result.report.feeds.checks, { discarded: 1, fresh: 6, invalid: 1, license_read_only: 2 });
   assert.equal(fresh.result.report.offers.total, 8, "the snapshot carries every offer the shop publishes");
-  const readAgain = (url) => url.endsWith("us-usd.en.json") || url.endsWith("es-eur.es.json") || url.endsWith("it-eur.it.json");
-  assert.ok(!fresh.runs[1].shops[0].requests.some((q) => q.url.includes("/feed/") && !readAgain(q.url)), "a read-only Feed and an invalid file are asked again, conditionally; nothing else is");
+  const readAgain = (url) => url.endsWith("us-usd.en.json") || url.endsWith("pt-eur.pt.json") || url.endsWith("es-eur.es.json") || url.endsWith("it-eur.it.json");
+  assert.ok(!fresh.runs[1].shops[0].requests.some((q) => q.url.includes("/feed/") && !readAgain(q.url)), "a read-only Feed, a discarded Feed and an invalid file are asked again; nothing else is");
   const forced = await replay("forced");
-  assert.deepEqual(forced.result.report.feeds.checks, { invalid: 1, license_read_only: 2, not_modified: 6 });
+  assert.deepEqual(forced.result.report.feeds.checks, { discarded: 1, invalid: 1, license_read_only: 2, not_modified: 6 });
   assert.equal(forced.result.report.offers.total, 8);
 });
 
@@ -171,22 +180,99 @@ test("retire: a complete Feed that drops an offer retires it; the partial one th
   assert.equal(result.report.offers.total, 6);
 });
 
-test("errors-prove-nothing and empty-proves-nothing retire nothing and say why", async () => {
-  const errors = await replay("errors-prove-nothing");
-  assert.equal(errors.result.report.retired, 0);
-  assert.match(errors.result.report.questions.join("\n"), /lint errors; the set proves no absence/);
-  assert.equal(lines(join(errors.result.dir, "offers.fr-eur.jsonl")).map((l) => JSON.parse(l).lint_verdict)[0], "errors", "rows from a feed with errors are kept, marked");
-  const empty = await replay("empty-proves-nothing");
-  assert.equal(empty.result.report.retired, 0);
-  assert.match(empty.result.report.questions.join("\n"), /complete set is empty/);
+test("row-errors-retire: a currency error marks its row and the complete set still retires", async () => {
+  const { result } = await replay("row-errors-retire");
+  const retired = lines(join(result.dir, "retired.jsonl")).map((l) => JSON.parse(l));
+  assert.deepEqual(retired.map((r) => [r.id, r.reason]), [["https://shop.example/products/harbor-vest#product", "omitted"]]);
+  assert.equal(lines(join(result.dir, "offers.fr-eur.jsonl")).map((l) => JSON.parse(l).lint_verdict)[0], "errors", "the row is kept, marked");
+  assert.ok(!result.report.questions.some((q) => /proves no absence/.test(q)));
 });
 
-test("fresh-split-proves-nothing: a set with a file not read this run retires nothing", async () => {
+test("extent-errors-prove-nothing: a count that differs from the elements voids completeness", async () => {
+  const { result } = await replay("extent-errors-prove-nothing");
+  assert.equal(result.report.retired, 0);
+  assert.match(result.report.questions.join("\n"), /extent error \(FEED-E-006\); the set proves no absence/);
+  assert.equal(lines(join(result.dir, "offers.fr-eur.jsonl")).length, 1, "its rows are written, marked");
+});
+
+test("empty-retires: an empty complete Feed states that the shop sells nothing in the market, and every offer of it is retired", async () => {
+  const { result } = await replay("empty-retires");
+  const retired = lines(join(result.dir, "retired.jsonl")).map((l) => JSON.parse(l));
+  assert.deepEqual(retired.map((r) => r.id).sort(), ["https://shop.example/products/aurora-lamp#product", "https://shop.example/products/harbor-vest#product"]);
+  assert.ok(retired.every((r) => r.market_country === "FR" && r.reason === "omitted"));
+  assert.ok(!existsSync(join(result.dir, "offers.fr-eur.jsonl")));
+});
+
+test("fresh-split-proves-nothing: a set whose files differ in generated_at retires nothing", async () => {
   const { result } = await replay("fresh-split-proves-nothing");
-  assert.deepEqual(result.report.feeds.checks, { fetched: 1, fresh: 5, invalid: 1, license_read_only: 2 });
+  assert.deepEqual(result.report.feeds.checks, { discarded: 1, fetched: 1, fresh: 5, invalid: 1, license_read_only: 2 });
   assert.equal(lines(join(result.dir, "offers.gb-gbp.jsonl")).length, 2, "the two fresh splits contribute their cached rows; the re-read parent is empty");
   assert.equal(result.report.retired, 0);
-  assert.match(result.report.questions.join("\n"), /gb-gbp\.en\.json: a file of the set was not read this run/);
+  assert.match(result.report.questions.join("\n"), /gb-gbp\.en\.json: the files differ in generated_at .*; the set proves no absence/);
+});
+
+test("fresh-split-same-generation: files read from state with the same generated_at as the fetched one prove absence", async () => {
+  const { result } = await replay("fresh-split-same-generation");
+  assert.deepEqual(result.report.feeds.checks, { discarded: 1, fetched: 1, fresh: 5, invalid: 1, license_read_only: 2 });
+  const retired = lines(join(result.dir, "retired.jsonl")).map((l) => JSON.parse(l));
+  assert.deepEqual(retired.map((r) => [r.id, r.market_country, r.reason]), [["https://shop.example/products/aurora-lamp#product", "GB", "omitted"]]);
+  assert.equal(retired[0].retired_by_date_modified, "2026-01-02T00:00:00Z");
+});
+
+test("split-coverage-disagrees: files of a set that disagree on coverage are no set; no rows, nothing retired", async () => {
+  const { result } = await replay("split-coverage-disagrees");
+  assert.ok(!existsSync(join(result.dir, "offers.gb-gbp.jsonl")), "the invalid set produces no row");
+  const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l)).filter((f) => f.market_country === "GB");
+  assert.equal(feeds.length, 3);
+  for (const f of feeds) assert.match(f.notes ?? "", /the set disagrees on coverage \(complete, partial\); no rows/);
+  assert.deepEqual(result.report.offers.dropped, { duplicate_id: 1, set_invalid: 3 });
+  assert.equal(result.report.offers.total, 5);
+  assert.equal(result.report.retired, 0);
+});
+
+test("withdrawn: a Feed the organization sheet no longer lists is withdrawn, and its offers are retired on the sheet fetch", async () => {
+  const { result, stateDir } = await replay("withdrawn");
+  const retired = lines(join(result.dir, "retired.jsonl")).map((l) => JSON.parse(l));
+  assert.equal(retired.length, 1);
+  const [r] = retired;
+  assert.equal(r.id, "https://shop.example/products/aurora-lamp#product");
+  assert.equal(r.market_country, "CA");
+  assert.equal(r.reason, "withdrawn");
+  assert.equal(r.last_seen_feed_url, "https://shop.example/pagefront/commerce/feed/ca-cad.en.json");
+  assert.equal(r.retired_by_organization_sheet_url, "https://shop.example/pagefront/commerce/organization/shop.en.json");
+  assert.equal(r.retired_by_feed_fetch_id, null);
+  assert.equal(r.retired_by_feed_url, null);
+  const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
+  assert.ok(!feeds.some((f) => f.feed_url.endsWith("ca-cad.en.json")), "the withdrawn Feed has no row");
+  const state = JSON.parse(readFileSync(join(stateDir, "shop.example.json"), "utf8"));
+  assert.ok(!("https://shop.example/pagefront/commerce/feed/ca-cad.en.json" in state.feeds), "the withdrawn Feed leaves the state");
+  assert.ok(!result.report.questions.some((q) => /no longer listed/.test(q)));
+});
+
+test("nofeed-withdraws: a sheet that lists no Feed where it listed some withdraws every Feed", async () => {
+  const { result, stateDir } = await replay("nofeed-withdraws");
+  const shops = lines(join(result.dir, "shops.jsonl")).map((l) => JSON.parse(l));
+  assert.equal(shops[0].outcome, "no_feed");
+  const retired = lines(join(result.dir, "retired.jsonl")).map((l) => JSON.parse(l));
+  assert.equal(retired.length, 8, "two FR, two DE, three GB and one CA offer");
+  assert.ok(retired.every((r) => r.reason === "withdrawn" && r.retired_by_organization_sheet_url !== null));
+  assert.equal(lines(join(result.dir, "feeds.jsonl")).length, 0);
+  const state = JSON.parse(readFileSync(join(stateDir, "shop.example.json"), "utf8"));
+  assert.deepEqual(state.feeds, {});
+  assert.deepEqual(state.offers, {});
+});
+
+test("redirects: a same-host redirect is a note; a redirect off the listed host makes the Feed invalid", async () => {
+  const { result } = await replay("redirects");
+  const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
+  const fr = feeds.find((f) => f.feed_url.endsWith("fr-eur.fr.json"));
+  assert.equal(fr.outcome, "fetched");
+  assert.match(fr.notes, /served from https:\/\/shop\.example\/pagefront\/commerce\/feed\/fr-eur\.fr\.moved\.json/);
+  assert.equal(lines(join(result.dir, "offers.fr-eur.jsonl")).length, 2, "the identity is the listed address; the rows are kept under it");
+  const de = feeds.find((f) => f.feed_url.endsWith("de-eur.de.json"));
+  assert.equal(de.outcome, "invalid");
+  assert.match(de.notes, /served from another host, cdn\.shop\.example/);
+  assert.ok(!existsSync(join(result.dir, "offers.de-eur.jsonl")));
 });
 
 test("three-shops: one harvested by the robots carrier, one with no entry point, one with no feed", async () => {

@@ -115,7 +115,7 @@ One row per Feed file per run: the file an entry names and every split file reac
 | `shop` | provenance | STRING | the shop |
 | `feed_url` | provenance | STRING | the address fetched, as listed |
 | `listed_in` | provenance | STRING | the organization sheet that listed it, or the Feed whose `pagefront:availableFeeds` did |
-| `outcome` | provenance | STRING | `fetched`, `not_modified` (304), `fresh` (not fetched: before `expires_at`), `failed`, `invalid` (no Feed, or Layer 1 failed), `discarded` (the provider does not name the organization sheet back), `license_read_only` (the `license` is outside the recognized set, or absent: the Feed is read and produces no row), `robots_disallowed` |
+| `outcome` | provenance | STRING | `fetched`, `not_modified` (304), `fresh` (not fetched: before `expires_at`), `failed`, `invalid` (no Feed, or Layer 1 failed, or served from another host than the listed address), `discarded` (the provider does not name the organization sheet back, or the Feed's market or language differs from the entry that named it), `license_read_only` (the `license` is outside the recognized set, or absent: the Feed is read and produces no row), `robots_disallowed` |
 | `http_status` | provenance | INT64 | the status answered; null when nothing was fetched |
 | `etag` | provenance | STRING | the `ETag` answered, or the one on file |
 | `last_modified` | provenance | STRING | the `Last-Modified` answered, or the one on file |
@@ -134,11 +134,11 @@ One row per Feed file per run: the file an entry names and every split file reac
 | `lint_errors` | provenance | INT64 | the report's error count |
 | `lint_warnings` | provenance | INT64 | the report's warning count |
 | `lint_rules` | provenance | STRING | the rule ids that fired, sorted, space-separated |
-| `notes` | provenance | STRING | what the run noticed, `; `-separated: the Layer 1 messages of an invalid file, a provider mismatch, a license outside the recognized set, an entry whose market or language the Feed contradicts, a redirect |
+| `notes` | provenance | STRING | what the run noticed, `; `-separated: the Layer 1 messages of an invalid file, a provider mismatch, a license outside the recognized set, an entry whose market or language the Feed contradicts, a redirect, a set that disagrees on coverage, an `expires_at` that did not advance |
 
 ## `retired`
 
-One row per offer a later complete Feed omitted, per market and language, with the fetch that proved the absence. See "Retirement" in README.md.
+One row per offer retired, per market and language, with the fetch that proved it: a later complete Feed that omits the offer (`omitted`), or the organization sheet fetch that no longer lists the Feed the offer alone was in (`withdrawn`). See "Retirement" in README.md.
 
 | Column | Kind | Type | Source |
 |---|---|---|---|
@@ -148,10 +148,12 @@ One row per offer a later complete Feed omitted, per market and language, with t
 | `market_country` | content | STRING | the market the offer is retired from |
 | `market_currency` | content | STRING | its currency |
 | `in_language` | content | STRING | the language of the Feeds judged |
+| `reason` | provenance | STRING | `omitted` (a later complete Feed leaves it out) or `withdrawn` (the organization sheet no longer lists the Feed it was in) |
 | `last_seen_feed_url` | provenance | STRING | the Feed the offer was last seen in, for this market and language |
 | `last_seen_run_id` | provenance | STRING | the run that saw it there |
 | `last_seen_date_modified` | provenance | STRING | that Feed's `dateModified` as it stood then |
-| `retired_by_feed_fetch_id` | provenance | STRING | the `feeds` row of the complete Feed that omits it |
-| `retired_by_feed_url` | provenance | STRING | that Feed's address |
-| `retired_by_date_modified` | provenance | STRING | that Feed's `dateModified` |
+| `retired_by_feed_fetch_id` | provenance | STRING | `omitted`: the `feeds` row of the complete Feed that omits it; null when `withdrawn` |
+| `retired_by_feed_url` | provenance | STRING | `omitted`: that Feed's address; null when `withdrawn` |
+| `retired_by_date_modified` | provenance | STRING | `omitted`: that Feed's `dateModified`; null when `withdrawn` |
+| `retired_by_organization_sheet_url` | provenance | STRING | `withdrawn`: the address the organization sheet that no longer lists the Feed was fetched from; null when `omitted` |
 | `harvested_at` | provenance | STRING | the run's clock |

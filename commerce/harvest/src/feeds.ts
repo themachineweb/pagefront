@@ -30,12 +30,49 @@ export interface FeedFile {
   elementIds: string[] | null;
   /** True when the file's content is known as of this run: fetched, or answered 304 (the same content, by the server's word). */
   read: boolean;
-  /** The file's completeness, market, language and date as known: fetched now, or from state. */
+  /** The file's completeness, market, language, dates and lint result as known: fetched now, or from state. */
   coverage: string | null;
   market: Market | null;
   inLanguage: string | null;
   dateModified: string | null;
+  generatedAt: string | null;
   lintVerdict: FeedState["lintVerdict"];
+  /** The rule ids that fired, sorted, space-separated; null when none or unknown. */
+  lintRules: string | null;
+  /** The elements that got no row this fetch, by reason ("Element" in feed.md); empty when the file was not read. */
+  dropped: Record<string, number>;
+  /** True when this run read the file (200 or 304) and its `expires_at` did not move past the one on file: the publisher rebuilt nothing. */
+  expiresAtNotAdvanced: boolean;
+}
+
+/**
+ * The elements of a `dataFeedElement` value, by "Element" in feed.md: an
+ * entry without a string `@id` is no element and gets no row; the same
+ * `@id` twice is an error, the first entry stands and the repeat gets no
+ * row. Returns the elements kept and the count dropped by reason.
+ */
+export function partitionElements(value: unknown): { kept: Record<string, unknown>[]; dropped: Record<string, number> } {
+  const kept: Record<string, unknown>[] = [];
+  const dropped: Record<string, number> = {};
+  if (!Array.isArray(value)) return { kept, dropped };
+  const seen = new Set<string>();
+  const count = (k: string): void => {
+    dropped[k] = (dropped[k] ?? 0) + 1;
+  };
+  for (const entry of value) {
+    const id = typeof entry === "object" && entry !== null && !Array.isArray(entry) ? (entry as Record<string, unknown>)["@id"] : undefined;
+    if (typeof id !== "string" || id.trim() === "") {
+      count("no_id");
+      continue;
+    }
+    if (seen.has(id)) {
+      count("duplicate_id");
+      continue;
+    }
+    seen.add(id);
+    kept.push(entry as Record<string, unknown>);
+  }
+  return { kept, dropped };
 }
 
 /** One `pagefront:catalogFeed` entry with every file of its split set. */
@@ -111,14 +148,15 @@ function fromState(row: FeedRow, s: FeedState): void {
  * the provenance of every row stays the fetch that read it. A state from
  * before rows were cached has no cached row: the run's own row stands.
  */
-function fileFromState(row: FeedRow, s: FeedState, read: boolean): FeedFile {
+function fileFromState(row: FeedRow, s: FeedState, read: boolean, expiresAtNotAdvanced = false): FeedFile {
   const check = row.outcome;
-  if (s.row !== null) return { row: s.row, check, offers: s.rows, read, elementIds: s.elementIds, coverage: s.coverage, market: s.market, inLanguage: s.inLanguage, dateModified: s.dateModified, lintVerdict: s.lintVerdict };
-  return { row, check, offers: [], read, elementIds: s.elementIds, coverage: s.coverage, market: s.market, inLanguage: s.inLanguage, dateModified: s.dateModified, lintVerdict: s.lintVerdict };
+  const known = { coverage: s.coverage, market: s.market, inLanguage: s.inLanguage, dateModified: s.dateModified, generatedAt: s.generatedAt, lintVerdict: s.lintVerdict, lintRules: s.lintRules, dropped: {}, expiresAtNotAdvanced };
+  if (s.row !== null) return { row: s.row, check, offers: s.rows, read, elementIds: s.elementIds, ...known };
+  return { row, check, offers: [], read, elementIds: s.elementIds, ...known };
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
-const unread = (row: FeedRow, lintVerdict: FeedState["lintVerdict"] = null): FeedFile => ({ row, check: row.outcome, offers: [], read: false, elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict });
+const unread = (row: FeedRow, lintVerdict: FeedState["lintVerdict"] = null): FeedFile => ({ row, check: row.outcome, offers: [], read: false, elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, generatedAt: null, lintVerdict, lintRules: null, dropped: {}, expiresAtNotAdvanced: false });
 /** A failed fetch: the failure is counted and the expiry forgotten, so the next run tries again. */
 const failedState = (previous: FeedState | undefined): FeedState => ({ ...(previous ?? emptyFeedState()), expiresAt: null, consecutiveFailures: (previous?.consecutiveFailures ?? 0) + 1 });
 /** A Feed read and kept out of the dataset: nothing of it is cached for a later run to re-emit, and the next run reads it again. */
@@ -129,6 +167,7 @@ const keptOutState = (previous: FeedState | undefined, row: FeedRow): FeedState 
   lastModified: row.last_modified,
   license: row.license,
   lintVerdict: row.lint_verdict,
+  lintRules: row.lint_rules,
   row: null,
   rows: [],
   elementIds: [],
@@ -196,10 +235,26 @@ async function fetchFile(
     return finish(previous ? { ...fileFromState(row, previous, false), elementIds: null } : unread(row), previous ? splitsFromState(previous) : []);
   }
   row.http_status = got.response.status;
-  if (got.url !== url) notes.push(`served from ${got.url}`);
+  if (got.url !== url) {
+    // The listed address is the identity ("Identity and host rules" in feed.md): a same-host redirect is a note, a
+    // redirect to another host serves the Feed from a host other than the storefront's, and the Feed is invalid.
+    const servedHost = new URL(got.url).host;
+    if (servedHost !== new URL(url).host) {
+      row.outcome = "invalid";
+      row.lint_verdict = "invalid";
+      notes.push(`served from another host, ${servedHost} (${got.url}); the Feed's identity is its listed address and a Feed served off its host is invalid`);
+      state.feeds[url] = failedState(previous);
+      return finish(unread(row, "invalid"));
+    }
+    notes.push(`served from ${got.url}`);
+  }
+  /** `expires_at` did not move past the one on file: the publisher rebuilt nothing since the previous fetch. */
+  const stale = (expiresAt: string | null): boolean => previous?.expiresAt != null && expiresAt !== null && !isAfter(expiresAt, previous.expiresAt);
 
   if (got.response.status === 304 && previous) {
     fromState(row, previous);
+    // Counted for the report and never written on the row: the row of a 304 is the cached receipt of the fetch that read the file.
+    const notAdvanced = stale(previous.expiresAt);
     if (!isRecognizedFeedLicense(previous.license)) {
       // The same content, by the server's word, and the same license: kept out again.
       row.outcome = "license_read_only";
@@ -207,7 +262,7 @@ async function fetchFile(
       return finish(unread(row, previous.lintVerdict));
     }
     row.outcome = "not_modified";
-    return finish(fileFromState(row, previous, true), splitsFromState(previous));
+    return finish(fileFromState(row, previous, true, notAdvanced), splitsFromState(previous));
   }
   if (got.response.status !== 200) {
     row.outcome = "failed";
@@ -267,11 +322,17 @@ async function fetchFile(
     state.feeds[url] = keptOutState(previous, row);
     return finish(unread(row, verdict.verdict));
   }
+  // The entry and the Feed are one shop's two statements of the same Feed ("Feed entry" in feed.md): where they disagree, the Feed is discarded.
   if (!sameMarket(market, expected.market) || data.inLanguage !== expected.inLanguage) {
-    notes.push(`the entry says ${expected.market.addressCountry}-${expected.market.priceCurrency} ${expected.inLanguage}; the Feed says ${market.addressCountry}-${market.priceCurrency} ${data.inLanguage}`);
+    row.outcome = "discarded";
+    notes.push(`the entry says ${expected.market.addressCountry}-${expected.market.priceCurrency} ${expected.inLanguage}; the Feed says ${market.addressCountry}-${market.priceCurrency} ${data.inLanguage}; the Feed is discarded`);
+    state.feeds[url] = failedState(previous);
+    return finish(unread(row, verdict.verdict));
   }
+  const expiresAtNotAdvanced = stale(row.expires_at);
+  if (expiresAtNotAdvanced) notes.push("expires_at did not advance since the previous fetch");
 
-  const elements = Array.isArray(data.dataFeedElement) ? data.dataFeedElement : [];
+  const { kept: elements, dropped } = partitionElements(data.dataFeedElement);
   const offers = elements.map((element) =>
     flattenElement(element, {
       shop,
@@ -302,6 +363,7 @@ async function fetchFile(
     inLanguage: row.in_language,
     market,
     lintVerdict: verdict.verdict,
+    lintRules: row.lint_rules,
     lastSuccess: ctx.now,
     consecutiveFailures: 0,
     elementIds,
@@ -309,7 +371,7 @@ async function fetchFile(
     row,
     rows: offers,
   };
-  const file: FeedFile = { row, check: "fetched", offers, read: true, elementIds, coverage: row.coverage, market, inLanguage: row.in_language, dateModified: row.date_modified, lintVerdict: verdict.verdict };
+  const file: FeedFile = { row, check: "fetched", offers, read: true, elementIds, coverage: row.coverage, market, inLanguage: row.in_language, dateModified: row.date_modified, generatedAt: row.generated_at, lintVerdict: verdict.verdict, lintRules: row.lint_rules, dropped, expiresAtNotAdvanced };
   if (notes.length > 0) row.notes = notes.join("; ");
   return { file, splits };
 }

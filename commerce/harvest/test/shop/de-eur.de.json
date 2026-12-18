@@ -31,7 +31,7 @@
       "priceCurrency": "EUR"
     },
     "pagefront:coverage": "partial",
-    "numberOfItems": 2,
+    "numberOfItems": 3,
     "dataFeedElement": [
       {
         "@type": "Product",
@@ -128,6 +128,55 @@
             },
             "itemCondition": "https://schema.org/NewCondition",
             "url": "https://shop.example/products/harbor-vest"
+          }
+        ]
+      },
+      {
+        "@type": "Product",
+        "@id": "https://shop.example/products/aurora-lamp#product",
+        "pagefront:sheetUrl": "https://shop.example/pagefront/commerce/product/aurora-lamp.en.json",
+        "name": "Aurora Table Lamp",
+        "description": "A table lamp.",
+        "url": "https://shop.example/products/aurora-lamp",
+        "image": [
+          {
+            "@type": "ImageObject",
+            "contentUrl": "https://shop.example/images/aurora.jpg",
+            "url": "https://shop.example/images/aurora.jpg"
+          }
+        ],
+        "brand": {
+          "@type": "Brand",
+          "name": "Merchant"
+        },
+        "sku": "AUR-LAMP",
+        "gtin13": "4006381333931",
+        "material": "steel",
+        "dateModified": "2026-11-01T00:00:00Z",
+        "offers": [
+          {
+            "@type": "Offer",
+            "@id": "https://shop.example/products/aurora-lamp#offer",
+            "price": "129.00",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "areaServed": "DE",
+            "priceSpecification": [
+              {
+                "@type": "UnitPriceSpecification",
+                "price": "129.00",
+                "priceCurrency": "EUR",
+                "valueAddedTaxIncluded": true
+              }
+            ],
+            "seller": {
+              "@type": "Organization",
+              "@id": "https://shop.example/#org",
+              "name": "Merchant",
+              "url": "https://shop.example",
+              "pagefront:sheetUrl": "https://shop.example/pagefront/commerce/organization/shop.en.json"
+            },
+            "itemCondition": "https://schema.org/NewCondition"
           }
         ]
       }

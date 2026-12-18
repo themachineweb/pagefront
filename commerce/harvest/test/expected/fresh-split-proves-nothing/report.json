@@ -12,8 +12,9 @@
     "total": 1
   },
   "feeds": {
-    "total": 9,
+    "total": 10,
     "checks": {
+      "discarded": 1,
       "fetched": 1,
       "fresh": 5,
       "invalid": 1,
@@ -21,15 +22,17 @@
     },
     "by_verdict": {
       "clean": 5,
+      "errors": 1,
       "invalid": 1,
       "warnings": 3
     },
     "by_license": {
       "CC-BY-NC-4.0": 1,
-      "CDLA-Permissive-2.0": 6,
+      "CDLA-Permissive-2.0": 7,
       "https://shop.example/pages/conditions": 1,
       "null": 1
-    }
+    },
+    "expires_at_not_advanced": {}
   },
   "offers": {
     "total": 7,
@@ -38,12 +41,11 @@
       "de-eur": 2,
       "fr-eur": 2,
       "gb-gbp": 2
-    }
+    },
+    "dropped": {}
   },
   "retired": 0,
   "questions": [
-    "https://shop.example: https://shop.example/pagefront/commerce/feed/fr-eur.fr.json: a file of the set was not read this run; the set proves no absence",
-    "https://shop.example: https://shop.example/pagefront/commerce/feed/gb-gbp.en.json: a file of the set was not read this run; the set proves no absence",
-    "https://shop.example: https://shop.example/pagefront/commerce/feed/ca-cad.en.json: a file of the set was not read this run; the set proves no absence"
+    "https://shop.example: https://shop.example/pagefront/commerce/feed/gb-gbp.en.json: the files differ in generated_at (2026-01-02T00:00:00Z, 2026-01-01T00:00:00Z); the set proves no absence"
   ]
 }
