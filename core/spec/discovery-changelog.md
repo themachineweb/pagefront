@@ -6,6 +6,7 @@ The history of [`discovery.md`](discovery.md). Changes land under "Unreleased" a
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Clarification: any redirect from `/.well-known/pagefront` conforms; a failed carrier yields to the next.** "Entry point" said the resource answers `303 See Other`; it now says the resource answers a redirect whose `Location` is the root Sheet's URL, any 3xx status with a `Location` conforming and 303 RECOMMENDED, since the resource is no copy of the Sheet. A carrier whose target is no Sheet has failed, and the consumer moves to the next carrier; an origin has no root only when no carrier names one. Raised by the harvester (`commerce/harvest/QUESTIONS.md`, question 4).
 ### 0.3.0 — 2026-12-04
 
 Minor: the body link carrier is an addition. Dated with commerce release 0.7.0, the release in force when it ships.
