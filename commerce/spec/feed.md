@@ -87,7 +87,7 @@ A Feed declares its completeness in `pagefront:coverage`. There is no default: a
 
 **Errors and completeness.** A Feed with an error that bears on its extent is no `complete` Feed for a consumer, and the consumer retires nothing on it. The extent errors are a count that differs from the elements (FEED-E-006), an element without exactly one `Offer` (FEED-E-004), and a Layer 1 failure, which leaves the file's shape unknown. Every other error sits on the element that carries it and leaves completeness standing: an offer in another currency (FEED-E-003) or an element in another language (FEED-E-005) is a row the consumer marks or drops, and the set still states what the provider offers.
 
-**Splits.** Completeness is a property of the set. Each file of a split set ("Serving") carries `pagefront:coverage` for the whole set and `numberOfItems` for itself. An entry of `pagefront:availableFeeds` MAY carry `numberOfItems`, the count of the Feed it names, so that a consumer sizes the set before fetching it; a consumer that then fetches the Feed holds the Feed's own count as the count, and reports an entry that disagrees as stale (FEED-E-007, reserved). A split is a partition and no page: the files are unordered, and there is no cursor.
+**Splits.** Completeness is a property of the set. Each file of a split set ("Serving") carries `pagefront:coverage` for the whole set and `numberOfItems` for itself. An entry of `pagefront:availableFeeds` MAY carry `numberOfItems`, the count of the Feed it names, so that a consumer sizes the set before fetching it; a consumer that then fetches the Feed holds the Feed's own count as the count, and reports an entry that disagrees as stale (FEED-E-007, reserved). A split is a partition and no page: the files are unordered, and there is no cursor. The files of a set agree on `pagefront:coverage`, since the field describes the set; files that disagree are no set, and a consumer writes no row from them and retires nothing on them, as on a Feed with an extent error. Check: FEED-E-009 (reserved, for a linter that reads the files a set lists).
 
 ## Element
 
@@ -187,6 +187,7 @@ Codes are reserved here and defined under "Commerce Catalog Feed rules" in [`rul
 - **FEED-E-006** `numberOfItems` differing from the length of `dataFeedElement`.
 - **FEED-E-007** (reserved) `numberOfItems` on a `pagefront:availableFeeds` entry differing from the `numberOfItems` of the Feed it names; awaits a linter that reads the named Feed.
 - **FEED-E-008** the same element `@id` twice; supersedes FEED-W-002 since catalogue 0.29.0.
+- **FEED-E-009** (reserved) a file of a split set whose `pagefront:coverage` differs from another file's of the same set; awaits a linter that reads the files a set lists.
 - **FEED-W-001** an element `description` containing markup.
 - **FEED-W-002** (retired in catalogue 0.29.0) the same element `@id` twice, as a warning; FEED-E-008 reports it.
 - **FEED-W-003** `pagefront:coverage` `partial` with `description` absent or empty.
@@ -332,6 +333,7 @@ Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `numberOfIte
 - **A divergence rule across sheets.** A linter that reads both a Feed and its sheets could report an element whose price or availability disagrees with its sheet; the single-document linter cannot.
 - **The entry count across files.** FEED-E-007 is reserved for a linter that fetches the Feed a `pagefront:availableFeeds` entry names and compares the entry's `numberOfItems` with the Feed's own ("Completeness"); the single-document linter cannot.
 - **The entry's market and language against the Feed's.** ORG-E-010 is reserved for a linter that fetches the Feed a `pagefront:catalogFeed` entry names and compares the entry's `pagefront:market` and `inLanguage` with the Feed's own ("Feed entry"); the single-document linter cannot.
+- **Coverage across the files of a set.** FEED-E-009 is reserved for a linter that fetches the files a split set lists in `pagefront:availableFeeds` and compares their `pagefront:coverage` ("Completeness"); the single-document linter cannot.
 
 ## References
 
