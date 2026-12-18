@@ -23,8 +23,10 @@ test("report <run dir> prints the run's counts", async () => {
   assert.equal(out.status, 0, out.stderr);
   assert.match(out.stdout, /^Run 20260101T000000Z/);
   assert.match(out.stdout, /Shops: 1\n  harvested: 1/);
-  assert.match(out.stdout, /Feeds: 9\n  this run:\n    fetched: 6\n    invalid: 1\n    license_read_only: 2/);
-  assert.match(out.stdout, /  licenses:\n    CC-BY-NC-4.0: 1\n    CDLA-Permissive-2.0: 6/);
+  assert.match(out.stdout, /Feeds: 10\n  this run:\n    discarded: 1\n    fetched: 6\n    invalid: 1\n    license_read_only: 2/);
+  assert.match(out.stdout, /  licenses:\n    CC-BY-NC-4.0: 1\n    CDLA-Permissive-2.0: 7/);
+  assert.match(out.stdout, /Offers: 8\n/);
+  assert.match(out.stdout, /  dropped:\n    duplicate_id: 1/);
   assert.match(out.stdout, /Offers: 8/);
   assert.match(out.stdout, /Retired: 0/);
 });

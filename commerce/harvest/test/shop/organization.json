@@ -134,6 +134,15 @@
           "addressCountry": "ES",
           "priceCurrency": "EUR"
         }
+      },
+      {
+        "@type": "DataFeed",
+        "url": "https://shop.example/pagefront/commerce/feed/pt-eur.pt.json",
+        "inLanguage": "pt",
+        "pagefront:market": {
+          "addressCountry": "PT",
+          "priceCurrency": "EUR"
+        }
       }
     ],
     "email": "hello@shop.example",

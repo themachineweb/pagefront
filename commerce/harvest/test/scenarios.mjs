@@ -19,6 +19,7 @@ export const DAY10 = "2026-01-10T00:00:00Z";
 const FR = "/pagefront/commerce/feed/fr-eur.fr.json";
 const DE = "/pagefront/commerce/feed/de-eur.de.json";
 const GB = "/pagefront/commerce/feed/gb-gbp.en.json";
+const GB_B = "/pagefront/commerce/feed/gb-gbp.en/b.json";
 const ORG = "/pagefront/commerce/organization/shop.en.json";
 
 const first = { now: DAY1, shop: {} };
@@ -34,15 +35,30 @@ export const SCENARIOS = {
   forced: [first, { now: DAY5, shop: {}, force: true }],
   /** The complete feed drops the vest and the partial one drops it too: one retirement, from the complete feed. */
   retire: [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2.json", [DE]: "de-eur.de.v2.json" } } }],
-  /** The complete feed drops the vest and prices the lamp in another currency: lint errors prove no absence. */
-  "errors-prove-nothing": [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2-errors.json" } } }],
-  /** The complete feed comes back empty: an empty set proves no absence. */
-  "empty-proves-nothing": [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2-empty.json" } } }],
-  /** The split set's parent expires early and comes back empty while its splits stay fresh: an unread file proves no absence. */
+  /** The complete feed drops the vest and prices the lamp in another currency: a row error marks the row and the set still retires. */
+  "row-errors-retire": [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2-errors.json" } } }],
+  /** The complete feed drops the vest and miscounts its elements: an extent error voids completeness. */
+  "extent-errors-prove-nothing": [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2-count.json" } } }],
+  /** The complete feed comes back empty: the shop sells nothing in that market, and every offer of it is retired. */
+  "empty-retires": [first, { now: DAY10, shop: { versions: { [FR]: "fr-eur.fr.v2-empty.json" } } }],
+  /** The split set's parent expires early and comes back empty, of a later generation, while its splits stay fresh: the generations differ, and the set proves no absence. */
   "fresh-split-proves-nothing": [
     { now: DAY1, shop: { versions: { [GB]: "gb-gbp.en.short-expiry.json" } } },
     { now: DAY5, shop: { versions: { [GB]: "gb-gbp.en.v2.json" } } },
   ],
+  /** The same, with the parent rebuilt in the splits' generation: the set proves absence though two files were read from state. */
+  "fresh-split-same-generation": [
+    { now: DAY1, shop: { versions: { [GB]: "gb-gbp.en.short-expiry.json" } } },
+    { now: DAY5, shop: { versions: { [GB]: "gb-gbp.en.v3.json" } } },
+  ],
+  /** A split file that disagrees with its set on coverage: the set is invalid, no rows, nothing retired. */
+  "split-coverage-disagrees": [{ now: DAY1, shop: { versions: { [GB_B]: "gb-gbp.en.b.partial.json" } } }],
+  /** The organization sheet no longer lists the CA feed: it is withdrawn and its offer retired on the sheet fetch. */
+  withdrawn: [first, { now: DAY10, shop: { versions: { [ORG]: "organization-drop-ca.json" } } }],
+  /** The organization sheet lists no feed where it listed eight: every feed is withdrawn. */
+  "nofeed-withdraws": [first, { now: DAY10, shop: { versions: { [ORG]: "organization-nofeed.json" } } }],
+  /** A same-host redirect is a note; a redirect off the listed host makes the Feed invalid. */
+  redirects: [{ now: DAY1, shop: { redirects: { [FR]: "https://shop.example/pagefront/commerce/feed/fr-eur.fr.moved.json", [DE]: "https://cdn.shop.example/pagefront/commerce/feed/de-eur.de.json" } } }],
   /** Three shops in one list: the fixture shop by robots, one with no entry point, one whose sheet lists no feed. */
   "three-shops": [
     {
@@ -71,7 +87,7 @@ export async function replay(name, { parquet = false } = {}) {
   for (const step of SCENARIOS[name]) {
     const entries = step.shops ?? [{ line: "https://shop.example", shop: step.shop }];
     const shops = entries.map((e) => createShop(e.shop));
-    const byHost = (name) => shops.find((s) => name === s.host || name === `www.${s.host}` || name === `_pagefront.${s.host}`);
+    const byHost = (name) => shops.find((s) => name === s.host || name === `www.${s.host}` || name === `cdn.${s.host}` || name === `_pagefront.${s.host}`);
     const fetch = (url, init) => {
       const shop = byHost(new URL(url).host);
       if (!shop) throw new Error(`no fixture shop for ${url}`);

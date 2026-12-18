@@ -9,7 +9,7 @@ import { resolveTxt as dnsResolveTxt } from "node:dns/promises";
 import { join } from "node:path";
 import { resolveShop } from "./resolve.js";
 import { harvestFeeds, type FeedSet } from "./feeds.js";
-import { retire, recordSeen } from "./retire.js";
+import { retire, withdraw, recordSeen } from "./retire.js";
 import { loadState, saveState } from "./state.js";
 import { writeTable, type WrittenFile } from "./write.js";
 import { buildReport } from "./report.js";
@@ -49,6 +49,11 @@ export async function run(options: RunOptions): Promise<RunResult> {
   const retiredRows: RetiredRow[] = [];
   const questions: string[] = [];
   const checks: Record<string, number> = {};
+  const dropped: Record<string, number> = {};
+  const expiresAtNotAdvanced: Record<string, number> = {};
+  const drop = (k: string, n: number): void => {
+    if (n > 0) dropped[k] = (dropped[k] ?? 0) + n;
+  };
 
   for (const line of shops) {
     const resolved = await resolveShop(line, { fetch: fetchLike, resolveTxt });
@@ -60,20 +65,42 @@ export async function run(options: RunOptions): Promise<RunResult> {
       if (resolved.origin && resolved.robots) robots.set(resolved.origin, resolved.robots);
       sets = await harvestFeeds({ fetch: fetchLike, runId, now, force: options.force ?? false, pauseMs: options.pauseMs ?? 0, robots }, resolved, state);
       for (const set of sets) {
+        // The files of a split set agree on coverage, since the field describes the set; files that disagree are no
+        // set, and a consumer writes no row from them and retires nothing on them ("Splits" in feed.md).
+        const coverages = [...new Set(set.files.map((f) => f.coverage).filter((c): c is string => c !== null))].sort();
+        if (coverages.length > 1) {
+          const note = `the set disagrees on coverage (${coverages.join(", ")}); no rows`;
+          for (const f of set.files) {
+            drop("set_invalid", f.offers.length);
+            f.offers = [];
+            f.elementIds = null;
+            f.row.notes = f.row.notes === null ? note : `${f.row.notes}; ${note}`;
+            const s = state.feeds[f.row.feed_url];
+            if (s !== undefined) {
+              s.rows = [];
+              s.row = s.row === null ? null : f.row;
+            }
+          }
+          questions.push(`${resolved.shop}: ${set.entry.url}: ${note}`);
+        }
         for (const f of set.files) {
           feedRows.push(f.row);
           offerRows.push(...f.offers);
           checks[f.check] = (checks[f.check] ?? 0) + 1;
+          for (const [k, n] of Object.entries(f.dropped)) drop(k, n);
+          if (f.expiresAtNotAdvanced) expiresAtNotAdvanced[resolved.shop] = (expiresAtNotAdvanced[resolved.shop] ?? 0) + 1;
         }
       }
       const listed = new Set(sets.flatMap((s) => s.files.map((f) => f.row.feed_url)));
-      for (const url of Object.keys(state.feeds)) {
-        if (!listed.has(url)) questions.push(`${resolved.shop}: ${url} is in the state and no longer listed; its offers stay (QUESTIONS.md)`);
-      }
       const result = retire(state, previousFeeds, sets, runId, now);
       retiredRows.push(...result.retired);
       questions.push(...result.notes.map((n) => `${resolved.shop}: ${n}`));
+      retiredRows.push(...withdraw(state, previousFeeds, sets, listed, resolved.organizationSheetUrl ?? "", runId, now));
       recordSeen(state, sets, runId);
+      saveState(options.stateDir, state);
+    } else if (resolved.outcome === "no_feed" && Object.keys(state.feeds).length > 0) {
+      // The sheet lists no Feed where it listed some: every Feed is withdrawn ("Catalog feeds" in organization.md).
+      retiredRows.push(...withdraw(state, previousFeeds, [], new Set(), resolved.organizationSheetUrl ?? "", runId, now));
       saveState(options.stateDir, state);
     }
     for (const note of resolved.notes) questions.push(`${resolved.shop}: ${note}`);
@@ -113,7 +140,7 @@ export async function run(options: RunOptions): Promise<RunResult> {
   files.push(...writeTable(dir, "retired", "retired", retiredRows, parquet));
 
   const finishedAt = options.now ?? new Date().toISOString();
-  const report = buildReport({ runId, startedAt: now, finishedAt, shops: shopRows, feeds: feedRows, checks, offers: offerRows, retired: retiredRows, questions });
+  const report = buildReport({ runId, startedAt: now, finishedAt, shops: shopRows, feeds: feedRows, checks, expiresAtNotAdvanced, offers: offerRows, dropped, retired: retiredRows, questions });
   writeFileSync(join(dir, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   return { runId, dir, report, files };
 }

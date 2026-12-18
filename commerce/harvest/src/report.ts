@@ -9,6 +9,8 @@ import type { FeedRow, OfferRow, RetiredRow, RunReport, ShopOutcome, ShopRow } f
 
 const SHOP_OUTCOMES: ShopOutcome[] = ["harvested", "no_feed", "no_entry_point", "unreachable", "organization_invalid", "robots_disallowed"];
 
+const sorted = (o: Record<string, number>): Record<string, number> => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+
 function count<T>(rows: readonly T[], by: (r: T) => string | null): Record<string, number> {
   const out: Record<string, number> = {};
   for (const r of rows) {
@@ -26,7 +28,11 @@ export function buildReport(input: {
   feeds: readonly FeedRow[];
   /** What this run did to each file, by outcome. */
   checks: Record<string, number>;
+  /** Per shop, the files read this run whose `expires_at` did not advance. */
+  expiresAtNotAdvanced: Record<string, number>;
   offers: readonly OfferRow[];
+  /** The elements that got no row, by reason. */
+  dropped: Record<string, number>;
   retired: readonly RetiredRow[];
   questions: readonly string[];
 }): RunReport {
@@ -46,8 +52,9 @@ export function buildReport(input: {
       checks: Object.fromEntries(Object.entries(input.checks).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
       by_verdict: count(input.feeds, (f) => f.lint_verdict),
       by_license: count(input.feeds, (f) => f.license),
+      expires_at_not_advanced: sorted(input.expiresAtNotAdvanced),
     },
-    offers: { total: input.offers.length, by_market: byMarket },
+    offers: { total: input.offers.length, by_market: byMarket, dropped: sorted(input.dropped) },
     retired: input.retired.length,
     questions: [...input.questions],
   };
@@ -69,8 +76,16 @@ export function renderReport(r: RunReport): string {
   for (const [k, v] of Object.entries(r.feeds.by_verdict)) lines.push(`    ${k}: ${v}`);
   lines.push("  licenses:");
   for (const [k, v] of Object.entries(r.feeds.by_license ?? {})) lines.push(`    ${k}: ${v}`);
+  if (Object.keys(r.feeds.expires_at_not_advanced ?? {}).length > 0) {
+    lines.push("  expires_at not advanced since the previous run, per shop:");
+    for (const [k, v] of Object.entries(r.feeds.expires_at_not_advanced)) lines.push(`    ${k}: ${v}`);
+  }
   lines.push(`Offers: ${r.offers.total}`);
   for (const [k, v] of Object.entries(r.offers.by_market)) lines.push(`  ${k}: ${v}`);
+  if (Object.keys(r.offers.dropped ?? {}).length > 0) {
+    lines.push("  dropped:");
+    for (const [k, v] of Object.entries(r.offers.dropped)) lines.push(`    ${k}: ${v}`);
+  }
   lines.push(`Retired: ${r.retired}`);
   if (r.questions.length > 0) {
     lines.push("Questions raised:");

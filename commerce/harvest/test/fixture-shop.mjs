@@ -16,7 +16,9 @@
  *
  * Every file answers with an ETag and honours If-None-Match with a 304.
  * `versions` swaps the file a path serves (`{ "/pagefront/commerce/feed/fr-eur.fr.json": "fr-eur.fr.v2.json" }`);
- * `statuses` forces a status on a path; `robots` replaces robots.txt.
+ * `statuses` forces a status on a path; `redirects` answers a path with a 302 to the
+ * address given (`cdn.<host>` serves the same files, for a redirect off the listed host);
+ * `robots` replaces robots.txt.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -41,6 +43,8 @@ const FILES = {
   "/pagefront/commerce/feed/ca-cad.en.json": "ca-cad.en.json",
   "/pagefront/commerce/feed/it-eur.it.json": "it-eur.it.json",
   "/pagefront/commerce/feed/es-eur.es.json": "es-eur.es.json",
+  "/pagefront/commerce/feed/pt-eur.pt.json": "pt-eur.pt.json",
+  "/pagefront/commerce/feed/fr-eur.fr.moved.json": "fr-eur.fr.json",
 };
 
 export function fileText(name) {
@@ -49,7 +53,7 @@ export function fileText(name) {
 
 const etagOf = (text) => `"${createHash("sha256").update(text).digest("hex").slice(0, 16)}"`;
 
-export function createShop({ carrier = "well-known", versions = {}, statuses = {}, robots, host = "shop.example" } = {}) {
+export function createShop({ carrier = "well-known", versions = {}, statuses = {}, redirects = {}, robots, host = "shop.example" } = {}) {
   const origin = `https://${host}`;
   const organizationUrl = `${origin}/pagefront/commerce/organization/shop.en.json`;
   const requests = [];
@@ -71,9 +75,11 @@ export function createShop({ carrier = "well-known", versions = {}, statuses = {
     requests.push({ url, headers });
     const u = new URL(url);
     if (u.host === `www.${host}`) return respond(301, "", { location: `${origin}${u.pathname}${u.search}` });
-    if (u.host !== host || u.protocol !== "https:") throw new Error(`fixture shop: no route to ${url}`);
+    // `cdn.<host>` serves the same files: a redirect there is a Feed served off its listed host.
+    if ((u.host !== host && u.host !== `cdn.${host}`) || u.protocol !== "https:") throw new Error(`fixture shop: no route to ${url}`);
     const path = u.pathname;
     if (path in statuses) return respond(statuses[path], "forced");
+    if (u.host === host && path in redirects) return respond(302, "", { location: redirects[path] });
     if (path === "/") return respond(200, fileText("index.html"), { "content-type": "text/html" });
     if (path === "/robots.txt") return respond(200, robotsText(), { "content-type": "text/plain" });
     if (path === "/.well-known/pagefront") {

@@ -9,14 +9,21 @@ own pull request, and the entry then records it.
    Feed the organization sheet no longer lists. For now: its offers stay,
    its state stays, and the run report names it. Should answer: "Catalog
    feeds" in `organization.md`, or "Completeness" in `feed.md`, whether
-   an unlisted Feed retires the offers it alone carried.
+   an unlisted Feed retires the offers it alone carried. Answered
+   2026-12-18 with question 16: a Feed no longer listed is withdrawn
+   ("Catalog feeds" in `organization.md`); the offers it alone carried
+   are retired, reason `withdrawn`, citing the organization sheet fetch
+   in `retired_by_organization_sheet_url`, and the Feed leaves the state.
 2. **A newer complete set that is shorter with no explanation.** A later
    `complete` set omits offers the earlier one carried. For now: the
    harvester retires them as "Completeness" says, when the set has no
    lint errors and is not empty. An empty `complete` set retires nothing.
    Should answer: "Completeness" in `feed.md`, whether an empty complete
    set means every offer is gone, and whether a drop a consumer would
-   call implausible needs a guard the spec names.
+   call implausible needs a guard the spec names. Answered 2026-12-18:
+   `complete` is unconditional, an empty complete set retires every
+   offer of its market, and the spec sets no guard; the empty-set
+   exception is gone.
 3. **A complete Feed with lint errors.** The set declares `complete` and
    a file reports errors, FEED-E-006 among them, the one that tells a
    truncated download from a small catalogue. For now: the set proves no
@@ -24,7 +31,12 @@ own pull request, and the entry then records it.
    this case fails FEED-E-003 until the published linter ships
    FEED-E-006; move it to FEED-E-006 then. Should answer:
    "Completeness" in `feed.md`, whether a consumer may retire on a Feed
-   that fails a rule.
+   that fails a rule. Answered 2026-12-18: an error that bears on the
+   Feed's extent (FEED-E-006, FEED-E-004, a Layer 1 failure) voids
+   completeness; every other error marks its row and the set still
+   retires. The fixtures cover a currency error (retires) and a count
+   mismatch (proves nothing); FEED-E-006 fires in the workspace linter,
+   catalogue 0.28.0 and later.
 4. **The entry point answers 301, 302, 307 or 308, or names something
    that is no sheet.** The spec says `/.well-known/pagefront` answers
    303 with the root sheet's URL. For now: any redirect is followed and
@@ -44,7 +56,10 @@ own pull request, and the entry then records it.
    fetched Feed's data block says another. For now: the Feed's own values
    stand, the rows go in the Feed's market file, and the `feeds` row
    carries a note. Should answer: "Feed entry" in `feed.md`, which one
-   governs and whether the mismatch is a reason to discard.
+   governs and whether the mismatch is a reason to discard. Answered
+   2026-12-18: the two are one shop's statements and they disagree; the
+   Feed is `discarded`, with the reason on its `feeds` row, and it
+   produces no row.
 7. **No `expires_at` on a Feed.** For now: the Feed is fetched on every
    run, conditionally when it can be. Should answer: "Envelope" in
    `feed.md`, whether a Feed without `expires_at` may be fetched at will
@@ -55,14 +70,18 @@ own pull request, and the entry then records it.
    and produces no rows. `expires_at` is counted from the file's most recent
    rebuild and advances on every rebuild, while `generated_at` moves only
    with content, so a Feed whose `expires_at` stops advancing is one its
-   publisher has stopped rebuilding. The harvester's change lands in its
-   own pull request, keeping conditional GET regardless, and the run
-   report then counts per shop the Feeds whose `expires_at` did not
-   advance since the previous run.
+   publisher has stopped rebuilding. The harvester keeps conditional GET
+   regardless, and its run report counts per shop the Feeds read this run
+   whose `expires_at` did not advance since the previous run
+   (`feeds.expires_at_not_advanced`); a Feed declaring a release whose
+   schema leaves the field optional is still judged by that schema.
 8. **A split file whose coverage differs from the parent's.** The spec
    says each file of a set carries the set's coverage. For now: the set
    is `complete` only when every file says so. Should answer: "Splits" in
-   `feed.md`, what a consumer does when the files disagree.
+   `feed.md`, what a consumer does when the files disagree. Answered
+   2026-12-18: files that disagree on coverage are no set; none of their
+   elements gets a row, nothing is retired on them, each `feeds` row
+   says so, and the report counts the elements dropped (`set_invalid`).
 9. **Which robots group governs.** For now: the group for
    `pagefront-harvest`, else `*`, on the sheet and feed paths, longest
    match wins, and a disallow on the root sheet's path stops the shop.
@@ -74,7 +93,9 @@ own pull request, and the entry then records it.
     state and the rows are keyed by the address the entry names, and a
     redirect is a note on the `feeds` row. Should answer: "Identity and
     host rules" in `feed.md`, whether the final address or the listed
-    one is the identity.
+    one is the identity. Answered 2026-12-18: the listed address is the
+    identity; a same-host redirect stays a note, and a Feed served from
+    another host is `invalid` and produces no row.
 11. **`pagefront:availableFeeds` entries for another market or
     language.** A Feed lists siblings the organization sheet does not.
     For now: not followed, since the organization sheet's entry is the
@@ -102,7 +123,11 @@ own pull request, and the entry then records it.
     answered 304 counts as read; every other unfetched file still
     contributes its cached rows to the snapshot and makes the set prove
     no absence. Should answer: "Splits" in `feed.md`, whether
-    completeness holds across files fetched at different times.
+    completeness holds across files fetched at different times. Answered
+    2026-12-18: every file of a set carries the same `generated_at`, and
+    completeness holds over files whose values match whatever time each
+    was fetched: a set read partly from state proves absence when the
+    generations match, and proves nothing, with a note, when they differ.
 14. **Which address the provider names.** "Linking contract" says the
     Feed's `provider.pagefront:sheetUrl` names the organization sheet.
     For now: the address the sheet was fetched from and its envelope
@@ -112,7 +137,13 @@ own pull request, and the entry then records it.
 15. **An element with no `@id`, or an `@id` twice.** For now: a row is
     written for each, and only an element with an `@id` is tracked for
     retirement, once. Should answer: "Element" in `feed.md`, whether a
-    row without the join key is an element at all.
+    row without the join key is an element at all. Answered 2026-12-18:
+    an entry without `@id` is no element and a repeated `@id` is an
+    error (FEED-E-008); neither gets a row, the first entry of a repeat
+    stands, and the report counts both (`offers.dropped`).
 16. **A shop that listed Feeds and lists none now.** For now: the shop is
     `no_feed`, its state is left as it was and nothing is retired.
     Should answer: "Catalog feeds" in `organization.md`, with question 1.
+    Answered 2026-12-18 with question 1: every Feed the state holds is
+    withdrawn, its offers retired as `withdrawn` on the sheet fetch, and
+    the state emptied.

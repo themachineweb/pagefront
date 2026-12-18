@@ -21,6 +21,7 @@ export function emptyFeedState(): FeedState {
     inLanguage: null,
     market: null,
     lintVerdict: null,
+    lintRules: null,
     lastSuccess: null,
     consecutiveFailures: 0,
     elementIds: [],

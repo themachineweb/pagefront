@@ -25,7 +25,7 @@ for (const carrier of ["well-known", "robots", "dns"]) {
     assert.equal(r.organizationSheetUrl, ORGANIZATION_URL);
     assert.equal(r.organizationId, "https://shop.example/#org");
     assert.equal(r.organizationRelease, "0.7.0");
-    assert.equal(r.entries.length, 7);
+    assert.equal(r.entries.length, 8);
     assert.deepEqual(r.entries[0], { url: "https://shop.example/pagefront/commerce/feed/fr-eur.fr.json", inLanguage: "fr", market: { addressCountry: "FR", priceCurrency: "EUR" } });
   });
 }
