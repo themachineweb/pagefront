@@ -175,6 +175,7 @@ Platforms fetch their own format from a URL, so the Feed URL is not the URL a me
 
 - The organization sheet references its Feeds in `pagefront:catalogFeed`, an array of feed entries, beside `hasOfferCatalog` ("Catalog feeds" in [`organization.md`](organization.md#catalog-feeds-any-role)). It is the sheet's fourth admitted outbound edge, on the ground `hasOfferCatalog` stands on: the list is short and stable, one entry per market and language, and what changes daily lives in the Feed. Check: ORG-W-014 (an entry off the sheet's host).
 - A consumer follows a feed entry by its `url`. The fetched Feed's `provider.@id` MUST equal the organization sheet's data-block `@id`, by exact string, and its `provider.pagefront:sheetUrl` MUST name that sheet; its `pagefront:market` and `inLanguage` MUST equal the entry's, member by member and by exact string. On a mismatch the consumer discards the Feed: the entry and the Feed are the same storefront's statements, and a consumer acts on neither where they disagree.
+- `pagefront:availableFeeds` is navigation within the set the organization sheet lists. A consumer follows an entry of it to a split of the Feed it is reading, the same market and language, and otherwise only to a Feed the organization sheet's `pagefront:catalogFeed` names. A sibling for another market or language that the organization sheet does not list is no statement of the shop's, and a consumer does not follow it. Check: FEED-W-006 (reserved, for a linter that reads the organization sheet).
 - Every element's `@id` MUST equal the `@id` of a Product Sheet on the Feed's host, and its `pagefront:sheetUrl` MUST be on that host. The Feed never introduces a product the storefront has no sheet for: it restates, it publishes nothing of its own.
 - A consumer holding both prefers the sheet. Where an element and its sheet disagree (a price, an availability), the sheet is the publisher's statement and the Feed is stale; the consumer uses the sheet and MAY report the Feed's `generated_at`.
 
@@ -222,6 +223,7 @@ Codes are reserved here and defined under "Commerce Catalog Feed rules" in [`rul
 - **FEED-W-003** `pagefront:coverage` `partial` with `description` absent or empty.
 - **FEED-W-004** `license` outside the recognized set, the value named; consumers read the Feed and redistribute none of it.
 - **FEED-W-005** `license` with the form of an SPDX identifier that the SPDX License List does not register.
+- **FEED-W-006** (reserved) an entry of `pagefront:availableFeeds` for another market or language that the organization sheet's `pagefront:catalogFeed` does not list; awaits a linter that reads the organization sheet.
 - **ORG-W-014**, on the Organization Sheet: a `pagefront:catalogFeed` entry whose `url` is off the sheet's host.
 - **ORG-E-010** (reserved), on the Organization Sheet: a `pagefront:catalogFeed` entry whose `pagefront:market` or `inLanguage` differs from the Feed fetched at its `url`; awaits a linter that reads the named Feed.
 
@@ -366,6 +368,7 @@ Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `numberOfIte
 - **The entry's market and language against the Feed's.** ORG-E-010 is reserved for a linter that fetches the Feed a `pagefront:catalogFeed` entry names and compares the entry's `pagefront:market` and `inLanguage` with the Feed's own ("Feed entry"); the single-document linter cannot.
 - **Coverage across the files of a set.** FEED-E-009 is reserved for a linter that fetches the files a split set lists in `pagefront:availableFeeds` and compares their `pagefront:coverage` ("Completeness"); the single-document linter cannot.
 - **One generation across the files of a set.** FEED-E-010 is reserved for a linter that fetches the files a split set lists in `pagefront:availableFeeds` and compares their `generated_at` ("Completeness"); the single-document linter cannot.
+- **Siblings the organization sheet does not list.** FEED-W-006 is reserved for a linter that reads the organization sheet a Feed's `provider` names and reports an entry of `pagefront:availableFeeds`, for another market or language, that its `pagefront:catalogFeed` does not list ("Linking contract"); the single-document linter cannot.
 
 ## References
 

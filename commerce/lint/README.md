@@ -41,7 +41,7 @@ legacy draft line (format 0.9): 75 product rules (`PDP-E-001` to `PDP-E-026`, `P
 (`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
 `COL-W-008`; `COL-W-003` is reserved), 29 review rules (`REV-E-001` to
 `REV-E-017`, `REV-W-001` to `REV-W-012`) and 11 catalog feed rules (`FEED-E-001` to
-`FEED-E-006`, `FEED-E-008`, `FEED-W-001`, `FEED-W-003` to `FEED-W-005`; `FEED-E-007`, `FEED-E-009` and `FEED-E-010` are reserved and
+`FEED-E-006`, `FEED-E-008`, `FEED-W-001`, `FEED-W-003` to `FEED-W-005`; `FEED-E-007`, `FEED-E-009`, `FEED-E-010` and `FEED-W-006` are reserved and
 `FEED-W-002` retired), each defined in
 [`rules.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/rules.md)
 with its target, check, message and remediation. Every report carries the
