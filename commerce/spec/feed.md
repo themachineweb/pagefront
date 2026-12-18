@@ -68,7 +68,7 @@ Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateMod
 - **`pagefront:availableFeeds`**: the sibling Feeds of the same storefront, for other markets, other languages and the splits of a large catalogue, as feed entries; the Feed-level analogue of `pagefront:availableLanguages`. An entry MAY carry `numberOfItems`, the count of the Feed it names ("Completeness").
 - **`dataFeedElement`**: the elements ("Element"), as an array. It MAY be empty; an empty `complete` Feed states that the provider sells nothing in the market ("Completeness").
 
-**Feed entry.** The one reference shape, used by `pagefront:availableFeeds` here and by `pagefront:catalogFeed` on the organization sheet: `{ "@type": "DataFeed", "url", "inLanguage", "pagefront:market" }`, all four required. An entry in `pagefront:availableFeeds` MAY add `numberOfItems`; the organization sheet's entry carries the four members and nothing else. No entry-level term is minted.
+**Feed entry.** The one reference shape, used by `pagefront:availableFeeds` here and by `pagefront:catalogFeed` on the organization sheet: `{ "@type": "DataFeed", "url", "inLanguage", "pagefront:market" }`, all four required. An entry in `pagefront:availableFeeds` MAY add `numberOfItems`; the organization sheet's entry carries the four members and nothing else. No entry-level term is minted. The entry and the Feed it names are one storefront's two statements of the same Feed, and they agree: a fetched Feed whose `pagefront:market` or `inLanguage` differs from the entry that named it is discarded by the consumer ("Linking contract"). Check: ORG-E-010 (reserved, for a linter that reads the named Feed).
 
 Delta feeds are outside this version: platforms ingest full feeds, and a mode nobody consumes yet earns no terms ("Decisions and their grounds").
 
@@ -171,7 +171,7 @@ Platforms fetch their own format from a URL, so the Feed URL is not the URL a me
 ## Linking contract
 
 - The organization sheet references its Feeds in `pagefront:catalogFeed`, an array of feed entries, beside `hasOfferCatalog` ("Catalog feeds" in [`organization.md`](organization.md#catalog-feeds-any-role)). It is the sheet's fourth admitted outbound edge, on the ground `hasOfferCatalog` stands on: the list is short and stable, one entry per market and language, and what changes daily lives in the Feed. Check: ORG-W-014 (an entry off the sheet's host).
-- A consumer follows a feed entry by its `url`. The fetched Feed's `provider.@id` MUST equal the organization sheet's data-block `@id`, by exact string, and its `provider.pagefront:sheetUrl` MUST name that sheet; on a mismatch the consumer discards the Feed.
+- A consumer follows a feed entry by its `url`. The fetched Feed's `provider.@id` MUST equal the organization sheet's data-block `@id`, by exact string, and its `provider.pagefront:sheetUrl` MUST name that sheet; its `pagefront:market` and `inLanguage` MUST equal the entry's, member by member and by exact string. On a mismatch the consumer discards the Feed: the entry and the Feed are the same storefront's statements, and a consumer acts on neither where they disagree.
 - Every element's `@id` MUST equal the `@id` of a Product Sheet on the Feed's host, and its `pagefront:sheetUrl` MUST be on that host. The Feed never introduces a product the storefront has no sheet for: it restates, it publishes nothing of its own.
 - A consumer holding both prefers the sheet. Where an element and its sheet disagree (a price, an availability), the sheet is the publisher's statement and the Feed is stale; the consumer uses the sheet and MAY report the Feed's `generated_at`.
 
@@ -191,6 +191,7 @@ Codes are reserved here and defined under "Commerce Catalog Feed rules" in [`rul
 - **FEED-W-002** (retired in catalogue 0.29.0) the same element `@id` twice, as a warning; FEED-E-008 reports it.
 - **FEED-W-003** `pagefront:coverage` `partial` with `description` absent or empty.
 - **ORG-W-014**, on the Organization Sheet: a `pagefront:catalogFeed` entry whose `url` is off the sheet's host.
+- **ORG-E-010** (reserved), on the Organization Sheet: a `pagefront:catalogFeed` entry whose `pagefront:market` or `inLanguage` differs from the Feed fetched at its `url`; awaits a linter that reads the named Feed.
 
 The envelope's version fields, the market and feed-entry shapes, the one-offer rule, and the presence and type of `pagefront:coverage` and `numberOfItems` are enforced by the schema at Layer 1, so this catalogue has no envelope rules of its own; a `release` the manifest does not list, or one that bundles no Catalog Feed schema, is a Layer 1 report.
 
@@ -330,6 +331,7 @@ Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `numberOfIte
 
 - **A divergence rule across sheets.** A linter that reads both a Feed and its sheets could report an element whose price or availability disagrees with its sheet; the single-document linter cannot.
 - **The entry count across files.** FEED-E-007 is reserved for a linter that fetches the Feed a `pagefront:availableFeeds` entry names and compares the entry's `numberOfItems` with the Feed's own ("Completeness"); the single-document linter cannot.
+- **The entry's market and language against the Feed's.** ORG-E-010 is reserved for a linter that fetches the Feed a `pagefront:catalogFeed` entry names and compares the entry's `pagefront:market` and `inLanguage` with the Feed's own ("Feed entry"); the single-document linter cannot.
 
 ## References
 

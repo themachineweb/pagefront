@@ -37,7 +37,7 @@ Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec
 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0, and the
 legacy draft line (format 0.9): 75 product rules (`PDP-E-001` to `PDP-E-026`, `PDP-W-001` to
 `PDP-W-041`, `PDP-W-045` to `PDP-W-052`, `PDP-I-001`; `PDP-W-015` is retired), 22 organization rules (`ORG-E-001` to
-`ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-014`; `ORG-W-009` is reserved), 15 collection rules
+`ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-014`; `ORG-W-009` and `ORG-E-010` are reserved), 15 collection rules
 (`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
 `COL-W-008`; `COL-W-003` is reserved), 29 review rules (`REV-E-001` to
 `REV-E-017`, `REV-W-001` to `REV-W-012`) and 9 catalog feed rules (`FEED-E-001` to
