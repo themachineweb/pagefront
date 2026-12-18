@@ -28,6 +28,7 @@ One row per Feed element: one offer of one variant in one market, every file of 
 | `feed_generated_at` | provenance | STRING | the Feed's envelope `generated_at` |
 | `feed_expires_at` | provenance | STRING | the Feed's envelope `expires_at` |
 | `feed_coverage` | provenance | STRING | the Feed's `pagefront:coverage`; null on a release whose schema has no such field |
+| `feed_license` | provenance | STRING | the Feed's `license`, the license this row is redistributable under; every row comes from a Feed whose license is in the recognized set ("License" in `feed.md`) |
 | `harvested_at` | provenance | STRING | the run's clock |
 | `lint_verdict` | provenance | STRING | `clean`, `warnings` or `errors`; a file that is `invalid` produces no row |
 | `release` | provenance | STRING | the Feed's envelope `release`, the release it was judged by |
@@ -114,7 +115,7 @@ One row per Feed file per run: the file an entry names and every split file reac
 | `shop` | provenance | STRING | the shop |
 | `feed_url` | provenance | STRING | the address fetched, as listed |
 | `listed_in` | provenance | STRING | the organization sheet that listed it, or the Feed whose `pagefront:availableFeeds` did |
-| `outcome` | provenance | STRING | `fetched`, `not_modified` (304), `fresh` (not fetched: before `expires_at`), `failed`, `invalid` (no Feed, or Layer 1 failed), `discarded` (the provider does not name the organization sheet back), `robots_disallowed` |
+| `outcome` | provenance | STRING | `fetched`, `not_modified` (304), `fresh` (not fetched: before `expires_at`), `failed`, `invalid` (no Feed, or Layer 1 failed), `discarded` (the provider does not name the organization sheet back), `license_read_only` (the `license` is outside the recognized set, or absent: the Feed is read and produces no row), `robots_disallowed` |
 | `http_status` | provenance | INT64 | the status answered; null when nothing was fetched |
 | `etag` | provenance | STRING | the `ETag` answered, or the one on file |
 | `last_modified` | provenance | STRING | the `Last-Modified` answered, or the one on file |
@@ -127,12 +128,13 @@ One row per Feed file per run: the file an entry names and every split file reac
 | `market_country` | content | STRING | `pagefront:market.addressCountry` |
 | `market_currency` | content | STRING | `pagefront:market.priceCurrency` |
 | `coverage` | content | STRING | `pagefront:coverage` |
+| `license` | content | STRING | `license`, as the Feed carries it; null where the Feed states none |
 | `number_of_items` | content | INT64 | `numberOfItems`, as declared |
 | `lint_verdict` | provenance | STRING | `clean`, `warnings`, `errors` or `invalid` |
 | `lint_errors` | provenance | INT64 | the report's error count |
 | `lint_warnings` | provenance | INT64 | the report's warning count |
 | `lint_rules` | provenance | STRING | the rule ids that fired, sorted, space-separated |
-| `notes` | provenance | STRING | what the run noticed, `; `-separated: the Layer 1 messages of an invalid file, a provider mismatch, an entry whose market or language the Feed contradicts, a redirect |
+| `notes` | provenance | STRING | what the run noticed, `; `-separated: the Layer 1 messages of an invalid file, a provider mismatch, a license outside the recognized set, an entry whose market or language the Feed contradicts, a redirect |
 
 ## `retired`
 

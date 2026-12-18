@@ -53,7 +53,7 @@ The keys of a Sheet's envelope where they apply, so that Layer 1 reuses its chec
 
 ## Data block
 
-Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateModified`, `pagefront:market`, `pagefront:coverage`, `numberOfItems`, `dataFeedElement`. Optional: `description`, `pagefront:availableFeeds`.
+Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateModified`, `license`, `pagefront:market`, `pagefront:coverage`, `numberOfItems`, `dataFeedElement`. Optional: `description`, `pagefront:availableFeeds`.
 
 - **`@context`**: the array form `["https://schema.org", {"pagefront": "https://themachineweb.org/pagefront/vocabulary/"}, "https://themachineweb.org/pagefront/vocabulary/context.jsonld"]`, as every Feed uses `pagefront:market`; the schema requires the array form carrying the inline prefix object or the context document. See "How to use this vocabulary" in [`vocabulary.md`](vocabulary.md#how-to-use-this-vocabulary).
 - **`@type`**: `"DataFeed"`.
@@ -62,6 +62,7 @@ Required: `@context`, `@type`, `@id`, `name`, `inLanguage`, `provider`, `dateMod
 - **`inLanguage`**: one language per Feed, a BCP 47 tag. Every element's `name` and `description` are in it. Check: FEED-E-005 (an element declaring another language).
 - **`provider`**: the publishing organization, in the organization-reference shape (`@type`, `@id`, `pagefront:sheetUrl` required; `name` and `url` recommended, `name` so that a mapping needs no second fetch for a seller name). The organization sheet is on the Feed's host. Check: FEED-E-001.
 - **`dateModified`**: when the Feed's content last changed.
+- **`license`**: the license under which the merchant publishes the Feed's data and text: an SPDX license identifier (`https://spdx.org/licenses/`; letters, digits, hyphens and periods) or an absolute `https` URL to a license text. Free text is refused at Layer 1. The grant is explicit: no license is granted by publishing, by this specification or by implication, and a Feed without the field fails Layer 1. The value is the merchant's own statement, written where they made it; the Feed restates what the merchant published and grants nothing of its own. The recommended value, the recognized set and what any other value means are in "License". Checks: FEED-W-004 (a value outside the recognized set), FEED-W-005 (an identifier the SPDX License List does not register).
 - **`pagefront:market`**: `{ "addressCountry": "FR", "priceCurrency": "EUR" }`, an ISO 3166-1 alpha-2 code and an ISO 4217 code, nothing else, no `@type`. One market per Feed: every element's offer is the offer for that country, priced in that currency. Check: FEED-E-003 (an offer in another currency).
 - **`pagefront:coverage`**: `"complete"` or `"partial"`, with no default. `complete`: every sellable offer of `provider` in `pagefront:market` and `inLanguage` is an element, the price-on-request and the priceless unavailable offers included ("Element"). `partial`: the provider knowingly left offers out, and `description` says which. The rule and what a consumer does with it are in "Completeness". Check: FEED-W-003 (`partial` with no `description`).
 - **`numberOfItems`**: the number of elements in this file, a non-negative integer equal to the length of `dataFeedElement`. Derived from the array when the file is written, never typed. Check: FEED-E-006.
@@ -177,6 +178,31 @@ Platforms fetch their own format from a URL, so the Feed URL is not the URL a me
 - Every element's `@id` MUST equal the `@id` of a Product Sheet on the Feed's host, and its `pagefront:sheetUrl` MUST be on that host. The Feed never introduces a product the storefront has no sheet for: it restates, it publishes nothing of its own.
 - A consumer holding both prefers the sheet. Where an element and its sheet disagree (a price, an availability), the sheet is the publisher's statement and the Feed is stale; the consumer uses the sheet and MAY report the Feed's `generated_at`.
 
+## License
+
+`license` on the data block states what a consumer may do with the Feed's data and text. This specification names licenses and writes none: the value is an SPDX license identifier or an absolute `https` URL to a license text, and no license text enters this document or the repository beyond identifiers and links.
+
+**Recommended value: `CDLA-Permissive-2.0`**, the Community Data License Agreement Permissive 2.0. It is written for data: it grants the use, modification and sharing of the Data; it has no attribution clause, its one condition being that the agreement text travels with Data that is shared on; and it states that Results computed from the Data, an index or a model among them, are bound by nothing in it. A merchant with no reason to choose otherwise writes it.
+
+**The recognized set.** Four identifiers permit indexing and redistribution of the Feed's data and text:
+
+- `CDLA-Permissive-2.0`
+- `CC0-1.0`
+- `CC-BY-4.0`
+- `ODC-By-1.0`
+
+Any other value, identifier or URL, means a consumer MAY read the Feed and MUST NOT redistribute its content. A Feed that states no license, under a release whose schema leaves the field optional, is read in the same way. The set is stated here and nowhere else, and it changes by pull request; the linter and the harvester read it from one shared constant, `RECOGNIZED_FEED_LICENSES` of `@pagefront/lint-commerce`. Checks: FEED-W-004 (a value outside the set, the value named), FEED-W-005 (a value with the form of an SPDX identifier that the SPDX License List does not register).
+
+**Scope.** The license covers the Feed's data and text, the descriptions included. Images and other media the Feed references are linked and never copied: the license does not cover them, and the shop's ordinary terms apply to them.
+
+## Consumers
+
+Three rules bind a consumer whatever the Feed's license. They are conformance to this specification; they are no license terms, and no license text is edited to carry them.
+
+- A consumer MUST NOT present a value from a Feed past its `expires_at` as current ("Envelope").
+- A consumer MUST carry the Feed's provenance, the shop, the Feed's address and its `generated_at`, with any element it redistributes.
+- A consumer MUST NOT present a Feed's `description` as its own text.
+
 ## Rules
 
 Codes are reserved here and defined under "Commerce Catalog Feed rules" in [`rules.md`](rules.md), with their fixtures, since catalogue 0.27.0; the two lists are kept identical. Every rule applies from release 0.7.0 and never to the legacy line, which has no Catalog Feed.
@@ -194,10 +220,12 @@ Codes are reserved here and defined under "Commerce Catalog Feed rules" in [`rul
 - **FEED-W-001** an element `description` containing markup.
 - **FEED-W-002** (retired in catalogue 0.29.0) the same element `@id` twice, as a warning; FEED-E-008 reports it.
 - **FEED-W-003** `pagefront:coverage` `partial` with `description` absent or empty.
+- **FEED-W-004** `license` outside the recognized set, the value named; consumers read the Feed and redistribute none of it.
+- **FEED-W-005** `license` with the form of an SPDX identifier that the SPDX License List does not register.
 - **ORG-W-014**, on the Organization Sheet: a `pagefront:catalogFeed` entry whose `url` is off the sheet's host.
 - **ORG-E-010** (reserved), on the Organization Sheet: a `pagefront:catalogFeed` entry whose `pagefront:market` or `inLanguage` differs from the Feed fetched at its `url`; awaits a linter that reads the named Feed.
 
-The envelope's version fields, the market and feed-entry shapes, the one-offer rule, and the presence and type of `pagefront:coverage` and `numberOfItems` are enforced by the schema at Layer 1, so this catalogue has no envelope rules of its own; a `release` the manifest does not list, or one that bundles no Catalog Feed schema, is a Layer 1 report.
+The envelope's version fields, the market and feed-entry shapes, the one-offer rule, the presence and type of `pagefront:coverage` and `numberOfItems`, and the presence and form of `license` are enforced by the schema at Layer 1, so this catalogue has no envelope rules of its own; a `release` the manifest does not list, or one that bundles no Catalog Feed schema, is a Layer 1 report.
 
 ## Mapping tables
 
@@ -316,7 +344,7 @@ Five, each with a Schema.org gap as the trigger; the definitions are in [`vocabu
 - `pagefront:availableFeeds`, on the Feed: `workTranslation` is language alone, and `hasPart` would make a split Feed look like membership; the siblings are peers. Value: an array of feed entries.
 - `pagefront:isBundle`, on a Feed element only: Schema.org has no bundle flag on `Product`, and the Product Sheet states bundling as a relationship (`bundle_component`), which a row cannot carry. Derived by the Feed producer; never on a Product Sheet.
 
-Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `numberOfItems` (see "Decisions and their grounds" for its domain), `inventoryLevel`, `url`, `inLanguage`; `pagefront:sheetUrl` already exists.
+Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `numberOfItems` (see "Decisions and their grounds" for its domain), `license` ("License"), `inventoryLevel`, `url`, `inLanguage`; `pagefront:sheetUrl` already exists.
 
 ## Decisions and their grounds
 

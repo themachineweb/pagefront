@@ -26,6 +26,7 @@
       "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
     },
     "dateModified": "2026-12-04T18:00:00Z",
+    "license": "https://www.nittoknitwear.com/pages/conditions-generales-de-ventes",
     "pagefront:market": {
       "addressCountry": "FR",
       "priceCurrency": "EUR"

@@ -11,6 +11,7 @@ const PROV = {
   feed_generated_at: "2026-01-01T00:00:00Z",
   feed_expires_at: "2026-01-08T00:00:00Z",
   feed_coverage: "complete",
+  feed_license: "CDLA-Permissive-2.0",
   harvested_at: "2026-01-01T00:00:00Z",
   lint_verdict: "clean",
   release: "0.7.0",

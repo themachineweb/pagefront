@@ -25,6 +25,7 @@
       "pagefront:sheetUrl": "https://shop.example/pagefront/commerce/organization/shop.en.json"
     },
     "dateModified": "2026-01-01T00:00:00Z",
+    "license": "CDLA-Permissive-2.0",
     "pagefront:market": {
       "addressCountry": "US",
       "priceCurrency": "USD"

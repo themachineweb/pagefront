@@ -15,6 +15,7 @@ export interface RowProvenance {
   feed_generated_at: string | null;
   feed_expires_at: string | null;
   feed_coverage: string | null;
+  feed_license: string | null;
   harvested_at: string;
   lint_verdict: LintVerdict;
   release: string;

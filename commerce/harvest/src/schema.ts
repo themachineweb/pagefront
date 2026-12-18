@@ -16,7 +16,7 @@ const i = (name: string): Column => ({ name, type: "INT64" });
 const b = (name: string): Column => ({ name, type: "BOOLEAN" });
 
 export const OFFERS_COLUMNS: readonly Column[] = [
-  s("shop"), s("feed_url"), s("feed_fetch_id"), s("feed_generated_at"), s("feed_expires_at"), s("feed_coverage"),
+  s("shop"), s("feed_url"), s("feed_fetch_id"), s("feed_generated_at"), s("feed_expires_at"), s("feed_coverage"), s("feed_license"),
   s("harvested_at"), s("lint_verdict"), s("release"),
   s("id"), s("type"), s("sheet_url"), s("name"), s("description"), s("url"), s("image"), s("brand"),
   s("sku"), s("gtin"), s("gtin13"), s("mpn"), s("product_id"), s("is_variant_of"),
@@ -40,7 +40,7 @@ export const SHOPS_COLUMNS: readonly Column[] = [
 export const FEEDS_COLUMNS: readonly Column[] = [
   s("feed_fetch_id"), s("run_id"), s("shop"), s("feed_url"), s("listed_in"), s("outcome"), i("http_status"),
   s("etag"), s("last_modified"), s("harvested_at"), s("release"), s("generated_at"), s("expires_at"),
-  s("date_modified"), s("in_language"), s("market_country"), s("market_currency"), s("coverage"),
+  s("date_modified"), s("in_language"), s("market_country"), s("market_currency"), s("coverage"), s("license"),
   i("number_of_items"), s("lint_verdict"), i("lint_errors"), i("lint_warnings"), s("lint_rules"), s("notes"),
 ];
 

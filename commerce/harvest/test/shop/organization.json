@@ -116,6 +116,24 @@
           "addressCountry": "CA",
           "priceCurrency": "CAD"
         }
+      },
+      {
+        "@type": "DataFeed",
+        "url": "https://shop.example/pagefront/commerce/feed/it-eur.it.json",
+        "inLanguage": "it",
+        "pagefront:market": {
+          "addressCountry": "IT",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "DataFeed",
+        "url": "https://shop.example/pagefront/commerce/feed/es-eur.es.json",
+        "inLanguage": "es",
+        "pagefront:market": {
+          "addressCountry": "ES",
+          "priceCurrency": "EUR"
+        }
       }
     ],
     "email": "hello@shop.example",

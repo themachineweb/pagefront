@@ -233,7 +233,10 @@ element's `dateModified` says so. The Feed declares its coverage
 one jumper, and the Feed's description says so. Its `numberOfItems` is 5,
 the length of its element array. A Feed derived from every product sheet
 of the shop would declare `complete`, and a consumer could then retire an
-offer that a later Feed omits.
+offer that a later Feed omits. Its `license` is the address of the shop's
+terms of sale: the merchant has chosen no license for the Feed's data, so
+the Feed names the shop's own terms and a consumer reads it and
+redistributes none of it, which the linter's FEED-W-004 says.
 
 Each element is a `Product` carrying the variant's own `@id` from the
 product sheet (`#size-s` to `#size-xxl`), the join key back to the sheet,
@@ -352,3 +355,9 @@ workshop has weekday hours on the FAQ and no address on any page read, so
   and `numberOfItems` 5, and its description says the other products of
   the catalogue are left out. No other value changed, and the envelope is
   unchanged.
+- **2026-12-18** — the Catalog Feed carries `license`, the address of the
+  shop's terms of sale (`/pages/conditions-generales-de-ventes`, linked
+  from the storefront's footer, read 2026-12-18): the merchant has chosen
+  no license for the Feed's data, so the Feed names the shop's own terms,
+  and the linter's FEED-W-004 says consumers read it and redistribute none
+  of it. No other value changed, and the envelope is unchanged.

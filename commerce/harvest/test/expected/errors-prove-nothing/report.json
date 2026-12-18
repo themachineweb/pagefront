@@ -12,17 +12,24 @@
     "total": 1
   },
   "feeds": {
-    "total": 7,
+    "total": 9,
     "checks": {
       "fetched": 1,
       "invalid": 1,
+      "license_read_only": 2,
       "not_modified": 5
     },
     "by_verdict": {
       "clean": 4,
       "errors": 1,
       "invalid": 1,
-      "warnings": 1
+      "warnings": 3
+    },
+    "by_license": {
+      "CC-BY-NC-4.0": 1,
+      "CDLA-Permissive-2.0": 6,
+      "https://shop.example/pages/conditions": 1,
+      "null": 1
     }
   },
   "offers": {

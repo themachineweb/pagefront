@@ -42,6 +42,13 @@ loads this dataset to do them.
   organization sheet back, by `@id` and `pagefront:sheetUrl`, is
   `discarded`, as "Linking contract" in
   [`feed.md`](../spec/feed.md#linking-contract) says.
+- **The license.** A Feed's `license` says what a consumer may do with its
+  data and text ("License" in [`feed.md`](../spec/feed.md#license)). The
+  harvester keeps the rows of a Feed whose `license` is in the recognized
+  set, read from `RECOGNIZED_FEED_LICENSES` of `@pagefront/lint-commerce`,
+  the one copy of the set; a Feed with any other value, or none, is
+  `license_read_only`: its `feeds` row carries the value and the reason,
+  it produces no offer row, and the run report counts it.
 
 ## Running it
 
@@ -73,11 +80,13 @@ every offer every listed shop publishes in its Feeds, as of the run. The
 - `shops.jsonl`: one row per shop: the host it answers from, the carrier
   that answered, the organization sheet, the outcome.
 - `feeds.jsonl`: one row per Feed file: the HTTP answer, the envelope,
-  the market, the coverage, the declared count, the lint verdict.
+  the market, the coverage, the license, the declared count, the lint
+  verdict.
 - `retired.jsonl`: the offers a later complete Feed omitted, with the
   fetch that proved the absence.
-- `report.json`: counts per outcome, per verdict and per market, what
-  this run did to each file, and the questions the run raised.
+- `report.json`: counts per outcome, per verdict, per license and per
+  market, what this run did to each file, and the questions the run
+  raised.
   `report <run dir>` prints it.
 
 A file the run reads again gets a new `feeds` row and new offer rows. A
@@ -95,7 +104,7 @@ tests check it by row count, columns and values.
 
 State lives in `state/<shop host>.json`: per feed URL, the last `ETag`,
 `Last-Modified`, `generated_at`, `expires_at`, `dateModified`,
-`numberOfItems`, `pagefront:coverage`, lint verdict, last successful
+`numberOfItems`, `pagefront:coverage`, `license`, lint verdict, last successful
 fetch, consecutive failures, the element ids, the split files it listed,
 and the `feeds` row and offer rows of the fetch that last read it; per
 offer `@id`, the feeds it was last seen in and the run that saw it there.
@@ -134,10 +143,15 @@ retires nothing and writes the case to [`QUESTIONS.md`](QUESTIONS.md).
 ## License
 
 The harvester's code is Apache 2.0, like the lint packages; see
-[`LICENSE`](LICENSE). The rows of a dataset restate what each shop
-published, and each shop's own terms govern that content. The repository
-sets no license for a dataset built from them; that is an open question in
-[`QUESTIONS.md`](QUESTIONS.md).
+[`LICENSE`](LICENSE). The dataset's license is the set of its Feeds'
+licenses: every `feeds` row carries the Feed's `license` and every
+`offers` row its `feed_license`, and a row is redistributable under that
+license, row by row. Every row in the dataset comes from a Feed whose
+license is in the recognized set of "License" in
+[`feed.md`](../spec/feed.md#license), the four identifiers that permit
+indexing and redistribution; a Feed outside the set is read and kept out
+of the dataset, with its reason on its `feeds` row. The content of every
+row belongs to the shop that published it.
 
 ## Spec gaps
 
@@ -153,7 +167,8 @@ harvester changes no spec; the answers come as their own pull requests.
 `test/fixture-shop.mjs`: a shop served from the files of `test/shop/`
 through an in-process `fetch`, with the entry point by each carrier in
 turn, an organization sheet, a complete Feed, a partial Feed, a split
-set, a file that fails Layer 1 and a Feed with warnings. The scenarios in
+set, a file that fails Layer 1, a Feed with warnings and two Feeds whose
+license is outside the recognized set, one by identifier and one by URL. The scenarios in
 `test/scenarios.mjs` replay runs against it; `test/expected/` holds their
 tables and `node test/bless-expected.mjs` regenerates them, deliberately,
 after a change that alters the dataset. The layout follows

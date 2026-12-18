@@ -46,9 +46,11 @@ const errorsAt = (doc, release) => {
   return errorsFor(at);
 };
 
-const FEED_RULES = ["feed-e-001", "feed-e-002", "feed-e-003", "feed-e-004", "feed-e-005", "feed-e-006", "feed-e-008", "feed-w-001", "feed-w-003"];
+const FEED_RULES = ["feed-e-001", "feed-e-002", "feed-e-003", "feed-e-004", "feed-e-005", "feed-e-006", "feed-e-008", "feed-w-001", "feed-w-003", "feed-w-004", "feed-w-005"];
 // The head rejects what FEED-E-004 reports: no offer, several, an AggregateOffer.
 const SCHEMA_REFUSES = new Set(["feed-e-004/fires-none.json", "feed-e-004/fires-several.json", "feed-e-004/fires-aggregate.json"]);
+// The head (0.2.0) requires `license`, which the frozen 0.1.0 leaves optional: a Feed without one is FEED-W-004's case at release 0.7.0 and a Layer 1 report at the head.
+const HEAD_REFUSES = new Set(["feed-w-004/fires-absent.json"]);
 
 let checked = 0;
 for (const rule of [...FEED_RULES, "org-w-014"]) {
@@ -63,17 +65,18 @@ for (const rule of [...FEED_RULES, "org-w-014"]) {
       } else if (SCHEMA_REFUSES.has(`${rule}/${file}`)) assert.ok(errors.some(([p]) => p.startsWith("/data/dataFeedElement/0/offers")), JSON.stringify(errors));
       else {
         assert.deepEqual(errors, [], `${rule}/${file}`);
-        // Every feed fixture carries pagefront:coverage and numberOfItems, which the head (0.2.0, the 0.8.0 row) requires.
-        if (rule.startsWith("feed-")) assert.deepEqual(errorsAt(doc, "0.8.0"), [], `${rule}/${file} against the head`);
+        // Every feed fixture carries pagefront:coverage, numberOfItems and license, which the head (0.2.0, the 0.8.0 row) requires.
+        if (HEAD_REFUSES.has(`${rule}/${file}`)) assert.deepEqual(errorsAt(doc, "0.8.0"), [["/data", "required"]], `${rule}/${file} fails the head for want of license`);
+        else if (rule.startsWith("feed-")) assert.deepEqual(errorsAt(doc, "0.8.0"), [], `${rule}/${file} against the head`);
       }
     });
   }
 }
-test("the Layer 1 check covered every fixture of the ten rules", () => {
-  assert.ok(checked >= 27, `${checked} fixtures`);
+test("the Layer 1 check covered every fixture of the twelve rules", () => {
+  assert.ok(checked >= 33, `${checked} fixtures`);
 });
 
-test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates the worked example, which lints clean", () => {
+test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates the worked example, whose one finding is its read-only license", () => {
   assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/feed/v0.2.0.json");
   assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.7.0").sheets.feed, "0.1.0");
   assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.8.0").sheets.feed, "0.2.0");
@@ -84,12 +87,13 @@ test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates t
   assert.equal(feed.data.numberOfItems, 5);
   assert.equal(feed.data["pagefront:coverage"], "partial", "the case has one product sheet; the shop sells more");
   assert.match(feed.data.description, /partiel/);
+  assert.equal(feed.data.license, "https://www.nittoknitwear.com/pages/conditions-generales-de-ventes", "the merchant has not chosen a license: the Feed names the shop's own terms");
   const result = underTestManifest(() => validateAndLint(feed, OPTS));
   assert.equal(result.layer, 2);
-  assert.deepEqual(result.report.summary, { errors: 0, warnings: 0, info: 0, rules_fired: [] });
+  assert.deepEqual(result.report.summary, { errors: 0, warnings: 1, info: 0, rules_fired: ["FEED-W-004"] }, "a license outside the recognized set is the one finding");
   assert.equal(result.report.release, "0.7.0");
   assert.equal(result.report.sheet_spec_version, "0.1.0");
-  assert.equal(result.report.catalogue_version, "0.29.0");
+  assert.equal(result.report.catalogue_version, "0.30.0");
 });
 
 test("schema head: a Feed is no Sheet; the envelope has no page", () => {
@@ -206,6 +210,24 @@ test("schema head: the data block declares its coverage and counts its elements"
   assert.deepEqual(errorsAt(entry, "0.8.0"), [["/data/pagefront:availableFeeds/0/numberOfItems", "minimum"]]);
 });
 
+test("schema head: license is required, an SPDX identifier or an absolute https URL", () => {
+  assert.ok(HEAD.$defs.dataBlock.required.includes("license"), "license is in the data block's required list");
+  const doc = example();
+  delete doc.data.license;
+  assert.deepEqual(errorsAt(doc, "0.8.0"), [["/data", "required"]], "the head requires license");
+  assert.deepEqual(errorsAt(doc, "0.7.0"), [], "the frozen 0.1.0 leaves it optional");
+  for (const good of ["CDLA-Permissive-2.0", "CC0-1.0", "CC-BY-4.0", "ODC-By-1.0", "LicenseRef-Shop-Terms", "https://merchant.com/legal/catalog-license"]) {
+    const d = example();
+    d.data.license = good;
+    assert.deepEqual(errorsAt(d, "0.8.0"), [], good);
+  }
+  for (const [bad, keyword] of [["", "pattern"], ["All rights reserved", "pattern"], ["GPL-2.0+", "pattern"], ["http://merchant.com/terms", "pattern"], ["https://merchant.com/legal terms", "pattern"], [5, "type"], [["CC0-1.0"], "type"]]) {
+    const d = example();
+    d.data.license = bad;
+    assert.deepEqual(errorsAt(d, "0.8.0"), [["/data/license", keyword]], JSON.stringify(bad));
+  }
+});
+
 test("the organization head admits pagefront:catalogFeed as feed entries, without a count", () => {
   const def = ORGANIZATION_HEAD.$defs.dataBlock.properties["pagefront:catalogFeed"];
   assert.deepEqual(def, { type: "array", items: { $ref: "#/$defs/feedEntry" } });
@@ -258,7 +280,7 @@ test("production path: release 0.7.0 bundles the Catalog Feed, earlier releases 
   assert.equal(result.layer, 2, JSON.stringify(result));
   assert.equal(result.report.release, "0.7.0");
   assert.equal(result.report.sheet_spec_version, "0.1.0");
-  assert.deepEqual(result.report.summary.rules_fired, []);
+  assert.deepEqual(result.report.summary.rules_fired, ["FEED-W-004"], "the worked example's license is the shop's own terms, outside the recognized set");
   const earlier = example();
   earlier.release = "0.6.0";
   assert.deepEqual(validateAndLint(earlier, OPTS), {

@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-01-01T00:00:00Z",
+  "linter_version": "0.0.0-test",
+  "release": "0.7.0",
+  "sheet_spec_version": "0.1.0",
+  "catalogue_version": "0.30.0",
+  "findings": [
+    {
+      "rule": "FEED-W-004",
+      "severity": "warning",
+      "path": "$['data']['license']",
+      "values": {
+        "license": "CDLA-Permissive-2"
+      },
+      "message": "License `CDLA-Permissive-2` at `$['data']['license']` is outside the recognized set: consumers MAY read this Feed and MUST NOT redistribute its content.",
+      "remediation": "Set `license` to `CDLA-Permissive-2.0` unless the merchant has a reason to choose otherwise; the recognized set is listed under \"License\" in feed.md."
+    },
+    {
+      "rule": "FEED-W-005",
+      "severity": "warning",
+      "path": "$['data']['license']",
+      "values": {
+        "license": "CDLA-Permissive-2",
+        "version": "3.29.0"
+      },
+      "message": "License `CDLA-Permissive-2` at `$['data']['license']` has the form of an SPDX identifier and is not in the SPDX License List (3.29.0).",
+      "remediation": "Use the identifier as the SPDX License List spells it (https://spdx.org/licenses/), or an absolute https URL to the license text."
+    }
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 2,
+    "info": 0,
+    "rules_fired": [
+      "FEED-W-004",
+      "FEED-W-005"
+    ]
+  }
+}

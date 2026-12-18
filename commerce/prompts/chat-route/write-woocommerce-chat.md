@@ -1,6 +1,6 @@
 # Pagefront — write your shop's sheets
 
-- Prompt set 1.42.0, for commerce release 0.7.0.
+- Prompt set 1.43.0, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
@@ -39,11 +39,18 @@ platform with no section there is outside this version.
    the merchant to attach every `commerce.zip` that is still waiting, one
    per run, and wait for them. An instruction, such as what to attach,
    comes only when an answer calls for it; a merchant on a first run hears
-   nothing about archives. Everything else, the shop included, you find out
-   from those pages and the shop. Once, at the end of Step 1, you show
-   what you found and wait for the merchant's word. Where your sources do
-   not settle a value, leave it out and say so in the report; never ask
-   for it, never guess.
+   nothing about archives. One more question, asked once per shop, before
+   the Feeds are written and only on a run that writes a Feed where none is
+   online: "Under which license may AI assistants and indexes redistribute
+   your catalog data? Recommended: CDLA-Permissive-2.0
+   (https://spdx.org/licenses/CDLA-Permissive-2.0.html). Any other answer
+   means they may read it but not redistribute it." The answer is the
+   Feed's `license` (FEEDS); a Feed online already carries one, which a
+   rewrite keeps, and the question is not asked again. Everything else, the
+   shop included, you find out from those pages and the shop. Once, at the
+   end of Step 1, you show what you found and wait for the merchant's word.
+   Where your sources do not settle a value, leave it out and say so in the
+   report; never ask for it, never guess.
 2. **Read before you write.** Read the specs above before writing a sheet:
    the Product spec's entries for the fields your sheet uses and its schema, the
    Organization spec (its "Catalogue entry point" and "Catalog feeds" in
@@ -534,6 +541,16 @@ infer nothing, and leave out a fact the sheet does not carry.
   as for a product sheet (PRODUCT SHEETS) and no later than the earliest
   `expires_at` of the sheets read, `feed_url` the Feed's address, and `data`; no
   `canonical_url` and no `sheet_url`, since a Feed describes no page.
+- **`license`.** The license the merchant chose for the Feed's data and
+  text, as the Feed spec's "License" defines it: an SPDX license
+  identifier or an absolute `https` URL to a license text, and never a
+  value you pick. It is the merchant's answer to the license question
+  (rule 1), or the value set up before the run where the run asks no
+  questions, and a Feed online already keeps the `license` it carries.
+  `CDLA-Permissive-2.0` is the recommended value; it and `CC0-1.0`,
+  `CC-BY-4.0` and `ODC-By-1.0` let an index redistribute the Feed's data,
+  and any other value lets it read the Feed and nothing more. The report
+  says in plain words what the chosen value lets an index do.
 - **Coverage and count.** `pagefront:coverage` follows the publisher's
   rule of "Completeness" in the Feed spec. `complete` only when you
   enumerated every product the platform lists for sale in the market, from
@@ -715,5 +732,9 @@ the report in plain words:
 - the `expires_at` written, seven days after `generated_at`, and that the
   merchant should shorten it to the schedule on which they rebuild the
   files;
+- the `license` each Feed carries and what it lets an index do: with
+  `CDLA-Permissive-2.0`, `CC0-1.0`, `CC-BY-4.0` or `ODC-By-1.0`, read the
+  catalog and pass its data on; with any other value, read it and pass
+  nothing on;
 - what the Check said, or why it could not be run;
 - every address your fetch tool refused.

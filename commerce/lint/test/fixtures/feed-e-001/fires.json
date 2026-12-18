@@ -25,6 +25,7 @@
       "pagefront:sheetUrl": "https://other.example/pagefront/commerce/organization/merchant.en.json"
     },
     "dateModified": "2026-11-01T00:00:00Z",
+    "license": "CDLA-Permissive-2.0",
     "pagefront:market": {
       "addressCountry": "FR",
       "priceCurrency": "EUR"

@@ -4,6 +4,20 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.43.0 — 2026-12-18
+
+For commerce release 0.7.0.
+
+- **The Feed carries `license`.** FEEDS says the Feed's `license` is the
+  merchant's statement, an SPDX identifier or an absolute `https` URL as
+  "License" in the Feed spec defines it, never a value the assistant picks,
+  and names the recommended `CDLA-Permissive-2.0` and the three other
+  identifiers that let an index redistribute the data. The chat route asks
+  one more question, once per shop, before a Feed is written where none is
+  online (rule 1); the code route reads `FEED_LICENSE` from `.env` (ACCESS),
+  proposes the recommended value and writes it only when the person set it.
+  Both reports say what the chosen value lets an index do.
+
 ## 1.42.0 — 2026-12-17
 
 For commerce release 0.7.0.

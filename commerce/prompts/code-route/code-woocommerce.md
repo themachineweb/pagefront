@@ -1,6 +1,6 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.42.0, for commerce release 0.7.0.
+- Prompt set 1.43.0, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
@@ -189,6 +189,14 @@ and wait. That message is the only one before the plan.
   missing scopes is not yours to act on: never run `wrangler login` on its
   own where a named profile is in use, since it signs in the default profile,
   which can be another account.
+- **The Feed license**: `FEED_LICENSE` in `.env`, the license under which
+  the shop publishes its Catalog Feeds' data and text, an SPDX license
+  identifier or an absolute `https` URL to a license text ("License" in
+  the Feed spec). `CDLA-Permissive-2.0` is the recommended value and the
+  one to propose; it is written only when the person set it, never on your
+  own. Unset, and no Feed online carries one: ask for it with the rest of
+  this list, in the one message before the plan, and write no Feed until
+  it is set. A Feed online keeps the `license` it carries.
 - **Node.js**, for Wrangler and the linter: install the linter in the
   working folder (`npm install @pagefront/lint-commerce@^0.15.0`) and run it
   as `npx pagefront-lint-commerce`, so that no older copy installed elsewhere
@@ -737,6 +745,16 @@ infer nothing, and leave out a fact the sheet does not carry.
   as for a product sheet (PRODUCT SHEETS) and no later than the earliest
   `expires_at` of the sheets read, `feed_url` the Feed's address, and `data`; no
   `canonical_url` and no `sheet_url`, since a Feed describes no page.
+- **`license`.** The license the merchant chose for the Feed's data and
+  text, as the Feed spec's "License" defines it: an SPDX license
+  identifier or an absolute `https` URL to a license text, and never a
+  value you pick. It is the merchant's answer to the license question
+  (rule 1), or the value set up before the run where the run asks no
+  questions, and a Feed online already keeps the `license` it carries.
+  `CDLA-Permissive-2.0` is the recommended value; it and `CC0-1.0`,
+  `CC-BY-4.0` and `ODC-By-1.0` let an index redistribute the Feed's data,
+  and any other value lets it read the Feed and nothing more. The report
+  says in plain words what the chosen value lets an index do.
 - **Coverage and count.** `pagefront:coverage` follows the publisher's
   rule of "Completeness" in the Feed spec. `complete` only when you
   enumerated every product the platform lists for sale in the market, from
@@ -1443,7 +1461,11 @@ plain words; `undo.md`; STATE.
   basis where nothing states it, the selling countries, a missing identifier
   or brand); the text facts by sheet, the entries dropped and why; the sets
   left without a sheet, and why; the sheets new and rewritten; the sheets
-  the linter refused, with its findings; every address that did not answer.
+  the linter refused, with its findings; every address that did not answer;
+  the `license` each Feed carries and what it lets an index do: with
+  `CDLA-Permissive-2.0`, `CC0-1.0`, `CC-BY-4.0` or `ODC-By-1.0`, read the
+  catalog and pass its data on; with any other value, read it and pass
+  nothing on.
 - **Serve**: the bucket, the Worker and its address, the forwarding; each
   check's result, sheet by sheet (only what failed written out).
 - **Link**: the pages linked with their sheet addresses, those already

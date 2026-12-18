@@ -4,10 +4,14 @@
  * `pagefront:availableFeeds` lists for the same market and language. One
  * request at a time; a conditional GET whenever the last fetch gave an
  * ETag or a Last-Modified; no fetch of a file before its last `expires_at`
- * unless forced; robots.txt honoured on every path.
+ * unless forced; robots.txt honoured on every path. A Feed whose
+ * `license` is outside the recognized set of "License" in feed.md is read
+ * and produces no row: the dataset is redistributable row by row, so a
+ * row's Feed has to permit it.
  */
 import { createHash } from "node:crypto";
 import { get, jsonOf, pathOf, robotsFor, ACCEPT_SHEET, type Robots } from "./http.js";
+import { isRecognizedFeedLicense } from "@pagefront/lint-commerce";
 import { verdictFor } from "./validate.js";
 import { flattenElement } from "./flatten.js";
 import { feedEntriesOf, type Resolved } from "./resolve.js";
@@ -76,6 +80,7 @@ function baseRow(ctx: FeedContext, shop: string, url: string, listedIn: string):
     market_country: null,
     market_currency: null,
     coverage: null,
+    license: null,
     number_of_items: null,
     lint_verdict: null,
     lint_errors: null,
@@ -95,6 +100,7 @@ function fromState(row: FeedRow, s: FeedState): void {
   row.market_country = s.market?.addressCountry ?? null;
   row.market_currency = s.market?.priceCurrency ?? null;
   row.coverage = s.coverage;
+  row.license = s.license;
   row.number_of_items = s.numberOfItems;
   row.lint_verdict = s.lintVerdict;
 }
@@ -115,6 +121,20 @@ const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const unread = (row: FeedRow, lintVerdict: FeedState["lintVerdict"] = null): FeedFile => ({ row, check: row.outcome, offers: [], read: false, elementIds: null, coverage: null, market: null, inLanguage: null, dateModified: null, lintVerdict });
 /** A failed fetch: the failure is counted and the expiry forgotten, so the next run tries again. */
 const failedState = (previous: FeedState | undefined): FeedState => ({ ...(previous ?? emptyFeedState()), expiresAt: null, consecutiveFailures: (previous?.consecutiveFailures ?? 0) + 1 });
+/** A Feed read and kept out of the dataset: nothing of it is cached for a later run to re-emit, and the next run reads it again. */
+const keptOutState = (previous: FeedState | undefined, row: FeedRow): FeedState => ({
+  ...failedState(previous),
+  consecutiveFailures: previous?.consecutiveFailures ?? 0,
+  etag: row.etag,
+  lastModified: row.last_modified,
+  license: row.license,
+  lintVerdict: row.lint_verdict,
+  row: null,
+  rows: [],
+  elementIds: [],
+});
+const readOnlyNote = (license: string | null): string =>
+  license === null ? "the Feed states no license; it is read-only and produces no row" : `license ${license} is outside the recognized set; the Feed is read-only and produces no row`;
 
 async function robotsOf(ctx: FeedContext, url: string): Promise<Robots> {
   const origin = new URL(url).origin;
@@ -179,8 +199,14 @@ async function fetchFile(
   if (got.url !== url) notes.push(`served from ${got.url}`);
 
   if (got.response.status === 304 && previous) {
-    row.outcome = "not_modified";
     fromState(row, previous);
+    if (!isRecognizedFeedLicense(previous.license)) {
+      // The same content, by the server's word, and the same license: kept out again.
+      row.outcome = "license_read_only";
+      notes.push(readOnlyNote(previous.license));
+      return finish(unread(row, previous.lintVerdict));
+    }
+    row.outcome = "not_modified";
     return finish(fileFromState(row, previous, true), splitsFromState(previous));
   }
   if (got.response.status !== 200) {
@@ -217,6 +243,7 @@ async function fetchFile(
   row.market_country = market.addressCountry;
   row.market_currency = market.priceCurrency;
   row.coverage = str(data["pagefront:coverage"]);
+  row.license = str(data.license);
   row.number_of_items = typeof data.numberOfItems === "number" ? data.numberOfItems : null;
   row.lint_verdict = verdict.verdict;
   row.lint_errors = verdict.errors;
@@ -233,6 +260,13 @@ async function fetchFile(
     state.feeds[url] = failedState(previous);
     return finish(unread(row, verdict.verdict));
   }
+  // The license: a Feed outside the recognized set is read and produces no row ("License" in feed.md).
+  if (!isRecognizedFeedLicense(row.license)) {
+    row.outcome = "license_read_only";
+    notes.push(readOnlyNote(row.license));
+    state.feeds[url] = keptOutState(previous, row);
+    return finish(unread(row, verdict.verdict));
+  }
   if (!sameMarket(market, expected.market) || data.inLanguage !== expected.inLanguage) {
     notes.push(`the entry says ${expected.market.addressCountry}-${expected.market.priceCurrency} ${expected.inLanguage}; the Feed says ${market.addressCountry}-${market.priceCurrency} ${data.inLanguage}`);
   }
@@ -246,6 +280,7 @@ async function fetchFile(
       feed_generated_at: row.generated_at,
       feed_expires_at: row.expires_at,
       feed_coverage: row.coverage,
+      feed_license: row.license,
       harvested_at: ctx.now,
       lint_verdict: verdict.verdict,
       release,
@@ -263,6 +298,7 @@ async function fetchFile(
     dateModified: row.date_modified,
     numberOfItems: row.number_of_items,
     coverage: row.coverage,
+    license: row.license,
     inLanguage: row.in_language,
     market,
     lintVerdict: verdict.verdict,
