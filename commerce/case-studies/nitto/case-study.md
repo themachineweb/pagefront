@@ -1,6 +1,6 @@
 # Nitto Knitwear — Case Study
 
-Commerce release 0.7.0. Sheets derived from the live site and verified against
+Commerce release 0.8.0. Sheets derived from the live site and verified against
 it on 2026-09-30, and again on 2026-10-27. Two collection sheets derived from
 the live listing pages on 2026-12-10.
 
@@ -178,7 +178,7 @@ workshop pick-up answer gives weekday hours and no address; a `location`
 entry would need the workshop's address from another page, so the hours
 stay in the question for now.
 
-The sheet validates at release 0.7.0, and ORG-W-010 stays silent on it
+The sheet validates at release 0.8.0, and ORG-W-010 stays silent on it
 (`store-qa.test.mjs`). Only the FAQ page was read on 2026-11-25; the other
 fields were not re-verified that day.
 
@@ -300,8 +300,7 @@ The product page was read on 2026-12-23, in French in a headless browser,
 for what it says of the person who will wear the jumper.
 `pagefront:suitability` carries one field, `benefit`, "Chaud sans gratter",
 the closing words of the description the merchant wrote for the page's
-`<meta name="description">`. The term enters the format with commerce
-release 0.8.0; the sheet declares 0.7.0, whose schema accepts it.
+`<meta name="description">`.
 
 The other four fields are left out. The page names no level, no use and no
 activity. "Conçu pour convenir au plus grand nombre", in the fit panel,
@@ -379,3 +378,6 @@ workshop has weekday hours on the FAQ and no address on any page read, so
   `benefit`, from the product page's own description metadata, read that
   day. No other value was re-verified or changed, and the envelope is
   unchanged.
+- **2026-12-23** — sheets moved to commerce release 0.8.0 (`release` and
+  `$schema` only); no other value changed. The Catalog Feed already
+  carried the four fields the release requires.

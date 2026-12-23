@@ -1,6 +1,6 @@
 {
-  "$schema": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json",
-  "release": "0.7.0",
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.2.0.json",
+  "release": "0.8.0",
   "schema_org_version": "30.0",
   "generated_at": "2026-12-04T18:00:00Z",
   "expires_at": "2026-12-11T18:00:00Z",

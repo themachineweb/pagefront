@@ -166,12 +166,15 @@ test("release sheet without $schema → layer1 from the current schema, report o
   assert.deepEqual(model.report.summary.rules_fired, []);
 });
 
-test("a Catalog Feed (Nitto, release 0.7.0) → report with no findings", () => {
-  const model = buildResult(FEED, "paste");
+test("a Catalog Feed (Nitto, at the pinned linter's current release) → report with no findings", () => {
+  const feed = JSON.parse(FEED);
+  feed.release = CURRENT_RELEASE;
+  feed.$schema = schemaUrlFor("feed", sheetSpecVersionFor(CURRENT_RELEASE, "feed"));
+  const model = buildResult(JSON.stringify(feed), "paste");
   assert.equal(model.kind, "report", JSON.stringify(model).slice(0, 300));
   assert.equal(model.sheet_type, "feed");
-  assert.equal(model.report.release, "0.7.0");
-  assert.equal(model.report.sheet_spec_version, "0.1.0");
+  assert.equal(model.report.release, CURRENT_RELEASE);
+  assert.equal(model.report.sheet_spec_version, sheetSpecVersionFor(CURRENT_RELEASE, "feed"));
   assert.deepEqual(model.report.summary.rules_fired, []);
 });
 
