@@ -33,6 +33,7 @@ export const ORGANIZATION_URL = `${ORIGIN}/pagefront/commerce/organization/shop.
 export const FEED_BASE = `${ORIGIN}/pagefront/commerce/feed`;
 
 const FILES = {
+  "/pagefront/commerce/organization/shop.moved.json": "organization.json",
   "/pagefront/commerce/organization/shop.en.json": "organization.json",
   "/pagefront/commerce/feed/fr-eur.fr.json": "fr-eur.fr.json",
   "/pagefront/commerce/feed/de-eur.de.json": "de-eur.de.json",

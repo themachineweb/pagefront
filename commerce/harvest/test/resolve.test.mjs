@@ -55,7 +55,7 @@ test("a well-known redirect other than 303 is followed and noted", async () => {
   const r = await resolve(createShop({ carrier: "well-known-301" }));
   assert.equal(r.outcome, "harvested");
   assert.equal(r.entryPointStatus, 301);
-  assert.ok(r.notes.some((n) => n.includes("names 303")));
+  assert.ok(r.notes.some((n) => n.includes("recommends 303")));
 });
 
 test("no carrier: the shop is recorded with no entry point and nothing else is fetched", async () => {
@@ -88,10 +88,27 @@ test("robots.txt disallowing the sheet path stops the run for that shop", async 
   assert.ok(!shop.requests.some((q) => q.url === ORGANIZATION_URL));
 });
 
-test("a robots group for pagefront-harvest takes precedence over *", async () => {
-  const shop = createShop({ robots: "User-agent: *\nDisallow: /\n\nUser-agent: pagefront-harvest\nAllow: /\n" });
+test("a robots group for pagefront takes precedence over *, either way", async () => {
+  const admitted = await resolve(createShop({ robots: "User-agent: *\nDisallow: /\n\nUser-agent: pagefront\nAllow: /\n" }));
+  assert.equal(admitted.outcome, "harvested");
+  const kept = await resolve(createShop({ robots: "User-agent: *\nAllow: /\n\nUser-agent: Pagefront\nDisallow: /pagefront/\n" }));
+  assert.equal(kept.outcome, "robots_disallowed");
+});
+
+test("a robots group for pagefront-harvest is no group of a Pagefront consumer", async () => {
+  const r = await resolve(createShop({ robots: "User-agent: *\nAllow: /\n\nUser-agent: pagefront-harvest\nDisallow: /\n" }));
+  assert.equal(r.outcome, "harvested");
+});
+
+test("a root sheet robots.txt disallows is undeclared: the next carrier is tried", async () => {
+  const moved = `${ORIGIN}/pagefront/commerce/organization/shop.moved.json`;
+  const shop = createShop({ robots: `User-agent: *\nDisallow: /pagefront/commerce/organization/shop.en.json\n\nPagefront: ${moved}\n` });
   const r = await resolve(shop);
   assert.equal(r.outcome, "harvested");
+  assert.equal(r.carrier, "robots");
+  assert.equal(r.organizationSheetUrl, moved);
+  assert.ok(r.notes.some((n) => n.startsWith("well-known: robots.txt on")));
+  assert.ok(!shop.requests.some((q) => q.url === ORGANIZATION_URL));
 });
 
 test("a well-known redirect off the origin is ignored and the next carrier is tried", async () => {
