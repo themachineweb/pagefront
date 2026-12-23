@@ -4,6 +4,22 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+## 1.44.0 — 2026-12-23
+
+For commerce release 0.7.0.
+
+- **Product sheets carry `pagefront:suitability`.** PRODUCT SHEETS asks for
+  the merchant's statement of whom the product is for ("Who it's for" in
+  the Product Sheet spec): levels, activities, claimed outcomes and the
+  named audience, only where the shop says it, never inferred or derived
+  from price, category, reviews or specifications. It carries the table
+  from wording to level, keeps these statements out of `additionalProperty`
+  rows named `intended_use` or `benefit`, and has the report quote the
+  words each value came from. The term enters the schema with release
+  0.8.0; a sheet of release 0.7.0 carrying it validates, and the Check
+  answers with the information line PDP-I-001, which the prompt says to
+  leave standing. Both routes, through the shared section.
+
 ## 1.43.0 — 2026-12-18
 
 For commerce release 0.7.0.
