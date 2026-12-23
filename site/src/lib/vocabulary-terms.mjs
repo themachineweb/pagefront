@@ -17,7 +17,9 @@
  * terms, their kind and what holds what; commerce/spec/vocabulary.md gives
  * each term's definition text (the first paragraph under its
  * `### pagefront:<term>` heading) and the anchor of that entry on the
- * published page. The anchors are computed with the slugger the page uses
+ * published page. A member naming an enumeration gives one more term per value,
+ * described by the value's line in the enumeration's list and anchored at the
+ * enumeration's heading. The anchors are computed with the slugger the page uses
  * (github-slugger, every heading in document order, so a type and a
  * property of one name get distinct ids, `pagefrontgemstone` and
  * `pagefrontgemstone-1`).
@@ -103,6 +105,8 @@ export function plainText(markdown) {
  * A type is a class; a property, a topLevel member and any member is a
  * property; a member's parents are the types and properties whose objects
  * hold it; `range` is the type a property's value has, where the source says.
+ * A value of an enumeration (`kind: 'value'`) carries the enumeration's heading;
+ * its parent is the property that takes it.
  */
 export function collectTerms() {
   const terms = new Map();
@@ -117,6 +121,10 @@ export function collectTerms() {
       const t = get(name, 'property');
       if (!t.parents.some((p) => p.kind === parent.kind && p.name === parent.name)) t.parents.push(parent);
       if (def.type !== undefined) t.range = def.type;
+      for (const value of def.enumeration?.values ?? []) {
+        if (terms.has(value)) throw new Error(`context-terms.json: ${value} is both an enumeration value and another term`);
+        Object.assign(get(value, 'value'), { heading: def.enumeration.heading, parents: [{ kind: 'property', name }] });
+      }
       if (def.members !== undefined && !seen.includes(`${parent.kind}:${parent.name}/${name}`)) {
         walkMembers(def.members, { kind: 'property', name }, [...seen, `${parent.kind}:${parent.name}/${name}`]);
       }
@@ -149,6 +157,11 @@ function readVocabulary() {
  * nearest ancestor with a heading.
  */
 export function anchorFor(term, terms, anchors, seen = []) {
+  if (term.kind === 'value') {
+    const list = anchors.find((a) => a.level === 3 && a.text === term.heading);
+    if (!list) throw new Error(`vocabulary.md has no "### ${term.heading}" enumeration`);
+    return list.slug;
+  }
   const own = anchors.find((a) => a.level === 3 && a.text === `pagefront:${term.name}`);
   if (own) return own.slug;
   for (const parent of term.parents) {
@@ -159,8 +172,24 @@ export function anchorFor(term, terms, anchors, seen = []) {
   throw new Error(`vocabulary.md has no "### pagefront:${term.name}" entry, and no ancestor of the term has one`);
 }
 
+/** The JSON-LD node of an enumeration value: its definition is its line in the list under the enumeration's heading. */
+function valueNode(term, terms, markdown, anchors) {
+  const section = markdown.split(`\n### ${term.heading}\n`)[1]?.split(/\n#{2,3} /)[0] ?? '';
+  const line = section.split('\n').find((l) => l.startsWith(`- \`${term.name}\`: `));
+  if (!line) throw new Error(`vocabulary.md, "${term.heading}": no entry for ${term.name}`);
+  return {
+    '@id': `${NAMESPACE}${term.name}`,
+    '@type': 'rdfs:Resource',
+    'rdfs:label': term.name,
+    'rdfs:comment': plainText(line.slice(line.indexOf(': ') + 2)),
+    'rdfs:isDefinedBy': NAMESPACE,
+    'rdfs:seeAlso': `${PAGE_URL}#${anchorFor(term, terms, anchors)}`,
+  };
+}
+
 /** The JSON-LD node of one term, without its @context. */
 function termNode(term, terms, markdown, anchors) {
+  if (term.kind === 'value') return valueNode(term, terms, markdown, anchors);
   const heading = `### pagefront:${term.name}`;
   const own = anchors.find((a) => a.level === 3 && a.text === `pagefront:${term.name}`);
   const node = {

@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.30.0
+Catalogue version: 0.31.0
 Supports: commerce releases 0.7.0 (Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -38,6 +38,7 @@ Rules that do not follow the default:
 | PDP-W-048, ORG-W-011 | release 0.7.0, from which the vocabulary's context document is the recommended `@context` entry | no |
 | PDP-E-023, PDP-E-024, PDP-E-025, PDP-W-049, PDP-W-050, ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012, ORG-W-013, COL-E-006, COL-E-007, COL-E-008, COL-W-008 | release 0.7.0, whose sheet specs admit `pagefront:absent` ("Declared absence" in `vocabulary.md`) | no |
 | PDP-E-026, PDP-W-051, PDP-W-052 | release 0.7.0, whose Product Sheet spec 0.13.0 requires `itemCondition` on every Offer and admits `pagefront:packQuantity` and `pagefront:adultContent` | no |
+| PDP-E-027, PDP-E-028, PDP-E-029, PDP-W-053, PDP-W-054, PDP-W-055 | release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability` | no |
 | FEED-E-001 to FEED-E-006, FEED-E-008, FEED-W-001, FEED-W-003 to FEED-W-005, ORG-W-014 | release 0.7.0, the release that bundles Catalog Feed spec 0.1.0 and admits `pagefront:catalogFeed` on the Organization Sheet | no (the Catalog Feed has no legacy draft line) |
 | REV-E-001 to REV-E-016, REV-W-001 to REV-W-010 | release 0.6.0 | no (the Review Sheet spec has no legacy draft line) |
 
@@ -955,6 +956,45 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 **Fixtures:** `fires` (an Offer without the field), `fires-blank` (an empty string), `clean` (every Offer states it), `clean-aggregate` (an `AggregateOffer` without it), `clean-earlier-release` (release 0.6.0, where the field is recommended).
 **Spec reference:** `product.md#offers`
 
+#### PDP-E-027 — Experience level outside the enum
+
+**Severity:** error
+**Target:** `$.data` and `$.data.hasVariant[*]` (the finding sits at the entry)
+**Description:** `experienceLevel` states what the product assumes the user can already do, from a closed enum of three values. Another value, a synonym such as `expert` or a translated one, names no level a consumer can match. The values are identifiers, the same in every language sheet.
+**Check:** For each `pagefront:suitability` object on the data block or on a variant entry, each entry of `experienceLevel` that is not the string `beginner`, `intermediate` or `advanced`; a value carried outside an array is read as one entry. One finding per entry. The schema rejects such a sheet at Layer 1; the rule reports it to callers that lint without validating.
+**Message:** Experience level {value} at `{path}` is not `beginner`, `intermediate` or `advanced`.
+**Remediation:** Use one of the three values where the merchant's wording settles it, or leave the field out.
+**Introduced:** release 0.8.0
+**Applies from:** release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability`; never to the legacy line.
+**Fixtures:** `fires` (`expert`), `fires-variant` (the value on a variant's own object), `clean`, `clean-earlier-release` (release 0.7.0, where the rule is gated off).
+**Spec reference:** `product.md#who-its-for`
+
+#### PDP-E-028 — Engagement level outside the enum
+
+**Severity:** error
+**Target:** `$.data` and `$.data.hasVariant[*]` (the finding sits at the entry)
+**Description:** `engagementLevel` states how the product expects to be used, from a closed enum of three values. Another value, `pro` or a skill level, names no engagement a consumer can match.
+**Check:** For each `pagefront:suitability` object on the data block or on a variant entry, each entry of `engagementLevel` that is not the string `casual`, `enthusiast` or `professional`; a value carried outside an array is read as one entry. One finding per entry. The schema rejects such a sheet at Layer 1, as for PDP-E-027.
+**Message:** Engagement level {value} at `{path}` is not `casual`, `enthusiast` or `professional`.
+**Remediation:** Use one of the three values where the merchant's wording settles it, or leave the field out.
+**Introduced:** release 0.8.0
+**Applies from:** release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability`; never to the legacy line.
+**Fixtures:** `fires` (`pro`), `clean`.
+**Spec reference:** `product.md#who-its-for`
+
+#### PDP-E-029 — Suitability object without a field
+
+**Severity:** error
+**Target:** `$.data` and `$.data.hasVariant[*]` (the finding sits at the object)
+**Description:** At least one of the five fields is present on a `pagefront:Suitability` object. An object carrying none states nothing; a merchant that says nothing about whom the product is for has no object.
+**Check:** Fires on each `pagefront:suitability` object, on the data block or on a variant entry, that carries none of `experienceLevel`, `engagementLevel`, `intendedUse`, `benefit` and `audienceType`. An empty array counts as absent. The schema rejects such a sheet at Layer 1, as for PDP-E-027.
+**Message:** `pagefront:suitability` at `{path}` carries none of `experienceLevel`, `engagementLevel`, `intendedUse`, `benefit` and `audienceType`.
+**Remediation:** State what the merchant says about whom the product is for, or remove the object.
+**Introduced:** release 0.8.0
+**Applies from:** release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability`; never to the legacy line.
+**Fixtures:** `fires` (`@type` alone), `fires-empty-array` (`intendedUse` as an empty array), `clean` (`audienceType` alone).
+**Spec reference:** `product.md#who-its-for`
+
 #### PDP-W-049 — Declared absence of a property the node does not define
 
 **Severity:** warning
@@ -1006,6 +1046,45 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 **Applies from:** release 0.7.0, whose Product Sheet spec 0.13.0 admits the term; never to the legacy line.
 **Fixtures:** `fires` (`true` with `suggestedMaxAge` 12), `clean` (`true` with an adult audience), `clean-no-flag` (a children's product without the flag).
 **Spec reference:** `product.md#adult-content`
+
+#### PDP-W-053 — Blank or long suitability text
+
+**Severity:** warning
+**Target:** `$.data` and `$.data.hasVariant[*]` (the finding sits at the entry)
+**Description:** `intendedUse`, `benefit` and `audienceType` hold short text: an activity, an outcome, a named audience. A blank entry states nothing, and a long one is a sentence of marketing copy where a consumer matches a name.
+**Check:** For each `pagefront:suitability` object on the data block or on a variant entry, each string entry of `intendedUse`, `benefit` or `audienceType` that is empty or whitespace-only, or longer than 80 characters, counted as Unicode code points. One finding per entry. An entry of exactly 80 characters is clean. `{problem}` renders `is empty or whitespace-only`, or `is <n> characters long, over 80`.
+**Message:** `{field}` entry at `{path}` {problem}.
+**Remediation:** Name the activity, the outcome or the audience in a few words as the page does, or remove the entry; a sentence belongs in `description` or `pagefront:productHighlights`.
+**Introduced:** release 0.8.0
+**Applies from:** release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability`; never to the legacy line.
+**Fixtures:** `fires-blank` (a whitespace-only `intendedUse` entry), `fires-long` (a `benefit` entry of 81 characters), `clean` (an entry of 80).
+**Spec reference:** `product.md#who-its-for`
+
+#### PDP-W-054 — Engagement range with a gap
+
+**Severity:** warning
+**Target:** `$.data` and `$.data.hasVariant[*]` (the finding sits at `engagementLevel`)
+**Description:** A page stating a range yields every value in it, so an array carrying the two ends without the middle is a range misread, or two claims of which one is the producer's.
+**Check:** Fires when `engagementLevel` is an array carrying `casual` and `professional` and not `enthusiast`.
+**Message:** `engagementLevel` at `{path}` carries `casual` and `professional` without `enthusiast`.
+**Remediation:** Read the page again: a range from casual to professional use includes `enthusiast`; where the page claims one end alone, remove the other.
+**Introduced:** release 0.8.0
+**Applies from:** release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability`; never to the legacy line.
+**Fixtures:** `fires`, `clean` (all three values).
+**Spec reference:** `product.md#who-its-for`
+
+#### PDP-W-055 — Suitability beside a superseded registry row
+
+**Severity:** warning
+**Target:** `$.data` and `$.data.hasVariant[*]` (the finding sits at the row)
+**Description:** The Property Registry entries `intended_use` and `benefit` are deprecated from registry version 0.2.0 and superseded by `pagefront:suitability`. A sheet carrying the object and one of the rows states one thing in two places, which can drift apart. A sheet carrying the rows without the object stays conformant and draws no finding.
+**Check:** When a `pagefront:suitability` object is present on the data block or on a variant entry: each entry of `additionalProperty`, and each `feature` row of a `pagefront:featureGroup`, on the data block or on a variant entry, whose `propertyID` is `intended_use` or `benefit`. One finding per row. `{field}` renders `intendedUse` or `benefit`.
+**Message:** The row at `{path}` carries `propertyID` `{propertyID}` beside `pagefront:suitability`, which supersedes it.
+**Remediation:** Move the row's value to `{field}` in `pagefront:suitability` and remove the row.
+**Introduced:** release 0.8.0
+**Applies from:** release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability`; never to the legacy line.
+**Fixtures:** `fires` (an `additionalProperty` row), `fires-feature-group` (a feature-group row), `clean`, `clean-rows-alone` (the rows without the object).
+**Spec reference:** `product.md#who-its-for`
 
 #### PDP-I-001 — Property outside Pagefront's modeled set
 

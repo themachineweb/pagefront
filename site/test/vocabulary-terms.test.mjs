@@ -34,16 +34,18 @@ test("every type, property and member of context-terms.json is a term with a doc
     assert.equal(docs.get(name)["@type"], "rdf:Property", name);
   }
   const members = new Set();
+  const values = new Set();
   const walk = (defs) => {
     for (const [name, def] of Object.entries(defs ?? {})) {
       members.add(name);
+      for (const value of def.enumeration?.values ?? []) values.add(value);
       walk(def.members);
     }
   };
   for (const def of Object.values(source.types)) walk(def.members);
   for (const def of Object.values(source.properties)) walk(def.members);
   for (const name of members) assert.ok(docs.has(name), `member ${name} has no document`);
-  assert.equal(docs.size, new Set([...Object.keys(source.types), ...Object.keys(source.properties), ...members]).size);
+  assert.equal(docs.size, new Set([...Object.keys(source.types), ...Object.keys(source.properties), ...members, ...values]).size);
 });
 
 test("the asset of every term is where the Worker looks for it, and no two assets fold together on a case-insensitive file system", () => {
@@ -58,7 +60,8 @@ test("each document names its IRI, its definition source and its page entry", ()
     assert.equal(doc["@id"], `${NAMESPACE}${name}`);
     assert.equal(doc["rdfs:label"], name);
     assert.equal(doc["rdfs:isDefinedBy"], NAMESPACE);
-    assert.ok(doc["rdfs:seeAlso"].startsWith(`${PAGE_URL}#pagefront`), `${name}: ${doc["rdfs:seeAlso"]}`);
+    const entry = doc["@type"] === "rdfs:Resource" ? /#(experience|engagement)-levels$/ : /#pagefront[^/]*$/;
+    assert.ok(doc["rdfs:seeAlso"].startsWith(PAGE_URL) && entry.test(doc["rdfs:seeAlso"]), `${name}: ${doc["rdfs:seeAlso"]}`);
     assert.equal(doc["@context"].pagefront, NAMESPACE);
   }
 });
@@ -117,4 +120,21 @@ test("the namespace document lists the vocabulary and every term once, at the cu
   assert.equal(ids.length, termDocuments().size);
   assert.deepEqual(ids, [...ids].sort((a, b) => a.localeCompare(b)));
   assert.ok(render(doc).endsWith("}\n"));
+});
+
+test("a value of a published enumeration has a document: its line in the list, anchored at the enumeration", () => {
+  const docs = termDocuments();
+  assert.deepEqual(docs.get("beginner"), {
+    "@context": docs.get("beginner")["@context"],
+    "@id": `${NAMESPACE}beginner`,
+    "@type": "rdfs:Resource",
+    "rdfs:label": "beginner",
+    "rdfs:comment": "no prior skill assumed.",
+    "rdfs:isDefinedBy": NAMESPACE,
+    "rdfs:seeAlso": `${PAGE_URL}#experience-levels`,
+  });
+  for (const value of ["intermediate", "advanced", "casual", "enthusiast", "professional"]) {
+    assert.ok(docs.get(value)["rdfs:comment"].length > 0, value);
+  }
+  assert.equal(docs.get("professional")["rdfs:seeAlso"], `${PAGE_URL}#engagement-levels`);
 });

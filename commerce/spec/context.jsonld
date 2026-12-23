@@ -980,6 +980,64 @@
         }
       }
     },
+    "Suitability": {
+      "@id": "pagefront:Suitability",
+      "@context": {
+        "experienceLevel": {
+          "@id": "pagefront:experienceLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "engagementLevel": {
+          "@id": "pagefront:engagementLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "intendedUse": {
+          "@id": "pagefront:intendedUse",
+          "@container": "@set"
+        },
+        "benefit": {
+          "@id": "pagefront:benefit",
+          "@container": "@set"
+        }
+      }
+    },
+    "pagefront:Suitability": {
+      "@id": "pagefront:Suitability",
+      "@context": {
+        "experienceLevel": {
+          "@id": "pagefront:experienceLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "engagementLevel": {
+          "@id": "pagefront:engagementLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "intendedUse": {
+          "@id": "pagefront:intendedUse",
+          "@container": "@set"
+        },
+        "benefit": {
+          "@id": "pagefront:benefit",
+          "@container": "@set"
+        }
+      }
+    },
     "absent": {
       "@id": "pagefront:absent",
       "@container": "@set",
@@ -2101,6 +2159,64 @@
         },
         "handle": {
           "@id": "pagefront:handle"
+        }
+      }
+    },
+    "suitability": {
+      "@id": "pagefront:suitability",
+      "@context": {
+        "experienceLevel": {
+          "@id": "pagefront:experienceLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "engagementLevel": {
+          "@id": "pagefront:engagementLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "intendedUse": {
+          "@id": "pagefront:intendedUse",
+          "@container": "@set"
+        },
+        "benefit": {
+          "@id": "pagefront:benefit",
+          "@container": "@set"
+        }
+      }
+    },
+    "pagefront:suitability": {
+      "@id": "pagefront:suitability",
+      "@context": {
+        "experienceLevel": {
+          "@id": "pagefront:experienceLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "engagementLevel": {
+          "@id": "pagefront:engagementLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "intendedUse": {
+          "@id": "pagefront:intendedUse",
+          "@container": "@set"
+        },
+        "benefit": {
+          "@id": "pagefront:benefit",
+          "@container": "@set"
         }
       }
     }

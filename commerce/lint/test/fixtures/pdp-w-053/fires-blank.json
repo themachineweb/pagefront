@@ -1,0 +1,95 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.14.0.json",
+  "release": "0.8.0",
+  "schema_org_version": "30.0",
+  "canonical_url": "https://merchant.example/products/trail-shoe",
+  "sheet_url": "https://merchant.example/pagefront/commerce/product/trail-shoe.en.json",
+  "generated_at": "2026-11-01T00:00:00Z",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "Product",
+    "@id": "https://merchant.example/products/trail-shoe#product",
+    "name": "Trail running shoe",
+    "inLanguage": "en",
+    "url": "https://merchant.example/products/trail-shoe",
+    "description": "A trail running shoe.",
+    "image": [
+      {
+        "@type": "ImageObject",
+        "contentUrl": "https://merchant.example/images/trail-shoe.jpg",
+        "url": "https://merchant.example/images/trail-shoe.jpg"
+      }
+    ],
+    "brand": {
+      "@type": "Brand",
+      "name": "Merchant"
+    },
+    "sku": "TRAIL-SHOE",
+    "gtin13": "4006381333931",
+    "material": "polyester",
+    "countryOfOrigin": "FR",
+    "pagefront:careInstructions": [
+      "Rinse with cold water."
+    ],
+    "offers": [
+      {
+        "@type": "Offer",
+        "@id": "https://merchant.example/products/trail-shoe#offer",
+        "price": "129.00",
+        "priceCurrency": "EUR",
+        "availability": "https://schema.org/InStock",
+        "areaServed": "FR",
+        "priceSpecification": [
+          {
+            "@type": "UnitPriceSpecification",
+            "price": "129.00",
+            "priceCurrency": "EUR",
+            "valueAddedTaxIncluded": true
+          }
+        ],
+        "seller": {
+          "@type": "Organization",
+          "@id": "https://merchant.example/#org",
+          "name": "Merchant",
+          "url": "https://merchant.example",
+          "pagefront:sheetUrl": "https://merchant.example/pagefront/commerce/organization/merchant.en.json"
+        },
+        "warranty": {
+          "@type": "WarrantyPromise",
+          "description": "Two-year warranty."
+        },
+        "pagefront:estimatedDelivery": {
+          "@type": "pagefront:DeliveryEstimate",
+          "earliest": "2026-11-05",
+          "latest": "2026-11-08"
+        },
+        "itemCondition": "https://schema.org/NewCondition"
+      }
+    ],
+    "pagefront:suitability": {
+      "@type": "pagefront:Suitability",
+      "audienceType": "trail runners",
+      "experienceLevel": [
+        "beginner",
+        "intermediate"
+      ],
+      "engagementLevel": [
+        "casual",
+        "enthusiast"
+      ],
+      "intendedUse": [
+        "Trail running",
+        "  "
+      ],
+      "benefit": [
+        "Neutral support"
+      ]
+    }
+  }
+}

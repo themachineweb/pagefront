@@ -368,6 +368,16 @@ Regulatory age warnings are a different statement: a recommendation says "who th
 }
 ```
 
+## Why suitability is minted
+
+For "Who it's for" in [`product.md`](product.md#who-its-for).
+
+A sheet states the product's side in detail: feature groups, registry rows, declared absences. The user's side had two places. `audience` carries a Schema.org `PeopleAudience`, whose properties cover age, gender, a named audience and a health condition, and has nothing for skill, intensity of use, activity or claimed outcome. The Property Registry carried `intended_use` and `benefit` as two rows among facts about the object, where a consumer comparing specifications met them beside a weight and a battery life. The gap in Schema.org is the extension trigger, and one node lets a consumer answer "is this for me?" in one read.
+
+Skill and engagement are two axes because pages use them separately. A first violin for a daily student is `beginner` and `enthusiast`; an expert skier who rents for one week a year is `advanced` and `casual`. One combined scale would force a producer to choose, and the choice would be the producer's.
+
+The producer rule is strict because each of these fields is easy to guess. A high price suggests a professional and a small size suggests a beginner, and neither is something the merchant said.
+
 ## Why a stated country takes its code
 
 For "Country of origin" in [`product.md`](product.md#country-of-origin).

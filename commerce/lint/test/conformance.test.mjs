@@ -61,13 +61,16 @@ const FEED_FIELDS = new Set(["pdp-e-026", "pdp-w-051", "pdp-w-052"]);
 // The Commerce Catalog Feed rules (feed.md) and ORG-W-014: their fixtures declare release 0.7.0,
 // whose row in the test manifest resolves Catalog Feed spec 0.1.0 to the editable head.
 const CATALOG_FEED = new Set(["org-w-014"]);
+// The suitability rules ("Who it's for" in product.md, Product Sheet spec 0.14.0): their fixtures
+// declare release 0.8.0, which the test manifest adds ahead of its release, resolving the editable head.
+const SUITABILITY = new Set(["pdp-e-027", "pdp-e-028", "pdp-e-029", "pdp-w-053", "pdp-w-054", "pdp-w-055"]);
 // PDP-E-003's fires-nested fixture carries the pagefront:absent entry for price at release 0.7.0;
 // the directory's other fixtures declare 0.4.0, which the test manifest lists identically.
 const NESTED_TERM = new Set(["pdp-e-003"]);
 // The review rules (review.md): their fixtures declare release 0.6.0, whose
 // row in the test manifest bundles Review Sheet spec 0.1.0 ahead of its release.
 const runsAgainstTestManifest = (ruleDir) =>
-  ruleDir.startsWith("col-") || ruleDir.startsWith("rev-") || ruleDir.startsWith("feed-") || CATALOG_FEED.has(ruleDir) || ruleDir === "org-w-007" || WHERE_TO_BUY.has(ruleDir) || UNAVAILABLE_OFFERS.has(ruleDir) || PURCHASE_HOST.has(ruleDir) || PRODUCT_QA.has(ruleDir) || LIVE_STATE.has(ruleDir) || CONTEXT_DOCUMENT.has(ruleDir) || DECLARED_ABSENCE.has(ruleDir) || FEED_FIELDS.has(ruleDir) || NESTED_TERM.has(ruleDir);
+  ruleDir.startsWith("col-") || ruleDir.startsWith("rev-") || ruleDir.startsWith("feed-") || CATALOG_FEED.has(ruleDir) || ruleDir === "org-w-007" || WHERE_TO_BUY.has(ruleDir) || UNAVAILABLE_OFFERS.has(ruleDir) || PURCHASE_HOST.has(ruleDir) || PRODUCT_QA.has(ruleDir) || LIVE_STATE.has(ruleDir) || CONTEXT_DOCUMENT.has(ruleDir) || DECLARED_ABSENCE.has(ruleDir) || FEED_FIELDS.has(ruleDir) || SUITABILITY.has(ruleDir) || NESTED_TERM.has(ruleDir);
 
 const ruleDirs = readdirSync(fixturesDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
