@@ -34,7 +34,10 @@
  * (`productionLeadTime` under `MadeToOrderTerms` carries `Duration`'s); a
  * member holding a JSON map with free keys (a configuration, a measurement
  * row) is a JSON literal, so its keys are not read as terms; a member holding
- * a URL to follow is an IRI reference. Schema.org-native members are not in
+ * a URL to follow is an IRI reference; a member whose values are identifiers
+ * of a published enumeration (`experienceLevel`) is typed `@vocab` under a
+ * scope whose default vocabulary is the namespace, so `beginner` expands to
+ * the value's IRI. Schema.org-native members are not in
  * the source, so they stay unmapped and expand under Schema.org.
  *
  * Usage: node scripts/build-context.mjs            writes both files
@@ -48,6 +51,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SOURCE_PATH = join(root, "commerce/spec/context-terms.json");
 export const CONTEXT_PATH = join(root, "commerce/spec/context.jsonld");
 export const VOCABULARY_PATH = join(root, "commerce/spec/vocabulary.md");
+
+/** The vocabulary's namespace, the default vocabulary of an enumerated member's scope; buildContext checks it against the source. */
+const NAMESPACE = "https://themachineweb.org/pagefront/vocabulary/";
 
 /** The scoped context of a set of members, each member a term definition. */
 function scopedContext(members, types, seen) {
@@ -67,6 +73,11 @@ function termDefinition(name, def, types, seen) {
   }
   if (def.iri) term["@type"] = "@id";
   if (def.container) term["@container"] = def.container;
+  if (def.enumeration) {
+    term["@type"] = "@vocab";
+    term["@context"] = { "@vocab": NAMESPACE };
+    return term;
+  }
   const members = membersOf(def, types, seen);
   if (members !== null) term["@context"] = members;
   return term;
@@ -86,6 +97,7 @@ function membersOf(def, types, seen) {
 /** The whole context object (the value of "@context") built from the source. */
 export function buildContext(source) {
   const { namespace, types, properties } = source;
+  if (namespace !== NAMESPACE) throw new Error(`context-terms.json: namespace ${namespace} is not ${NAMESPACE}`);
   const context = { "@version": 1.1, pagefront: namespace };
   for (const typeName of Object.keys(types).sort()) {
     const scoped = scopedContext(types[typeName].members, types, [typeName]);

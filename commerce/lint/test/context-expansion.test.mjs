@@ -58,8 +58,8 @@ function pagefrontNodes(node, out = []) {
 /** The sheets under test: each must reference the context document in @context. */
 const SHEETS = [
   ["case-studies/kimai/jackie-pear.en-GB.json", ["Gemstone", "Material", "MadeToOrderTerms", "Duration", "Configurator", "ConfiguratorPricing", "RelatedProduct", "SizeRecommendation"]],
-  ["case-studies/nitto/pull-col-roule-youri-orange.fr.json", ["ManufacturingStage", "Material", "SizeChart", "Measurement", "ModelReference", "LegalEntity", "DeliveryEstimate", "Construction"]],
-  ["case-studies/blackbird/blackbird-v3.en.json", ["FeatureGroup", "RelatedProduct", "ManufacturingStage"]],
+  ["case-studies/nitto/pull-col-roule-youri-orange.fr.json", ["ManufacturingStage", "Material", "SizeChart", "Measurement", "ModelReference", "LegalEntity", "DeliveryEstimate", "Construction", "Suitability"]],
+  ["case-studies/blackbird/blackbird-v3.en.json", ["FeatureGroup", "RelatedProduct", "ManufacturingStage", "Suitability"]],
   ["case-studies/kimai/kimai.en-GB.json", ["SocialAccount"]],
   ["case-studies/nitto/nitto-knitwear.fr.json", ["SocialAccount", "AuthorizedResellers", "PricingCondition"]],
   ["lint/test/fixtures/org-e-005/clean.json", ["LiveState"]],
@@ -147,4 +147,23 @@ test("under the inline prefix alone the same members expand under Schema.org, wh
   const gemstone = (await expand(sheet.data))[`${PF}gemstone`][0];
   assert.ok(`${SCHEMA}colorGrade` in gemstone);
   assert.equal(gemstone[`${PF}colorGrade`], undefined);
+});
+
+test("suitability: the level values expand to IRIs of the vocabulary, the prose stays text, audienceType stays Schema.org's", async () => {
+  const sheet = read("lint", "test", "fixtures", "pdp-e-027", "clean.json");
+  const node = (await expand(sheet.data))[`${PF}suitability`][0];
+  assert.deepEqual(node["@type"], [`${PF}Suitability`]);
+  assert.deepEqual(node[`${PF}experienceLevel`], [{ "@id": `${PF}beginner` }, { "@id": `${PF}intermediate` }]);
+  assert.deepEqual(node[`${PF}engagementLevel`], [{ "@id": `${PF}casual` }, { "@id": `${PF}enthusiast` }]);
+  assert.deepEqual(node[`${PF}intendedUse`], [{ "@value": "Trail running" }]);
+  assert.deepEqual(node[`${PF}benefit`], [{ "@value": "Neutral support" }]);
+  assert.deepEqual(node[`${SCHEMA}audienceType`], [{ "@value": "trail runners" }]);
+});
+
+test("the enumerations of the context source are the schema head's", () => {
+  const { properties } = read("spec", "product.json").$defs.suitability;
+  const { members } = SOURCE.types.Suitability;
+  for (const field of ["experienceLevel", "engagementLevel"]) {
+    assert.deepEqual(members[field].enumeration.values, properties[field].items.enum);
+  }
 });

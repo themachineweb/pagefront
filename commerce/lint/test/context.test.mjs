@@ -98,6 +98,14 @@ test("nested pagefront objects, free-key maps and URLs to follow are typed as th
   assert.deepEqual(ctx.availabilityFeed, { "@id": "pagefront:availabilityFeed", "@type": "@id" });
   assert.deepEqual(ctx.pricingFeed, { "@id": "pagefront:pricingFeed", "@type": "@id" });
   assert.deepEqual(ctx.LiveState["@context"].pricingFeed, { "@id": "pagefront:pricingFeed", "@type": "@id" });
+  const suitability = ctx["pagefront:suitability"]["@context"];
+  assert.deepEqual(suitability, ctx.Suitability["@context"]);
+  const enumerated = (name) => ({ "@id": `pagefront:${name}`, "@container": "@set", "@type": "@vocab", "@context": { "@vocab": source.namespace } });
+  assert.deepEqual(suitability.experienceLevel, enumerated("experienceLevel"));
+  assert.deepEqual(suitability.engagementLevel, enumerated("engagementLevel"));
+  assert.deepEqual(suitability.intendedUse, { "@id": "pagefront:intendedUse", "@container": "@set" });
+  assert.deepEqual(suitability.benefit, { "@id": "pagefront:benefit", "@container": "@set" });
+  assert.equal(suitability.audienceType, undefined);
   assert.deepEqual(ctx.Gemstone["@context"].colorGrade, { "@id": "pagefront:colorGrade" });
 });
 

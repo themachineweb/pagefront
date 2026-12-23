@@ -193,7 +193,7 @@ ProductGroup Sheets SHOULD declare the axes along which their variants differ, a
 
 - **`status`**: `proposed` (a candidate identifier, observed in real-merchant use but not yet broadly converged on), `stable` (enough independent-producer adoption that the spec recommends it without reservation) or `deprecated` (superseded by a preferred alternative, still resolvable and valid; sheets that already emit it remain conformant).
 - **Permanence**: entries are never removed or renamed once published. A `propertyID` in a sheet today resolves to the same definition whatever its later status. [why](product-notes.md#why-the-registry-deprecates-and-never-removes)
-- **`registry_version`**: additive only. A new version may add entries or advance existing ones along `proposed` → `stable` → `deprecated`; it removes or redefines none.
+- **`registry_version`**: additive only. A new version may add entries or advance existing ones along `proposed` → `stable` → `deprecated`; it removes or redefines none. A deprecated entry names the term that replaces it in `supersededBy`: from registry version 0.2.0, `intended_use` and `benefit` are superseded by `pagefront:suitability` ("Who it's for").
 - **Registration**: new entries are proposed from observed real-merchant use and submitted via the spec repository.
 
 #### Configurator vs. ProductGroup guidance
@@ -354,6 +354,47 @@ A desk with three priced dimensions (top size, top material, frame), one unprice
 
 - **`audience`**: a `PeopleAudience` with `suggestedMinAge` and/or `suggestedMaxAge`, numbers, in years; products carrying an age recommendation (toys, games, children's equipment) SHOULD declare it. An open-ended recommendation ("5 and up") declares only `suggestedMinAge`. `suggestedGender` MAY be added where the merchant themselves declares a gendered audience; producers SHOULD NOT infer one.
 - **`age_warning`**: a regulatory age warning ("Not suitable for children under 36 months"), carried as an `additionalProperty` entry, a `PropertyValue` with `name: "age_warning"` and the warning text as `value`, in the sheet's `inLanguage`. A recommendation and a warning coexist on the same product, and neither substitutes for the other. [why](product-notes.md#why-an-age-warning-is-a-separate-statement)
+
+#### Who it's for
+
+- **`pagefront:suitability`**: the merchant's statement of whom the product is for, one `pagefront:Suitability` object on the `Product` or `ProductGroup`. MAY be carried, and nothing in it is required beyond one field. A consumer reads two nodes together: `audience` for age and gender ("Age suitability"), and this one for fit. A hard limit stays a `PropertyValue` row (`max_rider_weight` and the like), and the merchant's argument stays in `pagefront:productHighlights`. Added in release 0.8.0. [why](product-notes.md#why-suitability-is-minted)
+  - `@type: pagefront:Suitability` *(required)*.
+  - `experienceLevel` *(optional)*: what the product assumes the user can already do. An array from the closed enum `beginner` (no prior skill assumed), `intermediate` (the basics assumed), `advanced` (full command of the category assumed; the product trades ease for capability). Check: PDP-E-027 (a value outside the enum, which the schema rejects as well).
+  - `engagementLevel` *(optional)*: how the product expects to be used. An array from the closed enum `casual` (occasional use, no investment beyond the purchase), `enthusiast` (regular use; the user knows the category's vocabulary and compares on specifications), `professional` (used for a living, or to a standard set by someone other than the user). Checks: PDP-E-028 (a value outside the enum, which the schema rejects as well), PDP-W-054 (`casual` and `professional` without `enthusiast`).
+  - `intendedUse` *(optional)*: the activities the product is for ("Trail running", "Video editing"), an array of short strings in the sheet's `inLanguage`. An entry names an activity; a person goes in `audienceType` and an outcome in `benefit`.
+  - `benefit` *(optional)*: the outcomes the merchant claims or the concerns the product addresses ("Overpronation", "Dark spots"), an array of short strings in the sheet's `inLanguage`.
+  - `audienceType` *(optional)*: the audience as the page names it ("trail runners", "home bakers"), one short string in the sheet's `inLanguage`. The name and the sense are Schema.org's; a producer that also emits `audience.audienceType` gives both the same value.
+- **At least one of the five fields** MUST be present. Check: PDP-E-029 (an object carrying none, which the schema rejects as well). The three prose fields hold short text: PDP-W-053 reports an entry that is blank or longer than 80 characters.
+- **The two levels are independent.** An intermediate rider can be an enthusiast, and an advanced one can be casual. Their values are identifiers, the same in every language sheet.
+- **Producer rule (normative).** Each field is emitted only where the merchant themselves states it, on the page or in the platform's product model. Producers MUST NOT infer one, and MUST NOT derive one from the price, the category, the reviews or the specification values. The wording settles the level:
+
+  | The merchant's wording | Value |
+  |---|---|
+  | "for beginners", "entry-level", "first" | `experienceLevel`: `beginner` |
+  | "intermediate" | `experienceLevel`: `intermediate` |
+  | "advanced", "expert" | `experienceLevel`: `advanced` |
+  | "for the keen", "for serious", "for the dedicated" | `engagementLevel`: `enthusiast` |
+  | "pro", "competition", "for professionals" | `engagementLevel`: `professional` |
+
+  Where the wording does not settle a value, the producer leaves the field out. `audienceType` names a kind of person: a positioning line with no noun naming a person or a role gives no audience.
+- **Consumer rule.** A declared level says whom the product suits and excludes no one: `beginner` means a beginner will manage, and an expert may still want it. A page stating a range ("beginner to advanced") yields every value in it. An absent object or field is silence, and a consumer MUST NOT read it as "for everyone".
+- **Variants.** The object is declared on the `ProductGroup`, and a variant inherits it. A `hasVariant` entry MAY carry its own, which replaces the group's whole; no field is merged.
+- **Registry rows.** The object supersedes the registry entries `intended_use` and `benefit` ("Registry governance"). Check: PDP-W-055 (the object beside an `additionalProperty` or feature-group row carrying either `propertyID`).
+
+A road running shoe whose page says "for everyday road runners, from first 5K to marathon training, neutral cushioning":
+
+```json
+"pagefront:suitability": {
+  "@type": "pagefront:Suitability",
+  "audienceType": "road runners",
+  "experienceLevel": ["beginner", "intermediate"],
+  "engagementLevel": ["casual", "enthusiast"],
+  "intendedUse": ["Daily training", "Long runs"],
+  "benefit": ["Neutral support"]
+}
+```
+
+`professional` is left out because the page does not claim it.
 
 #### Adult content
 
@@ -734,7 +775,7 @@ A reseller's Product Sheet and the brand's own Product Sheet may describe one pr
 
 If any step fails, the read does not apply and the reseller's sheet stands alone.
 
-**What takes precedence.** When the read applies, the brand sheet's value replaces the reseller's for these fields: `name`, `description`, `image`, `video`, `material`, `pagefront:materialComposition`, `pagefront:gemstone`, `pagefront:construction`, `pagefront:featureGroup`, `pagefront:document`, `pagefront:safetyWarning`, `pagefront:safetyNotice`, `pagefront:manufacturerWarranty`, `pagefront:sizeChart`, `pagefront:sizeRecommendation`, `pagefront:manufacturingChain`, `countryOfOrigin`, `pagefront:relatedProduct` entries whose `relationship` is `compatible_with`, `required_part` or `spare_part`, `question`, `additionalProperty`, `audience`, and the physical dimensions (`weight`, `width`, `height`, `depth`). A field absent from the brand sheet keeps the reseller's value.
+**What takes precedence.** When the read applies, the brand sheet's value replaces the reseller's for these fields: `name`, `description`, `image`, `video`, `material`, `pagefront:materialComposition`, `pagefront:gemstone`, `pagefront:construction`, `pagefront:featureGroup`, `pagefront:document`, `pagefront:safetyWarning`, `pagefront:safetyNotice`, `pagefront:manufacturerWarranty`, `pagefront:sizeChart`, `pagefront:sizeRecommendation`, `pagefront:manufacturingChain`, `countryOfOrigin`, `pagefront:relatedProduct` entries whose `relationship` is `compatible_with`, `required_part` or `spare_part`, `question`, `additionalProperty`, `audience`, `pagefront:suitability` (replaced whole, as `audience` is), and the physical dimensions (`weight`, `width`, `height`, `depth`). A field absent from the brand sheet keeps the reseller's value.
 
 **What does not.** `offers` and everything inside them (price, availability, region, shipping, return policy, the seller's `warranty`, checkout), `isPartOf`, `pagefront:availableLanguages`, `aggregateRating`, and the reseller's identifiers. These describe the reseller's listing.
 
@@ -933,6 +974,7 @@ The full set; the vocabulary document defines each term's fields.
 - `pagefront:manufacturerWarranty`: a warranty given by the manufacturer, on the Product as a `WarrantyPromise` ("Warranty").
 - `pagefront:packQuantity`: the number of identical units sold as one item ("Pack quantity").
 - `pagefront:adultContent`: the merchant's statement that the product is adult content ("Adult content").
+- `pagefront:suitability`: the merchant's statement of whom the product is for: level, engagement, activities, claimed outcomes, named audience ("Who it's for").
 
 ### Materials: `material` and `pagefront:materialComposition`
 

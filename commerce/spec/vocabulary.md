@@ -32,7 +32,7 @@ A sheet that declares the inline prefix alone, `["https://schema.org", {"pagefro
 
 The context document is the block under "JSON-LD Context" below, served at the address above as `application/ld+json`. Its scoped contexts and JSON literals are JSON-LD 1.1 features (`"@version": 1.1`): a JSON-LD 1.0 processor ignores them and expands the properties inside pagefront objects under Schema.org, the behaviour before the context document existed. That is a limit of the processor and no error in the sheet.
 
-Every term IRI resolves. `https://themachineweb.org/pagefront/vocabulary/<term>` answers a JSON-LD description of the term (its kind, its label, the first paragraph of its entry below as `rdfs:comment`, the objects that hold it and the type of its value where this document gives one) to a client whose `Accept` header names `application/ld+json` or `application/json`, and redirects any other client to the term's entry on the published page of this document. The namespace IRI, `https://themachineweb.org/pagefront/vocabulary/`, answers the whole vocabulary as one graph the same way. The descriptions are built from this document and the context's source, so they say what the entries say.
+Every term IRI resolves, the six values of "Experience levels" and "Engagement levels" included. `https://themachineweb.org/pagefront/vocabulary/<term>` answers a JSON-LD description of the term (its kind, its label, the first paragraph of its entry below as `rdfs:comment`, the objects that hold it and the type of its value where this document gives one) to a client whose `Accept` header names `application/ld+json` or `application/json`, and redirects any other client to the term's entry on the published page of this document. The namespace IRI, `https://themachineweb.org/pagefront/vocabulary/`, answers the whole vocabulary as one graph the same way. The descriptions are built from this document and the context's source, so they say what the entries say.
 
 ## Design principles
 
@@ -424,6 +424,21 @@ Publisher-stated only: entries MUST be accounts the publisher links from its own
 
 Used via the `pagefront:socialAccount` property on the `Organization` data block of a Commerce Organization Sheet (any `commerceRole`), whose value is an array of `pagefront:SocialAccount` objects.
 
+### pagefront:Suitability
+
+The merchant's statement of whom a product is for: the skill it assumes, how it expects to be used, the activities it is for, the outcomes claimed for it and the audience the page names. Schema.org's `PeopleAudience` has age, gender, `audienceType` and `healthCondition`, and nothing for skill, intensity of use, activity or claimed outcome; age and gender stay on `audience`. Added in release 0.8.0.
+
+**Properties** (at least one present):
+- `experienceLevel` *(optional)*: array, what the product assumes the user can already do. Closed enum, "Experience levels" below.
+- `engagementLevel` *(optional)*: array, how the product expects to be used. Closed enum, "Engagement levels" below.
+- `intendedUse` *(optional)*: array of short strings in the sheet's `inLanguage`, the activities the product is for.
+- `benefit` *(optional)*: array of short strings in the sheet's `inLanguage`, the outcomes claimed or concerns addressed. A benefit is an outcome claim; an intended use is an activity.
+- `audienceType` *(optional)*: Schema.org's own property, one short string in the sheet's `inLanguage`, the audience as the page names it.
+
+Merchant-stated only: a producer never infers a field and never derives one from price, category, reviews or specification values. The producer, consumer and variant rules are in "Who it's for" in [`product.md`](product.md#who-its-for).
+
+Used via the `pagefront:suitability` property on `Product` (or `ProductGroup`, or a `hasVariant` entry), whose value is a single `pagefront:Suitability` object.
+
 ## Properties
 
 In addition to the types above, the vocabulary defines a small number of properties used on Schema.org types.
@@ -655,6 +670,10 @@ Used on `Product` (or `ProductGroup`) to express fit guidance relative to the pr
 
 Used on the `Organization` data block of a Commerce Organization Sheet (any `commerceRole`) to list the official social accounts the organization operates. Value is an array of `pagefront:SocialAccount` objects; the rules are on that type. Added in v0.9.
 
+### pagefront:suitability
+
+Used on `Product` (or `ProductGroup`, or a `hasVariant` entry) to state whom the product is for, as the merchant says it. Value is a single `pagefront:Suitability` object. It supersedes the Property Registry entries `intended_use` and `benefit`. Added in release 0.8.0.
+
 ## Enumerated values
 
 ### Image roles
@@ -815,6 +834,22 @@ The closed enum for the `method` of a `pagefront:absent` entry whose reason is `
 - `quote_form`: a structured intake form that produces a quote.
 - `email`, `phone`: the merchant directs buyers to an address or a number.
 - `unspecified`: no structured inquiry channel; `contact` then gives the merchant's general channel.
+
+### Experience levels
+
+The closed enum for `experienceLevel` on `pagefront:Suitability`: what the product assumes the user can already do. The values are identifiers, the same in every language sheet, and expand to IRIs in this vocabulary under the context document.
+
+- `beginner`: no prior skill assumed.
+- `intermediate`: the basics assumed.
+- `advanced`: full command of the category assumed; the product trades ease for capability.
+
+### Engagement levels
+
+The closed enum for `engagementLevel` on `pagefront:Suitability`: how the product expects to be used, independent of the experience level. The values are identifiers, as above.
+
+- `casual`: occasional use, no investment beyond the purchase.
+- `enthusiast`: regular use; the user knows the category's vocabulary and compares on specifications.
+- `professional`: used for a living, or to a standard set by someone other than the user.
 
 ## Schema.org-native patterns
 
@@ -1842,6 +1877,64 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
         },
         "handle": {
           "@id": "pagefront:handle"
+        }
+      }
+    },
+    "Suitability": {
+      "@id": "pagefront:Suitability",
+      "@context": {
+        "experienceLevel": {
+          "@id": "pagefront:experienceLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "engagementLevel": {
+          "@id": "pagefront:engagementLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "intendedUse": {
+          "@id": "pagefront:intendedUse",
+          "@container": "@set"
+        },
+        "benefit": {
+          "@id": "pagefront:benefit",
+          "@container": "@set"
+        }
+      }
+    },
+    "pagefront:Suitability": {
+      "@id": "pagefront:Suitability",
+      "@context": {
+        "experienceLevel": {
+          "@id": "pagefront:experienceLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "engagementLevel": {
+          "@id": "pagefront:engagementLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "intendedUse": {
+          "@id": "pagefront:intendedUse",
+          "@container": "@set"
+        },
+        "benefit": {
+          "@id": "pagefront:benefit",
+          "@container": "@set"
         }
       }
     },
@@ -2966,6 +3059,64 @@ The following is the machine-readable JSON-LD context for the pagefront vocabula
         },
         "handle": {
           "@id": "pagefront:handle"
+        }
+      }
+    },
+    "suitability": {
+      "@id": "pagefront:suitability",
+      "@context": {
+        "experienceLevel": {
+          "@id": "pagefront:experienceLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "engagementLevel": {
+          "@id": "pagefront:engagementLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "intendedUse": {
+          "@id": "pagefront:intendedUse",
+          "@container": "@set"
+        },
+        "benefit": {
+          "@id": "pagefront:benefit",
+          "@container": "@set"
+        }
+      }
+    },
+    "pagefront:suitability": {
+      "@id": "pagefront:suitability",
+      "@context": {
+        "experienceLevel": {
+          "@id": "pagefront:experienceLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "engagementLevel": {
+          "@id": "pagefront:engagementLevel",
+          "@container": "@set",
+          "@type": "@vocab",
+          "@context": {
+            "@vocab": "https://themachineweb.org/pagefront/vocabulary/"
+          }
+        },
+        "intendedUse": {
+          "@id": "pagefront:intendedUse",
+          "@container": "@set"
+        },
+        "benefit": {
+          "@id": "pagefront:benefit",
+          "@container": "@set"
         }
       }
     }

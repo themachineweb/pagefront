@@ -257,7 +257,7 @@ const GROUPS: Record<LaidOutType, GroupDef[]> = {
   product: [
     { id: 'identity', title: 'Identity', keys: ['@type', '@id', 'name', 'url', 'sku', 'gtin', 'gtin8', 'gtin12', 'gtin13', 'gtin14', 'mpn', 'productID', 'productGroupID', 'inLanguage', 'pagefront:availableLanguages'] },
     { id: 'description', title: 'Description and media', keys: ['description', 'pagefront:productHighlights', 'pagefront:featureGroup', 'image', 'video', 'pagefront:document'] },
-    { id: 'characteristics', title: 'Characteristics', keys: ['category', 'color', 'material', 'pagefront:materialComposition', 'pagefront:fabricComposition', 'weight', 'width', 'height', 'depth', 'pagefront:sizeChart', 'pagefront:sizeRecommendation', 'additionalProperty', 'pagefront:construction', 'pagefront:gemstone', 'pagefront:careInstructions', 'countryOfOrigin', 'pagefront:packQuantity', 'pagefront:adultContent'] },
+    { id: 'characteristics', title: 'Characteristics', keys: ['category', 'color', 'material', 'pagefront:materialComposition', 'pagefront:fabricComposition', 'weight', 'width', 'height', 'depth', 'pagefront:sizeChart', 'pagefront:sizeRecommendation', 'pagefront:suitability', 'additionalProperty', 'pagefront:construction', 'pagefront:gemstone', 'pagefront:careInstructions', 'countryOfOrigin', 'pagefront:packQuantity', 'pagefront:adultContent'] },
     { id: 'variants', title: 'Variants', keys: ['variesBy', 'hasVariant', 'isVariantOf'] },
     { id: 'offers', title: 'Offers', keys: ['offers', 'pagefront:configurator', 'pagefront:madeToOrderTerms', 'pagefront:manufacturerWarranty'] },
     { id: 'makers', title: 'Brand and makers', keys: ['brand', 'manufacturer', 'pagefront:legalEntity', 'pagefront:manufacturingChain'] },

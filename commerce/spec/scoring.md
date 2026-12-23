@@ -14,7 +14,7 @@ Carried from the v0.4.1 rubric. Field lists are **illustrative and non-exhaustiv
 Illustrative fields: `@id`, `@type`, `name`, `url`, `brand`, `sku`, `gtin`, `gtin13`, `mpn`, `productID`, `productGroupID`, and the variant-family linkage (`isVariantOf`, `hasVariant`, `variesBy`).
 
 **core_attributes** — the product's intrinsic characteristics: what it is, what it's made of, its dimensions, origin, and structured specifications.
-Illustrative fields: `description`, `category`, `color`, `material`, `weight`, `height`, `width`, `depth`, `countryOfOrigin`, `additionalProperty`; and the structured attribute constructs `pagefront:featureGroup`, `pagefront:materialComposition`, `pagefront:fabricComposition`, `pagefront:gemstone`, `pagefront:construction`, `pagefront:sizeChart`, `pagefront:sizeRecommendation`, `pagefront:careInstructions`.
+Illustrative fields: `description`, `category`, `color`, `material`, `weight`, `height`, `width`, `depth`, `countryOfOrigin`, `additionalProperty`, `audience`, `pagefront:suitability`; and the structured attribute constructs `pagefront:featureGroup`, `pagefront:materialComposition`, `pagefront:fabricComposition`, `pagefront:gemstone`, `pagefront:construction`, `pagefront:sizeChart`, `pagefront:sizeRecommendation`, `pagefront:careInstructions`.
 
 **media** — the visual and audiovisual record of the product.
 Illustrative fields: `image` (with `role` annotations and captions), `video` (with roles, thumbnails, captions/transcripts).
@@ -29,6 +29,8 @@ Illustrative fields: `aggregateRating`, `review`, `hasCertification`, `manufactu
 Illustrative fields: `question` (product Q&A), `pagefront:relatedProduct` and the Schema.org relationship fields (`isRelatedTo`, `isSimilarTo`, `isPartOf`, `hasPart`), `pagefront:productHighlights`, `pagefront:availableLanguages`.
 
 Placement notes for the v0.8 additions: `pagefront:featureGroup` sits in **core_attributes** — grouped spec tables are attribute data; the namespace is a mechanism, not the field's nature. `pagefront:productHighlights` sits in **extensions** — publisher-authored selling points are a merchandising surface over the record, not an intrinsic attribute. `pagefront:legalEntity` sits in **trust**.
+
+Placement note for `pagefront:suitability` (release 0.8.0): it sits in **core_attributes** beside `audience`. A merchant's statement of whom the product suits is a characteristic of the product as sold. `pagefront:productHighlights` stays in **extensions**, as a merchandising surface.
 
 ## Relation to the linter
 

@@ -2,11 +2,11 @@
   "$id": "https://themachineweb.org/pagefront/commerce/registry/properties.json",
   "name": "Pagefront Property Registry",
   "description": "Machine-readable registry of propertyID values used in Pagefront Sheets (variant dimensions, pagefront:featureGroup entries, and additionalProperty conventions). The registry is a coordination artifact: producers SHOULD draw propertyID values from it so that independent publishers converge on the same identifiers, making sheets comparable across merchants. Consumers MUST treat propertyID values not present in this registry as opaque but usable identifiers, never as errors.",
-  "registry_version": "0.1.0",
-  "updated": "2026-10-19",
+  "registry_version": "0.2.0",
+  "updated": "2026-12-23",
   "spec": "https://themachineweb.org/pagefront/commerce",
   "policy": {
-    "stability": "Entries are never removed or renamed. Status transitions: proposed -> stable -> deprecated. Deprecated entries remain resolvable and valid.",
+    "stability": "Entries are never removed or renamed. Status transitions: proposed -> stable -> deprecated. Deprecated entries remain resolvable and valid; supersededBy names the term that replaces one.",
     "registration": "New entries are proposed from observed real-merchant use (facet analysis, produced sheets) via the spec repository. Additive-only between registry versions.",
     "units": "recommendedUnitCode is UN/CEFACT. When a concept has no UN/CEFACT code, recommendedUnitCode is null and unitLabel carries the conventional symbol. Producers SHOULD emit values in the recommended unit so raw values compare across sheets without conversion."
   },
@@ -248,7 +248,8 @@
       "recommendedUnitCode": null,
       "repeatable": true,
       "verticals": ["cross-vertical"],
-      "status": "proposed"
+      "status": "deprecated",
+      "supersededBy": "pagefront:suitability"
     },
     {
       "id": "benefit",
@@ -257,7 +258,8 @@
       "recommendedUnitCode": null,
       "repeatable": true,
       "verticals": ["cross-vertical"],
-      "status": "proposed"
+      "status": "deprecated",
+      "supersededBy": "pagefront:suitability"
     },
     {
       "id": "skin_type",

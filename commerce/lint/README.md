@@ -28,15 +28,15 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.30.0, supporting commerce releases 0.7.0 (Product Sheet spec
+Catalogue 0.31.0, supporting commerce releases 0.7.0 (Product Sheet spec
 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review
 Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
 Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec
 0.5.0, Collection Sheet spec 0.1.0), 0.4.0
 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0, and the
-legacy draft line (format 0.9): 75 product rules (`PDP-E-001` to `PDP-E-026`, `PDP-W-001` to
-`PDP-W-041`, `PDP-W-045` to `PDP-W-052`, `PDP-I-001`; `PDP-W-015` is retired), 22 organization rules (`ORG-E-001` to
+legacy draft line (format 0.9): 81 product rules (`PDP-E-001` to `PDP-E-029`, `PDP-W-001` to
+`PDP-W-041`, `PDP-W-045` to `PDP-W-055`, `PDP-I-001`; `PDP-W-015` is retired), 22 organization rules (`ORG-E-001` to
 `ORG-E-009`, `ORG-W-001` to `ORG-W-008`, `ORG-W-010` to `ORG-W-014`; `ORG-W-009`, `ORG-W-015` and `ORG-E-010` are reserved), 15 collection rules
 (`COL-E-001` to `COL-E-008`, `COL-W-001`, `COL-W-002`, `COL-W-004` to
 `COL-W-008`; `COL-W-003` is reserved), 29 review rules (`REV-E-001` to
@@ -216,6 +216,22 @@ with the Commerce Collection Sheet spec
   `/release`), and a legacy-line sheet of that type that the legacy line has
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
+
+Unreleased (catalogue 0.31.0). "Who it's for" in the Product Sheet spec
+adds `pagefront:suitability`, the merchant's statement of whom the product
+is for. Six rules check it, all from release 0.8.0 and never on the legacy
+line:
+
+- `PDP-E-027` — an `experienceLevel` value outside `beginner`,
+  `intermediate`, `advanced`.
+- `PDP-E-028` — an `engagementLevel` value outside `casual`, `enthusiast`,
+  `professional`.
+- `PDP-E-029` — an object carrying none of its five fields.
+- `PDP-W-053` — a blank `intendedUse`, `benefit` or `audienceType` entry,
+  or one longer than 80 characters.
+- `PDP-W-054` — `casual` and `professional` without `enthusiast`.
+- `PDP-W-055` — the object beside a row whose `propertyID` is
+  `intended_use` or `benefit`, the registry entries it supersedes.
 
 Unreleased (catalogue 0.30.0). "License" in the Commerce Catalog Feed spec
 makes `license` a required statement on the data block, an SPDX identifier

@@ -1,5 +1,5 @@
 {
-  "$comment": "The source of the pagefront JSON-LD context: one definition per type and per top-level property. scripts/build-context.mjs generates commerce/spec/context.jsonld (served at https://themachineweb.org/pagefront/vocabulary/context.jsonld) and the block under 'JSON-LD Context' in vocabulary.md from it; edit this file, then run the script. A type lists only its pagefront-minted members: a Schema.org-native member (name, url, description, material, sizeSystem, organization, areaServed, ...) is left out so that it expands under Schema.org. A member whose value is a pagefront object names its type, and gets that type's scoped context; a member whose value is a JSON map with free keys (a configuration, a measurement row) is a JSON literal; a member whose value is a URL to follow is an IRI reference.",
+  "$comment": "The source of the pagefront JSON-LD context: one definition per type and per top-level property. scripts/build-context.mjs generates commerce/spec/context.jsonld (served at https://themachineweb.org/pagefront/vocabulary/context.jsonld) and the block under 'JSON-LD Context' in vocabulary.md from it; edit this file, then run the script. A type lists only its pagefront-minted members: a Schema.org-native member (name, url, description, material, sizeSystem, organization, areaServed, ...) is left out so that it expands under Schema.org. A member whose value is a pagefront object names its type, and gets that type's scoped context; a member whose value is a JSON map with free keys (a configuration, a measurement row) is a JSON literal; a member whose value is a URL to follow is an IRI reference. A member whose values are identifiers of a closed enumeration published as IRIs names the enumeration (its heading in vocabulary.md and its values): it is typed @vocab, with the namespace as the default vocabulary of its scope.",
   "namespace": "https://themachineweb.org/pagefront/vocabulary/",
   "contextUrl": "https://themachineweb.org/pagefront/vocabulary/context.jsonld",
   "types": {
@@ -255,6 +255,38 @@
         "platform": {},
         "handle": {}
       }
+    },
+    "Suitability": {
+      "members": {
+        "experienceLevel": {
+          "container": "@set",
+          "enumeration": {
+            "heading": "Experience levels",
+            "values": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          }
+        },
+        "engagementLevel": {
+          "container": "@set",
+          "enumeration": {
+            "heading": "Engagement levels",
+            "values": [
+              "casual",
+              "enthusiast",
+              "professional"
+            ]
+          }
+        },
+        "intendedUse": {
+          "container": "@set"
+        },
+        "benefit": {
+          "container": "@set"
+        }
+      }
     }
   },
   "properties": {
@@ -405,6 +437,9 @@
     "socialAccount": {
       "container": "@list",
       "type": "SocialAccount"
+    },
+    "suitability": {
+      "type": "Suitability"
     }
   }
 }
