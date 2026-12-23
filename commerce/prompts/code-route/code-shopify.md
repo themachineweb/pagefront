@@ -1,19 +1,19 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.44.2, for commerce release 0.7.0.
-- Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
+- Prompt set 1.45.0, for commerce release 0.8.0.
+- Writes Product sheets (spec 0.14.0), Collection sheets (spec 0.4.0), the Organization sheet (spec 0.8.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.2.0), commerce release 0.8.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
-- Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
+- Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.14.0.json
 - Organization spec: https://themachineweb.org/pagefront/spec/commerce/organization.md (page: https://themachineweb.org/pagefront/spec/commerce/organization)
-- Organization schema: https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json
+- Organization schema: https://themachineweb.org/pagefront/spec/commerce/organization/v0.8.0.json
 - Collection spec: https://themachineweb.org/pagefront/spec/commerce/collection.md (page: https://themachineweb.org/pagefront/spec/commerce/collection)
-- Collection schema: https://themachineweb.org/pagefront/spec/commerce/collection/v0.3.0.json
+- Collection schema: https://themachineweb.org/pagefront/spec/commerce/collection/v0.4.0.json
 - Feed spec: https://themachineweb.org/pagefront/spec/commerce/feed.md (page: https://themachineweb.org/pagefront/spec/commerce/feed)
-- Feed schema: https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json
+- Feed schema: https://themachineweb.org/pagefront/spec/commerce/feed/v0.2.0.json
 - Check: https://themachineweb.org/pagefront/commerce/validate
 - The spec links are plain text, the form a reader opens. The product spec is a field reference: for each field, what it means, its shape, where its value comes from and what checks it; read the entries for the fields your sheet uses. Its design notes are not needed to write a sheet. The schema links are JSON files, to download.
 
-- Linter: npm package `@pagefront/lint-commerce`, 0.18.0 or later (0.18.0 lists release 0.7.0), CLI `pagefront-lint-commerce`.
+- Linter: npm package `@pagefront/lint-commerce`, 0.19.0 or later (0.19.0 lists release 0.8.0), CLI `pagefront-lint-commerce`.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md
 - Cloudflare Workers, index for AI tools: https://developers.cloudflare.com/workers/llms.txt
 - Cloudflare R2, index for AI tools: https://developers.cloudflare.com/r2/llms.txt
@@ -198,7 +198,7 @@ and wait. That message is the only one before the plan.
   this list, in the one message before the plan, and write no Feed until
   it is set. A Feed online keeps the `license` it carries.
 - **Node.js**, for Wrangler and the linter: install the linter in the
-  working folder (`npm install @pagefront/lint-commerce@^0.15.0`) and run it
+  working folder (`npm install @pagefront/lint-commerce@^0.19.0`) and run it
   as `npx pagefront-lint-commerce`, so that no older copy installed elsewhere
   answers.
 
@@ -553,7 +553,7 @@ Which sets:
   none, since the spec requires the complete list; say so, and say which.
 
 What to write: the envelope the spec defines, with the collection schema URL
-as `$schema`, `release` `0.7.0`, `canonical_url` the listing page (read as
+as `$schema`, `release` `0.8.0`, `canonical_url` the listing page (read as
 for a product page), `sheet_url` its address, `generated_at` now, and
 `expires_at` as for a product sheet (PRODUCT SHEETS). The data block:
 
@@ -599,7 +599,7 @@ prompt that hides the page is not answered: say so and leave out what it
 hides.
 
 What to write: the envelope the spec defines, with the product schema URL as
-`$schema`, `release` `0.7.0`, `sheet_url` its address, `generated_at` now,
+`$schema`, `release` `0.8.0`, `sheet_url` its address, `generated_at` now,
 and `expires_at`, the time by which the file will have been written again:
 the time of this run plus the regeneration interval of the job that writes
 the file, rewritten on every run whether or not the content changed; in a
@@ -694,9 +694,7 @@ the spec leaves the choice to the producer or the platform settles it:
   `audienceType` a kind of person: a positioning line that names no person
   or role gives none. No field stated, no object. These statements go in
   the object and never in additionalProperty rows named `intended_use` or
-  `benefit`. The report quotes the words each value came from. The Check
-  answers with an information line, PDP-I-001, that the property is not
-  modeled yet; leave the property in.
+  `benefit`. The report quotes the words each value came from.
 - No language siblings (pagefront:availableLanguages) until a second
   language exists.
 - A product that is not on sale (not purchasable, password-protected, or
@@ -711,8 +709,8 @@ the same for a whole product sold out and for one variant sold out.
 ## ORGANIZATION SHEET
 
 Written to the Organization spec, from the organization page, the homepage
-and the shop's public data, under rule 3: release `0.7.0`, `$schema`
-`https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json`,
+and the shop's public data, under rule 3: release `0.8.0`, `$schema`
+`https://themachineweb.org/pagefront/spec/commerce/organization/v0.8.0.json`,
 `canonical_url` and `url` the organization page, read as
 for a product page, `sheet_url` its address, `@context` in the spec's
 recommended array form as on a product sheet. Its `@id` is the one each product
@@ -782,7 +780,7 @@ infer nothing, and leave out a fact the sheet does not carry.
   on a sheet; `pagefront:availableFeeds` listing every other Feed of this
   run as a feed entry (`@type` `DataFeed`, `url`, `inLanguage`,
   `pagefront:market`). The envelope carries `$schema` the feed schema URL,
-  `release` `0.7.0`, `schema_org_version`, `generated_at` now, `expires_at`
+  `release` `0.8.0`, `schema_org_version`, `generated_at` now, `expires_at`
   as for a product sheet (PRODUCT SHEETS) and no later than the earliest
   `expires_at` of the sheets read, `feed_url` the Feed's address, and `data`; no
   `canonical_url` and no `sheet_url`, since a Feed describes no page.

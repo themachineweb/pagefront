@@ -2,14 +2,37 @@
 
 The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
-## Unreleased
+## 1.45.0 — 2026-12-23
 
-- **Clarification (patch, 1.44.2): inflections in the wording table.** The
+For commerce release 0.8.0.
+
+- **Rebuilt for commerce release 0.8.0.** Every prompt targets release
+  0.8.0: the write prompts name Product Sheet spec 0.14.0, Organization
+  Sheet spec 0.8.0, Collection Sheet spec 0.4.0 and Catalog Feed spec
+  0.2.0 with their schema URLs, and write `release` `0.8.0`. A change of
+  target release is a minor.
+- **`pagefront:suitability` is modeled.** PRODUCT SHEETS drops the sentence
+  on the information line PDP-I-001: the schema of release 0.8.0 models the
+  property, and the linter reports nothing on it.
+- **The code route's linter is `@pagefront/lint-commerce` 0.19.0 or later**,
+  the first version that knows release 0.8.0. The install command named
+  `^0.15.0`, a version older than the header asked for; it names `^0.19.0`.
+
+## 1.44.2 — 2026-12-23
+
+For commerce release 0.7.0.
+
+- **Clarification (patch): inflections in the wording table.** The
   table matches its words in any inflection and part of speech, so
   "competing" matches "competition", and the enthusiast row lists
   "passionate" and "avid". The text stays word for word the Product Sheet
   spec's.
-- **Clarification (patch, 1.44.1): the wording table of
+
+## 1.44.1 — 2026-12-23
+
+For commerce release 0.7.0.
+
+- **Clarification (patch): the wording table of
   `pagefront:suitability`.** PRODUCT SHEETS carries the table of "Who it's
   for" in the Product Sheet spec, word for word: one table per level, and
   the rules under them on ranges, on words that settle no value and on
