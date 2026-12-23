@@ -4,8 +4,8 @@
   "schema_org_version": "30.0",
   "canonical_url": "https://afs-foiling.com/product/blackbird-v3",
   "sheet_url": "https://afs-foiling.com/pagefront/commerce/product/blackbird-v3.en.json",
-  "generated_at": "2026-12-07T16:57:00Z",
-  "expires_at": "2026-12-14T16:57:00Z",
+  "generated_at": "2026-12-23T16:52:00Z",
+  "expires_at": "2026-12-30T16:52:00Z",
   "data": {
     "pagefront:absent": [
       {
@@ -290,22 +290,6 @@
       {
         "@type": "ImageObject",
         "url": "https://api.afs-foiling.com/wp-content/uploads/2024/10/afs-bbv3-7.jpg",
-        "additionalProperty": [
-          {
-            "@type": "PropertyValue",
-            "name": "role",
-            "value": "lifestyle"
-          }
-        ]
-      }
-    ],
-    "video": [
-      {
-        "@type": "VideoObject",
-        "embedUrl": "https://www.youtube.com/embed/VHU4U-NdHTE",
-        "url": "https://youtu.be/VHU4U-NdHTE",
-        "thumbnailUrl": "https://api.afs-foiling.com/wp-content/uploads/2024/10/bbv3-downwind.png",
-        "caption": "Downwind sup foil day in the med",
         "additionalProperty": [
           {
             "@type": "PropertyValue",
@@ -1016,9 +1000,9 @@
       {
         "@type": "pagefront:RelatedProduct",
         "relationship": "recommended_with",
-        "@id": "https://afs-foiling.com/product/board-coiled-leash",
-        "name": "Board Coiled Leash",
-        "url": "https://afs-foiling.com/product/board-coiled-leash"
+        "@id": "https://afs-foiling.com/product/board-leash",
+        "name": "Board leash",
+        "url": "https://afs-foiling.com/product/board-leash"
       }
     ],
     "offers": [

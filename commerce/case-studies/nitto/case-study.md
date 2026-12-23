@@ -1,8 +1,9 @@
 # Nitto Knitwear — Case Study
 
 Commerce release 0.8.0. Sheets derived from the live site and verified against
-it on 2026-09-30, and again on 2026-10-27. Two collection sheets derived from
-the live listing pages on 2026-12-10.
+it on 2026-09-30, and again on 2026-10-27; the product sheet verified again,
+and the Catalog Feed derived from it again, on 2026-12-23. Two collection
+sheets derived from the live listing pages on 2026-12-10.
 
 ## The merchant and the product
 
@@ -23,11 +24,11 @@ their SKUs, price and stock, and an organization block with a return policy
 and shipping rates. That covers what the shop's database holds. What makes
 the jumper worth buying is prose in accordion panels and a size-guide
 pop-up: the yarn and where it was spun, two wool certifications, the size
-table, the fit advice, the stitch, the care, the delivery date.
+table, the fit advice, the stitch, the care.
 
-The markup and the page also disagree in three places. The markup lists S
-to XL in stock, and the page's size selector marks each of them "Peu
-d'unités", few units left. The markup gives every size a weight of 0.77 kg;
+The markup and the page also disagree in three places. The markup lists M
+and L in stock, and the page's size selector marks both "Peu d'unités", few
+units left. The markup gives every size a weight of 0.77 kg;
 the description says 850 grams in size L. The markup's category is "Col
 roulé" alone, the shop's product type, and the menu files the jumper under
 "Pulls", then "Col roulé".
@@ -37,10 +38,10 @@ page where the two disagree:
 
 | Question an agent might be asked | From the page and its markup | From the sheet |
 |---|---|---|
-| Is a size M in stock? | In stock in the markup, few units on a badge | Limited availability, with the SKU; XXL out of stock |
+| Is a size M in stock? | In stock in the markup, few units on a badge | Limited availability, with the SKU; S, XL and XXL out of stock |
 | Will it fit me? | Reads a table in a pop-up | Three measurements for five sizes, two model references, "choisir votre taille habituelle" |
 | What is it made of, and where? | "Laine mérinos" and France in the markup, the rest in a panel | 100 % extra-fine merino, RWS and Woolmark yarn, spun in Italy, knitted and made up in the Clamart workshop |
-| When would it arrive? | Reads a line under the price | 30 October to 1 November 2026 |
+| When would it arrive? | Reads that deliveries are processed from 4 January 2027 | No delivery date is given, declared as undisclosed with the page's statement beside it |
 | How do I return it? | 14 days, free, in France, from the markup | The same, with the conditions and the prepaid label, on the seller's own sheet |
 | Where can I see it in a shop? | Opens a map widget | 150 stockists with addresses, on the seller's sheet |
 | What other colours and models are there? | Reads the swatches and the model switch | Ten pages declared as one family, by colour and model |
@@ -60,8 +61,7 @@ in the shop's own data:
   ordered, the price, the images, the description and the season.
 - **The product page** gave the size table, the model references, the
   certifications, the spinning country, the construction, the care
-  instructions, the highlights, the stock badges, the delivery date and the
-  fit advice, all quoted as written.
+  instructions, the highlights, the stock badges and the fit advice, all quoted as written.
 - **The legal notice, shipping page and terms of sale** gave the company
   identity, the tariff table and the return terms.
 - **The stockist map's own data feed** gave the 150 shops.
@@ -91,13 +91,8 @@ which words become the category, and how to name identifiers.
 - **Store-wide terms live once.** Return policy and shipping tariff sit on
   the organization sheet; the product sheet inherits them.
 
-Three statements on the site do not match the shop's state or each other:
+Two statements on the site do not match each other:
 
-- A banner under the add-to-cart button says the product "est en train
-  d'être fabriqué et sera disponible à la vente fin septembre 2026". It
-  shows on every size, and S to XL can be added to the cart. The sheet
-  follows the cart: S to XL on sale, XXL out of stock with the page's
-  back-in-stock alert.
 - The weight, 0.77 kg in the markup and 850 grams in the description. The
   sheet follows the description.
 - The street number. The legal notice gives 45-47 and the terms of sale
@@ -111,8 +106,9 @@ Shopify app or a small script that reads the product, writes the sheet,
 serves it at a stable URL on nittoknitwear.com, and adds one link tag to the
 product template: `rel="alternate"` with `type="application/pagefront+json"`,
 the type being what tells the sheet apart from the page's other alternates. The organization sheet is one file, updated when the
-tariff or the stockists change. Both sheets validate clean against the
-public rule catalogue.
+tariff or the stockists change. Both sheets validate against the public
+rule catalogue with no error; on the product sheet the linter notes that no
+size states a GTIN and no offer a warranty.
 
 ## Weight
 
@@ -226,9 +222,9 @@ the bulk listing of the storefront's sellable offers for one market that
 the Commerce Catalog Feed spec defines. It is one Feed for France, in
 euros, in French (`pagefront:market` FR and EUR, `inLanguage` fr), with
 five elements, one per size of the Youri turtleneck from S to XXL. It was
-derived on 2026-12-04 from the two sheets as they stood, and no source was
-read for it: the product values date from the 2026-10-27 reading, and each
-element's `dateModified` says so. The Feed declares its coverage
+derived on 2026-12-04 from the two sheets, and again on 2026-12-23 from the
+product sheet verified that day; no source is read for the Feed itself, and
+each element's `dateModified` is the date of the product sheet's reading. The Feed declares its coverage
 `partial`: the case has one product sheet and the shop sells more than the
 one jumper, and the Feed's description says so. Its `numberOfItems` is 5,
 the length of its element array. A Feed derived from every product sheet
@@ -247,9 +243,8 @@ group, the size, the colour, the material, the category and the weight
 in size L. Its one `Offer` is the sheet's offer for that size: 195.00 EUR
 with VAT included, new condition, `areaServed` FR, the seller as a
 reference stub to the organization sheet, the payment methods, and the
-availability per size, limited for S to XL and out of stock for XXL, with
-the delivery range on the four sizes the page gives one for. Everything
-else in the product sheet stays there: the size chart and the size
+availability per size, limited for M and L and out of stock for S, XL and
+XXL. Everything else in the product sheet stays there: the size chart and the size
 recommendation, the construction and the material composition, the
 manufacturing chain, the certifications, the highlights, the care
 instructions, the legal entities and the declared absence of a GTIN. A
@@ -275,8 +270,7 @@ that are the editor's reading of the page: image
 roles, the "true to size" reading of the fit sentence, the certification
 issuers' names, the new-condition flag, and the Clamart workshop as the
 place of knitting and making up, which the product page states as "notre
-atelier" in France and the site banner places in Clamart. The delivery
-estimate is the one the product page shows under the price.
+atelier" in France and the site banner places in Clamart.
 
 Sources read again on 2026-10-27: the product page rendered in a browser,
 with its Schema.org markup, the shipping and returns page, the terms of
@@ -293,6 +287,19 @@ French, unsorted and unfiltered, each rendered in a browser and scrolled to
 its end between 09:03 and 09:25 UTC. The members, their order and names, the
 menu and the descriptions come from those pages. The product's price, stock
 and delivery date are those of 2026-10-27.
+
+Source read on 2026-12-23: the product page, in French, rendered in a
+headless browser, each size selected in turn, with its Schema.org markup as
+the check. The price is unchanged at 195 €. M and L can be added to the cart
+and carry the badge "Peu d'unités"; S and XL have joined XXL in showing "En
+rupture - prévenez-moi", and the markup agrees on all five. The page no
+longer gives a delivery range. It says "Les livraisons seront traitées à
+partir du lundi 04 janvier 2027", the day the closed workshop resumes
+processing orders and no date of delivery, so each offer declares the
+delivery estimate undisclosed. The description, the materials, the
+certifications, the size table, the fit advice, the care instructions, the
+images and the ten pages of the family are unchanged. The season comes from
+the shop's product data, read on 2026-09-30.
 
 ## Whom the jumper is for
 
@@ -314,7 +321,9 @@ sheet declares `gtin` undisclosed on the product: the Shopify product data
 read on 2026-09-30 and re-read on 2026-10-27 gave the sizes and their SKUs
 and no barcode, and the page publishes none; the sheet carries the shop's
 own identifiers. The reason is `undisclosed`, since nothing read says the
-garments have no GTIN. The organization sheet declares nothing: the
+garments have no GTIN. Since 2026-12-23 each offer declares
+`pagefront:estimatedDelivery` undisclosed, the page stating when deliveries
+are processed and no date of delivery. The organization sheet declares nothing: the
 workshop has weekday hours on the FAQ and no address on any page read, so
 `location` is a value the pages leave incomplete and no absence.
 
@@ -381,3 +390,10 @@ workshop has weekday hours on the FAQ and no address on any page read, so
 - **2026-12-23** — sheets moved to commerce release 0.8.0 (`release` and
   `$schema` only); no other value changed. The Catalog Feed already
   carried the four fields the release requires.
+- **2026-12-23** — product sheet re-verified against the rendered page, size
+  by size: price unchanged; S and XL move from limited availability to out of
+  stock; the delivery range is gone from the page, and each offer declares
+  the estimate undisclosed. The Catalog Feed is derived again from it, with
+  the same availability and no delivery range. Both envelopes carry the day's
+  `generated_at` and a new `expires_at`. The organization sheet was not
+  re-verified.

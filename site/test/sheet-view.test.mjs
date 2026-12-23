@@ -184,10 +184,17 @@ test("an ImageObject is a thumbnail with its roles; a VideoObject its thumbnail 
     roles: ["hero", "lifestyle"],
     caption: undefined,
   });
-  const blackbird = buildView(JSON.parse(SHEETS.find((s) => s.file.endsWith("blackbird-v3.en.json")).text), TERMS).data;
-  const video = mediaOf(blackbird.children.find((c) => c.key === "video").items[0]);
-  assert.equal(video.href, "https://youtu.be/VHU4U-NdHTE");
-  assert.equal(video.thumb, "https://api.afs-foiling.com/wp-content/uploads/2024/10/bbv3-downwind.png");
+  const withVideo = JSON.parse(SHEETS.find((s) => s.file.endsWith("blackbird-v3.en.json")).text);
+  withVideo.data.video = [{
+    "@type": "VideoObject",
+    url: "https://merchant.example/video",
+    embedUrl: "https://merchant.example/embed/video",
+    thumbnailUrl: "https://merchant.example/video.png",
+    additionalProperty: [{ "@type": "PropertyValue", name: "role", value: "lifestyle" }],
+  }];
+  const video = mediaOf(buildView(withVideo, TERMS).data.children.find((c) => c.key === "video").items[0]);
+  assert.equal(video.href, "https://merchant.example/video");
+  assert.equal(video.thumb, "https://merchant.example/video.png");
   assert.deepEqual(video.roles, ["lifestyle"]);
   const plain = { kind: "node", key: "image", label: "x", type: "ImageObject", children: [{ kind: "field", key: "url", label: "URL", value: "http://merchant.example/a.jpg", valueKind: "url" }] };
   assert.equal(mediaOf(plain), null, "no https picture, no thumbnail");
