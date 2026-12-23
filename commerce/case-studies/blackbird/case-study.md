@@ -1,6 +1,6 @@
 # AFS Blackbird V3 — Case Study
 
-Commerce release 0.7.0. Sheets derived from the live site and verified against
+Commerce release 0.8.0. Sheets derived from the live site and verified against
 it on 2026-09-04; the product sheet re-verified on 2026-09-30, and its
 prices read again from the rendered page on 2026-10-02 and on 2026-10-26;
 both sheets re-verified on 2026-10-27 and again on 2026-12-07. Two
@@ -312,9 +312,7 @@ competing, downwinding, or light wind wingfoiling", from which
 ## Whom the board is for
 
 `pagefront:suitability`, added 2026-12-23, carries what the product page
-says of its riders, read that day in English in a headless browser. The
-term enters the format with commerce release 0.8.0; the sheet declares
-0.7.0, whose schema accepts it.
+says of its riders, read that day in English in a headless browser.
 
 | Field | Value | The page's words |
 |---|---|---|
@@ -424,3 +422,5 @@ group and on the factory stand.
 - **2026-12-23** — product sheet carries `pagefront:suitability`, from the
   product page read that day. No other value was re-verified or changed, and
   the envelope is unchanged.
+- **2026-12-23** — sheets moved to commerce release 0.8.0 (`release` and
+  `$schema` only); no other value changed.

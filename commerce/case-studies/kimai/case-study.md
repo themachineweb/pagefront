@@ -1,6 +1,6 @@
 # Kimaï — Case Study
 
-Commerce release 0.7.0. Sheets derived from the live site and verified against
+Commerce release 0.8.0. Sheets derived from the live site and verified against
 it on 2026-09-04; the product sheet re-derived on 2026-10-01. The offer's
 starting price is the one the page displays; the options and their price
 differences come from Kimaï's store data.
@@ -233,7 +233,7 @@ return extension (online orders from 25 November 2026 returnable until 15
 January 2027) is a temporary term the 14-day policy in
 `hasMerchantReturnPolicy` does not carry.
 
-The sheet validates at release 0.7.0 with no warning, and ORG-W-010 stays
+The sheet validates at release 0.8.0 with no warning, and ORG-W-010 stays
 silent on it (`store-qa.test.mjs`). Only the FAQ page was read on
 2026-11-25; the other fields were not re-verified that day.
 
@@ -365,3 +365,5 @@ and phones), so the gap is the sheet's and no absence of the merchant's.
   under the structure-first rule ("Store Q&A" above). New `generated_at`
   and `expires_at`; no other value changed, and the other fields were not
   re-verified.
+- **2026-12-23** — sheets moved to commerce release 0.8.0 (`release` and
+  `$schema` only); no other value changed.

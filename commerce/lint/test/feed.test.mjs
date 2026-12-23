@@ -81,8 +81,9 @@ test("the schema head names Catalog Feed spec 0.2.0, and validates the worked ex
   assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.7.0").sheets.feed, "0.1.0");
   assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.8.0").sheets.feed, "0.2.0");
   const feed = example();
+  assert.equal(feed.release, "0.8.0");
   assert.deepEqual(errorsFor(feed), []);
-  assert.deepEqual(errorsAt(feed, "0.8.0"), [], "the worked example validates against the head too");
+  assert.deepEqual(errorsAt(feed, "0.7.0"), [], "the worked example validates against the frozen 0.1.0 too");
   assert.equal(feed.data.dataFeedElement.length, 5, "one element per variant offer of the Nitto jumper");
   assert.equal(feed.data.numberOfItems, 5);
   assert.equal(feed.data["pagefront:coverage"], "partial", "the case has one product sheet; the shop sells more");
@@ -91,8 +92,8 @@ test("the schema head names Catalog Feed spec 0.2.0, and validates the worked ex
   const result = underTestManifest(() => validateAndLint(feed, OPTS));
   assert.equal(result.layer, 2);
   assert.deepEqual(result.report.summary, { errors: 0, warnings: 1, info: 0, rules_fired: ["FEED-W-004"] }, "a license outside the recognized set is the one finding");
-  assert.equal(result.report.release, "0.7.0");
-  assert.equal(result.report.sheet_spec_version, "0.1.0");
+  assert.equal(result.report.release, "0.8.0");
+  assert.equal(result.report.sheet_spec_version, "0.2.0");
   assert.equal(result.report.catalogue_version, "0.31.0");
 });
 
@@ -102,13 +103,12 @@ test("schema head: a Feed is no Sheet; the envelope has no page", () => {
     doc[field] = field === "format_version" ? "0.9" : "https://www.nittoknitwear.com/";
     assert.ok(errorsFor(doc).some(([p, k]) => p === "" && k === "additionalProperties"), `${field} is rejected`);
   }
-  for (const field of ["$schema", "release", "schema_org_version", "generated_at", "data"]) {
+  for (const field of ["$schema", "release", "schema_org_version", "generated_at", "expires_at", "data"]) {
     const doc = example();
     delete doc[field];
     assert.ok(errorsFor(doc).some(([p, k]) => p === "" && k === "required"), `${field} is required`);
   }
   const optional = example();
-  delete optional.expires_at;
   delete optional.feed_url;
   assert.deepEqual(errorsFor(optional), []);
 });
@@ -274,13 +274,17 @@ test("sheet-type dispatch: $schema wins, the data block is the fallback, and no 
   assert.ok(underTestManifest(() => lintSheet(feed, OPTS)).findings.every((f) => f.rule.startsWith("FEED-")));
 });
 
-test("production path: release 0.7.0 bundles the Catalog Feed, earlier releases do not, and the legacy line never does", () => {
+test("production path: releases 0.8.0 and 0.7.0 bundle the Catalog Feed, earlier releases do not, and the legacy line never does", () => {
   const feed = example();
   const result = validateAndLint(feed, OPTS);
   assert.equal(result.layer, 2, JSON.stringify(result));
-  assert.equal(result.report.release, "0.7.0");
-  assert.equal(result.report.sheet_spec_version, "0.1.0");
+  assert.equal(result.report.release, "0.8.0");
+  assert.equal(result.report.sheet_spec_version, "0.2.0");
   assert.deepEqual(result.report.summary.rules_fired, ["FEED-W-004"], "the worked example's license is the shop's own terms, outside the recognized set");
+  const previous = example();
+  previous.release = "0.7.0";
+  previous.$schema = "https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json";
+  assert.equal(validateAndLint(previous, OPTS).report.sheet_spec_version, "0.1.0");
   const earlier = example();
   earlier.release = "0.6.0";
   assert.deepEqual(validateAndLint(earlier, OPTS), {
