@@ -76,7 +76,7 @@ test("the Layer 1 check covered every fixture of the twelve rules", () => {
   assert.ok(checked >= 33, `${checked} fixtures`);
 });
 
-test("the schema head names Catalog Feed spec 0.2.0, unreleased, and validates the worked example, whose one finding is its read-only license", () => {
+test("the schema head names Catalog Feed spec 0.2.0, and validates the worked example, whose one finding is its read-only license", () => {
   assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/feed/v0.2.0.json");
   assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.7.0").sheets.feed, "0.1.0");
   assert.equal(TEST_MANIFEST.releases.find((r) => r.release === "0.8.0").sheets.feed, "0.2.0");

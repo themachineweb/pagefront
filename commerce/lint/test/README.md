@@ -129,8 +129,8 @@ conformance by producing structurally identical reports for these inputs.
   `fixtures/col-w-007/fires-whitespace.json`).
 
 - The `@context` constraint of the editable schema heads (`context-prefix.test.mjs`):
-  the test manifest's 0.8.0 row, dated `unreleased`, resolves each type to
-  its head (Product Sheet 0.14.0, Organization Sheet 0.8.0, Collection
+  the test manifest's 0.8.0 row resolves each type to
+  its head, frozen with release 0.8.0 (Product Sheet 0.14.0, Organization Sheet 0.8.0, Collection
   Sheet 0.4.0, Review Sheet 0.2.0, Catalog Feed 0.2.0, Live State 0.1.0
   unchanged), and the test validates the clean fixtures of PDP-E-003,
   ORG-E-001, COL-E-001, REV-E-001 and FEED-E-001 at Layer 1 under that row
@@ -140,12 +140,9 @@ conformance by producing structurally identical reports for these inputs.
   REV-E-017).
 - The suitability fixtures (PDP-E-027 to PDP-E-029, PDP-W-053 to PDP-W-055)
   declare release 0.8.0 and run against the test manifest, whose 0.8.0 row
-  resolves Product Sheet spec 0.14.0 to the editable head;
+  resolves Product Sheet spec 0.14.0 to the head, frozen with that release;
   `suitability.test.mjs` validates them at Layer 1 against that head, the
-  `fires` fixtures of the three errors failing it on purpose. Their reports,
-  the `clean` ones included, carry the PDP-I-001 info on
-  `pagefront:suitability`, since that rule reads the latest released schema;
-  it goes when release 0.8.0 freezes the head. PDP-E-027's
+  `fires` fixtures of the three errors failing it on purpose. PDP-E-027's
   `clean-earlier-release` declares 0.7.0, where the rule is gated off.
 
 ## Regenerating expected reports

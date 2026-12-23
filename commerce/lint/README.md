@@ -28,7 +28,9 @@ sheet type.
 
 ## Catalogue
 
-Catalogue 0.31.0, supporting commerce releases 0.7.0 (Product Sheet spec
+Catalogue 0.31.0, supporting commerce releases 0.8.0 (Product Sheet spec
+0.14.0, Organization Sheet spec 0.8.0, Collection Sheet spec 0.4.0, Review
+Sheet spec 0.2.0, Live State feed spec 0.1.0, Catalog Feed spec 0.2.0), 0.7.0 (Product Sheet spec
 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review
 Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec
 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review
@@ -266,7 +268,7 @@ interval as the source of the value. The check is unchanged.
 Unreleased (catalogue 0.28.0). With the completeness rule of the Commerce
 Catalog Feed spec ("Completeness" in
 [`feed.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/feed.md),
-Catalog Feed spec 0.2.0, unreleased): a Feed declares `pagefront:coverage`
+Catalog Feed spec 0.2.0): a Feed declares `pagefront:coverage`
 (`complete` or `partial`) and counts its elements in `numberOfItems`. Both
 apply from release 0.7.0, whose Feed schema admits the two fields, and never
 to the legacy line; the schema of 0.2.0 requires them.

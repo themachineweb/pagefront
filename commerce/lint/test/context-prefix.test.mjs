@@ -1,7 +1,7 @@
 /**
  * The @context constraint of the editable schema heads (product.json
  * 0.14.0, organization.json 0.8.0, collection.json 0.4.0, review.json
- * 0.2.0, feed.json 0.2.0; unreleased). A data block that uses a
+ * 0.2.0, feed.json 0.2.0; release 0.8.0). A data block that uses a
  * `pagefront:` term at its top level carries, in the array form of
  * `@context`, the pagefront prefix object or the vocabulary's context
  * document ("How to use this vocabulary" in vocabulary.md). The product

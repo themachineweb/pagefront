@@ -16,25 +16,14 @@
       },
       "message": "The row at `$['data']['pagefront:featureGroup'][0]['feature'][0]` carries `propertyID` `benefit` beside `pagefront:suitability`, which supersedes it.",
       "remediation": "Move the row's value to `{field}` in `pagefront:suitability` and remove the row."
-    },
-    {
-      "rule": "PDP-I-001",
-      "severity": "info",
-      "path": "$['data']['pagefront:suitability']",
-      "values": {
-        "property": "pagefront:suitability"
-      },
-      "message": "Property `pagefront:suitability` at `$['data']['pagefront:suitability']` is valid Schema.org but is not explicitly modeled by Pagefront.",
-      "remediation": "No action required. This finding is informational. If you find yourself using a Schema.org property frequently and would value formal Pagefront modeling for it, consider opening a spec proposal."
     }
   ],
   "summary": {
     "errors": 0,
     "warnings": 1,
-    "info": 1,
+    "info": 0,
     "rules_fired": [
-      "PDP-W-055",
-      "PDP-I-001"
+      "PDP-W-055"
     ]
   }
 }

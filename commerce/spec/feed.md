@@ -1,8 +1,8 @@
 # Commerce Catalog Feed
 
 Status: normative spec.
-Catalog Feed spec version: 0.1.0
-Commerce release: 0.7.0
+Catalog Feed spec version: 0.2.0
+Commerce release: 0.8.0
 Schema.org version targeted: 30.0 (2026-03-19)
 
 The Commerce Catalog Feed is the Pagefront document that lists a storefront's sellable offers in bulk: one `Product` element per variant per offer, for one market and one language, in the vocabulary the Product Sheet already uses. It exists so that the flat product feeds the platforms ingest (Google Merchant Center, Meta Catalog, the OpenAI product feed, and whoever comes next) are produced from one Pagefront file by a mapping table, in place of a crawl of the collection tree and a fetch of every product sheet.
@@ -32,8 +32,8 @@ The keys of a Sheet's envelope where they apply, so that Layer 1 reuses its chec
 
 ```json
 {
-  "$schema": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json",
-  "release": "0.7.0",
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.2.0.json",
+  "release": "0.8.0",
   "schema_org_version": "30.0",
   "generated_at": "2026-12-04T18:00:00Z",
   "expires_at": "2026-12-11T18:00:00Z",
@@ -42,7 +42,7 @@ The keys of a Sheet's envelope where they apply, so that Layer 1 reuses its chec
 }
 ```
 
-- **`$schema`** *(required)*: this spec's schema for the declared release, `feed/v0.1.0.json`. It MUST name the version the release table bundles.
+- **`$schema`** *(required)*: this spec's schema for the declared release, `feed/v0.2.0.json`. It MUST name the version the release table bundles.
 - **`release`** *(required)*: the commerce release the Feed is written against. A release the manifest does not list, and a release that bundles no Catalog Feed schema, are Layer 1 reports.
 - **`schema_org_version`** *(required)*.
 - **`generated_at`** *(required)*, **`expires_at`** *(required)*: `generated_at` is the same on every file of a split set, which is written in one run ("Splits" under "Completeness"). `expires_at` is the time by which the publisher will have regenerated the Feed, as "The envelope" in [`product.md`](product.md#the-envelope) defines it. It is required here where a Sheet recommends it: a Feed is always built by a schedule or a job, so the publisher always knows the interval, and consumers fetch Feeds in bulk, so the schedule is what spares the shop. It is counted from the Feed's most recent rebuild, and a rebuild that changes no element advances it alone, as the same section says. It SHOULD be no longer than the shortest `expires_at` among the sheets the Feed restates, where those carry one.
@@ -372,7 +372,8 @@ Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `numberOfIte
 
 ## References
 
-- Catalog Feed schema, spec version 0.1.0: `https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json`
+- Catalog Feed schema, spec version 0.2.0: `https://themachineweb.org/pagefront/spec/commerce/feed/v0.2.0.json` (published file: [`../schemas/feed/v0.2.0.json`](../schemas/feed/v0.2.0.json); the editable head for the next version is [`feed.json`](feed.json))
+- Catalog Feed schema, spec version 0.1.0, for Feeds declaring release 0.7.0: `https://themachineweb.org/pagefront/spec/commerce/feed/v0.1.0.json`
 - Pagefront Spec (Product Sheet): [`product.md`](product.md)
 - Commerce Organization Sheet: [`organization.md`](organization.md)
 - Commerce Collection Sheet: [`collection.md`](collection.md)
