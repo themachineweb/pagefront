@@ -114,7 +114,8 @@ test("the Nitto product, as a merchant reads it", () => {
   assert.equal(valueOf(offers.common, "Item condition").value, "New");
   assert.equal(valueOf(offers.common, "Seller").text, "Nitto Knitwear");
   assert.equal(valueOf(offers.items[0].children, "Item").value, "Pull Col Roulé Youri - Orange — S");
-  assert.equal(valueOf(offers.items[0].children, "Availability").value, "Limited availability");
+  assert.equal(valueOf(offers.items[0].children, "Availability").value, "Out of stock");
+  assert.equal(valueOf(offers.items[1].children, "Availability").value, "Limited availability");
 });
 
 test("the Nitto organization, as a merchant reads it", () => {
@@ -128,8 +129,8 @@ test("a product at a glance: price, options and their stock, brand", () => {
   const data = (name) => SHEETS.find((s) => s.file.endsWith(name)).sheet.data;
   const nitto = productSummary(data("pull-col-roule-youri-orange.fr.json"));
   assert.equal(nitto.price, "€195.00 incl. VAT");
-  assert.deepEqual(nitto.options.map((o) => [o.label, o.available]), [["S", true], ["M", true], ["L", true], ["XL", true], ["XXL", false]]);
-  assert.equal(nitto.stock, "XXL: out of stock. The others: limited availability.");
+  assert.deepEqual(nitto.options.map((o) => [o.label, o.available]), [["S", false], ["M", true], ["L", true], ["XL", false], ["XXL", false]]);
+  assert.equal(nitto.stock, "M, L: limited availability. The others: out of stock.");
   assert.equal(nitto.brand.name, "Nitto Knitwear");
 
   const blackbird = productSummary(data("blackbird-v3.en.json"));
@@ -212,7 +213,7 @@ test("a feed at a glance: market, publisher, offers grouped by product", () => {
   assert.equal(feed.language, "French");
   assert.equal(feed.provider.name, "Nitto Knitwear");
   assert.equal(feed.provider.sheetUrl, "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json");
-  assert.equal(feed.updated, "4 Dec 2026");
+  assert.equal(feed.updated, "23 Dec 2026");
   assert.equal(feed.count, "5 offers for 1 product");
   assert.equal(feed.products.length, 1);
   const [p] = feed.products;
@@ -223,10 +224,10 @@ test("a feed at a glance: market, publisher, offers grouped by product", () => {
   assert.deepEqual(p.collections.map((c) => c.name), ["Col roulé"]);
   assert.ok(p.image.startsWith("https://cdn.shopify.com/"));
   assert.deepEqual(p.rows.map((r) => [r.label, r.price, r.availability, r.code]), [
-    ["S", "€195.00 incl. VAT", "Limited availability", "SHP_YOURI_COL_ROULE_ORANGE_S"],
+    ["S", "€195.00 incl. VAT", "Out of stock", "SHP_YOURI_COL_ROULE_ORANGE_S"],
     ["M", "€195.00 incl. VAT", "Limited availability", "SHP_YOURI_COL_ROULE_ORANGE_M"],
     ["L", "€195.00 incl. VAT", "Limited availability", "SHP_YOURI_COL_ROULE_ORANGE_L"],
-    ["XL", "€195.00 incl. VAT", "Limited availability", "SHP_YOURI_COL_ROULE_ORANGE_XL"],
+    ["XL", "€195.00 incl. VAT", "Out of stock", "SHP_YOURI_COL_ROULE_ORANGE_XL"],
     ["XXL", "€195.00 incl. VAT", "Out of stock", "SHP_YOURI_COL_ROULE_ORANGE_XXL"],
   ]);
   assert.ok(p.rows.every((r) => r.url.startsWith("https://www.nittoknitwear.com/products/")));

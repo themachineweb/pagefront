@@ -4,8 +4,8 @@
   "schema_org_version": "30.0",
   "canonical_url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange",
   "sheet_url": "https://www.nittoknitwear.com/pagefront/commerce/product/pull-col-roule-youri-orange.fr.json",
-  "generated_at": "2026-10-27T07:53:00Z",
-  "expires_at": "2026-11-03T07:53:00Z",
+  "generated_at": "2026-12-23T16:52:00Z",
+  "expires_at": "2026-12-30T16:52:00Z",
   "data": {
     "pagefront:absent": [
       {
@@ -380,7 +380,7 @@
             "valueAddedTaxIncluded": true
           }
         ],
-        "availability": "https://schema.org/LimitedAvailability",
+        "availability": "https://schema.org/OutOfStock",
         "itemCondition": "https://schema.org/NewCondition",
         "seller": {
           "@type": "Organization",
@@ -390,12 +390,6 @@
           "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
         },
         "areaServed": "FR",
-        "pagefront:estimatedDelivery": {
-          "@type": "pagefront:DeliveryEstimate",
-          "earliest": "2026-10-30",
-          "latest": "2026-11-01",
-          "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
-        },
         "acceptedPaymentMethod": [
           "Visa",
           "Mastercard",
@@ -403,6 +397,13 @@
           "PayPal",
           "Apple Pay",
           "Google Pay"
+        ],
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "La page indique « Les livraisons seront traitées à partir du lundi 04 janvier 2027 », la date à laquelle le traitement des livraisons reprend, et aucune date de livraison au client."
+          }
         ]
       },
       {
@@ -432,12 +433,6 @@
           "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
         },
         "areaServed": "FR",
-        "pagefront:estimatedDelivery": {
-          "@type": "pagefront:DeliveryEstimate",
-          "earliest": "2026-10-30",
-          "latest": "2026-11-01",
-          "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
-        },
         "acceptedPaymentMethod": [
           "Visa",
           "Mastercard",
@@ -445,6 +440,13 @@
           "PayPal",
           "Apple Pay",
           "Google Pay"
+        ],
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "La page indique « Les livraisons seront traitées à partir du lundi 04 janvier 2027 », la date à laquelle le traitement des livraisons reprend, et aucune date de livraison au client."
+          }
         ]
       },
       {
@@ -474,12 +476,6 @@
           "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
         },
         "areaServed": "FR",
-        "pagefront:estimatedDelivery": {
-          "@type": "pagefront:DeliveryEstimate",
-          "earliest": "2026-10-30",
-          "latest": "2026-11-01",
-          "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
-        },
         "acceptedPaymentMethod": [
           "Visa",
           "Mastercard",
@@ -487,6 +483,13 @@
           "PayPal",
           "Apple Pay",
           "Google Pay"
+        ],
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "La page indique « Les livraisons seront traitées à partir du lundi 04 janvier 2027 », la date à laquelle le traitement des livraisons reprend, et aucune date de livraison au client."
+          }
         ]
       },
       {
@@ -506,7 +509,7 @@
             "valueAddedTaxIncluded": true
           }
         ],
-        "availability": "https://schema.org/LimitedAvailability",
+        "availability": "https://schema.org/OutOfStock",
         "itemCondition": "https://schema.org/NewCondition",
         "seller": {
           "@type": "Organization",
@@ -516,12 +519,6 @@
           "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
         },
         "areaServed": "FR",
-        "pagefront:estimatedDelivery": {
-          "@type": "pagefront:DeliveryEstimate",
-          "earliest": "2026-10-30",
-          "latest": "2026-11-01",
-          "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
-        },
         "acceptedPaymentMethod": [
           "Visa",
           "Mastercard",
@@ -529,6 +526,13 @@
           "PayPal",
           "Apple Pay",
           "Google Pay"
+        ],
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "La page indique « Les livraisons seront traitées à partir du lundi 04 janvier 2027 », la date à laquelle le traitement des livraisons reprend, et aucune date de livraison au client."
+          }
         ]
       },
       {
@@ -565,6 +569,13 @@
           "PayPal",
           "Apple Pay",
           "Google Pay"
+        ],
+        "pagefront:absent": [
+          {
+            "property": "pagefront:estimatedDelivery",
+            "reason": "undisclosed",
+            "note": "La page indique « Les livraisons seront traitées à partir du lundi 04 janvier 2027 », la date à laquelle le traitement des livraisons reprend, et aucune date de livraison au client."
+          }
         ]
       }
     ],

@@ -2,8 +2,8 @@
   "$schema": "https://themachineweb.org/pagefront/spec/commerce/feed/v0.2.0.json",
   "release": "0.8.0",
   "schema_org_version": "30.0",
-  "generated_at": "2026-12-04T18:00:00Z",
-  "expires_at": "2026-12-11T18:00:00Z",
+  "generated_at": "2026-12-23T16:59:00Z",
+  "expires_at": "2026-12-30T16:59:00Z",
   "feed_url": "https://www.nittoknitwear.com/pagefront/commerce/feed/fr-eur.fr.json",
   "data": {
     "@context": [
@@ -25,7 +25,7 @@
       "url": "https://www.nittoknitwear.com",
       "pagefront:sheetUrl": "https://www.nittoknitwear.com/pagefront/commerce/organization/nitto-knitwear.fr.json"
     },
-    "dateModified": "2026-12-04T18:00:00Z",
+    "dateModified": "2026-12-23T16:59:00Z",
     "license": "https://www.nittoknitwear.com/pages/conditions-generales-de-ventes",
     "pagefront:market": {
       "addressCountry": "FR",
@@ -126,7 +126,7 @@
             "pagefront:collectionKind": "category"
           }
         ],
-        "dateModified": "2026-10-27T07:53:00Z",
+        "dateModified": "2026-12-23T16:52:00Z",
         "offers": [
           {
             "@type": "Offer",
@@ -134,7 +134,7 @@
             "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076299714889",
             "price": "195.00",
             "priceCurrency": "EUR",
-            "availability": "https://schema.org/LimitedAvailability",
+            "availability": "https://schema.org/OutOfStock",
             "itemCondition": "https://schema.org/NewCondition",
             "areaServed": "FR",
             "priceSpecification": [
@@ -159,13 +159,7 @@
               "PayPal",
               "Apple Pay",
               "Google Pay"
-            ],
-            "pagefront:estimatedDelivery": {
-              "@type": "pagefront:DeliveryEstimate",
-              "earliest": "2026-10-30",
-              "latest": "2026-11-01",
-              "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
-            }
+            ]
           }
         ],
         "color": "Orange",
@@ -269,7 +263,7 @@
             "pagefront:collectionKind": "category"
           }
         ],
-        "dateModified": "2026-10-27T07:53:00Z",
+        "dateModified": "2026-12-23T16:52:00Z",
         "offers": [
           {
             "@type": "Offer",
@@ -302,13 +296,7 @@
               "PayPal",
               "Apple Pay",
               "Google Pay"
-            ],
-            "pagefront:estimatedDelivery": {
-              "@type": "pagefront:DeliveryEstimate",
-              "earliest": "2026-10-30",
-              "latest": "2026-11-01",
-              "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
-            }
+            ]
           }
         ],
         "color": "Orange",
@@ -412,7 +400,7 @@
             "pagefront:collectionKind": "category"
           }
         ],
-        "dateModified": "2026-10-27T07:53:00Z",
+        "dateModified": "2026-12-23T16:52:00Z",
         "offers": [
           {
             "@type": "Offer",
@@ -445,13 +433,7 @@
               "PayPal",
               "Apple Pay",
               "Google Pay"
-            ],
-            "pagefront:estimatedDelivery": {
-              "@type": "pagefront:DeliveryEstimate",
-              "earliest": "2026-10-30",
-              "latest": "2026-11-01",
-              "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
-            }
+            ]
           }
         ],
         "color": "Orange",
@@ -555,7 +537,7 @@
             "pagefront:collectionKind": "category"
           }
         ],
-        "dateModified": "2026-10-27T07:53:00Z",
+        "dateModified": "2026-12-23T16:52:00Z",
         "offers": [
           {
             "@type": "Offer",
@@ -563,7 +545,7 @@
             "url": "https://www.nittoknitwear.com/products/pull-col-roule-youri-orange?variant=52076300009801",
             "price": "195.00",
             "priceCurrency": "EUR",
-            "availability": "https://schema.org/LimitedAvailability",
+            "availability": "https://schema.org/OutOfStock",
             "itemCondition": "https://schema.org/NewCondition",
             "areaServed": "FR",
             "priceSpecification": [
@@ -588,13 +570,7 @@
               "PayPal",
               "Apple Pay",
               "Google Pay"
-            ],
-            "pagefront:estimatedDelivery": {
-              "@type": "pagefront:DeliveryEstimate",
-              "earliest": "2026-10-30",
-              "latest": "2026-11-01",
-              "description": "Livraison estimée entre le 30 octobre et le 01 novembre 2026"
-            }
+            ]
           }
         ],
         "color": "Orange",
@@ -698,7 +674,7 @@
             "pagefront:collectionKind": "category"
           }
         ],
-        "dateModified": "2026-10-27T07:53:00Z",
+        "dateModified": "2026-12-23T16:52:00Z",
         "offers": [
           {
             "@type": "Offer",

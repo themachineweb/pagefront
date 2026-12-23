@@ -1,7 +1,8 @@
 # Kimaï — Case Study
 
 Commerce release 0.8.0. Sheets derived from the live site and verified against
-it on 2026-09-04; the product sheet re-derived on 2026-10-01. The offer's
+it on 2026-09-04; the product sheet re-derived on 2026-10-01 and verified
+again on 2026-12-23. The offer's
 starting price is the one the page displays; the options and their price
 differences come from Kimaï's store data.
 
@@ -14,7 +15,7 @@ goldsmiths and setters; it sells online in several editions and through
 boutiques in Paris and London.
 
 The product is the Jackie Pear Ring, an engagement ring configured by
-carat, band style, metal, size and an optional engraving, from £3,140:
+carat, band style, metal, size and an optional engraving, from £3,640:
 https://kimai.com/uk/engagement-rings/jackie/
 
 The case follows the UK English edition, the company's home market.
@@ -33,21 +34,21 @@ The sheet gives an agent the full price list and the whole set of terms:
 
 | Question an agent might be asked | From the page | From the sheet |
 |---|---|---|
-| What does a 1 ct pear cost? | Reads £2,025 in a list, which is the diamond alone | £4,370 on a plain yellow gold band: a stated base total plus the carat modifier |
-| How much more is platinum, or the pavé band? | Selects it and watches the total | £200 and £830 |
+| What does a 1 ct pear cost? | Reads £2,025 in a list, which is the diamond alone | £4,870 on a plain yellow gold band: a stated base total plus the carat modifier |
+| How much more is platinum, or the pavé band? | Selects it and watches the total | £200 and £330 |
 | What does the ring cost at most? | Tries every combination | £11,040, the top of the offer's price band |
 | What can I choose? | Drives a configurator | Thirteen carats, two band styles, four metals, twenty-one UK sizes, an engraving of up to 20 characters |
 | Does engraving cost extra? | Types one and watches the total | No: the dimension is declared as not affecting the price |
 | Which size should I order? | Reads a paragraph | The merchant's advice as written: half a European size down, with its reason |
 | When will it ship, can I cancel, can I return it? | Reads three panels | 6 to 8 weeks, no, only if faulty or not as described |
 | Is shipping charged, are duties included? | Reads the FAQ | Free for engagement rings; duties included for the UK, US, EU and UAE |
-| What wedding band goes with it? | Scrolls a carousel | Eight matching bands, named and linked |
+| What wedding band goes with it? | Scrolls a carousel | Twelve matching bands, named and linked |
 | Where can I try it on? | Finds the store pages | Two boutiques with hours, phone and email |
 
 ## Where it came from
 
 - **The rendered page** gave the price: with the base configuration
-  selected it displays "Price £3,140", read again on 2026-10-02. The page
+  selected it displays "Price £3,640", read on 2026-12-23. The page
   carries no structured data describing the ring, so there was no second
   figure to check it against.
 - **Kimaï's store data** gave the options and their price differences. Each ring page
@@ -77,7 +78,8 @@ itself.
 
 Every earlier version of this sheet gave the ring a starting price of £795.
 That is the price of the 0.5 ct diamond. The band is a second store product,
-and the cheapest one costs £2,345. The ring starts at £3,140.
+and the cheapest one cost £2,345 when the error was corrected, on
+2026-10-01, so the ring started at £3,140.
 
 The error came from reading the rendered page: its first step lists the
 thirteen diamonds with their prices, and the old format had a `basePrice`
@@ -92,43 +94,50 @@ linter flags a base price that is lower than every non-zero modifier of
 a dimension (PDP-W-035), which is what a stone price beside band
 modifiers looks like.
 
-The arithmetic, from the store data fetched on 2026-10-01:
+The arithmetic, from the store data read on 2026-12-23:
 
 | | Store price |
 |---|---|
 | Diamond, pear, 0.5 ct | £795 |
-| Jackie Plain Band, yellow gold | £2,345 |
-| **Base configuration** | **£3,140** |
+| Jackie Plain Band, yellow gold | £2,845 |
+| **Base configuration** | **£3,640** |
 
 `basePrice` is the sum of two store products. The page confirms it: opened
 in a browser with 0.5 ct, plain band and yellow gold selected, it displays
-"Price £3,140", and the listing page shows "Starting from £3,140".
+"Price £3,640".
 
 The modifiers are each option's store price minus the base option's:
 
 - Carat: from 0 for 0.5 ct to £6,870 for 2.5 ct (£7,665 less £795).
-- Band style: pavé adds £830 (£3,175 less £2,345).
+- Band style: pavé adds £330 (£3,175 less £2,845).
 - Metal: platinum adds £200; rose and white gold add nothing.
 
-The dearest ring is 2.5 ct on a platinum pavé band: £3,140 + £6,870 + £830
+The dearest ring is 2.5 ct on a platinum pavé band: £3,640 + £6,870 + £330
 + £200 = £11,040, which is the store's £7,665 diamond plus its £3,375 band.
-The offer's band is £3,140 to £11,040.
+The offer's band is £3,640 to £11,040.
 
 The prices are additive, and that was checked before leaving out
 adjustments: the platinum uplift is £200 on both band styles, the diamond
 price is a separate product and so cannot depend on band or metal, and all
 104 combinations of carat, band style and metal equal the base plus their
 three modifiers. No band price varies with size. Selecting the pavé band
-in the browser displays £3,970, the base plus £830, and a 20-character
-engraving leaves the price unchanged.
+in the browser displays £3,970, the base plus £330, and platinum on the
+plain band £3,840, the base plus £200. A 20-character engraving left the
+price unchanged on 2026-10-01.
+
+The plain band's price rose by £500 between the two readings, from £2,345 to
+£2,845, and nothing else in the price list moved. The base total rises by the
+same £500, the pavé difference falls by it, and the dearest ring, which is on
+the pavé band, costs what it did.
 
 ## What Kimaï would decide
 
 - **One sheet per market.** The same ring is sold on a UK, a French and a
   US edition, and on a Spanish storefront. The French edition has its own
-  page, its own language, euro prices and European sizes: its base ring is
-  €3,660 and its pavé band adds €980, where the UK's is £3,140 and £830,
-  while platinum adds 200 in both currencies. The two lists are separate
+  page, its own language, euro prices and European sizes. On 2026-10-01, the
+  day both lists were read, its base ring was €3,660 and its pavé band added
+  €980, where the UK's were £3,140 and £830, while platinum added 200 in
+  both currencies. The two lists are separate
   price lists and neither converts into the other. The alternative, one
   sheet carrying an offer per market, would need one configurator priced
   by two offers and one set of size options in two systems. The format
@@ -137,7 +146,7 @@ engraving leaves the price unchanged.
   sheet and the French page gets its own. This sheet declares the French
   one as a language sibling.
 - **A price band, with the base stated.** The offer is an `AggregateOffer`
-  from £3,140 to £11,040. A single price would be the base
+  from £3,640 to £11,040. A single price would be the base
   configuration's, the smallest diamond on the plainest band, and a
   consumer that reads only Schema.org would take it for the price of the
   ring. The pricing block still names that configuration and its total.
@@ -233,7 +242,7 @@ return extension (online orders from 25 November 2026 returnable until 15
 January 2027) is a temporary term the 14-day policy in
 `hasMerchantReturnPolicy` does not carry.
 
-The sheet validates at release 0.8.0 with no warning, and ORG-W-010 stays
+The sheet validates at release 0.8.0, and ORG-W-010 stays
 silent on it (`store-qa.test.mjs`). Only the FAQ page was read on
 2026-11-25; the other fields were not re-verified that day.
 
@@ -245,15 +254,19 @@ build output per product and per language, served on kimai.com as
 with `type="application/pagefront+json"`. The terms already live in the content system and the
 prices in the store, as two products per ring; the sheet states their sum
 for each configuration, which the page leaves to the browser. The
-organization sheet is one file per language. Both sheets validate; the
-product sheet lints with one warning, the size advice above, and the
-organization sheet with none.
+organization sheet is one file per language. Both sheets validate with
+no error. On the product sheet the linter warns about the size advice above
+and notes three facts the sheet does not state: care instructions, country of
+origin and a delivery estimate. On the organization sheet it notes the two
+locations without opening hours.
 
 The other Jackie designs are the next sheets to produce. The UK listing
 shows two: the Jackie Thin Pear Ring, from £2,595, and the Jackie Galactic
 Pear Ring, from £4,260. Each has its own page and its own band products,
 and each gets its own sheet built the same way. The pavé band is a band
-style of this page and is already in this sheet. The oval and marquise
+style this page offers, with its price in the page's own data, and is already
+in this sheet; choosing it opens the Jackie Pavé Pear Ring's own address,
+`/uk/engagement-rings/the-jackie-pave-ring/`, which has no sheet yet. The oval and marquise
 shapes of the classic Jackie are sibling pages, declared in `isVariantOf`.
 When their sheets are produced, the `diamond_carat` note must name their
 own shape; this sheet's note names the pear.
@@ -286,7 +299,7 @@ three priced dimensions; its `lowPrice` and `highPrice` are the band
 computed from that block. The sheet also carries a
 `pagefront:sizeRecommendation` carrying the merchant's fit advice as prose,
 `pagefront:madeToOrderTerms`, an offer-level warranty and free-shipping
-override, eight `recommended_with` related products, and the three diamond
+override, twelve `recommended_with` related products, and the three diamond
 shapes as a page-boundary family in `isVariantOf`. The organization sheet
 exercises the registration ladder's last rung, the display-form identifier
 alone, since Companies House has no ISO 6523 code, plus locations with
@@ -301,7 +314,7 @@ sheets was checked against those sources by a script that accepts a value
 only if it is quoted from a page, matched against page data, or derived by a
 stated rule. Emails on the site are Cloudflare-encoded in the HTML and were
 decoded from the page. Values that are the editor's reading: image roles,
-the video's caption, the certification issuer's full name and the
+the certification issuer's full name and the
 new-condition flag.
 
 Options and prices were re-derived on 2026-10-01 from the data file of the
@@ -316,6 +329,16 @@ configuration and for the pavé band, and to confirm the engraving field
 and its limit. The French price list was read from the French page's data
 file. The names of the oval and marquise sibling pages were not re-read
 that day.
+
+Sources read on 2026-12-23: the UK product page rendered in a browser, the
+data file it loads, and the UK FAQ. The displayed total was read for the
+base configuration, for the pavé band and for platinum. The same script
+checks were run on the store data: the platinum uplift is the same on both
+band styles, no band price varies with size, and the carats, metals and sizes
+are those of October. The description, the fit advice, the made-to-order
+terms, the warranty, the certification statement, the free shipping and the
+engraving limit are unchanged. The matching-bands carousel has grown from
+eight to twelve, and the page no longer carries the ring's video.
 
 
 ## Declared absences
@@ -367,3 +390,10 @@ and phones), so the gap is the sheet's and no absence of the merchant's.
   re-verified.
 - **2026-12-23** — sheets moved to commerce release 0.8.0 (`release` and
   `$schema` only); no other value changed.
+- **2026-12-23** — product sheet re-verified against the UK page, its store
+  data and the FAQ: the plain band costs £500 more, so the base configuration
+  is £3,640, the pavé band adds £330, and the price band is £3,640 to
+  £11,040. Four matching bands added, for twelve; the video, which the page
+  no longer carries, is dropped. The envelope carries the day's
+  `generated_at` and a new `expires_at`. The organization sheet was not
+  re-verified.

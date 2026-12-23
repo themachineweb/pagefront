@@ -58,11 +58,12 @@ function pagefrontNodes(node, out = []) {
 /** The sheets under test: each must reference the context document in @context. */
 const SHEETS = [
   ["case-studies/kimai/jackie-pear.en-GB.json", ["Gemstone", "Material", "MadeToOrderTerms", "Duration", "Configurator", "ConfiguratorPricing", "RelatedProduct", "SizeRecommendation"]],
-  ["case-studies/nitto/pull-col-roule-youri-orange.fr.json", ["ManufacturingStage", "Material", "SizeChart", "Measurement", "ModelReference", "LegalEntity", "DeliveryEstimate", "Construction", "Suitability"]],
+  ["case-studies/nitto/pull-col-roule-youri-orange.fr.json", ["ManufacturingStage", "Material", "SizeChart", "Measurement", "ModelReference", "LegalEntity", "Construction", "Suitability"]],
   ["case-studies/blackbird/blackbird-v3.en.json", ["FeatureGroup", "RelatedProduct", "ManufacturingStage", "Suitability"]],
   ["case-studies/kimai/kimai.en-GB.json", ["SocialAccount"]],
   ["case-studies/nitto/nitto-knitwear.fr.json", ["SocialAccount", "AuthorizedResellers", "PricingCondition"]],
   ["lint/test/fixtures/org-e-005/clean.json", ["LiveState"]],
+  ["lint/test/fixtures/pdp-e-025/clean.json", ["DeliveryEstimate"]],
 ];
 
 for (const [path, expectedTypes] of SHEETS) {

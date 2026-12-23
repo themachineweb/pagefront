@@ -4,8 +4,8 @@
   "schema_org_version": "30.0",
   "canonical_url": "https://kimai.com/uk/engagement-rings/jackie",
   "sheet_url": "https://kimai.com/pagefront/commerce/product/jackie-pear.en-GB.json",
-  "generated_at": "2026-10-01T09:58:06Z",
-  "expires_at": "2026-10-08T09:58:06Z",
+  "generated_at": "2026-12-23T16:52:00Z",
+  "expires_at": "2026-12-30T16:52:00Z",
   "data": {
     "pagefront:absent": [
       {
@@ -119,13 +119,6 @@
             "value": "detail"
           }
         ]
-      }
-    ],
-    "video": [
-      {
-        "@type": "VideoObject",
-        "contentUrl": "https://videos.ctfassets.net/nsyfb5eoelrk/2DznsLcNHjF4pOSif9rIwx/d5ae1074ba77a90b32ea2c296797da7e/IMG_5688__2_.mp4",
-        "caption": "Jackie Pear Ring"
       }
     ],
     "additionalProperty": [
@@ -433,9 +426,37 @@
       {
         "@type": "pagefront:RelatedProduct",
         "relationship": "recommended_with",
+        "@id": "https://kimai.com/uk/product/yellow-gold-nella-jackie-band/",
+        "name": "Nella Jackie Band",
+        "url": "https://kimai.com/uk/product/yellow-gold-nella-jackie-band/"
+      },
+      {
+        "@type": "pagefront:RelatedProduct",
+        "relationship": "recommended_with",
+        "@id": "https://kimai.com/uk/product/yellow-gold-unio-jackie-band/",
+        "name": "Unio Jackie Band",
+        "url": "https://kimai.com/uk/product/yellow-gold-unio-jackie-band/"
+      },
+      {
+        "@type": "pagefront:RelatedProduct",
+        "relationship": "recommended_with",
+        "@id": "https://kimai.com/uk/product/yellow-gold-jackie-marquise-eternity/",
+        "name": "Jackie Marquise Eternity",
+        "url": "https://kimai.com/uk/product/yellow-gold-jackie-marquise-eternity/"
+      },
+      {
+        "@type": "pagefront:RelatedProduct",
+        "relationship": "recommended_with",
         "@id": "https://kimai.com/uk/product/yellow-gold-large-tony-band/",
         "name": "Large Tony Band",
         "url": "https://kimai.com/uk/product/yellow-gold-large-tony-band/"
+      },
+      {
+        "@type": "pagefront:RelatedProduct",
+        "relationship": "recommended_with",
+        "@id": "https://kimai.com/uk/product/yellow-gold-flow-pave-jackie-band/",
+        "name": "Flow Pavé Jackie Band",
+        "url": "https://kimai.com/uk/product/yellow-gold-flow-pave-jackie-band/"
       },
       {
         "@type": "pagefront:RelatedProduct",
@@ -493,7 +514,7 @@
         "@id": "https://kimai.com/uk/engagement-rings/jackie#offer",
         "url": "https://kimai.com/uk/engagement-rings/jackie",
         "priceCurrency": "GBP",
-        "lowPrice": 3140,
+        "lowPrice": 3640,
         "highPrice": 11040,
         "priceSpecification": {
           "@type": "UnitPriceSpecification",
@@ -541,7 +562,7 @@
             "band_style": "plain",
             "band_metal": "yellow_gold"
           },
-          "basePrice": 3140,
+          "basePrice": 3640,
           "modifiers": {
             "diamond_carat": {
               "0.5": 0,
@@ -560,7 +581,7 @@
             },
             "band_style": {
               "plain": 0,
-              "three_quarter_pave": 830
+              "three_quarter_pave": 330
             },
             "band_metal": {
               "yellow_gold": 0,

@@ -3,8 +3,8 @@
 Commerce release 0.8.0. Sheets derived from the live site and verified against
 it on 2026-09-04; the product sheet re-verified on 2026-09-30, and its
 prices read again from the rendered page on 2026-10-02 and on 2026-10-26;
-both sheets re-verified on 2026-10-27 and again on 2026-12-07. Two
-collection sheets derived from the live listing pages on 2026-12-09.
+both sheets re-verified on 2026-10-27 and again on 2026-12-07, and the
+product sheet on 2026-12-23. Two collection sheets derived from the live listing pages on 2026-12-09.
 
 ## The merchant and the product
 
@@ -46,8 +46,8 @@ The sheet makes all of that answerable in one read:
 ## Where it came from
 
 - **The shop's product record**, as the page ships it, gave the name, the
-  ten sizes, the images, the gallery video, the categories, the rating and
-  the upsell products.
+  ten sizes, the images, the categories, the rating and the upsell
+  products.
 - **The shop's public API** gave each size's price, stock and backorder
   state until 2026-10-27; since then the product record the page ships
   gives them, the API answering a challenge page to a plain client.
@@ -228,7 +228,7 @@ selected in a browser and its displayed price read. The page's structured
 data gives one figure, a lowest price of 1 637,30 €, which agrees with the
 lowest rendered price.
 The shop's tax-exclusive amounts were used only to check the rendered
-ones. Values that are the editor's reading: image and video roles, the
+ones. Values that are the editor's reading: image roles, the
 new-condition flag, the feature-group labels, and the country codes on
 dealer addresses.
 
@@ -308,6 +308,20 @@ needs of intermediate and expert downwind riders", from which
 speed enthusiasts", "a must-have for passionate riders" and "whether you're
 competing, downwinding, or light wind wingfoiling", from which
 `engagementLevel` is `enthusiast` and `professional`.
+
+The product page was read again the same day, rendered in a headless browser
+with English as the browser language, each size selected in turn, with the
+product record and the structured data as the check. The same eight sizes can
+be selected, at the same prices, 2 299 € to 2 349 €, each with an enabled
+"Add to basket"; their scheduled departure date is now "Monday, February 1,
+2027". The 7'6 × 20" and the 8'4 × 19" are still struck through, titled
+"Rupture de stock", with no price. The record gives every size zero units and
+allows back orders on the eight, so the availability of all ten offers
+stands. The strips on warranty and returns, the 55 € shipping rate to France,
+the spec table, the rider weights, the description and the rating are
+unchanged. The page no longer carries the gallery video, so the sheet drops
+it. The drawer recommends the same five products; the leash is now named
+"Board leash", at a new address its own page confirms.
 
 ## Whom the board is for
 
@@ -424,3 +438,8 @@ group and on the factory stand.
   the envelope is unchanged.
 - **2026-12-23** — sheets moved to commerce release 0.8.0 (`release` and
   `$schema` only); no other value changed.
+- **2026-12-23** — product sheet re-verified against the rendered page, size
+  by size: prices and availability unchanged. The gallery video, which the
+  page no longer carries, is dropped, and the recommended leash takes its new
+  name and address. The envelope carries the day's `generated_at` and a new
+  `expires_at`.
