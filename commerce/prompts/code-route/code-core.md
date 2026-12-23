@@ -1,8 +1,8 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.44.2, for commerce release 0.7.0.
+- Prompt set 1.45.0, for commerce release 0.8.0.
 <!-- include write-core.md from="- Writes Product sheets" to="You are writing" -->
-- Linter: npm package `@pagefront/lint-commerce`, 0.18.0 or later (0.18.0 lists release 0.7.0), CLI `pagefront-lint-commerce`.
+- Linter: npm package `@pagefront/lint-commerce`, 0.19.0 or later (0.19.0 lists release 0.8.0), CLI `pagefront-lint-commerce`.
 - Pagefront Discovery: https://themachineweb.org/pagefront/spec/core/discovery.md
 - Cloudflare Workers, index for AI tools: https://developers.cloudflare.com/workers/llms.txt
 - Cloudflare R2, index for AI tools: https://developers.cloudflare.com/r2/llms.txt
@@ -131,7 +131,7 @@ and wait. That message is the only one before the plan.
   this list, in the one message before the plan, and write no Feed until
   it is set. A Feed online keeps the `license` it carries.
 - **Node.js**, for Wrangler and the linter: install the linter in the
-  working folder (`npm install @pagefront/lint-commerce@^0.15.0`) and run it
+  working folder (`npm install @pagefront/lint-commerce@^0.19.0`) and run it
   as `npx pagefront-lint-commerce`, so that no older copy installed elsewhere
   answers.
 

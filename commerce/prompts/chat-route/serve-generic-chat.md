@@ -1,7 +1,7 @@
 # Pagefront — serve your shop's sheets
 
-- Prompt set 1.44.2, for commerce release 0.7.0.
-- Serves the sheets the write phase produced (commerce release 0.7.0) on the shop's own domain.
+- Prompt set 1.45.0, for commerce release 0.8.0.
+- Serves the sheets the write phase produced (commerce release 0.8.0) on the shop's own domain.
 - Cloudflare Workers, index for AI tools: https://developers.cloudflare.com/workers/llms.txt
 - Cloudflare R2, index for AI tools: https://developers.cloudflare.com/r2/llms.txt
 
