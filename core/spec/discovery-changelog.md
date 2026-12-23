@@ -6,6 +6,7 @@ The history of [`discovery.md`](discovery.md). Changes land under "Unreleased" a
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Normative: `robots.txt`.** A new section, "robots.txt", says a `Disallow` matching a declared path withdraws the declaration for that path, that a Pagefront consumer reads `robots.txt` under the product token `pagefront` and falls back to `*`, and that a publisher's declarations and its `robots.txt` MUST agree. The withdrawal covers the fetch alone and proves no absence. Raised by the harvester (`commerce/harvest/QUESTIONS.md`, question 9).
 - **Clarification: any redirect from `/.well-known/pagefront` conforms; a failed carrier yields to the next.** "Entry point" said the resource answers `303 See Other`; it now says the resource answers a redirect whose `Location` is the root Sheet's URL, any 3xx status with a `Location` conforming and 303 RECOMMENDED, since the resource is no copy of the Sheet. A carrier whose target is no Sheet has failed, and the consumer moves to the next carrier; an origin has no root only when no carrier names one. Raised by the harvester (`commerce/harvest/QUESTIONS.md`, question 4).
 ### 0.3.0 — 2026-12-04
 

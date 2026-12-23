@@ -1020,7 +1020,7 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 
 ## Commerce Organization Sheet rules
 
-The organization-sheet catalogue, applying to Commerce Organization Sheets ([`organization.md`](organization.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published organization JSON Schema the sheet names (`../schemas/organization/`); these rules assume a schema-valid sheet. The warning rules implement organization.md's role-scoped-content guidance ("each declared role SHOULD have its corresponding content present … and content SHOULD NOT appear without its role declared": ORG-W-001–004, and ORG-W-006 for the brand-owner-only authorized-resellers statement), a shape check on the registration machine keys (ORG-W-005), the host rule of the catalogue entry point (ORG-W-007), the role and shape rule of the checkout hosts (ORG-W-008), and the structure-first rule of store Q&A (ORG-W-010). Per the registration-identity rules in organization.md, **no rule in this catalogue warns on absent registration identifiers** (`leiCode`, `iso6523Code`, `identifier`, `sameAs`): absence is jurisdiction-dependent and carries no quality signal. Three further error rules, ORG-E-002, ORG-E-003 and ORG-E-004, check the envelope's version fields and are the counterparts of PDP-E-016, PDP-E-002 and PDP-E-018. Two more, ORG-E-005 and ORG-E-006, check the two feed URLs of `pagefront:liveState`: on the sheet's host, and absolute `https`. ORG-W-011 is the counterpart of PDP-W-048: the inline prefix without the context document. ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012 and ORG-W-013 are the declared-absence rules ("Declared absence" in organization.md), counterparts of PDP-E-023 to PDP-E-025, PDP-W-049 and PDP-W-050. ORG-W-014 checks the host of a Catalog Feed entry; ORG-E-010 is reserved for a linter that reads the Feed an entry names.
+The organization-sheet catalogue, applying to Commerce Organization Sheets ([`organization.md`](organization.md)) only, per the sheet-type dispatch described at the top of this document. Layer 1 for this sheet type is the published organization JSON Schema the sheet names (`../schemas/organization/`); these rules assume a schema-valid sheet. The warning rules implement organization.md's role-scoped-content guidance ("each declared role SHOULD have its corresponding content present … and content SHOULD NOT appear without its role declared": ORG-W-001–004, and ORG-W-006 for the brand-owner-only authorized-resellers statement), a shape check on the registration machine keys (ORG-W-005), the host rule of the catalogue entry point (ORG-W-007), the role and shape rule of the checkout hosts (ORG-W-008), and the structure-first rule of store Q&A (ORG-W-010). Per the registration-identity rules in organization.md, **no rule in this catalogue warns on absent registration identifiers** (`leiCode`, `iso6523Code`, `identifier`, `sameAs`): absence is jurisdiction-dependent and carries no quality signal. Three further error rules, ORG-E-002, ORG-E-003 and ORG-E-004, check the envelope's version fields and are the counterparts of PDP-E-016, PDP-E-002 and PDP-E-018. Two more, ORG-E-005 and ORG-E-006, check the two feed URLs of `pagefront:liveState`: on the sheet's host, and absolute `https`. ORG-W-011 is the counterpart of PDP-W-048: the inline prefix without the context document. ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012 and ORG-W-013 are the declared-absence rules ("Declared absence" in organization.md), counterparts of PDP-E-023 to PDP-E-025, PDP-W-049 and PDP-W-050. ORG-W-014 checks the host of a Catalog Feed entry; ORG-E-010 is reserved for a linter that reads the Feed an entry names, and ORG-W-015 for one that reads `robots.txt`.
 
 #### ORG-E-001 — `pagefront:` term without the vocabulary prefix in `@context`
 
@@ -1321,6 +1321,19 @@ The `{host}` placeholder renders `(none)` when `canonical_url` has no host, whic
 **Applies from:** not applicable.
 **Fixtures:** none.
 **Spec reference:** `organization.md#catalog-feeds`
+
+#### ORG-W-015 — Declared path disallowed by robots.txt (reserved)
+
+**Severity:** warning
+**Target:** the address the sheet was fetched from, and `$.data['pagefront:catalogFeed'][*].url`
+**Description:** Reserved and awaiting implementation. A `Disallow` that matches a declared path withdraws the declaration for that path, and a publisher's declarations and its `robots.txt` agree ("robots.txt" in Pagefront Discovery). A storefront that declares its organization sheet or a Catalog Feed and disallows its path has published a file no consumer fetches. Checking it needs the `robots.txt` of the host, and this catalogue judges one document at a time; the number is reserved so that a linter that fetches, when one exists, keeps the ID the spec names.
+**Check:** None. The rule has no implementation yet; when implemented, it fires when the `robots.txt` of the host that serves the address, read under the product token `pagefront` with the matching rules of RFC 9309, disallows its path, one finding per address, and is skipped, the report saying so, where the linter does not fetch.
+**Message:** None.
+**Remediation:** None.
+**Introduced:** reserved with the "robots.txt" section of Pagefront Discovery, 2026-12-23
+**Applies from:** not applicable.
+**Fixtures:** none.
+**Spec reference:** `../../core/spec/discovery.md#robotstxt-normative`
 
 ## Commerce Collection Sheet rules
 

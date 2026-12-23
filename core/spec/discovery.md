@@ -90,6 +90,24 @@ The suffix `pagefront` is intended for registration in the IANA Well-Known URIs 
 
 **Sheets reached by reference.** Page-based discovery (`alternate`) finds the Sheet for the page being read. A Sheet reached by reference from another Sheet is located by the URL the referencing Sheet declares, under the rule above. The prohibition on constructing Sheet URLs is unchanged: a reference that declares no URL leaves its Sheet undiscovered. Whether the Sheet a consumer starts from is its publisher's statement at all is settled under "Provenance" below.
 
+## robots.txt (normative)
+
+**A `Disallow` withdraws the declaration.** A publisher declares a file, a Sheet or another file a Sheet names, and the `robots.txt` of the host that serves the file says whether a consumer may fetch it. Where that `robots.txt` disallows the file's path, the declaration is withdrawn for that path: a consumer treats the file as undeclared and MUST NOT fetch it, whichever carrier or Sheet names it. The withdrawal covers the fetch alone. It states nothing about what the file last said, and a consumer draws no absence from it.
+
+**Product token.** A Pagefront consumer reads `robots.txt` under the product token `pagefront`, with the matching rules of RFC 9309: the group for `pagefront` where there is one, the group for `*` otherwise, and the longest matching path within it. A `pagefront` group replaces the `*` group for these consumers, so a publisher repeats in it each `*` rule that is to hold for them too. This `robots.txt` keeps general crawlers out of a folder and admits Pagefront consumers:
+
+```
+User-agent: *
+Disallow: /pagefront/
+
+User-agent: pagefront
+Allow: /pagefront/
+
+Pagefront: https://merchant.com/pagefront/organization.json
+```
+
+**Agreement.** A publisher's declarations and its `robots.txt` MUST agree: every path it declares is one the token `pagefront` may fetch. A publisher that wants a file left alone removes the declaration as well.
+
 ## Provenance (normative)
 
 A consumer can hold a Sheet it did not reach through a declaration: a search index, a sitemap, a conversation or a page on another site can hand it the Sheet's URL directly. `canonical_url` is the Sheet's own claim about which page it describes, `sheet_url` is informational, and the confirmation step under "Traversal hints" covers only a Sheet reached from another Sheet. Nothing inside a Sheet shows that the publisher of the page it names made it.
