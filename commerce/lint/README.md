@@ -219,7 +219,21 @@ with the Commerce Collection Sheet spec
   no such schema (at `/format_version`).
 - New export: `collectionCatalogue`. `SheetType` gains `"collection"`.
 
-Unreleased (catalogue 0.31.0). "Who it's for" in the Product Sheet spec
+Changed in 0.19.0 (catalogue 0.31.0; catalogues 0.28.0 to 0.30.0 were never
+published on their own). Requires `@pagefront/lint-core` 0.4.0, unchanged.
+The package bundles commerce release 0.8.0, cut on 2026-12-23:
+
+- The release manifest gains the 0.8.0 row, and the store the five schemas
+  new with it: `product/v0.14.0.json`, `organization/v0.8.0.json`,
+  `collection/v0.4.0.json`, `review/v0.2.0.json` and `feed/v0.2.0.json`;
+  `live-state/v0.1.0.json` is unchanged. 0.18.0 reported 0.8.0 as a release
+  it did not know.
+- `PDP-I-001` reads its property inventory from Product Sheet spec 0.14.0,
+  so `pagefront:suitability` is a modelled property and no longer reported.
+- A Catalog Feed declaring release 0.7.0 can draw findings 0.18.0 did not
+  report: the Feed rules below apply from that release.
+
+Catalogue 0.31.0. "Who it's for" in the Product Sheet spec
 adds `pagefront:suitability`, the merchant's statement of whom the product
 is for. Six rules check it, all from release 0.8.0 and never on the legacy
 line:
@@ -235,7 +249,7 @@ line:
 - `PDP-W-055` — the object beside a row whose `propertyID` is
   `intended_use` or `benefit`, the registry entries it supersedes.
 
-Unreleased (catalogue 0.30.0). "License" in the Commerce Catalog Feed spec
+Catalogue 0.30.0. "License" in the Commerce Catalog Feed spec
 makes `license` a required statement on the data block, an SPDX identifier
 or an absolute `https` URL, and names the four identifiers under which a
 consumer may index and redistribute the Feed's data and text.
@@ -251,7 +265,7 @@ consumer may index and redistribute the Feed's data and text.
   `isRecognizedFeedLicense`, `isSpdxIdentifierForm`, `isLicenseUrl`, the one
   copy of the set that the harvester reads too.
 
-Unreleased (catalogue 0.29.0). "Element" in the Commerce Catalog Feed spec
+Catalogue 0.29.0. "Element" in the Commerce Catalog Feed spec
 makes a repeated element `@id` an error: a consumer writes no row for the
 repeat, as it writes none for an entry without `@id`, which the schema
 refuses at Layer 1.
@@ -260,12 +274,13 @@ refuses at Layer 1.
   naming the first. It supersedes `FEED-W-002`, retired in catalogue 0.29.0,
   which reported the condition as a warning. Applies from release 0.7.0 and
   never to the legacy line.
-Unreleased (catalogue 0.28.1). `PDP-W-008` reads `expires_at` as the
+
+Catalogue 0.28.1. `PDP-W-008` reads `expires_at` as the
 time by which the publisher will have regenerated the Sheet ("The envelope"
 in the Product Sheet spec): its description and remediation name the rebuild
 interval as the source of the value. The check is unchanged.
 
-Unreleased (catalogue 0.28.0). With the completeness rule of the Commerce
+Catalogue 0.28.0. With the completeness rule of the Commerce
 Catalog Feed spec ("Completeness" in
 [`feed.md`](https://github.com/themachineweb/pagefront/blob/main/commerce/spec/feed.md),
 Catalog Feed spec 0.2.0): a Feed declares `pagefront:coverage`

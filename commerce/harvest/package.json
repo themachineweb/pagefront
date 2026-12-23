@@ -15,7 +15,7 @@
     "test": "npm run build && node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@pagefront/lint-commerce": "^0.18.0",
+    "@pagefront/lint-commerce": "^0.19.0",
     "@pagefront/lint-core": "^0.4.0",
     "hyparquet-writer": "^0.18.9"
   },
