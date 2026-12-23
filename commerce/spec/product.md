@@ -366,18 +366,34 @@ A desk with three priced dimensions (top size, top material, frame), one unprice
   - `audienceType` *(optional)*: the audience as the page names it ("trail runners", "home bakers"), one short string in the sheet's `inLanguage`. The name and the sense are Schema.org's; a producer that also emits `audience.audienceType` gives both the same value.
 - **At least one of the five fields** MUST be present. Check: PDP-E-029 (an object carrying none, which the schema rejects as well). The three prose fields hold short text: PDP-W-053 reports an entry that is blank or longer than 80 characters.
 - **The two levels are independent.** An intermediate rider can be an enthusiast, and an advanced one can be casual. Their values are identifiers, the same in every language sheet.
-- **Producer rule (normative).** Each field is emitted only where the merchant themselves states it, on the page or in the platform's product model. Producers MUST NOT infer one, and MUST NOT derive one from the price, the category, the reviews or the specification values. The wording settles the level:
+- **Producer rule (normative).** Each field is emitted only where the merchant themselves states it, on the page or in the platform's product model. Producers MUST NOT infer one, and MUST NOT derive one from the price, the category, the reviews or the specification values. The page's wording settles the two levels:
 
-  | The merchant's wording | Value |
+  Experience level (what the product assumes the user can do):
+
+  | Page wording | Value |
   |---|---|
-  | "for beginners", "entry-level", "first" | `experienceLevel`: `beginner` |
-  | "intermediate" | `experienceLevel`: `intermediate` |
-  | "advanced", "expert" | `experienceLevel`: `advanced` |
-  | "for the keen", "for serious", "for the dedicated" | `engagementLevel`: `enthusiast` |
-  | "pro", "competition", "for professionals" | `engagementLevel`: `professional` |
+  | "beginner", "entry-level", "first", "novice", "starter" | `beginner` |
+  | "intermediate", "improver", "progressing" | `intermediate` |
+  | "advanced", "expert", "experienced" | `advanced` |
+  | "all levels", "beginner to advanced", "from beginner to expert" | all three |
 
-  Where the wording does not settle a value, the producer leaves the field out. `audienceType` names a kind of person: a positioning line with no noun naming a person or a role gives no audience.
-- **Consumer rule.** A declared level says whom the product suits and excludes no one: `beginner` means a beginner will manage, and an expert may still want it. A page stating a range ("beginner to advanced") yields every value in it. An absent object or field is silence, and a consumer MUST NOT read it as "for everyone".
+  Engagement level (how the product expects to be used):
+
+  | Page wording | Value |
+  |---|---|
+  | "occasional", "everyday", "leisure", "recreational" | `casual` |
+  | "for the keen", "for serious", "for the dedicated", "for enthusiasts" | `enthusiast` |
+  | "pro", "professional", "competition", "race", "elite" | `professional` |
+
+  A page stating a range yields every value in it. Both fields are arrays
+  and may carry more than one value, and the two axes are never merged into
+  one field. Words that do not settle a value on their own ("performance",
+  "premium", "serious" without a noun) are left out unless the sentence
+  does. Where the page's wording matches nothing in the table, the field is
+  left out; the table is not extended by inference.
+
+  `audienceType` names a kind of person: a positioning line with no noun naming a person or a role gives no audience.
+- **Consumer rule.** A declared level says whom the product suits and excludes no one: `beginner` means a beginner will manage, and an expert may still want it. An absent object or field is silence, and a consumer MUST NOT read it as "for everyone".
 - **Variants.** The object is declared on the `ProductGroup`, and a variant inherits it. A `hasVariant` entry MAY carry its own, which replaces the group's whole; no field is merged.
 - **Registry rows.** The object supersedes the registry entries `intended_use` and `benefit` ("Registry governance"). Check: PDP-W-055 (the object beside an `additionalProperty` or feature-group row carrying either `propertyID`).
 
