@@ -294,6 +294,20 @@ its end between 09:03 and 09:25 UTC. The members, their order and names, the
 menu and the descriptions come from those pages. The product's price, stock
 and delivery date are those of 2026-10-27.
 
+## Whom the jumper is for
+
+The product page was read on 2026-12-23, in French in a headless browser,
+for what it says of the person who will wear the jumper.
+`pagefront:suitability` carries one field, `benefit`, "Chaud sans gratter",
+the closing words of the description the merchant wrote for the page's
+`<meta name="description">`. The term enters the format with commerce
+release 0.8.0; the sheet declares 0.7.0, whose schema accepts it.
+
+The other four fields are left out. The page names no level, no use and no
+activity. "Conçu pour convenir au plus grand nombre", in the fit panel,
+names no person or role, so it gives no `audienceType`. "Homme", in the
+page's title and description, is a gender, which belongs to `audience`.
+
 ## Declared absences
 
 Added 2026-12-04, under "Declared absence" in the vocabulary. The product
@@ -361,3 +375,7 @@ workshop has weekday hours on the FAQ and no address on any page read, so
   no license for the Feed's data, so the Feed names the shop's own terms,
   and the linter's FEED-W-004 says consumers read it and redistribute none
   of it. No other value changed, and the envelope is unchanged.
+- **2026-12-23** — product sheet carries `pagefront:suitability` with one
+  `benefit`, from the product page's own description metadata, read that
+  day. No other value was re-verified or changed, and the envelope is
+  unchanged.

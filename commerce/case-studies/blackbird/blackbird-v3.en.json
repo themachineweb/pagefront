@@ -332,6 +332,27 @@
         "value": "light wind wingfoiling"
       }
     ],
+    "pagefront:suitability": {
+      "@type": "pagefront:Suitability",
+      "audienceType": "downwind riders",
+      "experienceLevel": [
+        "intermediate",
+        "advanced"
+      ],
+      "engagementLevel": [
+        "enthusiast",
+        "professional"
+      ],
+      "intendedUse": [
+        "Downwind",
+        "Light wind wingfoiling"
+      ],
+      "benefit": [
+        "Quick take-offs in downwind conditions",
+        "Forgiveness on touchdowns",
+        "Increased stability"
+      ]
+    },
     "aggregateRating": {
       "@type": "AggregateRating",
       "ratingValue": 5,

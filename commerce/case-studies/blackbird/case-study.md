@@ -38,6 +38,7 @@ The sheet makes all of that answerable in one read:
 | What does it cost? | Waits for the price to load | 2 299 € to 2 349 € including VAT, per size; two sizes out of stock with no price shown |
 | Which size for an 85 kg rider? | Reads the size guide | Four sizes carry that limit, as a value on each |
 | How long, how wide, how heavy? | Reads a ten-row table | Numbers with units on every size, display strings kept |
+| Is it a board for a beginner? | Reads the marketing copy | Stated for intermediate and advanced downwind riders |
 | What is the warranty, can I return it? | Reads the strip and the terms | Two years and fourteen days on the offer; the legal terms, with the return costs, on the seller |
 | What goes with it? | Scrolls "Recommended products" | Five merchant-chosen upsells |
 | Where can I buy it in person? | Opens a map | 97 dealers with addresses and phones |
@@ -299,6 +300,25 @@ subcategories of Good deals from the page's own data. The Blackbird
 Skinny's product page was rendered once at 19:05, for its identifiers
 alone; no other product page was opened.
 
+## Whom the board is for
+
+`pagefront:suitability`, added 2026-12-23, carries what the product page
+says of its riders, read that day in English in a headless browser. The
+term enters the format with commerce release 0.8.0; the sheet declares
+0.7.0, whose schema accepts it.
+
+| Field | Value | The page's words |
+|---|---|---|
+| `audienceType` | downwind riders | "intermediate and expert downwind riders" |
+| `experienceLevel` | intermediate, advanced | "to cater to the needs of intermediate and expert downwind riders" |
+| `engagementLevel` | enthusiast, professional | "a must-have for passionate riders"; "whether you're competing, downwinding, or light wind wingfoiling" |
+| `intendedUse` | Downwind, Light wind wingfoiling | "particularly for downwind and light wind wingfoiling" |
+| `benefit` | Quick take-offs in downwind conditions, Forgiveness on touchdowns, Increased stability | "offering quick take-offs in downwind conditions"; "offering exceptional forgiveness on touchdowns while increasing stability" |
+
+The page's "expert" is the format's `advanced`. Reading "passionate riders"
+as `enthusiast` and "competing" as `professional` is the editor's. The rider
+weights stay on each size as `max_rider_weight`, since they are limits.
+
 ## Declared absences
 
 Added 2026-12-04, under "Declared absence" in the vocabulary. The product
@@ -388,3 +408,6 @@ group and on the factory stand.
   `hasOfferCatalog`. No other value changed.
   No Catalog Feed: the shop publishes no identifier for a size, which a
   Feed element requires.
+- **2026-12-23** — product sheet carries `pagefront:suitability`, from the
+  product page read that day. No other value was re-verified or changed, and
+  the envelope is unchanged.
