@@ -1,6 +1,6 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.44.1, for commerce release 0.7.0.
+- Prompt set 1.44.2, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
@@ -676,14 +676,18 @@ the spec leaves the choice to the producer or the platform settles it:
   | Page wording | Value |
   |---|---|
   | "occasional", "everyday", "leisure", "recreational" | `casual` |
-  | "for the keen", "for serious", "for the dedicated", "for enthusiasts" | `enthusiast` |
+  | "for the keen", "for serious", "for the dedicated", "for enthusiasts", "passionate", "avid" | `enthusiast` |
   | "pro", "professional", "competition", "race", "elite" | `professional` |
 
   A page stating a range yields every value in it. Both fields are arrays
   and may carry more than one value, and the two axes are never merged into
   one field. Words that do not settle a value on their own ("performance",
   "premium", "serious" without a noun) are left out unless the sentence
-  does. Where the page's wording matches nothing in the table, the field is
+  does. The table matches the listed words in any inflection and part of
+  speech: "compete", "competing", "competitive" match "competition";
+  "enthusiastic" matches "enthusiast". It reads the merchant's words, not
+  their sincerity: "competition" on a page selling a race-day variant is a
+  match. Where the page's wording matches nothing in the table, the field is
   left out; the table is not extended by inference.
 
   `intendedUse` names activities, `benefit` the outcomes the shop claims,
