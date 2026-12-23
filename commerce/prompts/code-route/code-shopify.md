@@ -1,6 +1,6 @@
 # Pagefront — put a shop's whole catalogue online (code assistant)
 
-- Prompt set 1.44.0, for commerce release 0.7.0.
+- Prompt set 1.44.1, for commerce release 0.7.0.
 - Writes Product sheets (spec 0.13.0), Collection sheets (spec 0.3.0), the Organization sheet (spec 0.7.0) and the shop's Commerce Catalog Feeds (Catalog Feed spec 0.1.0), commerce release 0.7.0.
 - Product spec: https://themachineweb.org/pagefront/spec/commerce/product.md (page: https://themachineweb.org/pagefront/spec/commerce/product)
 - Product schema: https://themachineweb.org/pagefront/spec/commerce/product/v0.13.0.json
@@ -659,20 +659,40 @@ the spec leaves the choice to the producer or the platform settles it:
 - pagefront:suitability, whom the product is for, per "Who it's for" in the
   spec, only where the shop itself says it, on the page or in the
   platform's product data. Never infer it, and never derive it from the
-  price, the category, the reviews or the specifications. The wording
-  settles a level: "for beginners", "entry-level" or "first" is
-  `experienceLevel` `beginner`; "intermediate" is `intermediate`;
-  "advanced" or "expert" is `advanced`; "for the keen", "for serious" or
-  "for the dedicated" is `engagementLevel` `enthusiast`; "pro",
-  "competition" or "for professionals" is `professional`. A range gives
-  every value in it. Where the wording settles no value, leave the field
-  out. `intendedUse` names activities, `benefit` the outcomes the shop
-  claims, `audienceType` a kind of person: a positioning line that names no
-  person or role gives none. No field stated, no object. These statements
-  go in the object and never in additionalProperty rows named
-  `intended_use` or `benefit`. The report quotes the words each value came
-  from. The Check answers with an information line, PDP-I-001, that the
-  property is not modeled yet; leave the property in.
+  price, the category, the reviews or the specifications. The
+  page's wording settles the two levels:
+
+  Experience level (what the product assumes the user can do):
+
+  | Page wording | Value |
+  |---|---|
+  | "beginner", "entry-level", "first", "novice", "starter" | `beginner` |
+  | "intermediate", "improver", "progressing" | `intermediate` |
+  | "advanced", "expert", "experienced" | `advanced` |
+  | "all levels", "beginner to advanced", "from beginner to expert" | all three |
+
+  Engagement level (how the product expects to be used):
+
+  | Page wording | Value |
+  |---|---|
+  | "occasional", "everyday", "leisure", "recreational" | `casual` |
+  | "for the keen", "for serious", "for the dedicated", "for enthusiasts" | `enthusiast` |
+  | "pro", "professional", "competition", "race", "elite" | `professional` |
+
+  A page stating a range yields every value in it. Both fields are arrays
+  and may carry more than one value, and the two axes are never merged into
+  one field. Words that do not settle a value on their own ("performance",
+  "premium", "serious" without a noun) are left out unless the sentence
+  does. Where the page's wording matches nothing in the table, the field is
+  left out; the table is not extended by inference.
+
+  `intendedUse` names activities, `benefit` the outcomes the shop claims,
+  `audienceType` a kind of person: a positioning line that names no person
+  or role gives none. No field stated, no object. These statements go in
+  the object and never in additionalProperty rows named `intended_use` or
+  `benefit`. The report quotes the words each value came from. The Check
+  answers with an information line, PDP-I-001, that the property is not
+  modeled yet; leave the property in.
 - No language siblings (pagefront:availableLanguages) until a second
   language exists.
 - A product that is not on sale (not purchasable, password-protected, or

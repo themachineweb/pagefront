@@ -4,6 +4,12 @@ The prompt set's own semver; see "Versioning" in [`README.md`](README.md).
 
 ## Unreleased
 
+- **Clarification (patch, 1.44.1): the wording table of
+  `pagefront:suitability`.** PRODUCT SHEETS carries the table of "Who it's
+  for" in the Product Sheet spec, word for word: one table per level, and
+  the rules under them on ranges, on words that settle no value and on
+  wording the table does not list.
+
 ## 1.44.0 — 2026-12-23
 
 For commerce release 0.7.0.

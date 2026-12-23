@@ -300,6 +300,12 @@ subcategories of Good deals from the page's own data. The Blackbird
 Skinny's product page was rendered once at 19:05, for its identifiers
 alone; no other product page was opened.
 
+Source read on 2026-12-23, once, with English as the browser language: the
+product page, rendered in a headless browser, for what it says of its
+riders. It says "We've expanded the range with new sizes to cater to the
+needs of intermediate and expert downwind riders", from which
+`experienceLevel` is `intermediate` and `advanced`.
+
 ## Whom the board is for
 
 `pagefront:suitability`, added 2026-12-23, carries what the product page
@@ -311,13 +317,14 @@ term enters the format with commerce release 0.8.0; the sheet declares
 |---|---|---|
 | `audienceType` | downwind riders | "intermediate and expert downwind riders" |
 | `experienceLevel` | intermediate, advanced | "to cater to the needs of intermediate and expert downwind riders" |
-| `engagementLevel` | enthusiast, professional | "a must-have for passionate riders"; "whether you're competing, downwinding, or light wind wingfoiling" |
+| `engagementLevel` | enthusiast, professional | "it's ideal for speed enthusiasts"; "whether you're competing, downwinding, or light wind wingfoiling" |
 | `intendedUse` | Downwind, Light wind wingfoiling | "particularly for downwind and light wind wingfoiling" |
 | `benefit` | Quick take-offs in downwind conditions, Forgiveness on touchdowns, Increased stability | "offering quick take-offs in downwind conditions"; "offering exceptional forgiveness on touchdowns while increasing stability" |
 
-The page's "expert" is the format's `advanced`. Reading "passionate riders"
-as `enthusiast` and "competing" as `professional` is the editor's. The rider
-weights stay on each size as `max_rider_weight`, since they are limits.
+The levels follow the wording table of "Who it's for" in the Product Sheet
+spec: "expert" is `advanced`, "for speed enthusiasts" is `enthusiast`, and
+"competing" is read as the table's "competition", `professional`, which is
+the editor's reading. The rider weights stay on each size as `max_rider_weight`, since they are limits.
 
 ## Declared absences
 
