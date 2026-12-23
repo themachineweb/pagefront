@@ -305,13 +305,13 @@ async function fetchFile(
   row.lint_warnings = verdict.warnings;
   row.lint_rules = verdict.rules === "" ? null : verdict.rules;
 
-  // The linking contract: the Feed's provider names the organization sheet back.
+  // The linking contract: the Feed's provider names the organization sheet back, by the address the entry point listed.
   const providerId = str(provider["@id"]);
   const providerSheet = str(provider["pagefront:sheetUrl"]);
-  const namesSheet = providerSheet !== null && (providerSheet === resolved.organizationSheetUrl || providerSheet === resolved.organizationSheetUrlDeclared);
+  const namesSheet = providerSheet !== null && providerSheet === resolved.organizationSheetUrlListed;
   if (providerId !== resolved.organizationId || !namesSheet) {
     row.outcome = "discarded";
-    notes.push(`provider ${providerId ?? "(none)"} / ${providerSheet ?? "(none)"} does not name the organization sheet ${resolved.organizationId ?? "(none)"} / ${resolved.organizationSheetUrl ?? "(none)"}`);
+    notes.push(`provider ${providerId ?? "(none)"} / ${providerSheet ?? "(none)"} does not name the organization sheet ${resolved.organizationId ?? "(none)"} / ${resolved.organizationSheetUrlListed ?? "(none)"}`);
     state.feeds[url] = failedState(previous);
     return finish(unread(row, verdict.verdict));
   }

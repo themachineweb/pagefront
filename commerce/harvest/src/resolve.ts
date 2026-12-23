@@ -22,8 +22,8 @@ export interface Resolved {
   organizationSheetUrl: string | null;
   organizationId: string | null;
   organizationRelease: string | null;
-  /** The envelope `sheet_url` of the organization sheet, when it carries one. */
-  organizationSheetUrlDeclared: string | null;
+  /** The address the entry point listed for the organization sheet, before any redirect: the one a Feed's provider names ("Linking contract" in feed.md). */
+  organizationSheetUrlListed: string | null;
   entries: FeedEntry[];
   outcome: ShopOutcome;
   error: string | null;
@@ -53,7 +53,7 @@ function failed(shop: string, outcome: ShopOutcome, error: string, partial: Part
     organizationSheetUrl: null,
     organizationId: null,
     organizationRelease: null,
-    organizationSheetUrlDeclared: null,
+    organizationSheetUrlListed: null,
     entries: [],
     outcome,
     error,
@@ -111,8 +111,9 @@ export async function resolveShop(shopLine: string, ctx: ResolveContext): Promis
   }
 
   // The carriers, in the spec's order. A carrier that names a root is
-  // tried; a root that turns out to be no Pagefront file is noted and the
-  // next carrier is tried. The well-known resource and the robots line
+  // tried; a root that robots.txt disallows is undeclared, a root that turns
+  // out to be no Pagefront file has failed, and either is noted and the next
+  // carrier is tried. The well-known resource and the robots line
   // resolve on the origin that serves them; DNS alone may point elsewhere.
   type Candidate = { carrier: Carrier; status: number | null; url: string; doc?: unknown };
   const candidates: Candidate[] = [];
@@ -125,7 +126,7 @@ export async function resolveShop(shopLine: string, ctx: ResolveContext): Promis
       if (new URL(target).origin !== origin) notes.push(`/.well-known/pagefront points off the origin, to ${target}; the carrier is ignored`);
       else {
         candidates.push({ carrier: "well-known", status, url: target });
-        if (status !== 303) notes.push(`/.well-known/pagefront answered ${status}; the spec names 303`);
+        if (status !== 303) notes.push(`/.well-known/pagefront answered ${status}; the spec recommends 303`);
       }
     } else if (status === 200) {
       const doc = await jsonOf(wk.response);
@@ -162,13 +163,17 @@ export async function resolveShop(shopLine: string, ctx: ResolveContext): Promis
   let carrier: Carrier | null = null;
   let entryPointStatus: number | null = null;
   let sheetUrl: string | null = null;
+  let listedUrl: string | null = null;
   let rootDoc: unknown = undefined;
   let lastFailure: Resolved | null = null;
   for (const candidate of candidates) {
     const partial = { origin, carrier: candidate.carrier, entryPointStatus: candidate.status, organizationSheetUrl: candidate.url, notes, robots };
     const rootRobots = new URL(candidate.url).origin === origin ? robots : await robotsFor(ctx.fetch, new URL(candidate.url).origin);
     if (!rootRobots.allows(pathOf(candidate.url))) {
-      return failed(shop, "robots_disallowed", `robots.txt on ${new URL(candidate.url).origin} disallows ${pathOf(candidate.url)}`, partial);
+      const reason = `robots.txt on ${new URL(candidate.url).origin} disallows ${pathOf(candidate.url)}`;
+      lastFailure = failed(shop, "robots_disallowed", reason, partial);
+      notes.push(`${candidate.carrier}: ${reason}`);
+      continue;
     }
     let doc = candidate.doc;
     let url = candidate.url;
@@ -196,6 +201,7 @@ export async function resolveShop(shopLine: string, ctx: ResolveContext): Promis
     carrier = candidate.carrier;
     entryPointStatus = candidate.status;
     sheetUrl = url;
+    listedUrl = candidate.url;
     rootDoc = doc;
     break;
   }
@@ -222,7 +228,7 @@ export async function resolveShop(shopLine: string, ctx: ResolveContext): Promis
     organizationSheetUrl: sheetUrl,
     organizationId,
     organizationRelease: release,
-    organizationSheetUrlDeclared: typeof rootDoc.sheet_url === "string" ? rootDoc.sheet_url : null,
+    organizationSheetUrlListed: listedUrl,
     entries,
     outcome: entries.length === 0 ? "no_feed" : "harvested",
     error: null,

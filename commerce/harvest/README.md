@@ -44,7 +44,8 @@ loads this dataset to do them.
   redirect is a note on the `feeds` row, and a Feed served from another
   host is `invalid` and produces no row.
 - **The linking contract.** A Feed whose `provider` does not name the
-  organization sheet back, by `@id` and `pagefront:sheetUrl`, is
+  organization sheet back, by `@id` and by `pagefront:sheetUrl`, the
+  address the entry point listed whatever address answered, is
   `discarded`, as "Linking contract" in
   [`feed.md`](../spec/feed.md#linking-contract) says; so is a Feed whose
   `pagefront:market` or `inLanguage` differs from the entry that named
@@ -155,8 +156,12 @@ nothing and writes the case to [`QUESTIONS.md`](QUESTIONS.md).
 - A `User-Agent` of `pagefront-harvest/<version> (+https://github.com/themachineweb/pagefront/tree/main/commerce/harvest#readme)`.
 - `/robots.txt` read first, on the shop's host and on any other host a
   sheet or Feed is served from, and honoured on the sheet and feed paths:
-  the group for `pagefront-harvest` when there is one, else `*`. A
-  robots.txt that answers a server error, or does not answer, forbids
+  the group for `pagefront`, the product token of every Pagefront
+  consumer, when there is one, else `*` ("robots.txt" in
+  [`core/spec/discovery.md`](../../core/spec/discovery.md#robotstxt-normative)).
+  A `Disallow` withdraws the declaration of that path: a root sheet it
+  covers is not fetched and the next carrier is tried, a Feed it covers
+  is not fetched and nothing is retired on that ground. A robots.txt that answers a server error, or does not answer, forbids
   every path, as RFC 9309 says.
 - The `/.well-known/pagefront` resource and the `Pagefront:` line are
   followed only onto the shop's own host; a TXT record may point elsewhere.

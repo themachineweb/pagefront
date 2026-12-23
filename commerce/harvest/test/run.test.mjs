@@ -8,11 +8,13 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync, statSync, copyFileSync, mkdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync, copyFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { asyncBufferFromFile, parquetMetadataAsync, parquetSchema, parquetReadObjects } from "hyparquet";
-import { TABLES } from "../dist/index.js";
+import { TABLES, run } from "../dist/index.js";
+import { createShop, ORGANIZATION_URL } from "./fixture-shop.mjs";
 import { replay, SCENARIOS, DAY1 } from "./scenarios.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -273,6 +275,24 @@ test("redirects: a same-host redirect is a note; a redirect off the listed host 
   assert.equal(de.outcome, "invalid");
   assert.match(de.notes, /served from another host, cdn\.shop\.example/);
   assert.ok(!existsSync(join(result.dir, "offers.de-eur.jsonl")));
+});
+
+test("the linking contract: a Feed names the organization sheet by its listed address, whatever address answered", async () => {
+  const moved = ORGANIZATION_URL.replace("shop.en.json", "shop.moved.json");
+  const go = async (options) => {
+    const shop = createShop(options);
+    const root = mkdtempSync(join(tmpdir(), "pagefront-harvest-"));
+    const result = await run({ shops: ["https://shop.example"], outDir: join(root, "out"), stateDir: join(root, "state"), now: DAY1, force: false, fetch: shop.fetch, resolveTxt: shop.resolveTxt, parquet: false });
+    const feeds = lines(join(result.dir, "feeds.jsonl")).map((l) => JSON.parse(l));
+    return feeds.find((f) => f.feed_url.endsWith("fr-eur.fr.json"));
+  };
+  // The entry point lists the address the Feeds name, and the sheet answers from another.
+  const named = await go({ redirects: { [new URL(ORGANIZATION_URL).pathname]: moved } });
+  assert.equal(named.outcome, "fetched");
+  // The entry point lists another address; the final address and the envelope `sheet_url` are the ones the Feeds name.
+  const unnamed = await go({ carrier: "robots", robots: `Pagefront: ${moved}\n`, redirects: { [new URL(moved).pathname]: ORGANIZATION_URL } });
+  assert.equal(unnamed.outcome, "discarded");
+  assert.match(unnamed.notes, /does not name the organization sheet .*shop\.moved\.json/);
 });
 
 test("three-shops: one harvested by the robots carrier, one with no entry point, one with no feed", async () => {

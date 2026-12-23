@@ -45,12 +45,16 @@ own pull request, and the entry then records it.
    the shop is `organization_invalid` only when no carrier names one.
    Should answer: "Entry point" in `core/spec/discovery.md`, whether
    another status conforms and whether a consumer moves on to the next
-   carrier after a carrier answers wrongly.
+   carrier after a carrier answers wrongly. Answered 2026-12-18, as is:
+   any 3xx status with a `Location` conforms and 303 is recommended; a
+   carrier whose target is no sheet has failed, and the consumer moves
+   to the next.
 5. **The organization sheet fails Layer 1.** For now: its
    `pagefront:catalogFeed` is not read and the shop is
    `organization_invalid`. Should answer: "Entry point (commerce
    binding)" in `organization.md`, whether a consumer may follow the
-   feed entries of a root that fails its schema.
+   feed entries of a root that fails its schema. Answered 2026-12-18, as
+   is: a root that fails Layer 1 is no root, and nothing is read from it.
 6. **A feed entry whose market or language the Feed contradicts.** The
    organization sheet's entry says one market and language and the
    fetched Feed's data block says another. For now: the Feed's own values
@@ -87,7 +91,12 @@ own pull request, and the entry then records it.
    match wins, and a disallow on the root sheet's path stops the shop.
    Should answer: `core/spec/discovery.md`, whether a `Disallow` on a
    declared sheet path withdraws the declaration, and under which product
-   token a Pagefront consumer reads robots.txt.
+   token a Pagefront consumer reads robots.txt. Answered 2026-12-23: a
+   Pagefront consumer reads the group for `pagefront`, else `*`; a
+   `Disallow` withdraws the declaration for that path and proves no
+   absence. The harvester's own group is gone, and a disallowed root
+   sheet yields to the next carrier: the shop is `robots_disallowed`
+   only when no carrier names a root it may fetch.
 10. **A Feed served from another address than its `@id`.** "Identity and
     host rules" says the Feed's address is its identity. For now: the
     state and the rows are keyed by the address the entry names, and a
@@ -101,6 +110,8 @@ own pull request, and the entry then records it.
     For now: not followed, since the organization sheet's entry is the
     only pointer. Should answer: "Linking contract" in `feed.md`, whether
     a sibling reached through a Feed alone is the shop's statement.
+    Answered 2026-12-18, as is: `pagefront:availableFeeds` is navigation
+    within the set the organization sheet lists.
 12. **A dataset license.** The rows restate what each shop published. For
     now: the README says each shop's terms govern its content and the
     repository sets no license for the dataset. Should answer: the
@@ -133,7 +144,10 @@ own pull request, and the entry then records it.
     For now: the address the sheet was fetched from and its envelope
     `sheet_url` both count. Should answer: "Linking contract" in
     `feed.md`, whether a sheet reached through a redirect is still named
-    by its listed address.
+    by its listed address. Answered 2026-12-18: the address the entry
+    point listed names the sheet, a same-host redirect changes nothing
+    and the envelope `sheet_url` is informational; a Feed naming any
+    other address is `discarded`.
 15. **An element with no `@id`, or an `@id` twice.** For now: a row is
     written for each, and only an element with an `@id` is tracked for
     retirement, once. Should answer: "Element" in `feed.md`, whether a

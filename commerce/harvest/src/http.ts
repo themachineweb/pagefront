@@ -75,7 +75,7 @@ interface Group {
 export interface Robots {
   /** The value of the first `Pagefront:` line, the entry-point carrier of core/spec/discovery.md; null when none. */
   pagefront: string | null;
-  /** Whether `path` may be fetched by this client: the `pagefront-harvest` group when one exists, else `*`, longest match wins. */
+  /** Whether `path` may be fetched by a Pagefront consumer: the `pagefront` group when one exists, else `*`, longest match wins ("robots.txt" in core/spec/discovery.md). */
   allows(path: string): boolean;
   /** The HTTP status the robots.txt request answered; null when the request failed. */
   status: number | null;
@@ -83,8 +83,8 @@ export interface Robots {
   unreachable: boolean;
 }
 
-/** The product token RFC 9309 matches a group against. */
-const PRODUCT_TOKEN = "pagefront-harvest";
+/** The product token every Pagefront consumer reads robots.txt under ("robots.txt" in core/spec/discovery.md). */
+const PRODUCT_TOKEN = "pagefront";
 
 export function parseRobots(text: string, status: number | null, unreachable = false): Robots {
   const groups: Group[] = [];
