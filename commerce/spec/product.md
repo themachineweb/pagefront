@@ -401,7 +401,7 @@ A desk with three priced dimensions (top size, top material, frame), one unprice
 - **Variants.** The object is declared on the `ProductGroup`, and a variant inherits it. A `hasVariant` entry MAY carry its own, which replaces the group's whole; no field is merged.
 - **Registry rows.** The object supersedes the registry entries `intended_use` and `benefit` ("Registry governance"). Check: PDP-W-055 (the object beside an `additionalProperty` or feature-group row carrying either `propertyID`).
 
-A road running shoe whose page says "Our most popular everyday trainer. For beginners and intermediate runners, and for the enthusiast logging marathon miles. Neutral cushioning, soft landing.":
+A road running shoe whose page says "Our most popular everyday trainer. For beginners and intermediate road runners, and for the enthusiast logging marathon miles. Neutral cushioning, soft landing.":
 
 ```json
 "pagefront:suitability": {
