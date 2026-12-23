@@ -443,3 +443,5 @@ group and on the factory stand.
   page no longer carries, is dropped, and the recommended leash takes its new
   name and address. The envelope carries the day's `generated_at` and a new
   `expires_at`.
+- **2026-12-23** — product sheet: `expires_at` set to 2027-01-31. No other
+  value changed.

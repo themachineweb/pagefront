@@ -397,3 +397,5 @@ workshop has weekday hours on the FAQ and no address on any page read, so
   the same availability and no delivery range. Both envelopes carry the day's
   `generated_at` and a new `expires_at`. The organization sheet was not
   re-verified.
+- **2026-12-23** — product sheet and Catalog Feed: `expires_at` set to
+  2027-01-31. No other value changed.
