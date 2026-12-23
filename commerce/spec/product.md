@@ -382,14 +382,18 @@ A desk with three priced dimensions (top size, top material, frame), one unprice
   | Page wording | Value |
   |---|---|
   | "occasional", "everyday", "leisure", "recreational" | `casual` |
-  | "for the keen", "for serious", "for the dedicated", "for enthusiasts" | `enthusiast` |
+  | "for the keen", "for serious", "for the dedicated", "for enthusiasts", "passionate", "avid" | `enthusiast` |
   | "pro", "professional", "competition", "race", "elite" | `professional` |
 
   A page stating a range yields every value in it. Both fields are arrays
   and may carry more than one value, and the two axes are never merged into
   one field. Words that do not settle a value on their own ("performance",
   "premium", "serious" without a noun) are left out unless the sentence
-  does. Where the page's wording matches nothing in the table, the field is
+  does. The table matches the listed words in any inflection and part of
+  speech: "compete", "competing", "competitive" match "competition";
+  "enthusiastic" matches "enthusiast". It reads the merchant's words, not
+  their sincerity: "competition" on a page selling a race-day variant is a
+  match. Where the page's wording matches nothing in the table, the field is
   left out; the table is not extended by inference.
 
   `audienceType` names a kind of person: a positioning line with no noun naming a person or a role gives no audience.
@@ -397,7 +401,7 @@ A desk with three priced dimensions (top size, top material, frame), one unprice
 - **Variants.** The object is declared on the `ProductGroup`, and a variant inherits it. A `hasVariant` entry MAY carry its own, which replaces the group's whole; no field is merged.
 - **Registry rows.** The object supersedes the registry entries `intended_use` and `benefit` ("Registry governance"). Check: PDP-W-055 (the object beside an `additionalProperty` or feature-group row carrying either `propertyID`).
 
-A road running shoe whose page says "for everyday road runners, from first 5K to marathon training, neutral cushioning":
+A road running shoe whose page says "Our most popular everyday trainer. For beginners and intermediate runners, and for the enthusiast logging marathon miles. Neutral cushioning, soft landing.":
 
 ```json
 "pagefront:suitability": {
@@ -406,11 +410,11 @@ A road running shoe whose page says "for everyday road runners, from first 5K to
   "experienceLevel": ["beginner", "intermediate"],
   "engagementLevel": ["casual", "enthusiast"],
   "intendedUse": ["Daily training", "Long runs"],
-  "benefit": ["Neutral support"]
+  "benefit": ["Neutral cushioning", "Soft landing"]
 }
 ```
 
-`professional` is left out because the page does not claim it.
+`beginner` and `intermediate` are the table's reading of "beginners" and "intermediate", `casual` comes from "everyday", `enthusiast` from "enthusiast", and `benefit` carries the two outcomes the page claims. `professional` is left out because the page does not claim it.
 
 #### Adult content
 

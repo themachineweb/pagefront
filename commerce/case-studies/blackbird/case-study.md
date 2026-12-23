@@ -304,7 +304,10 @@ Source read on 2026-12-23, once, with English as the browser language: the
 product page, rendered in a headless browser, for what it says of its
 riders. It says "We've expanded the range with new sizes to cater to the
 needs of intermediate and expert downwind riders", from which
-`experienceLevel` is `intermediate` and `advanced`.
+`experienceLevel` is `intermediate` and `advanced`. It says "it's ideal for
+speed enthusiasts", "a must-have for passionate riders" and "whether you're
+competing, downwinding, or light wind wingfoiling", from which
+`engagementLevel` is `enthusiast` and `professional`.
 
 ## Whom the board is for
 
@@ -317,14 +320,17 @@ term enters the format with commerce release 0.8.0; the sheet declares
 |---|---|---|
 | `audienceType` | downwind riders | "intermediate and expert downwind riders" |
 | `experienceLevel` | intermediate, advanced | "to cater to the needs of intermediate and expert downwind riders" |
-| `engagementLevel` | enthusiast, professional | "it's ideal for speed enthusiasts"; "whether you're competing, downwinding, or light wind wingfoiling" |
+| `engagementLevel` | enthusiast, professional | "it's ideal for speed enthusiasts"; "a must-have for passionate riders"; "whether you're competing, downwinding, or light wind wingfoiling" |
 | `intendedUse` | Downwind, Light wind wingfoiling | "particularly for downwind and light wind wingfoiling" |
 | `benefit` | Quick take-offs in downwind conditions, Forgiveness on touchdowns, Increased stability | "offering quick take-offs in downwind conditions"; "offering exceptional forgiveness on touchdowns while increasing stability" |
 
-The levels follow the wording table of "Who it's for" in the Product Sheet
-spec: "expert" is `advanced`, "for speed enthusiasts" is `enthusiast`, and
-"competing" is read as the table's "competition", `professional`, which is
-the editor's reading. The rider weights stay on each size as `max_rider_weight`, since they are limits.
+Every level is a match in the wording table of "Who it's for" in the
+Product Sheet spec. "Intermediate" is `intermediate` and "expert" is
+`advanced`. "Speed enthusiasts" and "passionate riders" are both
+`enthusiast`. "Whether you're competing" is `professional`: the table
+matches a listed word in any inflection, and "competing" is "competition".
+The rider weights stay on each size as `max_rider_weight`, since they are
+limits.
 
 ## Declared absences
 
