@@ -192,6 +192,12 @@
       "Toucher doux et confortable",
       "Poids : 850 grammes en taille L"
     ],
+    "pagefront:suitability": {
+      "@type": "pagefront:Suitability",
+      "benefit": [
+        "Chaud sans gratter"
+      ]
+    },
     "hasCertification": [
       {
         "@type": "Certification",
