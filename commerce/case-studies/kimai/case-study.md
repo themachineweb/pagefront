@@ -397,3 +397,5 @@ and phones), so the gap is the sheet's and no absence of the merchant's.
   no longer carries, is dropped. The envelope carries the day's
   `generated_at` and a new `expires_at`. The organization sheet was not
   re-verified.
+- **2026-12-23** — product sheet: `expires_at` set to 2027-01-31. No other
+  value changed.
