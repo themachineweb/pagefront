@@ -166,7 +166,7 @@ test("release sheet without $schema → layer1 from the current schema, report o
   assert.deepEqual(model.report.summary.rules_fired, []);
 });
 
-test("a Catalog Feed (Nitto, at the pinned linter's current release) → report with no findings", () => {
+test("a Catalog Feed (Nitto, at the pinned linter's current release) → report with FEED-W-004 alone, its license being the shop's own terms", () => {
   const feed = JSON.parse(FEED);
   feed.release = CURRENT_RELEASE;
   feed.$schema = schemaUrlFor("feed", sheetSpecVersionFor(CURRENT_RELEASE, "feed"));
@@ -175,7 +175,7 @@ test("a Catalog Feed (Nitto, at the pinned linter's current release) → report 
   assert.equal(model.sheet_type, "feed");
   assert.equal(model.report.release, CURRENT_RELEASE);
   assert.equal(model.report.sheet_spec_version, sheetSpecVersionFor(CURRENT_RELEASE, "feed"));
-  assert.deepEqual(model.report.summary.rules_fired, []);
+  assert.deepEqual(model.report.summary.rules_fired, ["FEED-W-004"]);
 });
 
 test("type detection: $schema first, then @type with its discriminator; nothing defaults to product", () => {
