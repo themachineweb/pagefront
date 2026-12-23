@@ -1,6 +1,6 @@
 /**
  * `pagefront:suitability` ("Who it's for" in product.md), Product Sheet spec
- * 0.14.0, unreleased. The fixtures of PDP-E-027 to PDP-E-029 and PDP-W-053
+ * 0.14.0. The fixtures of PDP-E-027 to PDP-E-029 and PDP-W-053
  * to PDP-W-055 declare release 0.8.0, whose product schema is the editable
  * head: this file validates them at Layer 1 against that head under the test
  * manifest (the `fires` fixtures of the three errors failing it on purpose),

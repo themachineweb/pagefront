@@ -1,8 +1,8 @@
 # Commerce Organization Sheet
 
 Status: normative spec.
-Organization Sheet spec version: 0.7.0
-Commerce release: 0.7.0
+Organization Sheet spec version: 0.8.0
+Commerce release: 0.8.0
 Schema.org version targeted: 30.0 (2026-03-19)
 
 The Commerce Organization Sheet is the Pagefront Sheet that describes the entity *behind* products: the brand that owns them, the company that makes them, the store that sells them. The Product Sheet describes an individual product. The organization sheet is the dereference target of the `brand` and `Offer.seller` links every Product Sheet already carries.
@@ -360,15 +360,16 @@ Three case-study sheets show the shapes: DTC with all three roles, seller-only, 
 
 ## Versioning
 
-This sheet spec has its own semver, 0.7.0, and is a member of commerce release 0.7.0. A sheet declares the release in its envelope (`release`) and names this spec version in `$schema`. Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch; the release bumps with its members. The scheme, the release table and the legacy draft line are in [`releases.md`](releases.md); the stability policy that applies from release 1.0.0 is in "Versioning and stability" in [`vocabulary.md`](vocabulary.md). The rule catalogue keeps its own semver.
+This sheet spec has its own semver, 0.8.0, and is a member of commerce release 0.8.0. A sheet declares the release in its envelope (`release`) and names this spec version in `$schema`. Before 1.0 a breaking or an additive change bumps the minor and a fix or clarification bumps the patch; the release bumps with its members. The scheme, the release table and the legacy draft line are in [`releases.md`](releases.md); the stability policy that applies from release 1.0.0 is in "Versioning and stability" in [`vocabulary.md`](vocabulary.md). The rule catalogue keeps its own semver.
 
-This spec plans no breaking change of its own. The `@context` constraint planned in the Pagefront Spec, the schema requiring the prefix object or the context document in the array form, is in the editable schema head and ships with the next minor; the changelog records it.
+This spec plans no breaking change of its own. The `@context` constraint planned in the Pagefront Spec, the schema requiring the prefix object or the context document in the array form, shipped with 0.8.0; the changelog records it.
 
 The versions this spec grew through up to 0.5.0 are in the design notes; the later ones are in the changelog. [notes](organization-notes.md#how-this-spec-reached-050)
 
 ## References
 
-- Organization schema, spec version 0.7.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json` (published file: [`../schemas/organization/v0.7.0.json`](../schemas/organization/v0.7.0.json); the editable head for the next version is [`organization.json`](organization.json))
+- Organization schema, spec version 0.8.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.8.0.json` (published file: [`../schemas/organization/v0.8.0.json`](../schemas/organization/v0.8.0.json); the editable head for the next version is [`organization.json`](organization.json))
+- Organization schema, spec version 0.7.0, for sheets declaring release 0.7.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.7.0.json` (published file: [`../schemas/organization/v0.7.0.json`](../schemas/organization/v0.7.0.json))
 - Organization schema, spec version 0.6.0, for sheets declaring release 0.6.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.6.0.json` (published file: [`../schemas/organization/v0.6.0.json`](../schemas/organization/v0.6.0.json))
 - Organization schema, spec version 0.5.0, for sheets declaring release 0.5.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.5.0.json` (published file: [`../schemas/organization/v0.5.0.json`](../schemas/organization/v0.5.0.json))
 - Organization schema, spec version 0.4.0, for sheets declaring release 0.4.0: `https://themachineweb.org/pagefront/spec/commerce/organization/v0.4.0.json` (published file: [`../schemas/organization/v0.4.0.json`](../schemas/organization/v0.4.0.json))

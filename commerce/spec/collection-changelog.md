@@ -6,6 +6,10 @@ The history of [`collection.md`](collection.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+### 0.4.0 — 2026-12-23
+
+Minor. Released in commerce release 0.8.0; the schema is frozen as `collection/v0.4.0.json`.
+
 - **Clarification: `expires_at` follows the Pagefront Spec's definition.** The envelope entry said a rule-filled category SHOULD carry a window within a day and a stable one MAY sit further out, a reading of the field as content validity; it now points at the definition under "The envelope" in `product.md`, the time by which the publisher will have regenerated the sheet, set from its rebuild schedule, and keeps the consumer's re-fetch of `hasPart` past it. No schema change.
 - **Addition (minor): the schema accepts the context document in place of the prefix object.** `@context` MUST be an array carrying the object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/` or the string `https://themachineweb.org/pagefront/vocabulary/context.jsonld`; the frozen schemas up to 0.3.0 required the object. The head `collection.json` is 0.4.0. "Required core fields" says so.
 - **Editorial: "References" lists every frozen schema.** The section named the 0.1.0 schema alone; it now names 0.3.0 as the current schema, with the head, and 0.2.0 and 0.1.0 with the release whose sheets declare them. "Releasing" in `CONTRIBUTING.md` lists the entry among the places a release moves.

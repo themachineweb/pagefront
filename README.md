@@ -15,10 +15,10 @@ they offer — without any platform's permission required.
 
 ## Status
 
-Commerce release 0.7.0 is the current release. It bundles the Product Sheet
-spec 0.13.0, the Organization Sheet spec 0.7.0, the Collection Sheet spec
-0.3.0, the Review Sheet spec 0.1.1, the Live State feed spec 0.1.0, the
-Catalog Feed spec 0.1.0 and the vocabulary.
+Commerce release 0.8.0 is the current release. It bundles the Product Sheet
+spec 0.14.0, the Organization Sheet spec 0.8.0, the Collection Sheet spec
+0.4.0, the Review Sheet spec 0.2.0, the Live State feed spec 0.1.0, the
+Catalog Feed spec 0.2.0 and the vocabulary.
 The format is suitable for experimentation and feedback today; the stability
 policy applies from release 1.0.0.
 
@@ -42,7 +42,7 @@ What this repository contains today:
   the rule engine, the commerce catalogue, and the `pagefront-lint-commerce`
   CLI.
 - [`commerce/case-studies/`](commerce/case-studies/) — worked examples
-  against real merchants, all with release 0.7.0 sheets. Nitto (apparel) and
+  against real merchants, all with release 0.8.0 sheets. Nitto (apparel) and
   AFS Blackbird V3 (sports equipment, multi-SKU) are published on the site,
   each with a product sheet, an organization sheet and two collection
   sheets, Nitto with a Catalog Feed as well. Kimaï (jewelry,
@@ -54,8 +54,8 @@ What this repository contains today:
   of every offer their catalog feeds publish out, linted per declared
   release, for an index to load.
 - [`commerce/schemas/`](commerce/schemas/) — every published JSON Schema,
-  one file per version (`product/v0.13.0.json`, `organization/v0.7.0.json`,
-  `collection/v0.3.0.json`, `review/v0.1.1.json`, `live-state/v0.1.0.json`, `feed/v0.1.0.json`, the earlier versions, and the legacy `v0.9.json`
+  one file per version (`product/v0.14.0.json`, `organization/v0.8.0.json`,
+  `collection/v0.4.0.json`, `review/v0.2.0.json`, `live-state/v0.1.0.json`, `feed/v0.2.0.json`, the earlier versions, and the legacy `v0.9.json`
   files). Frozen and append-only: the site serves
   these files verbatim, so a published schema URL never changes or
   disappears.

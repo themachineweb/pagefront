@@ -1,5 +1,5 @@
 {
-  "$comment": "Test manifest: commerce/spec/releases.json plus any unreleased row the fixtures need ahead of its release. Since release 0.7.0 landed on 2026-12-04 it equals the bundled manifest. Installed by test-hooks.ts; never read in production.",
+  "$comment": "Test manifest: commerce/spec/releases.json plus any unreleased row the fixtures need ahead of its release. Since release 0.8.0 landed on 2026-12-23 it equals the bundled manifest. Installed by test-hooks.ts; never read in production.",
   "vertical": "commerce",
   "schema_url_template": "https://themachineweb.org/pagefront/spec/commerce/{sheet}/v{version}.json",
   "releases": [
@@ -57,7 +57,7 @@
     },
     {
       "release": "0.8.0",
-      "date": "unreleased",
+      "date": "2026-12-23",
       "vocabulary": "0.8.0",
       "sheets": {
         "product": "0.14.0",

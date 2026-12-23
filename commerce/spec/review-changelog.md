@@ -6,6 +6,10 @@ The history of [`review.md`](review.md). Changes land under "Unreleased" and are
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+### 0.2.0 — 2026-12-23
+
+Minor. Released in commerce release 0.8.0; the schema is frozen as `review/v0.2.0.json`.
+
 - **Clarification: `expires_at` follows the Pagefront Spec's definition.** The envelope entry recommended a window within a day because reviews accrue daily, a reading of the field as content validity; it now points at the definition under "The envelope" in `product.md`, the time by which the publisher will have regenerated the sheet, set from its rebuild schedule. No schema change.
 - **Addition (minor): the schema accepts the context document in place of the prefix object.** `@context` MUST be an array carrying the object mapping `pagefront` to `https://themachineweb.org/pagefront/vocabulary/` or the string `https://themachineweb.org/pagefront/vocabulary/context.jsonld`; the frozen schemas 0.1.0 and 0.1.1 required the object. The head `review.json` is 0.2.0. "Required core fields" and the worked example give the recommended form with both entries, as the other sheet specs do.
 - **Editorial: "References" names the frozen schemas.** The section named no schema; it now names 0.1.1 as the current schema, with the head, and 0.1.0 with the release whose sheets declare it.

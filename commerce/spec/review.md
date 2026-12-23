@@ -1,8 +1,8 @@
 # Commerce Review Sheet
 
 Status: normative spec.
-Review Sheet spec version: 0.1.1
-Commerce release: 0.7.0
+Review Sheet spec version: 0.2.0
+Commerce release: 0.8.0
 Schema.org version targeted: 30.0 (2026-03-19)
 
 The Commerce Review Sheet is the Pagefront Sheet that carries the consumer reviews a publisher shows for one subject: a product, a variant family, or the seller itself. The Product Sheet carries the summary (`aggregateRating`); this sheet carries the reviews behind it, each with a declaration of where it came from, how it is tied to a purchase, what the author was given, and what the author is writing about.
@@ -402,7 +402,8 @@ The types `pagefront:ReviewPolicy`, `pagefront:ReviewSource` and `pagefront:Revi
 
 ## References
 
-- Review schema, spec version 0.1.1: `https://themachineweb.org/pagefront/spec/commerce/review/v0.1.1.json` (published file: [`../schemas/review/v0.1.1.json`](../schemas/review/v0.1.1.json); the editable head for the next version is [`review.json`](review.json))
+- Review schema, spec version 0.2.0: `https://themachineweb.org/pagefront/spec/commerce/review/v0.2.0.json` (published file: [`../schemas/review/v0.2.0.json`](../schemas/review/v0.2.0.json); the editable head for the next version is [`review.json`](review.json))
+- Review schema, spec version 0.1.1, for sheets declaring release 0.7.0: `https://themachineweb.org/pagefront/spec/commerce/review/v0.1.1.json`
 - Review schema, spec version 0.1.0, for sheets declaring release 0.6.0: `https://themachineweb.org/pagefront/spec/commerce/review/v0.1.0.json`
 - Pagefront Discovery: [`../../core/spec/discovery.md`](../../core/spec/discovery.md), "Several Sheets for one page"
 - Pagefront Spec (Product Sheet): [`product.md`](product.md), open question #18

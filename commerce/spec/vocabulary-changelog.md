@@ -6,6 +6,10 @@ The history of [`vocabulary.md`](vocabulary.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+### 0.8.0 — 2026-12-23
+
+Released as the vocabulary of commerce release 0.8.0.
+
 - **Addition: `pagefront:suitability` and `pagefront:Suitability`.** The merchant's statement of whom a product is for ("Who it's for" in [`product.md`](product.md)): `experienceLevel`, `engagementLevel`, `intendedUse`, `benefit` and Schema.org's own `audienceType`, at least one present. Schema.org's `PeopleAudience` has nothing for skill, intensity of use, activity or claimed outcome. "Enumerated values" gains two closed enums, "Experience levels" (`beginner`, `intermediate`, `advanced`) and "Engagement levels" (`casual`, `enthusiast`, `professional`). The context document types the two level properties `@vocab`, so their values expand to IRIs in this vocabulary, and each of the six IRIs resolves to its entry like a term's.
 - **Schema.org-native pattern: the Feed license.** "Schema.org-native patterns" gains "Feed license": a Commerce Catalog Feed states its license with Schema.org's `license` on the `DataFeed`, an SPDX identifier or an absolute `https` URL, required and explicit, with the recognized set stated once in "License" in [`feed.md`](feed.md). No term is minted.
 - **Addition: `pagefront:coverage`.** On a Commerce Catalog Feed, whether the Feed lists every sellable offer of its provider in its market and language: `complete` or `partial`, with no default ("Completeness" in [`feed.md`](feed.md)). Schema.org's `Dataset` has no property for the completeness of the data itself; `spatialCoverage` and `temporalCoverage` describe its subject. The term joins the context document and the generated block under "JSON-LD Context". `numberOfItems`, the Feed's element count, is Schema.org's and is recorded under "Schema.org-native patterns" with the note that Schema.org declares its domain as `ItemList`.

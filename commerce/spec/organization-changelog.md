@@ -8,6 +8,10 @@ _Entries dated before 2026-10-01 were written under the legacy scheme, in which 
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+### 0.8.0 — 2026-12-23
+
+Minor. Released in commerce release 0.8.0; the schema is frozen as `organization/v0.8.0.json`. The one breaking schema change, the `@context` constraint, is a minor before 1.0.
+
 - **Normative: `robots.txt` admits what the sheet declares.** One bullet under "Catalog feeds (any role)": each entry's `url`, like this sheet's own address, is a path the storefront's `robots.txt` lets the product token `pagefront` fetch, under "robots.txt" in Pagefront Discovery. ORG-W-015 is reserved.
 - **Normative: a root that fails Layer 1 is no root.** One sentence under "Entry point (commerce binding)": a consumer reads nothing from an organization sheet that fails Layer 1 for the release it declares, its `pagefront:catalogFeed` included, and the origin has no entry point until the sheet validates. No schema change. Raised by the harvester (`commerce/harvest/QUESTIONS.md`, question 5).
 - **Normative: a Catalog Feed entry agrees with the Feed it names.** One bullet under "Catalog feeds (any role)": each entry's `inLanguage` and `pagefront:market` equal the named Feed's own, and a consumer discards a Feed that states others ("Feed entry" in `feed.md`). ORG-E-010 is reserved for a linter that reads the named Feed. No schema change. Raised by the harvester (`commerce/harvest/QUESTIONS.md`, question 6).

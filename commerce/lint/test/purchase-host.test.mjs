@@ -43,7 +43,7 @@ for (const ruleDir of ["pdp-w-041", "org-w-008"]) {
   }
 }
 
-test("the organization head admits pagefront:checkoutHosts as an array of strings, since spec 0.6.0 (the head is 0.8.0, unreleased)", () => {
+test("the organization head admits pagefront:checkoutHosts as an array of strings, since spec 0.6.0 (the head is 0.8.0)", () => {
   assert.equal(ORGANIZATION_HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/organization/v0.8.0.json");
   assert.deepEqual(ORGANIZATION_HEAD.$defs.dataBlock.properties["pagefront:checkoutHosts"], {
     type: "array",
