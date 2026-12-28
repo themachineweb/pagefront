@@ -68,6 +68,10 @@ const sectionIsCurrent =
 const jsonLd = structuredData(canonical, title);
 
 const CF_BEACON_TOKEN = 'e585e452a5ba4db9a6568e60e3e3d8eb';
+
+// Plausible Analytics: the snippet issued for the site, placed in the head
+// per https://plausible.io/docs/plausible-script. is:inline keeps Astro
+// from bundling it, so it ships as written.
 ---
 
 <!doctype html>
@@ -93,6 +97,12 @@ const CF_BEACON_TOKEN = 'e585e452a5ba4db9a6568e60e3e3d8eb';
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
   {jsonLd.map((node) => <script is:inline type="application/ld+json" set:html={scriptJson(node)} />)}
+  <!-- Privacy-friendly analytics by Plausible -->
+  <script is:inline async src="https://plausible.io/js/pa-Xj1gd3toufQvPnW91OeqO.js"></script>
+  <script is:inline>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
 </head>
 <body>
 
