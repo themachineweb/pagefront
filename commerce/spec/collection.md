@@ -64,7 +64,7 @@ The `data` block roots on Schema.org **`Collection`**. Its `hasPart` / `isPartOf
 ### Recommended core fields
 
 - `isPartOf`: the parent set or sets (see "Hierarchy")
-- `description`: the page's editorial text, in `inLanguage`
+- `description`: the page's editorial text, in `inLanguage`. A merchant's guidance for choosing among members ("Carrying a laptop? Up to 13 inches, the Tote Firenze…") belongs in the collection's `description` in full; producers do not truncate the description at a list or a colon.
 - `image`: the page's banner or hero, as an `ImageObject`
 - `brand`: on a `brand` collection, the `Brand` node the set is keyed on (see "Kind discriminator")
 - `pagefront:availableLanguages`: the sibling sheets in other languages, as in the Pagefront Spec

@@ -916,6 +916,7 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 **Applies from:** release 0.7.0, whose sheet specs admit `pagefront:absent`; never to the legacy line.
 **Fixtures:** `fires`, `clean`.
 **Spec reference:** `vocabulary.md#declared-absence`
+**Note:** The rule compares an entry with the properties of its own node. A `pagefront:absent` entry for a fact the same node carries as a `PropertyValue` row (`additionalProperty`, `pagefront:featureGroup`), a stated "no" with `value: 0` or `value: false` included, is a producer error ("Declared absence" in `product.md`) that no rule catches; it is a candidate for a later rule. A value on another node is no conflict, since declarations are node-scoped.
 
 #### PDP-E-024 — Absence on request without a route
 

@@ -6,6 +6,8 @@ The history of [`rules.md`](rules.md). Changes land under "Unreleased" and are v
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Editorial: a note under PDP-E-023.** It names what the rule does not see, a `pagefront:absent` entry for a fact the same node carries as a `PropertyValue` row, as a candidate for a later rule. No check changes.
+
 ### 0.31.0 — 2026-12-23
 
 Minor. Released with commerce release 0.8.0; the catalogue supports releases 0.8.0, 0.7.0, 0.6.0, 0.5.0, 0.4.0 and 0.3.0 and the legacy draft line. The entries below landed between 0.27.0 and this release; catalogues 0.28.0 to 0.30.0 were never published on their own.
