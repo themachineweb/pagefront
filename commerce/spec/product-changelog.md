@@ -6,6 +6,8 @@ The history of [`product.md`](product.md). Changes land under "Unreleased" and a
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Clarification (patch).** A stated "no" is a value (zero or false), not a declared absence.
+
 ### 0.14.0 — 2026-12-23
 
 Minor. Released in commerce release 0.8.0; the schema is frozen as `product/v0.14.0.json`. The one breaking change, the `@context` constraint, is a minor before 1.0.

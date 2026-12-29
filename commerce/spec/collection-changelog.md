@@ -6,6 +6,8 @@ The history of [`collection.md`](collection.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Clarification (patch).** Member-choice guidance stays in the collection's `description` in full.
+
 ### 0.4.0 — 2026-12-23
 
 Minor. Released in commerce release 0.8.0; the schema is frozen as `collection/v0.4.0.json`.
