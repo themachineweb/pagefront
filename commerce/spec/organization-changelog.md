@@ -8,6 +8,8 @@ _Entries dated before 2026-10-01 were written under the legacy scheme, in which 
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Addition (minor): the absence reason `varies`.** The reason enum of a `pagefront:absent` entry gains `varies` ("Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence)). **(schema)** The head `organization.json` moves to 0.9.0. No valid document becomes invalid.
+
 ### 0.8.0 — 2026-12-23
 
 Minor. Released in commerce release 0.8.0; the schema is frozen as `organization/v0.8.0.json`. The one breaking schema change, the `@context` constraint, is a minor before 1.0.

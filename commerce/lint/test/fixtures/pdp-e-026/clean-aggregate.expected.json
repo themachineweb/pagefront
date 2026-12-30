@@ -4,23 +4,12 @@
   "linter_version": "0.0.0-test",
   "release": "0.7.0",
   "sheet_spec_version": "0.13.0",
-  "catalogue_version": "0.31.0",
-  "findings": [
-    {
-      "rule": "PDP-W-016",
-      "severity": "warning",
-      "path": "$['data']['offers'][0]",
-      "values": {},
-      "message": "Offer at `$['data']['offers'][0]` has commercial structure (availability, priceCurrency) but no price declaration (no `price`, no `priceSpecification`, no `pagefront:absent` entry for `price`).",
-      "remediation": "Add `price` (and confirm `priceCurrency`) if the price was missed during extraction. If the merchant intentionally publishes no price, declare it absent on the Offer: a `pagefront:absent` entry `{ \"property\": \"price\", \"reason\": \"onRequest\", \"method\": …, \"contact\": { … } }`, with `none`, `notApplicable` or `undisclosed` where the price has no route."
-    }
-  ],
+  "catalogue_version": "0.32.0",
+  "findings": [],
   "summary": {
     "errors": 0,
-    "warnings": 1,
+    "warnings": 0,
     "info": 0,
-    "rules_fired": [
-      "PDP-W-016"
-    ]
+    "rules_fired": []
   }
 }

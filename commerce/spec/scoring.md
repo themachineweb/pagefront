@@ -20,7 +20,7 @@ Illustrative fields: `description`, `category`, `color`, `material`, `weight`, `
 Illustrative fields: `image` (with `role` annotations and captions), `video` (with roles, thumbnails, captions/transcripts).
 
 **offers** — the commercial terms: what it costs, whether it's available, and under what conditions it changes hands.
-Illustrative fields: `offers[]` with `price`, `priceCurrency`, `priceSpecification`, `availability`, `itemCondition`, `seller`, `shippingDetails`, `hasMerchantReturnPolicy`, `areaServed`/`eligibleRegion`, `acceptedPaymentMethod`, `pagefront:estimatedDelivery`, `pagefront:promotions`, `pagefront:absent` (a price on request); and the price-space and terms constructs `pagefront:configurator`, `pagefront:madeToOrderTerms`.
+Illustrative fields: `offers[]` with `price` (or `lowPrice` and `highPrice` on an `AggregateOffer`), `priceCurrency`, `priceSpecification`, `availability`, `itemCondition`, `seller`, `shippingDetails`, `hasMerchantReturnPolicy`, `areaServed`/`eligibleRegion`, `acceptedPaymentMethod`, `pagefront:estimatedDelivery`, `pagefront:promotions`, `pagefront:absent` (a price on request); and the price-space and terms constructs `pagefront:configurator`, `pagefront:madeToOrderTerms`.
 
 **trust** — signals a consumer can verify or hold someone to: third-party attestations, responsible entities, safety, and provenance.
 Illustrative fields: `aggregateRating`, `review`, `hasCertification`, `manufacturer`, `pagefront:legalEntity`, `pagefront:safetyWarning`, `pagefront:safetyNotice`, `pagefront:manufacturingChain`, `pagefront:document` (certificates, declarations of conformity, test reports, and similar).
@@ -31,6 +31,8 @@ Illustrative fields: `question` (product Q&A), `pagefront:relatedProduct` and th
 Placement notes for the v0.8 additions: `pagefront:featureGroup` sits in **core_attributes** — grouped spec tables are attribute data; the namespace is a mechanism, not the field's nature. `pagefront:productHighlights` sits in **extensions** — publisher-authored selling points are a merchandising surface over the record, not an intrinsic attribute. `pagefront:legalEntity` sits in **trust**.
 
 Placement note for `pagefront:suitability` (release 0.8.0): it sits in **core_attributes** beside `audience`. A merchant's statement of whom the product suits is a characteristic of the product as sold. `pagefront:productHighlights` stays in **extensions**, as a merchandising surface.
+
+Placement note for an open band ("From prices" in [`product.md`](product.md#from-prices), added for release 0.9.0): an `AggregateOffer` with `lowPrice` and `highPrice` declared absent counts as a stated price in **offers**, since the sheet carries everything the page states about the price.
 
 ## Relation to the linter
 

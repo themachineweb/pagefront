@@ -233,7 +233,7 @@ Under "Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence), a
 
 **Answerable properties.** The properties a shopper asks about, where silence costs a consumer most. A producer SHOULD carry a value or a declaration for each, on the node named: on the data block, under the `seller` role, `hasMerchantReturnPolicy` (returns), `pagefront:fulfillmentTerms` (shipping) and `paymentAccepted`; under any role, a contact channel (`contactPoint`, `email` or `telephone`, any one answers) and `address`; on each `location` entry, `openingHoursSpecification`. Registration identifiers are outside this list: no rule warns on their absence ("Company registration identity"). `pagefront:liveState` is outside it too: a live-state pointer is optional infrastructure, and its absence is no fact a merchant declares.
 
-Checks: ORG-E-007 (a property both present on the node and declared absent on it), ORG-E-008 (`onRequest` without `method` or `contact`), ORG-E-009 (a reason outside the four values, which the schema rejects as well), ORG-W-012 (an entry naming a property this spec does not define for that node), ORG-W-013 (silence on an answerable property).
+Checks: ORG-E-007 (a property both present on the node and declared absent on it), ORG-E-008 (`onRequest` without `method` or `contact`), ORG-E-009 (a reason outside the enum, which the schema rejects as well), ORG-W-012 (an entry naming a property this spec does not define for that node), ORG-W-013 (silence on an answerable property).
 
 ### Catalogue entry point (any role)
 

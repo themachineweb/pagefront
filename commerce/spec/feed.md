@@ -369,6 +369,7 @@ Native, so unminted: `provider`, `dateModified`, `dataFeedElement`, `numberOfIte
 - **Coverage across the files of a set.** FEED-E-009 is reserved for a linter that fetches the files a split set lists in `pagefront:availableFeeds` and compares their `pagefront:coverage` ("Completeness"); the single-document linter cannot.
 - **One generation across the files of a set.** FEED-E-010 is reserved for a linter that fetches the files a split set lists in `pagefront:availableFeeds` and compares their `generated_at` ("Completeness"); the single-document linter cannot.
 - **Siblings the organization sheet does not list.** FEED-W-006 is reserved for a linter that reads the organization sheet a Feed's `provider` names and reports an entry of `pagefront:availableFeeds`, for another market or language, that its `pagefront:catalogFeed` does not list ("Linking contract"); the single-document linter cannot.
+- **From prices.** A product whose page states only a floor ("From prices" in [`product.md`](product.md#from-prices)) has an `AggregateOffer` and so no element; a Feed that leaves one out is `partial` ("Completeness"). Whether an open band gets a row is a later decision.
 
 ## References
 

@@ -51,7 +51,7 @@ Every term IRI resolves, the six values of "Experience levels" and "Engagement l
 A sheet says what the merchant states, and a consumer reads a property of a node in one of three states:
 
 - **Present**: the node carries the property with a value. The publisher asserts it.
-- **Declared absent**: the node carries no value for the property, and its `pagefront:absent` array names the property with a reason. The publisher said this much: the thing does not exist, does not apply, is not disclosed, or is given on request.
+- **Declared absent**: the node carries no value for the property, and its `pagefront:absent` array names the property with a reason. The publisher said this much: the thing does not exist, does not apply, is not disclosed, is given on request, or varies by parameters the sheet does not carry.
 - **Silent**: neither. The publisher said nothing. Silence stays conformant.
 
 The consumer rule: silence means the publisher said nothing; a declaration means the publisher said this much. A consumer MUST NOT read silence as `none`, and MUST NOT read a declaration as more than its reason states. Each sheet spec points here from its own "Declared absence" section, which names the nodes that admit the term and the properties whose silence costs a consumer most.
@@ -64,15 +64,18 @@ The consumer rule: silence means the publisher said nothing; a declaration means
   - `notApplicable`: the property makes no sense for this product. A consumer skips it without penalty.
   - `undisclosed`: the fact may exist; the publisher does not know or will not say. A consumer discounts and does not infer.
   - `onRequest`: the fact exists, is not published, and is obtainable through the given route.
-- `note` *(optional)*: short text.
+  - `varies`: the fact exists and takes different values by parameters the sheet does not carry; the publisher states no single value. A consumer infers no value and reads the parameters in `note`.
+- `note` *(optional; recommended with `varies`)*: short text. With `varies` it names the parameters in plain words ("Depends on width, height and wood").
 - `method` *(required when `reason` is `onRequest`)*: how the fact is obtained, one of the closed enum "Absence request methods".
 - `contact` *(required when `reason` is `onRequest`)*: the route, an object carrying `url`, `email` and `telephone`, at least one of them.
+
+**`varies` beside its neighbours.** Under `undisclosed` the publisher does not know the fact or withholds it; under `varies` the publisher states that the fact depends on something and withholds nothing. Under `onRequest` a route leads to the fact; `varies` implies no route. A fact that varies by something the sheet does carry (a variant, a configurator option, a region) is stated on that node and is no case for `varies`. The reason is admitted on any property an entry may name. Its first use is the ceiling of a price band the page leaves open ("From prices" in [`product.md`](product.md#from-prices)). Schema.org has no way to say that a bound is open. Added for release 0.9.0.
 
 Declarations are node-scoped: an entry names a property of the node it sits on, never of a parent, child or sibling node. A declaration about an Offer's price sits on that Offer; one about a product's GTIN sits on that Product; one about a variant's GTIN sits on that variant entry. There is no sheet-level block and no path expression. A node MUST NOT both carry a property and declare it absent, and a `reason` outside the enum does not validate.
 
 An offer the page shows as unavailable with no price is the one case the availability value itself declares: `price` is read as `notApplicable` with no entry ("Unavailable offers without a price" in [`product.md`](product.md)). The Review Sheet's `undisclosed` and `unclassified` values ("Undisclosed and unclassified are statements" in [`review.md`](review.md)) are that sheet's value-level form of the same distinction: its provenance declarations are required, so their unknown is a value and never an absence, and `pagefront:absent` is not used for the review provenance fields.
 
-Checks, per sheet type: a property both present and declared absent (PDP-E-023, ORG-E-007, COL-E-006); `onRequest` without `method` or `contact` (PDP-E-024, ORG-E-008, COL-E-007); a reason outside the four values (PDP-E-025, ORG-E-009, COL-E-008); an entry naming a property the sheet spec does not define for that node (PDP-W-049, ORG-W-012, COL-W-008); silence on an answerable property (PDP-W-050, ORG-W-013).
+Checks, per sheet type: a property both present and declared absent (PDP-E-023, ORG-E-007, COL-E-006); `onRequest` without `method` or `contact` (PDP-E-024, ORG-E-008, COL-E-007); a reason outside the enum (PDP-E-025, ORG-E-009, COL-E-008); an entry naming a property the sheet spec does not define for that node (PDP-W-049, ORG-W-012, COL-W-008); silence on an answerable property (PDP-W-050, ORG-W-013).
 
 ## Types
 
@@ -824,6 +827,7 @@ The closed enum for the `reason` of a `pagefront:absent` entry ("Declared absenc
 - `notApplicable`: the property makes no sense for this product. A consumer skips it without penalty.
 - `undisclosed`: the fact may exist; the publisher does not know or will not say. A consumer discounts and does not infer.
 - `onRequest`: the fact exists, is not published, and is obtainable through the route the entry's `method` and `contact` give.
+- `varies`: the fact exists and takes different values by parameters the sheet does not carry; the publisher states no single value. A consumer infers no value and reads the parameters in `note`. Added for release 0.9.0.
 
 ### Absence request methods
 

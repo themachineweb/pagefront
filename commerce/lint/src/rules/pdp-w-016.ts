@@ -12,7 +12,8 @@ import { isUnavailable } from "./unavailable-offer.js";
  * Silent when `availability` is OutOfStock, SoldOut or Discontinued: an
  * offer the page shows as unavailable is published without a price
  * ("Unavailable offers without a price"), so the missing price is no
- * sign of an extraction failure.
+ * sign of an extraction failure. An `AggregateOffer` is outside the rule:
+ * it states its price in `lowPrice` and `highPrice`.
  */
 export const pdpW016: Rule = {
   id: "PDP-W-016",
@@ -23,7 +24,7 @@ export const pdpW016: Rule = {
     const offer = match.value;
     if (typeof offer !== "object" || offer === null) return null;
     const o = offer as Record<string, unknown>;
-    if (isUnavailable(o)) return null;
+    if (o["@type"] === "AggregateOffer" || isUnavailable(o)) return null;
     return o["availability"] !== undefined &&
       o["priceCurrency"] !== undefined &&
       o["price"] === undefined &&

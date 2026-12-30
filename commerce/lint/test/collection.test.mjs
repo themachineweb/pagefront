@@ -53,8 +53,8 @@ addFormats(ajv);
 const validateHead = ajv.compile(HEAD);
 const errorsFor = (sheet) => (validateHead(sheet) ? [] : validateHead.errors.map((e) => [e.instancePath, e.keyword]));
 
-test("the schema head names Collection Sheet spec 0.4.0, and validates the worked example", () => {
-  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/collection/v0.4.0.json");
+test("the schema head names Collection Sheet spec 0.5.0, and validates the worked example", () => {
+  assert.equal(HEAD.$id, "https://themachineweb.org/pagefront/spec/commerce/collection/v0.5.0.json");
   assert.deepEqual(errorsFor(loadExample()), []);
 });
 
@@ -121,7 +121,7 @@ test("schema head: a member entry carries @type, @id and url; the brand referenc
 test("the worked example lints clean against the collection catalogue, under the test manifest", () => {
   const report = underTestManifest(() => lintSheet(loadExample(), OPTS));
   assert.deepEqual(report.summary, { errors: 0, warnings: 0, info: 0, rules_fired: [] });
-  assert.equal(report.catalogue_version, "0.31.0");
+  assert.equal(report.catalogue_version, "0.32.0");
   assert.equal(report.release, "0.5.0");
   assert.equal(report.sheet_spec_version, "0.1.0");
 });

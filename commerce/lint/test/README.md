@@ -129,10 +129,10 @@ conformance by producing structurally identical reports for these inputs.
   `fixtures/col-w-007/fires-whitespace.json`).
 
 - The `@context` constraint of the editable schema heads (`context-prefix.test.mjs`):
-  the test manifest's 0.8.0 row resolves each type to
-  its head, frozen with release 0.8.0 (Product Sheet 0.14.0, Organization Sheet 0.8.0, Collection
-  Sheet 0.4.0, Review Sheet 0.2.0, Catalog Feed 0.2.0, Live State 0.1.0
-  unchanged), and the test validates the clean fixtures of PDP-E-003,
+  the test manifest's 0.9.0 row resolves each type to
+  its head (Product Sheet 0.15.0, Organization Sheet 0.9.0, Collection
+  Sheet 0.5.0, Review Sheet 0.2.0, Catalog Feed 0.3.0, Live State 0.1.0,
+  the last and the review sheet unchanged), and the test validates the clean fixtures of PDP-E-003,
   ORG-E-001, COL-E-001, REV-E-001 and FEED-E-001 at Layer 1 under that row
   with every form of `@context`, and under the 0.7.0 row for the frozen
   schemas' judgement. The row also lengthens the known-release list in the
@@ -144,6 +144,14 @@ conformance by producing structurally identical reports for these inputs.
   `suitability.test.mjs` validates them at Layer 1 against that head, the
   `fires` fixtures of the three errors failing it on purpose. PDP-E-027's
   `clean-earlier-release` declares 0.7.0, where the rule is gated off.
+- The from-price fixtures (PDP-W-056, PDP-W-016's `clean-aggregate`, and
+  PDP-E-011's `fires-declared-absent` and `clean-declared-absent-partial`)
+  declare release 0.9.0 and run against the test manifest, whose 0.9.0 row,
+  dated `unreleased`, resolves Product Sheet spec 0.15.0, Organization Sheet
+  spec 0.9.0, Collection Sheet spec 0.5.0 and Catalog Feed spec 0.3.0 to the
+  editable heads. `from-prices.test.mjs` validates them at Layer 1 against
+  the product head, with the half bands the head refuses.
+  `context-prefix.test.mjs` runs under the same row.
 
 ## Regenerating expected reports
 

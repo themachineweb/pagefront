@@ -90,12 +90,13 @@ const TERMS_IN_WORDS: Record<string, string> = {
   ReturnLabelCustomerResponsibility: 'The shopper provides the return label',
 };
 
-/** The four reasons of a declared absence, in words. */
+/** The five reasons of a declared absence, in words. */
 const REASONS: Record<string, string> = {
   none: 'None',
   notApplicable: 'Not applicable',
   undisclosed: 'Not disclosed',
   onRequest: 'On request',
+  varies: 'Varies',
 };
 
 /** How a fact given on request is obtained; `unspecified` adds nothing to the contact. */
@@ -591,6 +592,7 @@ export function productSummary(data: Record<string, unknown>): ProductSummary {
     .filter((v): v is string => Boolean(v));
 
   // The price: one figure when every offer states the same, else "From" the lowest.
+  // A band with no stated ceiling is a floor too ("From prices" in product.md).
   const priced = offers
     .map((o) => ({ amount: Number(scalar(o.price) ?? scalar(o.lowPrice)), currency: scalar(o.priceCurrency) }))
     .filter((p) => !Number.isNaN(p.amount) && p.currency);
@@ -598,7 +600,7 @@ export function productSummary(data: Record<string, unknown>): ProductSummary {
   if (priced.length > 0) {
     const lowest = priced.reduce((a, b) => (b.amount < a.amount ? b : a));
     const same = priced.every((p) => p.amount === lowest.amount && p.currency === lowest.currency);
-    const ranged = offers.some((o) => o.highPrice !== undefined && scalar(o.highPrice) !== scalar(o.lowPrice));
+    const ranged = offers.some((o) => o.lowPrice !== undefined && o.price === undefined && scalar(o.highPrice) !== scalar(o.lowPrice));
     const amount = priceText(String(lowest.amount), lowest.currency);
     price = same && !ranged ? amount : `From ${amount}`;
     const flags = new Set(offers.flatMap((o) => asList(o.priceSpecification).map((s) => s.valueAddedTaxIncluded)));

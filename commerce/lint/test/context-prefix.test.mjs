@@ -1,14 +1,14 @@
 /**
  * The @context constraint of the editable schema heads (product.json
- * 0.14.0, organization.json 0.8.0, collection.json 0.4.0, review.json
- * 0.2.0, feed.json 0.2.0; release 0.8.0). A data block that uses a
+ * 0.15.0, organization.json 0.9.0, collection.json 0.5.0, review.json
+ * 0.2.0, feed.json 0.3.0; release 0.9.0). A data block that uses a
  * `pagefront:` term at its top level carries, in the array form of
  * `@context`, the pagefront prefix object or the vocabulary's context
  * document ("How to use this vocabulary" in vocabulary.md). The product
  * schema applies it when a top-level key begins with `pagefront:`; the
  * other four always, since their required fields are `pagefront:` terms.
  * The tests run under the test manifest (test/manifest/releases.json),
- * whose 0.8.0 row resolves each type to its head, through the test-only
+ * whose 0.9.0 row resolves each type to its head, through the test-only
  * hook; the same documents at release 0.7.0 show the frozen schemas'
  * judgement. Terms nested below the top level stay PDP-E-003's. See
  * test/README.md.
@@ -51,9 +51,9 @@ const withContext = (doc, context) => {
   return d;
 };
 
-test("the 0.8.0 row of the test manifest resolves every type to its head", () => {
-  const row = TEST_MANIFEST.releases.find((r) => r.release === "0.8.0");
-  assert.ok(row, "test manifest has no 0.8.0 row");
+test("the 0.9.0 row of the test manifest resolves every type to its head", () => {
+  const row = TEST_MANIFEST.releases.find((r) => r.release === "0.9.0");
+  assert.ok(row, "test manifest has no 0.9.0 row");
   for (const [type, h] of Object.entries(HEADS)) {
     assert.equal(h.$id, TEST_MANIFEST.schema_url_template.replace("{sheet}", type).replace("{version}", row.sheets[type]), type);
   }
@@ -62,23 +62,23 @@ test("the 0.8.0 row of the test manifest resolves every type to its head", () =>
 
 test("product head: a top-level pagefront: term needs the prefix object or the context document", () => {
   const withTerm = fixture("pdp-e-003", "clean"); // carries pagefront:document
-  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org", PREFIX]), "0.8.0"), []);
-  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org", DOCUMENT]), "0.8.0"), []);
-  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org", PREFIX, DOCUMENT]), "0.8.0"), []);
-  assert.deepEqual(contextErrors(withContext(withTerm, "https://schema.org"), "0.8.0"), ["type"]);
-  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org"]), "0.8.0"), ["contains"]);
-  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org", { pagefront: "https://elsewhere.example/" }]), "0.8.0"), ["contains"]);
+  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org", PREFIX]), "0.9.0"), []);
+  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org", DOCUMENT]), "0.9.0"), []);
+  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org", PREFIX, DOCUMENT]), "0.9.0"), []);
+  assert.deepEqual(contextErrors(withContext(withTerm, "https://schema.org"), "0.9.0"), ["type"]);
+  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org"]), "0.9.0"), ["contains"]);
+  assert.deepEqual(contextErrors(withContext(withTerm, ["https://schema.org", { pagefront: "https://elsewhere.example/" }]), "0.9.0"), ["contains"]);
 });
 
 test("product head: no pagefront: term at the top level, any form of @context", () => {
   const noTerms = fixture("pdp-e-003", "clean-no-terms");
   assert.deepEqual(Object.keys(noTerms.data).filter((k) => k.startsWith("pagefront:")), []);
-  assert.deepEqual(contextErrors(noTerms, "0.8.0"), []);
-  assert.deepEqual(contextErrors(withContext(noTerms, ["https://schema.org"]), "0.8.0"), []);
+  assert.deepEqual(contextErrors(noTerms, "0.9.0"), []);
+  assert.deepEqual(contextErrors(withContext(noTerms, ["https://schema.org"]), "0.9.0"), []);
   // A term nested below the top level is outside the schema's reach, and PDP-E-003's.
   const nested = fixture("pdp-e-003", "fires-nested");
   assert.equal(nested.data["@context"], "https://schema.org");
-  assert.deepEqual(contextErrors(nested, "0.8.0"), []);
+  assert.deepEqual(contextErrors(nested, "0.9.0"), []);
 });
 
 test("product head: the frozen schema of release 0.7.0 still accepts the bare string beside a pagefront: term", () => {
@@ -88,10 +88,10 @@ test("product head: the frozen schema of release 0.7.0 still accepts the bare st
 
 test("organization head: the array form with one of the two entries, always", () => {
   const sheet = fixture("org-e-001", "clean");
-  assert.deepEqual(contextErrors(sheet, "0.8.0"), []);
-  assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org", DOCUMENT]), "0.8.0"), []);
-  assert.deepEqual(contextErrors(withContext(sheet, "https://schema.org"), "0.8.0"), ["type"]);
-  assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org"]), "0.8.0"), ["contains"]);
+  assert.deepEqual(contextErrors(sheet, "0.9.0"), []);
+  assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org", DOCUMENT]), "0.9.0"), []);
+  assert.deepEqual(contextErrors(withContext(sheet, "https://schema.org"), "0.9.0"), ["type"]);
+  assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org"]), "0.9.0"), ["contains"]);
   // The frozen 0.7.0 schema accepted the bare string; ORG-E-001 carried the requirement.
   assert.deepEqual(contextErrors(withContext(sheet, "https://schema.org"), "0.7.0"), []);
 });
@@ -99,11 +99,11 @@ test("organization head: the array form with one of the two entries, always", ()
 for (const [type, rule] of [["collection", "col-e-001"], ["review", "rev-e-001"], ["feed", "feed-e-001"]]) {
   test(`${type} head: the context document alone is accepted; an array with neither entry is not`, () => {
     const sheet = fixture(rule, "clean");
-    assert.deepEqual(contextErrors(sheet, "0.8.0"), []);
-    assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org", PREFIX]), "0.8.0"), []);
-    assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org", DOCUMENT]), "0.8.0"), []);
-    assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org"]), "0.8.0"), ["contains"]);
-    assert.deepEqual(contextErrors(withContext(sheet, "https://schema.org"), "0.8.0"), ["type"]);
+    assert.deepEqual(contextErrors(sheet, "0.9.0"), []);
+    assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org", PREFIX]), "0.9.0"), []);
+    assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org", DOCUMENT]), "0.9.0"), []);
+    assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org"]), "0.9.0"), ["contains"]);
+    assert.deepEqual(contextErrors(withContext(sheet, "https://schema.org"), "0.9.0"), ["type"]);
     // The frozen schema of release 0.7.0 requires the prefix object: the document alone fails there.
     assert.deepEqual(contextErrors(withContext(sheet, ["https://schema.org", DOCUMENT]), "0.7.0"), ["contains"]);
   });

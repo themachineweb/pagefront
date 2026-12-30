@@ -16,7 +16,7 @@ import { isEmptyOrWhitespace } from "./org-shared.js";
 export const ABSENT = "pagefront:absent";
 
 /** The closed enum "Absence reasons" in vocabulary.md. */
-export const ABSENCE_REASONS = ["none", "notApplicable", "undisclosed", "onRequest"] as const;
+export const ABSENCE_REASONS = ["none", "notApplicable", "undisclosed", "onRequest", "varies"] as const;
 export type AbsenceReason = (typeof ABSENCE_REASONS)[number];
 
 /** The closed enum "Absence request methods" in vocabulary.md. */
@@ -98,7 +98,7 @@ export function onRequestWithoutRoute(node: Record<string, unknown>, nodePath: s
   return hits;
 }
 
-/** Hits for the "reason outside the enum" rules: one per entry whose reason is absent, not a string, or not one of the four. */
+/** Hits for the "reason outside the enum" rules: one per entry whose reason is absent, not a string, or outside the enum. */
 export function reasonOutsideEnum(node: Record<string, unknown>, nodePath: string): { path: string; values: { property: string; reason: string } }[] {
   return absentEntries(node, nodePath)
     .filter((e) => typeof e.reason !== "string" || !(ABSENCE_REASONS as readonly string[]).includes(e.reason))
