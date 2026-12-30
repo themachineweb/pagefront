@@ -74,7 +74,7 @@ A property the merchant does not state is left out, and the sheet is silent on i
 
 **Answerable properties.** The properties a shopper asks about, where silence costs a consumer most. A producer SHOULD carry a value or a declaration for each, on the node named:
 
-- On the `Offer`: `hasMerchantReturnPolicy` (returns), `shippingDetails` (shipping), `pagefront:estimatedDelivery` (delivery time) and `warranty`. Returns and shipping inherit from the seller sheet ("Return policy"), so an Offer carrying neither value nor declaration is silent only where its `seller` reference carries no `pagefront:sheetUrl`; a warranty is answered as well by `pagefront:manufacturerWarranty` on the Product ("Warranty").
+- On the `Offer`: `hasMerchantReturnPolicy` (returns), `shippingDetails` (shipping), `pagefront:estimatedDelivery` (delivery time) and `warranty`. Returns and shipping inherit from the seller sheet ("Return policy"), so an Offer carrying neither value nor declaration is silent only where its `seller` reference carries no `pagefront:sheetUrl`; a warranty is answered as well by `pagefront:manufacturerWarranty` on the Product ("Warranty"). An `AggregateOffer` defines none of the four and is asked for none.
 - On the `Product` or `ProductGroup`: materials (`material` or `pagefront:materialComposition`, either answers), `pagefront:careInstructions`, an identifier (`gtin`, `gtin13` or `mpn`, any one answers), `countryOfOrigin`, and `pagefront:madeToOrderTerms` where an Offer's `availability` is `MadeToOrder`.
 - On each `hasVariant` entry: an identifier, as on the Product.
 

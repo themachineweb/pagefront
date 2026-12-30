@@ -51,50 +51,6 @@
       "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
     },
     {
-      "rule": "PDP-W-050",
-      "severity": "warning",
-      "path": "$['data']['offers'][0]",
-      "values": {
-        "node": "Offer",
-        "property": "pagefront:estimatedDelivery"
-      },
-      "message": "Offer at `$['data']['offers'][0]` is silent on `pagefront:estimatedDelivery`: no value and no declaration.",
-      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
-    },
-    {
-      "rule": "PDP-W-050",
-      "severity": "warning",
-      "path": "$['data']['offers'][0]",
-      "values": {
-        "node": "Offer",
-        "property": "warranty"
-      },
-      "message": "Offer at `$['data']['offers'][0]` is silent on `warranty`: no value and no declaration.",
-      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
-    },
-    {
-      "rule": "PDP-W-050",
-      "severity": "warning",
-      "path": "$['data']['offers'][0]",
-      "values": {
-        "node": "Offer",
-        "property": "hasMerchantReturnPolicy"
-      },
-      "message": "Offer at `$['data']['offers'][0]` is silent on `hasMerchantReturnPolicy`: no value and no declaration.",
-      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
-    },
-    {
-      "rule": "PDP-W-050",
-      "severity": "warning",
-      "path": "$['data']['offers'][0]",
-      "values": {
-        "node": "Offer",
-        "property": "shippingDetails"
-      },
-      "message": "Offer at `$['data']['offers'][0]` is silent on `shippingDetails`: no value and no declaration.",
-      "remediation": "State the fact, or declare its absence in `pagefront:absent` with the reason that holds."
-    },
-    {
       "rule": "PDP-E-011",
       "severity": "error",
       "path": "$['data']['offers'][0]['pagefront:absent'][0]",
@@ -110,7 +66,7 @@
   ],
   "summary": {
     "errors": 1,
-    "warnings": 8,
+    "warnings": 4,
     "info": 0,
     "rules_fired": [
       "PDP-W-050",

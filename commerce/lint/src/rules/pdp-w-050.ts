@@ -12,7 +12,9 @@ import { productNodesWithSets } from "./absent-walk.js";
  * carries no `pagefront:sheetUrl`; on the data block, materials, care, an
  * identifier, the country of origin, and the made-to-order terms where an
  * Offer is MadeToOrder; on each variant entry, an identifier. `price` is
- * PDP-W-016's. One finding per node per unanswered property or group.
+ * PDP-W-016's. An `AggregateOffer` is asked for nothing: the spec defines
+ * none of the Offer's four on it, and PDP-W-049 would report declaring them.
+ * One finding per node per unanswered property or group.
  */
 const IDENTIFIER = ["gtin", "gtin13", "mpn"] as const;
 const MATERIALS = ["material", "pagefront:materialComposition"] as const;
@@ -43,7 +45,7 @@ export const pdpW050: Rule = {
         if (madeToOrder) silent(node, path, "Product", "pagefront:madeToOrderTerms", ["pagefront:madeToOrderTerms"]);
       } else if (nodeName === "a variant entry") {
         silent(node, path, "Variant entry", "gtin", IDENTIFIER);
-      } else {
+      } else if (nodeName === "an Offer") {
         silent(node, path, "Offer", "pagefront:estimatedDelivery", ["pagefront:estimatedDelivery"]);
         if (!carries(data, "pagefront:manufacturerWarranty")) silent(node, path, "Offer", "warranty", ["warranty"]);
         const seller = asNode(node["seller"]);
