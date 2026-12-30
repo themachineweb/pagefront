@@ -6,6 +6,9 @@ The history of [`product.md`](product.md). Changes land under "Unreleased" and a
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Addition (minor): from prices.** A new section, "From prices", under "Offers": a page that states a floor and no ceiling is an `AggregateOffer` with `lowPrice` and one `pagefront:absent` entry for `highPrice`, with reason `varies` (new in [`vocabulary.md`](vocabulary.md)) or, where the page gives a route to the exact price, `onRequest`. A consumer never quotes the floor as the price. A `lowPrice` with neither `highPrice` nor the declaration stays invalid, as does a `highPrice` alone. "Configurator pricing and price bands" and "Price ranges" point to the section. **(schema)** The head moves to 0.15.0: `highPrice` leaves the required fields of `AggregateOffer`, a conditional requires it or the declaration, and the reason enum gains `varies`. No valid sheet becomes invalid. **(linter)** PDP-E-011 extended, PDP-W-056 added, catalogue 0.32.0.
+- **Clarification (patch): the live-state feed and bands.** "Live state" says the feed does not answer for an `AggregateOffer`.
+- **Design notes: why an open band is a declaration.** A new note, linked from the section, with the alternatives considered.
 - **Clarification (patch).** A stated "no" is a value (zero or false), not a declared absence.
 
 ### 0.14.0 — 2026-12-23

@@ -4,7 +4,7 @@
   "linter_version": "0.0.0-test",
   "release": "0.4.0",
   "sheet_spec_version": "0.10.0",
-  "catalogue_version": "0.31.0",
+  "catalogue_version": "0.32.0",
   "findings": [
     {
       "rule": "PDP-E-011",
@@ -17,7 +17,7 @@
         "computed": "884"
       },
       "message": "`highPrice` at `$['data']['offers'][0]['highPrice']` is `859` but the dearest non-excluded configuration computed from the pricing block totals `884`.",
-      "remediation": "Correct the bound, or correct the price list: a missing adjustment, a missing exclusion and a wrong modifier each move the computed band. If the price list is known to have gaps, declare `pricing: \"partial\"`."
+      "remediation": "Correct the bound, or correct the price list: a missing adjustment, a missing exclusion and a wrong modifier each move the computed band. If the price list is known to have gaps, declare `pricing: \"partial\"`. If `highPrice` is declared absent, carry the computed bound and remove the entry."
     }
   ],
   "summary": {

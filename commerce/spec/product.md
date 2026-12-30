@@ -68,7 +68,7 @@ The principle this section applies is stated once under "Provenance is declared,
 
 ### Declared absence
 
-A property the merchant does not state is left out, and the sheet is silent on it. Where the merchant states that the thing does not exist, does not apply, is not disclosed or is given on request, the node declares it in `pagefront:absent`, under the three states, the entry shape and the consumer rule of "Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence): silence means the publisher said nothing, a declaration means the publisher said this much. The term is admitted on the data block (`Product` or `ProductGroup`), on each `hasVariant` entry and on each `Offer`, each entry speaking for the node it sits on and for no other. Silence stays conformant.
+A property the merchant does not state is left out, and the sheet is silent on it. Where the merchant states that the thing does not exist, does not apply, is not disclosed, is given on request or varies by parameters the sheet does not carry, the node declares it in `pagefront:absent`, under the three states, the entry shape and the consumer rule of "Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence): silence means the publisher said nothing, a declaration means the publisher said this much. The term is admitted on the data block (`Product` or `ProductGroup`), on each `hasVariant` entry and on each `Offer`, each entry speaking for the node it sits on and for no other. Silence stays conformant.
 
 **A stated "no" is a value, not an absence.** `pagefront:absent` says a property has no value in this sheet and why; it does not say the product lacks something. When the merchant states that the product does not have a capability, a feature or a capacity ("does not take a laptop", "no pockets", "not waterproof"), the producer carries that as a value: a `PropertyValue` with `value: 0` or `value: false` as the measure requires, or the Schema.org property's negative value where one exists. The three states are distinct: a stated value (including zero or false), a declared absence with its reason, and silence. A consumer reads zero as "the merchant says none", `pagefront:absent` as "do not expect this field", and silence as "unstated". A producer MUST NOT emit `pagefront:absent` for a capability, a feature or a capacity the page states the product lacks; a property this spec defines whose subject does not exist, such as `warranty` where the merchant offers none, is still declared with reason `none`.
 
@@ -78,7 +78,7 @@ A property the merchant does not state is left out, and the sheet is silent on i
 - On the `Product` or `ProductGroup`: materials (`material` or `pagefront:materialComposition`, either answers), `pagefront:careInstructions`, an identifier (`gtin`, `gtin13` or `mpn`, any one answers), `countryOfOrigin`, and `pagefront:madeToOrderTerms` where an Offer's `availability` is `MadeToOrder`.
 - On each `hasVariant` entry: an identifier, as on the Product.
 
-`price` is outside this list: its silence is PDP-W-016's alone ("Price-on-request offers"). Checks: PDP-E-023 (a property both present on the node and declared absent on it), PDP-E-024 (`onRequest` without `method` or `contact`), PDP-E-025 (a reason outside the four values, which the schema rejects as well), PDP-W-049 (an entry naming a property this spec does not define for that node), PDP-W-050 (silence on an answerable property).
+`price` is outside this list: its silence is PDP-W-016's alone ("Price-on-request offers"). Checks: PDP-E-023 (a property both present on the node and declared absent on it), PDP-E-024 (`onRequest` without `method` or `contact`), PDP-E-025 (a reason outside the enum, which the schema rejects as well), PDP-W-049 (an entry naming a property this spec does not define for that node), PDP-W-050 (silence on an answerable property).
 
 ### Required and recommended core fields
 
@@ -234,8 +234,8 @@ A configurator carries no prices. `pagefront:configurator` describes the option 
 - **Option `description`**: the label a buyer sees.
 - **Dimension `note`**: a factual statement for a machine, third person, no address to the reader, no call to action; descriptive page copy is restated as a fact ("A free ring sizer can be ordered before the size is confirmed" where the page says "Not sure about your size? Just select the ring sizer."). Fields carrying a legal or safety statement (safety warnings, warranty, return terms) are quoted verbatim. Check: PDP-W-038 (a note that reads as page copy).
 - **`options`** hold the values a product can be ordered in. Services offered around the order (a sizing kit, a sample, a consultation) MUST NOT appear in `options`; they belong in the dimension's `note` or in `pagefront:madeToOrderTerms.aftermarketServices`.
-- **The offer's own price fields agree with the block**: an `Offer` MUST have `price` equal to `basePrice` (PDP-E-010); an `AggregateOffer` MUST have `lowPrice` and `highPrice` equal to the totals of the cheapest and the dearest non-excluded configurations computed from the block (PDP-E-011), and with `pricing: "partial"` the bounds are the ones the page states. The `AggregateOffer` takes no `itemOffered`; nested in the Product's `offers`, position binds it. A configurator is priced by at most one offer per Sheet (PDP-E-012). An offer with a price beside a configurator and no pricing block is not linked to it (PDP-W-034).
-- **What the producer can state decides the shape**: the full grid known, the block with every modifier, on an `Offer` (`price` is the base price) or an `AggregateOffer` (the computed band); part of the grid known (the page resolves a price only after selection, or shows one slice), the block with `pricing: "partial"`, the base configuration and its total, and the known modifiers, on an `Offer` at the base price, since an `AggregateOffer` requires both bounds; only the option space known, the configurator alone. A configurator-only Sheet is valid; a half-populated `AggregateOffer` (a `lowPrice` with no `highPrice`) is invalid.
+- **The offer's own price fields agree with the block**: an `Offer` MUST have `price` equal to `basePrice` (PDP-E-010); an `AggregateOffer` MUST have `lowPrice` and `highPrice` equal to the totals of the cheapest and the dearest non-excluded configurations computed from the block (PDP-E-011), and with `pricing: "partial"` the bounds are the ones the page states. A band whose page states no ceiling follows "From prices"; a complete block computes a dearest configuration, so `highPrice` declared absent beside it is an error (PDP-E-011). The `AggregateOffer` takes no `itemOffered`; nested in the Product's `offers`, position binds it. A configurator is priced by at most one offer per Sheet (PDP-E-012). An offer with a price beside a configurator and no pricing block is not linked to it (PDP-W-034).
+- **What the producer can state decides the shape**: the full grid known, the block with every modifier, on an `Offer` (`price` is the base price) or an `AggregateOffer` (the computed band); part of the grid known (the page resolves a price only after selection, or shows one slice), the block with `pricing: "partial"`, the base configuration and its total, and the known modifiers, on an `Offer` at the base price; a floor the page ties to no configuration, the open band of "From prices"; only the option space known, the configurator alone. A configurator-only Sheet is valid; a half-populated `AggregateOffer` (a `lowPrice` with no `highPrice`) is invalid outside "From prices".
 - **Scope of the band**: the Sheet's own configurator dimensions. On a Sheet with factored axes (see "Mixed cross-Sheet factoring"), the factored axes are fixed for that page, and the pricing block and its `AggregateOffer` range only over the page's configurator dimensions.
 - Checks: PDP-E-007 to PDP-E-012 and PDP-W-032 to PDP-W-035 (the pricing block against the configurator it names), PDP-E-013, PDP-W-036, PDP-W-037 and PDP-W-038 (the configurator's dimensions, option values and notes).
 
@@ -764,7 +764,7 @@ An Offer in `offers`: what a shopper in one market is offered. One Offer per var
 - **`areaServed` or `eligibleRegion`**: the market the price is for. Source: only where the merchant states it ("Merchant statements"): text on the page, its terms of sale, its structured data, or a store setting its platform exposes; never inferred from the URL, the domain, the currency, the market or the seller's country. A statement that the shop ships everywhere names destinations and no market for the price: `areaServed` is left out. Required before a checkout template. Check: PDP-W-029.
 - **`acceptedPaymentMethod`**: as the page states.
 
-The subsections below define the rest: `hasMerchantReturnPolicy` and `shippingDetails` ("Return policy"), `warranty`, `availableDeliveryMethod` and `availableAtOrFrom` ("Delivery"), `checkoutPageURLTemplate` ("Where to buy"), `itemOffered`, the `pagefront:absent` entry for a price on request ("Price-on-request offers"), and `priceSpecification` for the tax basis, a former price and quantity tiers ("Common pricing patterns").
+The subsections below define the rest: `hasMerchantReturnPolicy` and `shippingDetails` ("Return policy"), `warranty`, `availableDeliveryMethod` and `availableAtOrFrom` ("Delivery"), `checkoutPageURLTemplate` ("Where to buy"), `itemOffered`, the `pagefront:absent` entry for a price on request ("Price-on-request offers"), the open band of a page that states only a floor ("From prices"), and `priceSpecification` for the tax basis, a former price and quantity tiers ("Common pricing patterns").
 
 #### Return policy
 
@@ -782,6 +782,8 @@ A warranty is a separate matter from returns: see "Warranty".
 An offer's `availability` and `price` are authoritative as of the sheet's generation. Where the seller's Organization Sheet, reached through `Offer.seller.pagefront:sheetUrl`, declares `pagefront:liveState` ("Seller block" in [`organization.md`](organization.md#seller-block-seller)), a consumer MAY read the feed ([`live-state.md`](live-state.md)), and when it answers for the offer, the record's `availability`, `price`, `priceCurrency` and VAT basis replace the sheet's.
 
 The feed answers for an offer when it is reachable, well formed, its `generated_at` is later than the sheet's generation, and it carries a record whose identifier equals the offer's `@id`, `sku` or `gtin` and whose `areaServed` matches the offer's. Otherwise the sheet's values stand, under the sheet's `expires_at`. A record may make an unavailable offer buyable only by carrying a price.
+
+The feed carries prices and no bands: it does not answer for an `AggregateOffer`, whatever `@id` a record carries.
 
 A seller reference without `pagefront:sheetUrl` leaves the feed unreachable from the product sheet. Check: PDP-W-031 (a seller reference carrying neither `pagefront:sheetUrl` nor `url`; its description names the feed).
 
@@ -884,6 +886,42 @@ Checks: PDP-E-024 (`onRequest` without `method` or `contact`), PDP-W-016 (an Off
 
 Made-to-order products: `pagefront:madeToOrderTerms`. Configurable products: `pagefront:configurator`, with the prices on the offer in `pagefront:configuratorPricing` ("Configurator pricing and price bands"). Site-level promotions: `pagefront:promotions` on each Offer.
 
+#### From prices
+
+A page that states a lower bound and no upper one ("from 1 450 €", "starting at") is published as an `AggregateOffer` carrying `lowPrice`, the figure the page shows, and declaring `highPrice` in `pagefront:absent`. An `Offer` with that figure as its `price` would state a price the merchant does not. The trigger is lodging and dated services, where every request has a price and no ceiling is ever stated; made-to-order and quoted goods share it. Added for release 0.9.0. [why](product-notes.md#why-an-open-band-is-a-declaration)
+
+- **The declaration**: exactly one entry with `property` `highPrice`, whose `reason` is one of two:
+  - `varies`: the page gives no route to an exact price. `note` SHOULD name what the price depends on, in plain words.
+  - `onRequest`: the page gives a route to the exact price, such as a quote form or a booking page. `method` and `contact` are required and give it; `note` MAY name what the price depends on.
+- **What a consumer reads**: `lowPrice` is the floor the page shows, and no ceiling is stated. A consumer MUST NOT quote the floor as the price. Under `onRequest` the route gives the exact price for a given request.
+- **Without the declaration the band is invalid**, and so is a `highPrice` with no `lowPrice`: this spec has no "up to" form.
+- **Which shape**: a page that prices an identified configuration, the one it displays as selected, gives an `Offer` at that price ("Configurator pricing and price bands"); a price list from which the ceiling can be computed gives both bounds; a page that shows no figure gives a price on request ("Price-on-request offers").
+- Region, tax basis, currency and `availability` are stated as on any offer.
+
+A made-to-measure wardrobe, priced "from 1 450 €" with a quote form:
+
+```json
+{
+  "@type": "AggregateOffer",
+  "lowPrice": "1450.00",
+  "priceCurrency": "EUR",
+  "availability": "https://schema.org/MadeToOrder",
+  "pagefront:absent": [
+    {
+      "property": "highPrice",
+      "reason": "onRequest",
+      "method": "quote_form",
+      "contact": { "url": "https://merchant.com/wardrobes/quote" },
+      "note": "Depends on width, height, wood and interior fittings."
+    }
+  ]
+}
+```
+
+Where the page gives no route, the entry is `{ "property": "highPrice", "reason": "varies", "note": "Depends on width, height, wood and interior fittings." }`.
+
+Checks: PDP-E-011 (`highPrice` declared absent beside a complete pricing block), PDP-E-023 (`highPrice` both carried and declared absent), PDP-W-056 (`varies` with no `note`). The schema rejects a `lowPrice` with neither a `highPrice` nor the declaration.
+
 #### Common pricing patterns
 
 Sale prices, ranges, quantity tiers and shipping beside the price use Schema.org's own vocabulary; Pagefront mints nothing for them. [why](product-notes.md#why-pricing-patterns-mint-no-vocabulary)
@@ -940,7 +978,7 @@ The merchant's structured data checks availability and is never its source. Wher
 
 ##### Price ranges (product available across a range of prices)
 
-- **`AggregateOffer`** at the Offer position, with `lowPrice`, `highPrice` and `priceCurrency`: a product available across a span of prices (a `ProductGroup` listing whose variant prices are not broken out, or size- or material-based pricing tiers).
+- **`AggregateOffer`** at the Offer position, with `lowPrice`, `highPrice` and `priceCurrency`: a product available across a span of prices (a `ProductGroup` listing whose variant prices are not broken out, or size- or material-based pricing tiers). A page that states a floor and no ceiling: "From prices".
 
 ##### Quantity-tier pricing (different prices at different quantity breakpoints)
 

@@ -6,6 +6,7 @@ The history of [`collection.md`](collection.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Addition (minor): the absence reason `varies`.** The reason enum of a `pagefront:absent` entry gains `varies` ("Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence)). **(schema)** The head `collection.json` moves to 0.5.0. No valid document becomes invalid.
 - **Clarification (patch).** Member-choice guidance stays in the collection's `description` in full.
 
 ### 0.4.0 — 2026-12-23

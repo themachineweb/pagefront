@@ -6,6 +6,8 @@ The history of [`feed.md`](feed.md). Changes land under "Unreleased" and are ver
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Addition (minor): the absence reason `varies`.** The reason enum of a `pagefront:absent` entry gains `varies` ("Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence)). **(schema)** The head `feed.json` moves to 0.3.0. No valid document becomes invalid. "Still to come" records that a product with a from price has no element for now.
+
 ### 0.2.0 — 2026-12-23
 
 Minor. Released in commerce release 0.8.0; the schema is frozen as `feed/v0.2.0.json`. The four fields it requires, `expires_at`, `license`, `pagefront:coverage` and `numberOfItems`, are breaking changes, a minor before 1.0.

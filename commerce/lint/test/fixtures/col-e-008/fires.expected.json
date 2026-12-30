@@ -4,7 +4,7 @@
   "linter_version": "0.0.0-test",
   "release": "0.7.0",
   "sheet_spec_version": "0.3.0",
-  "catalogue_version": "0.31.0",
+  "catalogue_version": "0.32.0",
   "findings": [
     {
       "rule": "COL-E-008",
@@ -14,8 +14,8 @@
         "property": "image",
         "reason": "\"unknown\""
       },
-      "message": "`image` at `$['data']['pagefront:absent'][0]` has reason \"unknown\", which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.",
-      "remediation": "Use one of the four reasons."
+      "message": "`image` at `$['data']['pagefront:absent'][0]` has reason \"unknown\", which is not `none`, `notApplicable`, `undisclosed`, `onRequest` or `varies`.",
+      "remediation": "Use one of the five reasons."
     }
   ],
   "summary": {

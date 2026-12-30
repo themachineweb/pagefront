@@ -6,6 +6,8 @@ The history of [`vocabulary.md`](vocabulary.md). Changes land under "Unreleased"
 
 Changes land here and are versioned at the next release; see "Releasing" in [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
+- **Addition: the absence reason `varies`.** "Absence reasons" gains a fifth value: the fact exists and takes different values by parameters the sheet does not carry. Schema.org has no way to say that a bound is open, and the four earlier reasons say that a fact is missing, withheld or given elsewhere. "Declared absence" sets it apart from `undisclosed` and `onRequest`, admits it on any property an entry may name, and recommends a `note` naming the parameters. The reasons are plain strings in the context document, which is unchanged.
+
 ### 0.8.0 — 2026-12-23
 
 Released as the vocabulary of commerce release 0.8.0.

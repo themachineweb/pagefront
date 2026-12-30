@@ -1,7 +1,7 @@
 # Pagefront Commerce Linter — Rule Catalogue
 
 Status: draft / design document, not yet a published normative artifact.
-Catalogue version: 0.31.0
+Catalogue version: 0.32.0
 Supports: commerce releases 0.8.0 (Product Sheet spec 0.14.0, Organization Sheet spec 0.8.0, Collection Sheet spec 0.4.0, Review Sheet spec 0.2.0, Live State feed spec 0.1.0, Catalog Feed spec 0.2.0), 0.7.0 (Product Sheet spec 0.13.0, Organization Sheet spec 0.7.0, Collection Sheet spec 0.3.0, Review Sheet spec 0.1.1, Live State feed spec 0.1.0, Catalog Feed spec 0.1.0), 0.6.0 (Product Sheet spec 0.12.0, Organization Sheet spec 0.6.0, Collection Sheet spec 0.2.0, Review Sheet spec 0.1.0), 0.5.0 (Product Sheet spec 0.11.0, Organization Sheet spec 0.5.0, Collection Sheet spec 0.1.0), 0.4.0 (Product Sheet spec 0.10.0, Organization Sheet spec 0.4.0) and 0.3.0 (Product Sheet spec 0.9.0, Organization Sheet spec 0.3.0), and the legacy draft line (format 0.9).
 
 This document is the normative linter rule catalogue for Pagefront commerce Sheets. Its version is a semver of its own, independent of the commerce release and of the sheet specs ([`releases.md`](releases.md)); the "Supports" line above states which releases this catalogue version applies to. It implements the rule structure, severity levels, and output format defined in the vertical-agnostic linter design at [`../../core/spec/linter.md`](../../core/spec/linter.md).
@@ -39,6 +39,7 @@ Rules that do not follow the default:
 | PDP-E-023, PDP-E-024, PDP-E-025, PDP-W-049, PDP-W-050, ORG-E-007, ORG-E-008, ORG-E-009, ORG-W-012, ORG-W-013, COL-E-006, COL-E-007, COL-E-008, COL-W-008 | release 0.7.0, whose sheet specs admit `pagefront:absent` ("Declared absence" in `vocabulary.md`) | no |
 | PDP-E-026, PDP-W-051, PDP-W-052 | release 0.7.0, whose Product Sheet spec 0.13.0 requires `itemCondition` on every Offer and admits `pagefront:packQuantity` and `pagefront:adultContent` | no |
 | PDP-E-027, PDP-E-028, PDP-E-029, PDP-W-053, PDP-W-054, PDP-W-055 | release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability` | no |
+| PDP-W-056 | release 0.9.0, whose Product Sheet spec 0.15.0 adds "From prices" | no |
 | FEED-E-001 to FEED-E-006, FEED-E-008, FEED-W-001, FEED-W-003 to FEED-W-005, ORG-W-014 | release 0.7.0, the release that bundles Catalog Feed spec 0.1.0 and admits `pagefront:catalogFeed` on the Organization Sheet | no (the Catalog Feed has no legacy draft line) |
 | REV-E-001 to REV-E-016, REV-W-001 to REV-W-010 | release 0.6.0 | no (the Review Sheet spec has no legacy draft line) |
 
@@ -193,10 +194,10 @@ The `{problem}` placeholder carries one of: `names `{dimension}`, which is not a
 **Severity:** error
 **Target:** `$.data.offers[*]`
 **Description:** An `AggregateOffer` carrying a complete pricing block states its band twice: as `lowPrice` and `highPrice`, and as the price list the band can be computed from. `product.md` requires the bounds to equal the totals of the cheapest and the dearest configurations that can be ordered. A band that disagrees with its own price list tells a consumer reading the bounds and a consumer computing a total two different things.
-**Check:** An `offers` entry of `@type` `AggregateOffer` carries a pricing block whose `pricing` is absent or `complete`, and `lowPrice` differs from the minimum of the computed band, or `highPrice` from its maximum, as numbers (see Definitions: *computed total*). The rule is silent when the band cannot be computed: the `configurator` reference does not resolve, the block fires PDP-E-007 or PDP-W-032, or every configuration is excluded. One finding per disagreeing bound, at the bound.
+**Check:** An `offers` entry of `@type` `AggregateOffer` carries a pricing block whose `pricing` is absent or `complete`, and `lowPrice` differs from the minimum of the computed band, or `highPrice` from its maximum, as numbers (see Definitions: *computed total*). The rule is silent when the band cannot be computed: the `configurator` reference does not resolve, the block fires PDP-E-007 or PDP-W-032, or every configuration is excluded. One finding per disagreeing bound, at the bound. The rule fires as well when the offer carries no `highPrice` and declares it absent in `pagefront:absent` ("From prices" in `product.md`), whatever the reason: a complete block computes a dearest configuration, so the ceiling is stated by the price list. That finding sits at the entry.
 **Message:** `{bound}` at `{path}` is `{stated}` but the {extreme} non-excluded configuration computed from the pricing block totals `{computed}`.
-The `{bound}` placeholder carries `lowPrice` or `highPrice`; `{extreme}` carries `cheapest` or `dearest` respectively. `{stated}` renders the bound as the Sheet writes it (`859` for a number, `859.00` for the string `"859.00"`); `{computed}` renders with as many decimal places as the most precise amount in the sum (`859`, or `859.5` when an amount has one decimal place).
-**Remediation:** Correct the bound, or correct the price list: a missing adjustment, a missing exclusion and a wrong modifier each move the computed band. If the price list is known to have gaps, declare `pricing: "partial"`.
+The `{bound}` placeholder carries `lowPrice` or `highPrice`; `{extreme}` carries `cheapest` or `dearest` respectively. `{stated}` renders the bound as the Sheet writes it (`859` for a number, `859.00` for the string `"859.00"`); `{computed}` renders with as many decimal places as the most precise amount in the sum (`859`, or `859.5` when an amount has one decimal place). For a `highPrice` declared absent, `{stated}` reads `declared absent`.
+**Remediation:** Correct the bound, or correct the price list: a missing adjustment, a missing exclusion and a wrong modifier each move the computed band. If the price list is known to have gaps, declare `pricing: "partial"`. If `highPrice` is declared absent, carry the computed bound and remove the entry.
 **Introduced:** v0.9 (2026-10-01 revision)
 **Spec reference:** `product.md#configurator-pricing-and-price-bands`
 
@@ -516,7 +517,7 @@ One message covers both the variants-carry-`@id`s case and the no-identifiers-at
 **Severity:** warning
 **Target:** `$.data.offers[*]`
 **Description:** An `Offer` that carries commercial structure (`availability` and `priceCurrency`) but no `price`, no `priceSpecification`, and no declaration that `price` is absent is most likely the result of an extraction failure: the merchant's page probably shows a price that the production pipeline did not capture. Intentional omissions should be declared in `pagefront:absent`, an entry with `property` `price` and a reason, `onRequest` for a price on request ("Price-on-request offers" and "Declared absence" in `product.md`), so the linter can distinguish "deliberately unpriced" from "we missed it." This rule alone reports the silence of `price`; PDP-W-050 leaves it out. An Offer whose `availability` is `OutOfStock`, `SoldOut` or `Discontinued` is outside the rule: an offer the page shows as unavailable, with no price shown, is published without a price ("Unavailable offers without a price"), so the missing price is no sign of a missed extraction.
-**Check:** An `Offer` has `availability` and `priceCurrency` defined, but no `price`, no `priceSpecification`, and no `pagefront:absent` entry whose `property` is `price`, whatever its reason. Does not fire when `availability` matches `https?://schema.org/(OutOfStock|SoldOut|Discontinued)`.
+**Check:** An `Offer` has `availability` and `priceCurrency` defined, but no `price`, no `priceSpecification`, and no `pagefront:absent` entry whose `property` is `price`, whatever its reason. An `AggregateOffer` is outside the rule: it states its price in `lowPrice` and `highPrice`. Does not fire when `availability` matches `https?://schema.org/(OutOfStock|SoldOut|Discontinued)`.
 **Message:** Offer at `{path}` has commercial structure (availability, priceCurrency) but no price declaration (no `price`, no `priceSpecification`, no `pagefront:absent` entry for `price`).
 **Remediation:** Add `price` (and confirm `priceCurrency`) if the price was missed during extraction. If the merchant intentionally publishes no price, declare it absent on the Offer: a `pagefront:absent` entry `{ "property": "price", "reason": "onRequest", "method": …, "contact": { … } }`, with `none`, `notApplicable` or `undisclosed` where the price has no route.
 **Introduced:** v0.6
@@ -935,10 +936,10 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 
 **Severity:** error
 **Target:** `$.data`, `$.data.hasVariant[*]` and `$.data.offers[*]` (the finding sits at the `pagefront:absent` entry)
-**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason; this rule reports the condition for callers that lint without validating.
-**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the four values. One finding per such entry.
-**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.
-**Remediation:** Use one of the four reasons.
+**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, `varies` (since release 0.9.0), each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason, and the schemas of releases 0.7.0 and 0.8.0 reject `varies` as well; this rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the five values. One finding per such entry.
+**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed`, `onRequest` or `varies`.
+**Remediation:** Use one of the five reasons.
 **Introduced:** release 0.7.0
 **Applies from:** release 0.7.0; never to the legacy line.
 **Fixtures:** `fires`, `clean`.
@@ -1086,6 +1087,19 @@ The `{name}` placeholder renders the question's `name`; the defensive fallback `
 **Applies from:** release 0.8.0, whose Product Sheet spec 0.14.0 admits `pagefront:suitability`; never to the legacy line.
 **Fixtures:** `fires` (an `additionalProperty` row), `fires-feature-group` (a feature-group row), `clean`, `clean-rows-alone` (the rows without the object).
 **Spec reference:** `product.md#who-its-for`
+
+#### PDP-W-056 — Open band with no parameters named
+
+**Severity:** warning
+**Target:** `$.data.offers[*]` (the finding sits at the `pagefront:absent` entry)
+**Description:** An `AggregateOffer` whose `highPrice` is declared absent with reason `varies` says that the price depends on something the sheet does not carry ("From prices" in `product.md`). What it depends on is what a consumer needs to explain the floor or to ask the right question, and `note` is where the entry says it.
+**Check:** For each `AggregateOffer`, each entry of `pagefront:absent` whose `property` is `highPrice`, whose `reason` is `varies` and whose `note` is *empty or whitespace-only* (see Definitions). One finding per such entry.
+**Message:** `highPrice` at `{path}` is declared `varies` with no `note` naming what the price depends on.
+**Remediation:** Name the parameters in `note`, in plain words, as the page does ("Depends on width, height and wood").
+**Introduced:** release 0.9.0
+**Applies from:** release 0.9.0, whose Product Sheet spec 0.15.0 admits an open band; never to the legacy line.
+**Fixtures:** `fires` (no `note`), `fires-blank` (a whitespace-only `note`), `clean` (a `note`), `clean-on-request` (reason `onRequest`, no `note`).
+**Spec reference:** `product.md#from-prices`
 
 #### PDP-I-001 — Property outside Pagefront's modeled set
 
@@ -1340,10 +1354,10 @@ The `{problem}` placeholder renders "the sheet does not declare the `seller` rol
 
 **Severity:** error
 **Target:** `$.data` and `$.data.location[*]` (the finding sits at the `pagefront:absent` entry)
-**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason; this rule reports the condition for callers that lint without validating.
-**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the four values. One finding per such entry.
-**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.
-**Remediation:** Use one of the four reasons.
+**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, `varies` (since release 0.9.0), each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason, and the schemas of releases 0.7.0 and 0.8.0 reject `varies` as well; this rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the five values. One finding per such entry.
+**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed`, `onRequest` or `varies`.
+**Remediation:** Use one of the five reasons.
 **Introduced:** release 0.7.0
 **Applies from:** release 0.7.0; never to the legacy line.
 **Fixtures:** `fires`, `clean`.
@@ -1613,10 +1627,10 @@ The `{name}` placeholder renders the entry's `name`; when absent, the fixed fall
 
 **Severity:** error
 **Target:** `$.data`, `$.data.hasPart[*]` and `$.data.isPartOf[*]` (the finding sits at the `pagefront:absent` entry)
-**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason; this rule reports the condition for callers that lint without validating.
-**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the four values. One finding per such entry.
-**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.
-**Remediation:** Use one of the four reasons.
+**Description:** The `reason` of a `pagefront:absent` entry is the closed enum "Absence reasons" in `vocabulary.md`: `none`, `notApplicable`, `undisclosed`, `onRequest`, `varies` (since release 0.9.0), each with a consumer rule of its own. Any other value tells a consumer nothing it can act on. The schema rejects such a reason, and the schemas of releases 0.7.0 and 0.8.0 reject `varies` as well; this rule reports the condition for callers that lint without validating.
+**Check:** For each node that admits `pagefront:absent`, each entry whose `reason` is absent, not a string, or not one of the five values. One finding per such entry.
+**Message:** `{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed`, `onRequest` or `varies`.
+**Remediation:** Use one of the five reasons.
 **Introduced:** release 0.7.0
 **Applies from:** release 0.7.0; never to the legacy line.
 **Fixtures:** `fires`, `clean`.

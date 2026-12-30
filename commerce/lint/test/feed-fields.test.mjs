@@ -56,7 +56,7 @@ test("the Layer 1 check covered every fixture of the three rules", () => {
 
 test("the head requires itemCondition on an Offer and admits the two new terms", () => {
   assert.deepEqual(PRODUCT_HEAD.$defs.offer.required, ["@type", "itemCondition"]);
-  assert.deepEqual(PRODUCT_HEAD.$defs.aggregateOffer.required, ["@type", "lowPrice", "highPrice", "priceCurrency"]);
+  assert.deepEqual(PRODUCT_HEAD.$defs.aggregateOffer.required, ["@type", "lowPrice", "priceCurrency"]);
   const pack = { type: "integer", minimum: 2 };
   assert.deepEqual(PRODUCT_HEAD.$defs.dataBlock.properties["pagefront:packQuantity"], pack);
   assert.deepEqual(PRODUCT_HEAD.$defs.variantEntry.properties["pagefront:packQuantity"], pack);

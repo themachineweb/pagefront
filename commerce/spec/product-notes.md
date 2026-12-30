@@ -1124,6 +1124,24 @@ The validator's linter (rule PDP-W-016) warns when an Offer has commercial struc
 }
 ```
 
+## Why an open band is a declaration
+
+For "From prices" in [`product.md`](product.md#from-prices).
+
+A page that says "from 1 450 €" states one number and one fact about it: the number is a floor. Until Product Sheet spec 0.15.0 no conformant shape held both. `Offer.price` asserted a price nobody may be charged, an `AggregateOffer` required a ceiling the page never gives, and a declared absence of `price` lost the number. Lodging brought the case up, since a night has a price for every request and the page names no highest one.
+
+Three other shapes were considered:
+
+- **`Offer.price` with a `priceType`.** Schema.org's price types name what kind of price an amount is (list, sale, minimum advertised), and none says that the amount is the floor of a range. A consumer reading only `price` would quote the floor.
+- **A minted `pagefront:fromPrice`.** A second amount field that means what `lowPrice` already means. A consumer that knows Schema.org would find no price at all.
+- **A `pagefront:priceBasis` object**, carrying the unit and the parameters. It would describe the price's structure, which the page seldom states beyond a few words, and those words fit in `note`.
+
+Declaring `highPrice` absent reuses the mechanism that exists for "the publisher said this much". It adds no amount field, `lowPrice` keeps its Schema.org meaning, and the linter already walks the entry. The one addition is the reason `varies`: the four earlier reasons say that a fact is missing, withheld or given elsewhere, and none says that it depends on something.
+
+One entry covers the band. The question a shopper has after reading a floor is what the exact price is, and a quote route answers it: for that request the quoted price closes the band. The entry therefore sits on `highPrice`, a property the node defines, and a second entry on `price`, which an `AggregateOffer` does not define, would add nothing.
+
+There is no matching form for a ceiling with no floor. No page read so far has called for one.
+
 ## Why pricing patterns mint no vocabulary
 
 For "Common pricing patterns" in [`product.md`](product.md#common-pricing-patterns).

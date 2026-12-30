@@ -1,0 +1,75 @@
+{
+  "$schema": "https://themachineweb.org/pagefront/spec/commerce/product/v0.15.0.json",
+  "release": "0.9.0",
+  "schema_org_version": "30.0",
+  "canonical_url": "https://merchant.example/products/wardrobe",
+  "sheet_url": "https://merchant.example/pagefront/commerce/product/wardrobe.en.json",
+  "generated_at": "2026-11-01T00:00:00Z",
+  "data": {
+    "@context": [
+      "https://schema.org",
+      {
+        "pagefront": "https://themachineweb.org/pagefront/vocabulary/"
+      },
+      "https://themachineweb.org/pagefront/vocabulary/context.jsonld"
+    ],
+    "@type": "Product",
+    "@id": "https://merchant.example/products/wardrobe#product",
+    "name": "Made-to-measure wardrobe",
+    "inLanguage": "en",
+    "url": "https://merchant.example/products/wardrobe",
+    "description": "A wardrobe built to the measurements of the room.",
+    "image": [
+      {
+        "@type": "ImageObject",
+        "contentUrl": "https://merchant.example/images/wardrobe.jpg",
+        "url": "https://merchant.example/images/wardrobe.jpg"
+      }
+    ],
+    "brand": {
+      "@type": "Brand",
+      "name": "Merchant"
+    },
+    "sku": "MTM-WARDROBE",
+    "material": "oak",
+    "countryOfOrigin": "FR",
+    "pagefront:careInstructions": [
+      "Wipe with a dry cloth."
+    ],
+    "offers": [
+      {
+        "@type": "AggregateOffer",
+        "@id": "https://merchant.example/products/wardrobe#offer",
+        "lowPrice": "1450.00",
+        "priceCurrency": "EUR",
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition",
+        "areaServed": "FR",
+        "seller": {
+          "@type": "Organization",
+          "@id": "https://merchant.example/#org",
+          "name": "Merchant",
+          "url": "https://merchant.example",
+          "pagefront:sheetUrl": "https://merchant.example/pagefront/commerce/organization/merchant.en.json"
+        },
+        "pagefront:absent": [
+          {
+            "property": "highPrice",
+            "reason": "varies",
+            "note": "Depends on width, height, wood and interior fittings."
+          }
+        ],
+        "warranty": {
+          "@type": "WarrantyPromise",
+          "description": "Two-year warranty."
+        },
+        "pagefront:estimatedDelivery": {
+          "@type": "pagefront:DeliveryEstimate",
+          "earliest": "2026-11-05",
+          "latest": "2026-11-08"
+        }
+      }
+    ],
+    "mpn": "MTM-WARDROBE"
+  }
+}

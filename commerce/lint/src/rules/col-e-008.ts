@@ -16,8 +16,8 @@ export const colE008: Rule = {
     for (const [node, path] of collectionNodes(match.value, match.path)) hits.push(...reasonOutsideEnum(node, path));
     return hits.length > 0 ? hits : null;
   },
-  messageTemplate: "`{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed` or `onRequest`.",
-  remediation: "Use one of the four reasons.",
+  messageTemplate: "`{property}` at `{path}` has reason {reason}, which is not `none`, `notApplicable`, `undisclosed`, `onRequest` or `varies`.",
+  remediation: "Use one of the five reasons.",
   introduced: "release 0.7.0",
   appliesFrom: "0.7.0",
   specReference: "vocabulary.md#declared-absence",

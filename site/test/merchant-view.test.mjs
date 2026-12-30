@@ -142,6 +142,14 @@ test("a product at a glance: price, options and their stock, brand", () => {
   assert.equal(kimai.stock, "Made to order.");
 });
 
+test("a band's price reads as a floor, with or without a stated ceiling", () => {
+  const band = { "@type": "AggregateOffer", lowPrice: "1450.00", priceCurrency: "EUR" };
+  const varies = [{ property: "highPrice", reason: "varies", note: "Depends on width." }];
+  assert.equal(productSummary({ offers: [{ ...band, "pagefront:absent": varies }] }).price, "From €1,450.00");
+  assert.equal(productSummary({ offers: [{ ...band, highPrice: "2000.00" }] }).price, "From €1,450.00");
+  assert.equal(productSummary({ offers: [{ ...band, highPrice: "1450.00" }] }).price, "€1,450.00");
+});
+
 test("a linked sheet is listed once, with every place that links to it", () => {
   const places = linkPlaces([
     { url: "https://merchant.example/org.json", name: "Merchant", path: "Brand" },

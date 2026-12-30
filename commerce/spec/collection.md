@@ -71,7 +71,7 @@ The `data` block roots on Schema.org **`Collection`**. Its `hasPart` / `isPartOf
 
 ### Declared absence
 
-Under "Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence), a node that carries no value for a property either declares the absence in `pagefront:absent`, with a reason, or is silent on it; silence stays conformant, and a declaration says this much and no more. The term is admitted on the `Collection` data block and on each member entry of `hasPart` and `isPartOf`, each entry speaking for the node it sits on and for no other (a set's `description` or `image`; a member's `name` or `pagefront:sheetUrl`). This spec names no answerable properties: a listing page's facts are its members, which the sheet lists in full. Checks: COL-E-006 (a property both present on the node and declared absent on it), COL-E-007 (`onRequest` without `method` or `contact`), COL-E-008 (a reason outside the four values, which the schema rejects as well), COL-W-008 (an entry naming a property this spec does not define for that node).
+Under "Declared absence" in [`vocabulary.md`](vocabulary.md#declared-absence), a node that carries no value for a property either declares the absence in `pagefront:absent`, with a reason, or is silent on it; silence stays conformant, and a declaration says this much and no more. The term is admitted on the `Collection` data block and on each member entry of `hasPart` and `isPartOf`, each entry speaking for the node it sits on and for no other (a set's `description` or `image`; a member's `name` or `pagefront:sheetUrl`). This spec names no answerable properties: a listing page's facts are its members, which the sheet lists in full. Checks: COL-E-006 (a property both present on the node and declared absent on it), COL-E-007 (`onRequest` without `method` or `contact`), COL-E-008 (a reason outside the enum, which the schema rejects as well), COL-W-008 (an entry naming a property this spec does not define for that node).
 
 ## Kind discriminator: `pagefront:collectionKind`
 
@@ -290,7 +290,7 @@ Codes are reserved here and defined under "Commerce Collection Sheet rules" in [
 - **COL-W-007** an `isPartOf` entry with no `pagefront:sheetUrl`.
 - **COL-E-006** a property both present on a node and declared absent on it in `pagefront:absent`.
 - **COL-E-007** a `pagefront:absent` entry with reason `onRequest` and no `method` or `contact`.
-- **COL-E-008** a `pagefront:absent` entry whose reason is outside the four values.
+- **COL-E-008** a `pagefront:absent` entry whose reason is outside the enum.
 - **COL-W-008** a `pagefront:absent` entry naming a property this spec does not define for that node.
 
 The exclusion of collections filled by a rule ("Listing pages without a Sheet") is a producer obligation with no linter check: a sheet cannot show how its source collection was filled.
