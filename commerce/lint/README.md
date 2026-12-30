@@ -231,6 +231,8 @@ an `AggregateOffer` with `lowPrice` and no `highPrice`, where one
 - `PDP-E-025`, `ORG-E-009` and `COL-E-008` accept the fifth reason, `varies`.
 - `PDP-W-016` no longer fires on an `AggregateOffer`, which states its price
   in its bounds; the rule's text always named the `Offer` alone.
+- `PDP-W-050` no longer asks an `AggregateOffer` for a delivery estimate, a
+  warranty, returns and shipping, which the spec defines on an `Offer` only.
 
 Changed in 0.19.0 (catalogue 0.31.0; catalogues 0.28.0 to 0.30.0 were never
 published on their own). Requires `@pagefront/lint-core` 0.4.0, unchanged.

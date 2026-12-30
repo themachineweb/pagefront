@@ -8,6 +8,7 @@ Changes land here and are versioned at the next release; see "Releasing" in [`..
 
 - **Minor (catalogue 0.32.0): from prices.** For "From prices" in [`product.md`](product.md) (Product Sheet spec 0.15.0). PDP-W-056 is new, from release 0.9.0: `highPrice` declared `varies` on an `AggregateOffer` with no `note` naming what the price depends on. PDP-E-011 also fires where `highPrice` is declared absent beside a complete pricing block, which computes a dearest configuration; it stays silent on a partial block. PDP-E-025, ORG-E-009 and COL-E-008 accept the fifth absence reason, `varies`, which the schemas of releases 0.7.0 and 0.8.0 still reject. Every expected report moves to catalogue 0.32.0.
 - **Correction: PDP-W-016 leaves an `AggregateOffer` alone.** The rule's text names an `Offer`; the implementation also fired on an `AggregateOffer` with `availability` and no `priceSpecification`, whose price is in its bounds. The check now says so, and the finding leaves PDP-E-026's `clean-aggregate` report.
+- **Correction: PDP-W-050 leaves an `AggregateOffer` alone.** The rule asked it for a delivery estimate, a warranty, returns and shipping, which the Product Sheet spec defines on an `Offer` only, so declaring them absent drew PDP-W-049. The check now names the exception. Fixture `clean-aggregate`.
 - **Editorial: a note under PDP-E-023.** It names what the rule does not see, a `pagefront:absent` entry for a fact the same node carries as a `PropertyValue` row, as a candidate for a later rule. No check changes.
 
 ### 0.31.0 — 2026-12-23

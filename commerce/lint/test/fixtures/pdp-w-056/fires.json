@@ -57,16 +57,7 @@
             "property": "highPrice",
             "reason": "varies"
           }
-        ],
-        "warranty": {
-          "@type": "WarrantyPromise",
-          "description": "Two-year warranty."
-        },
-        "pagefront:estimatedDelivery": {
-          "@type": "pagefront:DeliveryEstimate",
-          "earliest": "2026-11-05",
-          "latest": "2026-11-08"
-        }
+        ]
       }
     ],
     "mpn": "MTM-WARDROBE"
